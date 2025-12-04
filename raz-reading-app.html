@@ -425,14 +425,13 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
     g += '<ellipse cx="0" cy="-62" rx="46" ry="26" fill="' + c + '"/>';
     g += '<path d="M-28,-52 q22,-18 46,-4" fill="none" stroke="' + l + '" stroke-width="6" opacity=".28"/>';
     g += '<ellipse cx="-66" cy="-88" rx="9" ry="17" transform="rotate(16 -66 -88)" fill="' + d + '"/>';
-    g += '<path d="M-30,-64 q-6,-30 12,-40 q20,-10 30,12 l-10,26z" fill="' + c + '"/>';
-    g += '<circle cx="-42" cy="-94" r="26" fill="' + c + '"/>';
+    g += '<circle cx="-42" cy="-92" r="26" fill="' + c + '"/>';
     g += '<ellipse cx="-24" cy="-114" rx="12" ry="15" transform="rotate(-26 -24 -114)" fill="' + d + '"/>';
     g += '<ellipse cx="-22" cy="-112" rx="6" ry="9" transform="rotate(-26 -22 -112)" fill="#ffc9d4" opacity=".65"/>';
-    g += '<ellipse cx="-64" cy="-86" rx="17" ry="12" fill="' + l + '"/>';
-    g += '<ellipse cx="-76" cy="-89" rx="6" ry="5" fill="' + ink + '"/>';
-    g += '<circle cx="-50" cy="-98" r="3.8" fill="' + ink + '"/>';
-    g += '<path d="M-58,-78 q8,6 16,0" fill="none" stroke="' + ink + '" stroke-width="2.4" opacity=".55" stroke-linecap="round"/>';
+    g += '<ellipse cx="-62" cy="-84" rx="18" ry="13" fill="' + l + '"/>';
+    g += '<ellipse cx="-75" cy="-87" rx="6.5" ry="5.2" fill="' + ink + '"/>';
+    g += '<circle cx="-50" cy="-99" r="3.8" fill="' + ink + '"/>';
+    g += '<path d="M-60,-76 q9,6 17,0" fill="none" stroke="' + ink + '" stroke-width="2.4" opacity=".55" stroke-linecap="round"/>';
     if (o.vest) g += vest(2, -66, 36, 32);
     if (o.bark) g += '<g fill="' + ink + '" opacity=".7"><circle cx="-96" cy="-108" r="3"/><circle cx="-108" cy="-96" r="4"/><circle cx="-104" cy="-118" r="2.4"/></g>';
     return g;
@@ -1118,25 +1117,32 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 
   /* ── 오디오 ───────────────────────────────────────── */
   var gen = 0, curAudio = null;
+  /* iOS 사파리는 '처음 누른 오디오 엘리먼트'만 계속 재생할 수 있어 하나를 재사용한다 */
+  function audioEl() {
+    if (!curAudio) {
+      curAudio = new Audio();
+      curAudio.preload = 'auto';
+      curAudio.setAttribute('playsinline', '');
+    }
+    return curAudio;
+  }
   function stopAudio() {
     gen++;
-    if (curAudio) { try { curAudio.pause(); } catch (e) { } curAudio = null; }
+    if (curAudio) { try { curAudio.pause(); } catch (e) { } }
     state.playing = false;
   }
   function playOne(src, token) {
+    var a = audioEl();
     return new Promise(function (res) {
-      var a = new Audio();
-      a.preload = 'auto';
-      a.src = src;
-      a.playbackRate = state.slow ? 0.8 : 1;
       var done = false;
-      function fin(ok) { if (done) return; done = true; res(ok); }
-      a.addEventListener('ended', function () { fin(true); });
-      a.addEventListener('error', function () { fin(false); });
-      curAudio = a;
+      function fin(ok) { if (done) return; done = true; a.onended = null; a.onerror = null; res(ok); }
+      a.onended = function () { fin(true); };
+      a.onerror = function () { fin(false); };
+      try { a.playbackRate = state.slow ? 0.8 : 1; } catch (e) { }
+      a.src = src;
       var p = a.play();
       if (p && p.catch) p.catch(function () { fin(false); });
-      setTimeout(function () { if (token !== gen && !done) fin(false); }, 30000);
+      setTimeout(function () { fin(false); }, 45000);
     });
   }
   function playSeq(list, onIdx, token) {
@@ -1206,9 +1212,10 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 
   function speakWord(w) {
     stopAudio();
-    var a = new Audio(AUD + 'w/' + w + '.mp3');
-    a.playbackRate = state.slow ? 0.8 : 1;
-    curAudio = a;
+    var a = audioEl();
+    a.onended = null; a.onerror = null;
+    try { a.playbackRate = state.slow ? 0.8 : 1; } catch (e) { }
+    a.src = AUD + 'w/' + w + '.mp3';
     var p = a.play();
     if (p && p.catch) p.catch(function () {
       if (window.speechSynthesis) {
@@ -1413,8 +1420,10 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   function playQAudio() {
     var bk = state.book, q = state.quiz;
     stopAudio();
-    var a = new Audio(AUD + 'q/' + bk.id + '-' + pad(q.i + 1) + '.mp3');
-    curAudio = a; a.playbackRate = 0.95;
+    var a = audioEl();
+    a.onended = null; a.onerror = null;
+    try { a.playbackRate = 0.95; } catch (e) { }
+    a.src = AUD + 'q/' + bk.id + '-' + pad(q.i + 1) + '.mp3';
     var p = a.play(); if (p && p.catch) p.catch(function () { });
   }
   function answer(k) {
@@ -1504,8 +1513,10 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
   function playMyVoice() {
     if (!state.recURL) return;
     stopAudio();
-    var a = new Audio(state.recURL);
-    curAudio = a;
+    var a = audioEl();
+    a.onended = null; a.onerror = null;
+    try { a.playbackRate = 1; } catch (e) { }
+    a.src = state.recURL;
     var p = a.play(); if (p && p.catch) p.catch(function () { });
   }
 
