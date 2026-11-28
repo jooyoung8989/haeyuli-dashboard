@@ -2445,11 +2445,23 @@ function drawEv(dt){
   g.fillStyle=lg; g.fillRect(dx,dy,dw,dh);
   g.fillStyle="rgba(255,240,200,.85)";
   g.fillRect(dx+dw*0.32,dy+dh*0.03,dw*0.36,Math.max(2,dh*0.014));
-  /* 바닥 */
-  var fy=dy+dh*0.86;
+  /* 바닥 타일 */
+  var fy=dy+dh*0.845;
   var fg=g.createLinearGradient(0,fy,0,dy+dh);
-  fg.addColorStop(0,"#3a2a1a"); fg.addColorStop(1,"#241a10");
+  fg.addColorStop(0,"#6b563c"); fg.addColorStop(.5,"#4a3a26"); fg.addColorStop(1,"#2c2115");
   g.fillStyle=fg; g.fillRect(dx,fy,dw,dy+dh-fy);
+  g.strokeStyle="rgba(255,232,190,.16)"; g.lineWidth=1;
+  for(var t=1;t<5;t++){
+    var tx=dx+dw*(t/5);
+    g.beginPath(); g.moveTo(tx,fy); g.lineTo(tx,dy+dh); g.stroke();
+  }
+  g.beginPath(); g.moveTo(dx,fy+ (dy+dh-fy)*0.45); g.lineTo(dx+dw,fy+(dy+dh-fy)*0.45); g.stroke();
+  /* 거울 판넬 */
+  var mr=g.createLinearGradient(dx+dw*0.30,dy,dx+dw*0.70,dy);
+  mr.addColorStop(0,"rgba(226,238,240,.04)"); mr.addColorStop(.5,"rgba(226,238,240,.16)"); mr.addColorStop(1,"rgba(226,238,240,.04)");
+  g.fillStyle=mr; g.fillRect(dx+dw*0.30,dy+dh*0.06,dw*0.40,dh*0.60);
+  g.strokeStyle="rgba(240,220,170,.28)"; g.lineWidth=1.4;
+  g.strokeRect(dx+dw*0.30,dy+dh*0.06,dw*0.40,dh*0.60);
   /* 손잡이 난간 */
   function rail(x0,wid){
     var rg2=g.createLinearGradient(0,dy+dh*0.54,0,dy+dh*0.58);
@@ -2464,7 +2476,7 @@ function drawEv(dt){
   rail(dx+dw*0.81,dw*0.16);
   /* 캐릭터 */
   var bob=Math.sin(performance.now()/620)*dh*0.004;
-  drawBoy(g,dx+dw*0.5,dy+dh*0.90+bob,Math.min(dh*0.62,dw*0.52),1,performance.now()/640,false);
+  drawBoy(g,dx+dw*0.5,dy+dh*0.92+bob,Math.min(dh*0.52,dw*0.46),1,performance.now()/640,false);
   g.restore();
 
   /* 문 */
@@ -2485,6 +2497,19 @@ function drawEv(dt){
   }
   evLeaf(dx-dw/2*ev.open);
   evLeaf(dx+dw/2*(1+ev.open));
+  /* 열린 뒤에도 문틀에 접힌 문 두께가 보이게 */
+  if(ev.open>0.2){
+    var slv=Math.max(3,dw*0.040);
+    var sg= g.createLinearGradient(dx,0,dx+slv,0);
+    sg.addColorStop(0,"#8f6723"); sg.addColorStop(.6,"#d9b877"); sg.addColorStop(1,"#a3762a");
+    g.fillStyle=sg; g.fillRect(dx,dy,slv,dh);
+    var sg2=g.createLinearGradient(dx+dw,0,dx+dw-slv,0);
+    sg2.addColorStop(0,"#8f6723"); sg2.addColorStop(.6,"#d9b877"); sg2.addColorStop(1,"#a3762a");
+    g.fillStyle=sg2; g.fillRect(dx+dw-slv,dy,slv,dh);
+    g.fillStyle="rgba(40,26,10,.35)";
+    g.fillRect(dx+slv,dy,Math.max(1.5,slv*0.35),dh);
+    g.fillRect(dx+dw-slv-Math.max(1.5,slv*0.35),dy,Math.max(1.5,slv*0.35),dh);
+  }
 
   /* 문틀 · 문이 열린 자리의 기둥 */
   g.strokeStyle="#d8b071"; g.lineWidth=Math.max(2,W*0.008);
