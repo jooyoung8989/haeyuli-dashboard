@@ -43,6 +43,18 @@
   .petbtn .pl{font-size:19px}
   .petbtn.unlocked{background:linear-gradient(160deg,#fff,#eafff6);box-shadow:0 4px 14px rgba(80,200,160,.22),inset 0 0 0 2px #cdf6e5}
   .petbtn:active{transform:translateY(1px)}
+  .brand>div{min-width:0}
+  .brand b,.brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ── 🔄 새로고침 (캐시 무효화 · 최신 파일 새로 받기) ─────────── */
+  .topacts{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .rbtn{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;padding:0;line-height:1;font-size:19px;
+    border-radius:15px;background:#fff;box-shadow:0 4px 14px rgba(120,110,170,.14),inset 0 0 0 2px #ece6fb;
+    transition:transform .18s,box-shadow .18s}
+  .rbtn span{display:block}
+  .rbtn:active{transform:translateY(1px);box-shadow:0 2px 8px rgba(120,110,170,.16),inset 0 0 0 2px #e2d9f8}
+  .rbtn.spin span{animation:spin .8s linear}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 
   .prog{background:#fff;border-radius:20px;padding:11px 14px 13px;box-shadow:0 6px 20px rgba(120,110,170,.10);margin-bottom:12px}
   .progline{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:8px}
@@ -88,6 +100,25 @@
   .letters span{font-size:15px;font-weight:900;color:#5b6bd6;background:#eef3ff;border-radius:9px;padding:4px 8px}
   .letters span.v{color:#e0567f;background:#ffeaf1;box-shadow:inset 0 -2px 0 #ffd0de}
   .letters em{font-style:normal;color:#a49cbb;font-weight:900}
+  @media(max-width:430px){
+    .topacts{gap:6px}
+    .rbtn{width:38px;height:38px;border-radius:14px;font-size:18px}
+    .petbtn{padding:10px 12px;font-size:14.5px}
+    .brand b{font-size:19px}
+  }
+  @media(max-width:400px){
+    .rbtn{width:36px;height:36px;border-radius:13px;font-size:17px}
+    .petbtn{padding:9px 11px;font-size:14px}
+    .brand{gap:8px}
+    .logo{width:42px;height:42px;border-radius:15px;font-size:24px}
+    .brand b{font-size:18px}
+    .brand span{font-size:12px}
+  }
+  @media(max-width:380px){
+    .petbtn{padding:8px 10px;font-size:13.5px}
+    .rbtn{width:34px;height:34px;font-size:16px}
+    .brand b{font-size:17px}
+  }
   @media(max-width:560px){
     .dots{flex-basis:100%;max-width:none;justify-content:flex-start;margin-top:4px;gap:5px}
     .dots i{width:10px;height:10px}
@@ -325,9 +356,12 @@
         <span>하루 10문장 · 해율이</span>
       </div>
     </div>
-    <button class="petbtn" id="petBtn" aria-label="펫 돌보기">
-      <span class="pl">🐶</span><span class="pt">펫 돌보기</span><span class="lock" id="lockBadge">🔒</span>
-    </button>
+    <div class="topacts">
+      <button class="petbtn" id="petBtn" aria-label="펫 돌보기">
+        <span class="pl">🐶</span><span class="pt">펫 돌보기</span><span class="lock" id="lockBadge">🔒</span>
+      </button>
+      <button class="rbtn" id="refreshBtn" type="button" aria-label="새로고침" title="최신 버전으로 새로고침"><span>🔄</span></button>
+    </div>
   </div>
 
   <div class="prog">
@@ -2476,6 +2510,26 @@
      이벤트
      ===================================================================== */
   $('#petBtn').addEventListener('click', function(){ openPet(); });
+
+  /* 🔄 새로고침 — 저장된 진도·하트·펫 상태(localStorage)는 건드리지 않고,
+     같은 주소에 캐시 무효화 쿼리(?_r=시각)만 붙여 최신 파일을 새로 받는다. */
+  (function(){
+    var rb = document.getElementById('refreshBtn');
+    if(!rb) return;
+    rb.addEventListener('click', function(){
+      if(rb.classList.contains('spin')) return;
+      rb.classList.add('spin');
+      setTimeout(function(){
+        try{
+          var u = new URL(location.href);
+          u.searchParams.set('_r', String(Date.now()));
+          location.replace(u.pathname + (u.search || ''));
+        }catch(e){
+          try{ location.reload(); }catch(e2){}
+        }
+      }, 300);
+    });
+  })();
   $('#backBtn').addEventListener('click', function(){
     history.replaceState(null, '', location.pathname + location.search);
     route();
