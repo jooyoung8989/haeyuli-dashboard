@@ -11711,7 +11711,10 @@ SB.starsNow = function(){ return readDash().st.total; };
 /* ⭐ 2026-11-29 — 별은 '오늘의 온라인 학습'을 다 끝냈을 때 하루 한 번 +3 만 쌓는다.
    활동별 별은 원장(d.led)에만 남겨 완료 표시·중복 방지에 쓰고, 번 별(earned)은 올리지 않는다.
    이미 모은 별은 그대로 둔다. */
-function starCredit(key){ return String(key == null ? "" : key).indexOf("quest-") === 0; }
+function starCredit(key){
+  var k = String(key == null ? "" : key);
+  return k.indexOf("quest-") === 0 || k.indexOf("manual|") === 0;   /* manual| = ⚙️ 설정의 별 직접 조정·복구 */
+}
 SB.earn = function(key, n){
   n = Math.round(n || 0);
   if (n <= 0) return 0;
