@@ -2888,18 +2888,27 @@ function encodeTries(img){
   }
   return best;
 }
+function nextFrame(){
+  return new Promise(function(r){
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ setTimeout(r,0); });
+    else setTimeout(r,0);
+  });
+}
 function compressPhoto(file,forceBitmap){
   return decodePhoto(file,forceBitmap).then(function(img){
     var sw=img.naturalWidth||img.width, sh=img.naturalHeight||img.height;
     if(!sw || !sh) throw new Error("decode");
-    var out=encodeTries(img);
-    if(!out) throw new Error("encode");
-    if(out.blank && !forceBitmap && window.createImageBitmap){
+    /* '사진 준비 중…' 이 먼저 화면에 보이도록 한 번 양보한다 (변환은 동기라서) */
+    return nextFrame().then(function(){
+      var out=encodeTries(img);
+      if(!out) throw new Error("encode");
+      if(out.blank && !forceBitmap && window.createImageBitmap){
+        if(img.__url){ try{ URL.revokeObjectURL(img.__url); }catch(e){} }
+        return compressPhoto(file,true);       /* 흰 그림 → ImageBitmap 길로 다시 */
+      }
       if(img.__url){ try{ URL.revokeObjectURL(img.__url); }catch(e){} }
-      return compressPhoto(file,true);       /* 흰 그림 → ImageBitmap 길로 다시 */
-    }
-    if(img.__url){ try{ URL.revokeObjectURL(img.__url); }catch(e){} }
-    return out;
+      return out;
+    });
   });
 }
 
