@@ -1189,7 +1189,7 @@ function layoutFrames(){
 
   /* 전시실 최소 2,400px · 작품 수가 늘면 액자 간격만큼 자동으로 더 길어진다 */
   L.wallW = Math.round(Math.max(2400, W + 420, 420 + n*340,
-                                 lead + fw + Math.max(1,n-1)*360 + lounge));
+                                 lead + fw + Math.max(1,n-1)*340 + lounge));
 
   L.xRun0 = Math.round(lead);                                /* 액자 구간 시작 */
   L.xRun1 = Math.round(L.wallW - lounge);                    /* 액자 구간 끝 */
@@ -1262,8 +1262,10 @@ function buildProps(){
       for(var j=0;j<k;j++){
         var mx=a+w*((j+0.5)/k), seg=w/k;
         if(k===1){
-          props.push({k:"bench", x:mx, d:0.86});
-          if(w>880) addNiche(mx);
+          if(w>=420){
+            props.push({k:"bench",  x:mx, d:0.86});
+            if(w>880) addNiche(mx);
+          }
           if(w>600){
             props.push({k:"plant", x:mx-seg*0.30, d:0.09, s:0.88});
             props.push({k:"plant", x:mx+seg*0.31, d:0.08, s:0.78});
