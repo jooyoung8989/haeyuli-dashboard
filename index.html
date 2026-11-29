@@ -1866,11 +1866,14 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
       var lid = ed + "|eng|daily";
       if (!ledger[lid]) {
         ledger[lid] = n;
-        starState.total = Math.max(0, starState.total + n);
+        /* 2026-11-30 — 영어 완료도 완료 표시만 남긴다 (별은 퀘스트 완주·칭찬 별로만) */
+        if (starCredit(lid)) {
+          starState.total = Math.max(0, starState.total + n);
+          var sc = document.getElementById("starCount");
+          if (sc) sc.textContent = starState.total;
+          starPop("🗣️ 영어 완료 ⭐ +" + n);
+        }
         saveStars();
-        var sc = document.getElementById("starCount");
-        if (sc) sc.textContent = starState.total;
-        starPop("🗣️ 영어 완료 ⭐ +" + n);
       }
       q.delete("eng_done"); q.delete("stars");
       var qs = q.toString();
@@ -1886,18 +1889,27 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
   function awardStar(id, n, msg){
     if (ledger[id]) return false;
     ledger[id] = n;
-    addStars(n);
-    if (msg) starPop(msg);
+    if (starCredit(id)) { addStars(n); if (msg) starPop(msg); }
+    else saveStars();            /* 체크 종류는 완료 표시만 — 별은 그대로 */
     return true;
   }
   function revokeStar(id){
     if (!ledger[id]) return false;
     var n = ledger[id];
     delete ledger[id];
-    addStars(-n);
+    if (starCredit(id)) addStars(-n);
+    else saveStars();
     return true;
   }
   function lkey(kind, key){ return today + "|" + kind + "|" + key; }
+
+  /* ⭐ 2026-11-30 — 별은 '하루 퀘스트 완주(quest-<날짜>)'와 '엄마 칭찬 별(manual|)'만 쌓는다.
+     숙제·준비물·출석·등원 같은 체크는 원장(ledger)에 완료 표시만 남기고 별은 올리지 않는다.
+     스터디 보드(haeyuli-english-board · haeyuli-study-mobile)의 starCredit 과 같은 규칙이다. */
+  function starCredit(key){
+    var k = String(key == null ? "" : key);
+    return k.indexOf("quest-") === 0 || k.indexOf("manual|") === 0;
+  }
 
   function renderStars(animate){
     var el = document.getElementById("starCount");
@@ -3577,7 +3589,8 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
     if (!isFinite(prev) || prev < 0) prev = 0;
     if (prev >= 2) return 0;
     ledger[key] = 2;
-    addStars(2 - prev);
+    /* 2026-11-30 — 용돈 입금 별(+2)도 더는 쌓지 않는다 (원장 표시만 · 스터디 보드와 같은 규칙) */
+    if (starCredit(key)) addStars(2 - prev); else saveStars();
     return 2 - prev;
   }
   /* 저금통 금액 바꾸기 — 대시보드에서 주거나 쓸 때 */
@@ -4507,11 +4520,12 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
     }
     clearTimeout(armTimer);
     armed = false; resetBtn.classList.remove("armed"); resetBtn.textContent = "오늘 내역 초기화";
-    var back = 0;
+    /* 체크 종류 원장만 지운다 — 별이 걸린 원장(quest-<날짜>·manual|)은 그대로 둔다
+       (별이 사라지거나 같은 별을 다시 받는 일이 없게) */
     Object.keys(ledger).forEach(function(k){
-      if (k.slice(0, 10) === today) { back += ledger[k]; delete ledger[k]; }
+      if (k.slice(0, 10) === today && !starCredit(k)) delete ledger[k];
     });
-    if (back) addStars(-back);
+    saveStars();
     tasksAll[today] = {};
     var fday = famAll.lists[today];
     if (fday) {
@@ -4524,7 +4538,7 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
     renderCards();
     renderCountdown(new Date());
     renderStars(false);
-    saveNote.textContent = "오늘 내역을 초기화했어요 ✓" + (back ? " (별 " + back + "개 회수)" : "");
+    saveNote.textContent = "오늘 내역을 초기화했어요 ✓ (별은 그대로예요)";
     setTimeout(function(){ saveNote.textContent = ""; }, 3000);
   });
 
@@ -5060,12 +5074,16 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
     hwAward: function(key, n){
       key = String(key || ""); if (!key || ledger[key]) return false;
       var nn = Math.max(1, Math.round(Number(n) || 1));
-      ledger[key] = nn; addStars(nn); return true;
+      ledger[key] = nn;
+      if (starCredit(key)) addStars(nn); else saveStars();
+      return true;
     },
     hwTake: function(key){
       key = String(key || ""); if (!key || !ledger[key]) return false;
       var nn = Math.max(0, Number(ledger[key]) || 0);
-      delete ledger[key]; addStars(-nn); return true;
+      delete ledger[key];
+      if (starCredit(key)) addStars(-nn); else saveStars();
+      return true;
     },
     hwBonus: function(date){
       var rid = "hwday-" + String(date || "");
@@ -7165,7 +7183,7 @@ function status(){
 /* ---------------- 별 · 저금통 (스터디 보드와 같은 눈금) ---------------- */
 function ledgerHas(key){ var l = obj(rd(K.ledger, null)); return !!l[key]; }
 function starTotal(){ var s = obj(rd(K.stars, null)); return Math.max(0, Math.round(num(s.total))); }
-/* 숙제 하나 = ⭐ +1 (보드와 같은 원장 키 — 두 기기에서 겹쳐도 한 번만) */
+/* 숙제 하나 = 완료 표시만 (보드와 같은 원장 키 — 두 기기에서 겹쳐도 한 번만 · 2026-11-30 별은 퀘스트·칭찬만) */
 function awardHwStar(date, id){
   var key = "auto2|hw5|" + date + "|" + id;
   if (ledgerHas(key)) return 0;
@@ -7646,7 +7664,7 @@ function render(){
           '<div class="hw-sum"><span class="hw-num"><b>' + st.n + "</b> / " + st.total + " 개 완료</span>" +
             (st.all ? '<span class="hw-doneall">🎉 전부 끝! +500원 🐷</span>'
               : (st.moved && st.n === st.total ? '<span class="hw-hint">➡️ ' + st.moved + "개는 내일로 미뤘어요</span>"
-                : '<span class="hw-hint">체크할 때마다 ⭐ +1</span>')) + "</div>" +
+                : '<span class="hw-hint">체크하면 진행률이 올라가요</span>')) + "</div>" +
           '<div class="hw-bar"><i style="width:' + pct + '%"></i></div>' +
         "</div>" +
         '<div class="hw-card hw-listbox">' +
@@ -7767,8 +7785,8 @@ function toggle(id){
     s[d][id] = Date.now();
     clearUn(d, id);
     if (isWb) wbAdvance(id.slice(3), d);
-    var got = awardHwStar(d, id);
-    toast(got ? ("⭐ +1 · " + it.t + " (지금 별 " + starTotal() + "개)") : ("✓ " + it.t));
+    awardHwStar(d, id);          /* 완료 표시만 — 별은 퀘스트 완주·칭찬 별로만 쌓인다 */
+    toast("✓ " + it.t);
   } else {
     delete s[d][id];
     markUn(d, id, Date.now());
@@ -7858,7 +7876,7 @@ function bind(){
         e.preventDefault();
         var got = markAttendance("check");
         renderAttend();
-        toast(got ? "🐾 오늘 출석 도장! ⭐ +1" : "오늘은 이미 도장을 찍었어요!");
+        toast(got ? "🐾 오늘 출석 도장!" : "오늘은 이미 도장을 찍었어요!");
         try { if (window.YULI && YULI.hwPush) YULI.hwPush(); } catch(e2){}
         try { if (window.FAMSYNC && FAMSYNC.quiet) FAMSYNC.quiet(); } catch(e2){}
         return;
