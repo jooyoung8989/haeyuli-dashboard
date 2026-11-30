@@ -533,6 +533,7 @@
       <button class="btn acc" id="tlPlay" type="button">▶ 이어보기</button>
       <button class="btn" id="tlStitch" type="button">🎬 하나로 엮어 저장</button>
       <button class="btn ghost" id="tlOvl" type="button">자막: 시간+메모</button>
+      <button class="btn ghost" id="tlPos" type="button">위치: 중앙</button>
     </div>
     <div class="cards" id="tlCards"></div>
     <div class="empty" id="tlEmpty"><b>아직 찍은 클립이 없어요</b>셔터를 눌러 1~10초 클립을 찍으면<br>시간과 메모가 이곳에 시간순으로 쌓여요.</div>
@@ -1896,6 +1897,7 @@ function applyOverlayUI(){
   $("ovlMemo").style.display = (S.ovMode === "both") ? "" : "none";
   var t = S.ovMode === "both" ? "시간+메모" : (S.ovMode === "time" ? "시간만" : "숨김");
   $("tlOvl").textContent = "자막: " + t;
+  $("tlPos").textContent = "위치: " + (S.ovPos === "center" ? "중앙" : "하단");
 }
 function ovlLabel(){
   return S.ovMode === "both" ? "시간+메모" : (S.ovMode === "time" ? "시간만" : "숨김");
@@ -1904,6 +1906,11 @@ $("tlOvl").addEventListener("click", function(){
   S.ovMode = S.ovMode === "both" ? "time" : (S.ovMode === "time" ? "off" : "both");
   applyOverlayUI(); saveSettings();
   toast("자막 " + ovlLabel());
+});
+$("tlPos").addEventListener("click", function(){
+  S.ovPos = (S.ovPos === "center") ? "bottom" : "center";
+  applyOverlayUI(); saveSettings();
+  toast("시간·메모 위치 " + (S.ovPos === "center" ? "가운데" : "아래"));
 });
 $("ovlTime").addEventListener("dblclick", function(){
   S.ovPos = (S.ovPos === "bottom") ? "center" : "bottom";
