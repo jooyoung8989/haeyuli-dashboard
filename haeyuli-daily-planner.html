@@ -719,6 +719,10 @@
             </div>
             <p class="hwBoardMeta" id="hwBoardMeta">가족코드를 넣으면 해율이 스터디 보드의 오늘 숙제가 여기로 와요.</p>
             <div class="hwList" id="hwBoardList"></div>
+            <form class="hwForm" id="hwBoardAddForm" autocomplete="off" hidden style="margin-top:9px">
+              <input type="text" id="hwBoardAddInput" placeholder="스터디 보드 숙제판에 넣을 숙제 · 예: 받아쓰기 1장" maxlength="30" aria-label="스터디 보드에 넣을 숙제" required>
+              <button class="btn primary" type="submit">＋ 보드에 추가</button>
+            </form>
             <div class="hwSubs" id="hwBoardSubs" hidden></div>
             <div class="hwBoardFoot">
               <span class="hwStamp" id="hwBoardStamp"></span>
@@ -3006,6 +3010,16 @@
         if(op.done){ hp[dd][op.id] = cN(op.t); delete hu[dd][op.id]; }
         else { hu[dd][op.id] = cN(op.t); delete hp[dd][op.id]; }
         d.hwplan = hp; d.hwplanUn = hu;
+      }else if(op.src === 'hwadd'){
+        var hw2 = cObj(d.hw);
+        var wk2 = cObj(hw2[op.wk]);
+        var list2 = cArr(wk2[String(op.day)]);
+        var have = false;
+        for(var m = 0; m < list2.length; m++) if(list2[m] && String(list2[m].id) === String(op.id)) have = true;
+        if(!have) list2.push({ id:String(op.id), text:String(op.text || '').slice(0, 30), done:false, t:cN(op.t), c:cN(op.t) });
+        wk2[String(op.day)] = list2;
+        hw2[op.wk] = wk2;
+        d.hw = hw2;
       }else if(op.src === 'sub'){
         var pl = cObj(d.plan);
         if(!pl.days) return;
@@ -3052,6 +3066,21 @@
     boardOp({ src:'hw', id:String(id), wk:t.wk, day:t.day, del:true, t:Date.now() });
     toast('숙제를 지웠어요');
   }
+  /* ➕ 스터디 보드의 '요일별 숙제판'(hw)에 오늘 숙제를 하나 넣는다 — 해율이 보드 홈에 그대로 뜬다 */
+  function addBoardItem(raw){
+    var text = String(raw || '').replace(/\s+/g, ' ').trim();
+    if(!text){ toast('숙제 이름을 적어 주세요'); return false; }
+    if(text.length > 30) text = text.slice(0, 30);
+    if(!cloudCode()){ toast('먼저 가족코드를 넣어 주세요'); return false; }
+    var dup = boardItems().filter(function(it){ return it.src === 'hw' && it.text === text; });
+    if(dup.length){ toast('보드에 이미 있는 숙제예요'); return false; }
+    var t = boardToday();
+    var id = 'pd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    boardOp({ src:'hwadd', id:id, text:text, wk:t.wk, day:t.day, t:Date.now() });
+    toast('📖 스터디 보드 숙제판에 \"' + text + '\"를 넣었어요');
+    return true;
+  }
+
   function toggleBoardSub(sub){
     var b = boardSubs();
     var hit = null;
@@ -3134,6 +3163,8 @@
     var syncBtn = document.getElementById('hwBoardSync');
     var code = cloudCode();
     if(connBtn) connBtn.hidden = !!code;
+    var addForm = document.getElementById('hwBoardAddForm');
+    if(addForm) addForm.hidden = !code;
     if(syncBtn) syncBtn.hidden = !code;
 
     listEl.textContent = '';
@@ -3387,6 +3418,12 @@
   }
 
   document.getElementById('hwBoardSync').addEventListener('click', function(){ cloudSync(true); });
+  document.getElementById('hwBoardAddForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var inp = document.getElementById('hwBoardAddInput');
+    if(addBoardItem(inp ? inp.value : '')) { if(inp) inp.value = ''; }
+    if(inp) inp.focus();
+  });
   document.getElementById('hwBoardConnect').addEventListener('click', function(){ openShare(); });
   document.getElementById('famSync').addEventListener('click', function(){ cloudConnect(true); });
   /* 이 기기의 스터디 보드에 이미 코드가 있으면 그 코드를 한 번에 가져온다 */
