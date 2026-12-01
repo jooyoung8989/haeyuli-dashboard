@@ -685,9 +685,9 @@ function speakNow(text, rate, opts){
   window._ttsUtters.push(u);
   if(window._ttsUtters.length > 8) window._ttsUtters.shift();
   if(o.btn){
-    u.onstart = ()=>setReading(o.btn, true);
-    u.onend = ()=>setReading(o.btn, false);
-    u.onerror = ()=>setReading(o.btn, false);
+    u.onstart = ()=>{ clearTimeout(o.btn._readT); setReading(o.btn, true); };
+    u.onend = ()=>{ clearTimeout(o.btn._readT); setReading(o.btn, false); };
+    u.onerror = ()=>{ clearTimeout(o.btn._readT); setReading(o.btn, false); };
   }
   try{
     if(synth.paused) synth.resume();
@@ -862,7 +862,7 @@ function startRound(){
   renderQuestion();
 }
 function backHome(){
-  clearTimeout(state.timer);
+  clearTimeout(state.timer); clearTimeout(TTS.timer);
   try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   show("home"); renderHome();
 }
@@ -954,7 +954,7 @@ function nextQuestion(){
 
 /* ---------- 결과 ---------- */
 function finishRound(){
-  clearTimeout(state.timer);
+  clearTimeout(state.timer); clearTimeout(TTS.timer);
   try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
   const c = state.firstCorrect;
   const stars = c >= 9 ? 3 : c >= 7 ? 2 : c >= 5 ? 1 : 0;
