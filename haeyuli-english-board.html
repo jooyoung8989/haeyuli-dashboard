@@ -7458,6 +7458,7 @@ body.mob .sg-rbtn{font-size:2.5vw;padding:1.3vw 2.2vw;}
       <span>⭐</span><b id="dashStarNum">0</b><span class="lbl">개</span>
     </div>
     <a class="pill bookpill" id="booksAppLink" href="haeyuli-books-app.html" title="해율이 책장 앱 열기"><span>📚</span><b>책장</b><span class="lbl">앱</span></a>
+    <a class="pill bookpill" id="dailyPlannerLink" href="haeyuli-daily-planner.html" title="해율이 하루 계획표 — 가족코드로 숙제·계획표를 함께 맞춤"><span>🗓️</span><b>계획표</b><span class="lbl">앱</span></a>
     <button class="pill learnpill" id="learnPill" type="button" title="오늘 배운 문장 보기">
       <span>📚</span><b id="learnNum">0</b><span class="lbl">오늘 배운 문장</span>
     </button>
@@ -24301,7 +24302,7 @@ function buildDoc(local, cloud, base, code){
   if (ortAt && ortAt !== ORT_RESET_AT){ ORT_RESET_AT = ortAt; try { localStorage.setItem(ORT_RESET_KEY, JSON.stringify({ at: ortAt })); } catch(e){} }
   var ortM = mergeSg(ortFresh(local.ort, ortAt), ortFresh(c.ort, ortAt), ortFresh(local.ortu, ortAt), ortFresh(c.ortu, ortAt));
   var hwM = mergeHwplan(local.hwplan, local.hwplanUn, c.hwplan, c.hwplanUn);
-  return {
+  var out = {
     v: 1,
     code: code,
     plan: mergePlan(local.plan, c.plan),
@@ -24344,6 +24345,12 @@ function buildDoc(local, cloud, base, code){
     hwday: local.hwday || c.hwday || null,
     at: Date.now()
   };
+  /* 🗓️ 다른 앱(하루 계획표 haeyuli-daily-planner.html)이 같은 가족 코드 문서에 넣은 키를 지우지 않는다
+     — 이 보드는 문서를 통째로 올리므로, 알지 못하는 키는 방금 읽은 그대로 되돌려 보내야 남는다 */
+  if (c && typeof c === "object"){
+    Object.keys(c).forEach(function(k){ if (!(k in out)) out[k] = c[k]; });
+  }
+  return out;
 }
 
 /* ---------------- 적용 ---------------- */
