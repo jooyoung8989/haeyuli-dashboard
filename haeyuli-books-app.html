@@ -34217,6 +34217,17 @@ function boot(){
 }
 boot();
 setTimeout(boot, 300);
+
+/* #ort · #nir 로 바로 들어왔을 때 책장을 한 번 더 그린다
+   (해시로 화면만 먼저 열리면 책장 그리는 후크가 아직 없을 수 있다) */
+function repaint(){
+  try {
+    var t = SB.current || "bsearch";
+    if (SB.onShow && SB.onShow[t]) SB.onShow[t](SB.sub ? SB.sub[t] : "");
+  } catch(e){}
+}
+setTimeout(repaint, 700);
+setTimeout(repaint, 1600);
 })();
 </script>
 </body>
