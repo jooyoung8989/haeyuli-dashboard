@@ -2391,6 +2391,11 @@ function padCommit(mut, okMsg){
   ldoc.v = 1; ldoc.at = Date.now();
   lsSet(PADK, ldoc);
   try { renderPad(); renderCheck(); } catch(e){}
+  /* 가족 코드가 없으면 이 기기에만 저장하고 끝낸다 — 가족 코드 연결 창을 띄우지 않는다 */
+  if (!famCode()){
+    if (okMsg) toast(okMsg + " · 이 기기에 저장했어요 (가족 코드를 연결하면 보드에도 보여요)");
+    return Promise.resolve(true);
+  }
   return commit(function(d){
     var doc = padMerge(ldoc, d.padplan || null);
     doc.v = 1; doc.at = Date.now();
