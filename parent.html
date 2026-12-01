@@ -243,6 +243,34 @@ main{padding:14px 12px 40px; max-width:1080px; margin:0 auto}
 .alertbox .al{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;padding:5px 0;flex-wrap:wrap}
 .alertbox .al .nm{flex:1;min-width:120px}
 
+/* ---------- ☀️🌙 숙제 오전/오후 ---------- */
+.slotsw{display:flex;align-items:center;gap:5px;margin-top:8px;flex-wrap:wrap}
+.slotsw .lb{font-size:.7rem;font-weight:800;color:var(--muted);margin-right:2px}
+.slotb{height:30px;padding:0 10px;border-radius:9px;font-size:.76rem;font-weight:900;
+  background:#f4f9fd;border:1px solid var(--line);color:var(--ink-soft)}
+.slotb.on[data-side=am]{background:linear-gradient(160deg,#fff3d4,#fffaf0);border-color:#f3cf88;color:#8a5a08;box-shadow:0 1px 4px rgba(214,158,40,.18)}
+.slotb.on[data-side=pm]{background:linear-gradient(160deg,#ece7ff,#f8f5ff);border-color:#c9c0ef;color:#544590;box-shadow:0 1px 4px rgba(96,74,170,.16)}
+.slotb:active{transform:scale(.96)}
+#slotCard .slotrow{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);
+  border-radius:12px;background:#fbfdff;min-width:0}
+#slotCard .slotrow+.slotrow{margin-top:7px}
+#slotCard .slotrow .sn{flex:1;min-width:0}
+#slotCard .slotrow .sn b{display:block;font-size:.85rem;font-weight:800;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#slotCard .slotrow .sn span{display:block;font-size:.68rem;font-weight:800;color:var(--muted);margin-top:2px}
+#slotCard .slotrow .slotsw{margin-top:0;flex:0 0 auto}
+@media(max-width:440px){
+  #slotCard .slotrow{flex-wrap:wrap}
+  #slotCard .slotrow .slotsw{margin-top:2px}
+}
+/* 학습 기록의 오전/오후 묶음 머리 */
+.hw-sh{display:flex;align-items:center;gap:7px;margin:10px 0 5px;font-size:.82rem;font-weight:900;
+  letter-spacing:-.02em;color:#41586b}
+.hw-sh.pm{color:#6b5578}
+.hw-sh .p{margin-left:auto;font-size:.72rem;font-weight:900;color:#8fa6b8;background:#f1f6fa;
+  border-radius:7px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.hw-sh .p.ok{color:#0d6b4c;background:var(--mint-soft)}
+
 /* ---------- 연간 진도표 ---------- */
 .yearbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .yracts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
@@ -534,6 +562,13 @@ footer p{margin:0;font-size:.68rem;font-weight:700;color:var(--muted)}
         </h3>
         <div class="hint">아이캔두·라즈키즈·도요새처럼 <b>패드로 하는 학습</b>의 요일을 여기서 바꾸면 해율이 스터디 보드의 <b>오늘의 숙제</b>와 <b>이번 주 시간표</b>에 바로 반영돼요. 요일 칩을 누르면 바로 저장되고, <b>오늘의 숙제에 넣기</b>를 끄면 그 학습은 숙제에서 빠져요.</div>
         <div id="padList"></div>
+      </div>
+      <div class="card" id="slotCard">
+        <h3><span class="ttl">📋 기본 숙제 · 오전/오후 설정</span>
+          <span class="sub" id="slotSub"></span>
+        </h3>
+        <div class="hint">💻 온라인 학습 · 📞 전화영어 · 📚 책 읽기 · 🎥 영상처럼 <b>요일마다 고정으로 나오는 숙제</b>를 <b>☀️ 오전</b>과 <b>🌙 오후</b>로 나눠요. 여기서 바꾸면 해율이 스터디 보드의 <b>오늘의 숙제</b>와 <b>이번 주 시간표</b>가 그 자리에서 오전/오후 두 칸으로 나뉘어 보여요.</div>
+        <div id="slotList"></div>
       </div>
     </div>
   </section>
@@ -891,6 +926,7 @@ function wbNorm(w){
     total:num(w.total, 0), cur:num(w.cur, 0), daily:num(w.daily, 0),
     days:days,
     hw:(w.hw === 0 || w.hw === false) ? 0 : 1,
+    slot:slotNorm(w.slot) || "pm",
     at:num(w.at, 0),
     alerted:num(w.alerted, 0),
     dismissed:String(w.dismissed || ""),
@@ -1068,6 +1104,12 @@ function applyLocal(doc){
     var p0 = padLocal(), pmm = padMerge(p0, doc.padplan);
     if (JSON.stringify(pmm) !== JSON.stringify(p0)) lsSet(PADK, pmm);
   }
+  /* ☀️🌙 기본 숙제 오전/오후 — 보드도 이 기기 저장소를 그대로 읽는다 */
+  if (doc.hwslot && typeof doc.hwslot === "object"){
+    var sl0 = lsGet(SLOTK, null), sl1 = slotRaw(sl0), sl2 = slotRaw(doc.hwslot), kk;
+    for (kk in sl2) sl1[kk] = sl2[kk];
+    if (JSON.stringify(sl1) !== JSON.stringify(sl0)) lsSet(SLOTK, sl1);
+  }
 }
 
 /* ---------------- 끌어오기 / 올리기 ---------------- */
@@ -1182,6 +1224,115 @@ function annualItems(year){
    · 항목 id 를 그대로 두므로 보드의 haeyuli.hwplan.v1 체크 기록은 요일을 옮겨도 따라간다.
    ===================================================================== */
 var PADK = "haeyuli.padplan.v1";
+
+/* =====================================================================
+   ☀️🌙 숙제 오전/오후 — haeyuli.hwslot.v1 ({ 숙제id: "am" | "pm" })
+   · 📘 문제집은 문제집 객체의 slot, 📱 패드 학습은 padplan 항목의 slot,
+     💻 온라인 학습 · 📞 전화영어 · 📚 책 · 🎥 영상 같은 기본 숙제는 이 문서(hwslot)로 나눈다
+   · 가족 코드 문서의 hwslot 으로 스터디 보드(아이패드 · 모바일)와 함께 오간다
+   · 값이 없을 때의 기본 — 아이캔두 학습(아침) · 라즈키즈 영어 · 오늘의 온라인 학습 → ☀️ 오전,
+     나머지(문제집 · 전화영어 · 책 · 영상 · 도요새 …) → 🌙 오후
+   ===================================================================== */
+var SLOTK = "haeyuli.hwslot.v1";
+var SLOT_ONLINE = "boonline";                      /* 💻 오늘의 온라인 학습 — 보드의 ONLINE_ID */
+var SLOT_AM_DEF = { padam:1, razkids:1, boonline:1 };
+function slotNorm(v){ return v === "am" ? "am" : (v === "pm" ? "pm" : ""); }
+function slotLabel(s){ return s === "am" ? "☀️ 오전" : "🌙 오후"; }
+function slotDef(id){ id = String(id || ""); return SLOT_AM_DEF[id] ? "am" : "pm"; }
+function slotRaw(v){
+  var out = {}, k, s;
+  v = (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  for (k in v){
+    if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+    s = slotNorm(v[k]);
+    if (s) out[String(k)] = s;
+  }
+  return out;
+}
+/* 이 기기 + 클라우드 — 부모 페이지가 마지막에 올린 클라우드 값이 이긴다 */
+function slotData(){
+  var out = slotRaw(lsGet(SLOTK, null)), c = slotRaw(cloud().hwslot), k;
+  for (k in c) out[k] = c[k];
+  return out;
+}
+function slotOf(id){
+  var m = slotData();
+  return slotNorm(m[String(id)]) || slotDef(id);
+}
+/* 숙제 한 줄 → "am" | "pm" (문제집 · 패드 학습은 각자 객체의 slot) */
+function slotOfHw(id, g){
+  id = String(id || "");
+  if (id.indexOf("wb:") === 0){
+    var w = wbById(id.slice(3));
+    return (w && slotNorm(w.slot) === "am") ? "am" : "pm";
+  }
+  if (g === "t"){
+    var p = padById(id);
+    if (p) return slotNorm(p.slot) === "am" ? "am" : "pm";
+  }
+  return slotOf(id);
+}
+/* ☀️ 오전 / 🌙 오후 두 버튼 — 문제집 · 패드 학습 · 기본 숙제 카드가 같이 쓴다 */
+function slotBtns(attr, id, cur){
+  cur = slotNorm(cur) || slotDef(id);
+  function b(side, txt){
+    var on = (cur === side);
+    return '<button type="button" class="slotb' + (on ? " on" : "") + '" data-side="' + side + '"' +
+      ' aria-pressed="' + (on ? "true" : "false") + '" ' + attr + '="' + esc(id) + ':' + side + '">' + txt + '</button>';
+  }
+  return '<div class="slotsw"><span class="lb">시간</span>' + b("am", "☀️ 오전") + b("pm", "🌙 오후") + '</div>';
+}
+/* 📋 기본 숙제 목록 — 고정 숙제표(SCHED)에서 패드 항목만 빼고 한 번씩 */
+function slotListItems(){
+  var out = [], seen = {};
+  out.push({ id:SLOT_ONLINE, nm:"💻 오늘의 온라인 학습", s:"보드" });
+  seen[SLOT_ONLINE] = 1;
+  for (var d = 0; d < 7; d++){
+    var arr = SCHED[d] || [];
+    for (var i = 0; i < arr.length; i++){
+      var it = arr[i];
+      if (!it || !it.id || seen[it.id]) continue;
+      if (it.tag === "t" || it.s === "패드") continue;      /* 📱 패드 학습은 위 카드에서 */
+      seen[it.id] = 1;
+      out.push({ id:it.id, nm:it.t, s:it.s });
+    }
+  }
+  return out;
+}
+function renderSlot(){
+  var host = $("slotList"); if (!host) return;
+  var items = slotListItems(), am = 0;
+  host.innerHTML = items.map(function(x){
+    var cur = slotOf(x.id);
+    if (cur === "am") am++;
+    return '<div class="slotrow">' +
+        '<div class="sn"><b>' + esc(x.nm) + '</b><span>' + esc(x.s) + ' · ' + slotLabel(cur) + '</span></div>' +
+        slotBtns("data-slot", x.id, cur) +
+      '</div>';
+  }).join("") || '<div class="empty">기본 숙제가 없어요</div>';
+  if ($("slotSub")) $("slotSub").textContent = "오전 " + am + "개 · 오후 " + (items.length - am) + "개";
+}
+/* 기본 숙제 하나의 오전/오후 — 이 기기 → 클라우드 순서로 바로 반영 */
+function setHwSlot(key, slot){
+  key = String(key || "");
+  if (!key) return;
+  slot = slotNorm(slot) || slotDef(key);
+  var m = slotData(), nm = "";
+  m[key] = slot;
+  lsSet(SLOTK, m);
+  if (CLOUD && typeof CLOUD === "object"){
+    if (!CLOUD.hwslot || typeof CLOUD.hwslot !== "object" || Array.isArray(CLOUD.hwslot)) CLOUD.hwslot = {};
+    CLOUD.hwslot[key] = slot;
+  }
+  slotListItems().forEach(function(x){ if (x.id === key) nm = x.nm; });
+  try { renderSlot(); renderCheck(); } catch(e){}
+  commit(function(d){
+    if (!d.hwslot || typeof d.hwslot !== "object" || Array.isArray(d.hwslot)) d.hwslot = {};
+    d.hwslot[key] = slot;
+  }).then(function(ok){
+    toast("📋 " + (nm || "숙제") + " · " + slotLabel(slot) + (ok ? " · 해율이 보드에 바로 반영" : " · 이 기기에만 저장했어요"));
+  });
+}
 var PADSUBS = ["패드", "국어", "영어", "수학", "한자", "중국어", "기타"];
 var PADDEF = [
   { id:"padam",   name:"아이캔두 학습 (아침)", subject:"패드",   days:[0,1,2,3,4] },
@@ -1222,7 +1373,7 @@ function padMerge(local, cloud){
       map[id] = { id:id,
         name:String(x.name == null ? (x.nm || "") : x.name).slice(0, 40),
         subject:String(x.subject == null ? (x.sub || "패드") : x.subject).slice(0, 10),
-        days:padDays(x.days), on:!(x.on === 0 || x.on === false), builtIn:!!x.builtIn,
+        days:padDays(x.days), slot:slotNorm(x.slot), on:!(x.on === 0 || x.on === false), builtIn:!!x.builtIn,
         startDate:dateOnly(x.startDate), at:at };
       order.push(id);
       return;
@@ -1231,6 +1382,7 @@ function padMerge(local, cloud){
     prev.name = String(x.name == null ? prev.name : x.name).slice(0, 40);
     prev.subject = String(x.subject == null ? prev.subject : x.subject).slice(0, 10);
     prev.days = padDays(x.days);
+    if (x.slot !== undefined && slotNorm(x.slot)) prev.slot = slotNorm(x.slot);
     prev.on = !(x.on === 0 || x.on === false);
     prev.builtIn = !!x.builtIn;
     prev.startDate = dateOnly(x.startDate) || prev.startDate;   /* 옛 기기가 덮어써도 시작일은 남긴다 */
@@ -1244,9 +1396,10 @@ function padMerge(local, cloud){
     if (num(del[d0.id]) > 0 && num(del[d0.id]) >= (e ? num(e.at) : 0)) return;
     if (!e){
       e = { id:d0.id, name:d0.name, subject:d0.subject, days:d0.days.slice(), on:true,
-            builtIn:true, at:0 };
+            builtIn:true, slot:slotDef(d0.id), at:0 };
     }
     if (!e.name) e.name = d0.name;
+    if (!e.slot) e.slot = slotDef(d0.id);
     e.name = String(e.name).slice(0, 40);
     e.builtIn = true;
     out.push(e);
@@ -1569,12 +1722,23 @@ function renderCheck(){
       '</div></div></div>';
   var list = "";
   if (hw.items.length){
-    list = '<ul class="hw-list">' + hw.items.map(function(it){
+    function rowOf(it){
       return '<li class="' + (it.m ? "moved" : (it.ok ? "ok" : "")) + '"><span class="ck">' + (it.ok ? "✓" : (it.m ? "➡️" : "")) + '</span>' +
         '<span class="tx">' + esc(it.t || "(숙제)") + (it.s ? ' · ' + esc(it.s) : "") + '</span>' +
         (it.m ? '<span class="mv">내일로 미룸</span>' : (it.c ? '<span class="mv c">➡️ 미룬</span>' : '<span class="tg">' + (TAGNAME[it.g] || "") + '</span>')) +
         '</li>';
-    }).join("") + '</ul>';
+    }
+    /* ☀️ 오전 / 🌙 오후 — 보드의 오늘의 숙제와 같은 시간대로 나눈다 */
+    var amI = [], pmI = [];
+    hw.items.forEach(function(it){ (slotOfHw(it.id, it.g) === "am" ? amI : pmI).push(it); });
+    function sec(key, em, nm, arr){
+      var tot = 0, don = 0;
+      arr.forEach(function(it){ if (it.m){ if (it.ok) don++; return; } tot++; if (it.ok) don++; });
+      return '<div class="hw-sh ' + key + '">' + em + ' ' + nm + ' 숙제' +
+        '<span class="p' + (tot && don >= tot ? " ok" : "") + '">' + don + ' / ' + tot + '</span></div>' +
+        '<ul class="hw-list">' + arr.map(rowOf).join("") + '</ul>';
+    }
+    list = sec("am", "☀️", "오전", amI) + sec("pm", "🌙", "오후", pmI);
   } else {
     list = '<div class="empty">오늘은 등록된 숙제가 없어요</div>';
   }
@@ -1866,6 +2030,7 @@ function renderWB(){
           ' · 하루 ' + w.daily + '쪽 · 🗓️ ' + mo.sm + '월~' + mo.em + '월' +
           (w.startDate ? ' · 📅 ' + ymdShort(w.startDate) + '부터' : '') + '</span></div>' +
         '<button class="btn sm warn" type="button" data-wbdel="' + esc(w.id) + '">삭제</button></div>' +
+      slotBtns("data-wbslot", w.id, w.slot) +
       '<div class="wb-bar"><i style="width:' + wbPct(w) + '%"></i></div>' +
       '<div class="wb-meta"><b>' + w.cur + ' / ' + w.total + '쪽</b><span>' + wbPct(w) + '%</span>' +
         '<span class="rem">' + (remaining(w) > 0 ? ("남은 " + remaining(w) + "쪽 · " + daysLeft(w) + "일치") : "다 풀었어요 🎉") + '</span></div>' +
@@ -1936,7 +2101,7 @@ function wbSaveOne(id){
   if (!w){ toast("문제집을 찾지 못했어요"); return; }
   var total = (e.total !== undefined) ? e.total : w.total;
   if (total <= 0){ toast("전체 쪽수를 1쪽 이상으로 적어 주세요"); return; }
-  var next = wbNorm({ id:w.id, nm:w.nm, sub:w.sub, total:total,
+  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total,
     cur:(e.cur !== undefined ? Math.min(e.cur, total) : Math.min(w.cur, total)),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
     days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
@@ -1958,7 +2123,7 @@ function wbToggleDay(id, idx){
   if (at >= 0){ if (days.length === 1){ toast("요일은 하루 이상 있어야 해요"); return; } days.splice(at, 1); }
   else days.push(idx);
   days.sort();
-  var next = wbNorm({ id:w.id, nm:w.nm, sub:w.sub,
+  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub,
     total:(e.total !== undefined ? e.total : w.total),
     cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
@@ -1978,7 +2143,7 @@ function wbPreset(id, key){
   for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
   if (!w) return;
   var days = (PRESET[key] || PRESET["5"]).slice();
-  var next = wbNorm({ id:w.id, nm:w.nm, sub:w.sub,
+  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub,
     total:(e.total !== undefined ? e.total : w.total),
     cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
@@ -1995,7 +2160,7 @@ function wbToggleHW(id, on){
   var list = wbData().list, w = null;
   for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
   if (!w) return;
-  var next = wbNorm({ id:w.id, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
+  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
     days:w.days, hw:(on ? 1 : 0), at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
     startDate:w.startDate });
   wbCommit(function(d){
@@ -2004,11 +2169,26 @@ function wbToggleHW(id, on){
     d.wb = { v:1, list:list2 };
   }, on ? "📘 오늘의 숙제에 넣었어요 · 시간표·연간 진도표에 바로 반영" : "📘 오늘의 숙제에서 뺐어요 (연간 진도표에는 남아요)");
 }
+function wbSetSlot(id, slot){
+  var list = wbData().list, w = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
+  if (!w) return;
+  slot = slotNorm(slot) || "pm";
+  if (slotNorm(w.slot) === slot){ renderWB(); return; }
+  var next = wbNorm({ id:w.id, slot:slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
+    days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
+    startDate:w.startDate });
+  wbCommit(function(d){
+    var list2 = wbListOf(d.wb);
+    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
+    d.wb = { v:1, list:list2 };
+  }, "📘 " + next.nm + " · " + slotLabel(slot) + " 숙제로 바꿨어요");
+}
 function wbReset(id){
   var list = wbData().list, w = null;
   for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
   if (!w) return;
-  var next = wbNorm({ id:w.id, nm:w.nm, sub:w.sub, total:w.total, cur:0, daily:w.daily,
+  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:0, daily:w.daily,
     days:w.days, hw:w.hw, at:Date.now(), alerted:0, dismissed:"", adv:{}, startDate:w.startDate });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
@@ -2020,7 +2200,7 @@ function wbDismiss(id){
   var list = wbData().list, w = null;
   for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
   if (!w) return;
-  var next = wbNorm({ id:w.id, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
+  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
     days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:todayIso(), adv:w.adv,
     startDate:w.startDate });
   wbCommit(function(d){
@@ -2041,7 +2221,7 @@ function wbDelete(id){
   }, "문제집을 지웠어요");
 }
 function openAddWb(){
-  WBDRAFT = { nm:"", sub:"국어", total:"", cur:"", daily:"", days:[0,1,2,3,4], hw:1 };
+  WBDRAFT = { nm:"", sub:"국어", total:"", cur:"", daily:"", days:[0,1,2,3,4], hw:1, slot:"pm" };
   openSheet('문제집 추가',
     '<div class="field"><span>이름</span><input type="text" id="dNm" maxlength="40" placeholder="예: 기적의 계산법 1권" value=""></div>' +
     '<div class="field"><span>과목</span><select id="dSub">' + SUBS.map(function(s){
@@ -2053,6 +2233,9 @@ function openAddWb(){
       monthOpts(new Date().getMonth() + 1, false, false) + '</select></div>' +
     '<div class="field"><span>종료 월</span><select id="dEm">' +
       monthOpts(new Date().getMonth() + 1, true, true) + '</select></div></div>' +
+    '<div class="field"><span>시간대 <em style="font-style:normal;font-weight:800;color:#8a5a08">· 보드의 오늘의 숙제에서 ☀️ 오전 / 🌙 오후 칸이 돼요</em></span><div class="stchips" id="dSlot">' +
+      '<button type="button" class="stchip' + (WBDRAFT.slot === "am" ? " on" : "") + '" data-dslot="am" data-st="day" aria-pressed="' + (WBDRAFT.slot === "am" ? "true" : "false") + '">☀️ 오전</button>' +
+      '<button type="button" class="stchip' + (WBDRAFT.slot !== "am" ? " on" : "") + '" data-dslot="pm" data-st="day" aria-pressed="' + (WBDRAFT.slot !== "am" ? "true" : "false") + '">🌙 오후</button></div></div>' +
     '<div class="field"><span>요일 <em style="font-style:normal;font-weight:800;color:#15805a">· 누르면 켜지고 한 번 더 누르면 꺼져요</em></span><div class="stchips" id="dDays">' +
       DAYN.map(function(d, i){ return '<button type="button" class="stchip' + (i < 5 ? " on" : "") + '" aria-pressed="' + (i < 5 ? "true" : "false") + '" data-dday="' + i + '" data-st="day">' +
         d + '</button>'; }).join("") + '</div></div>' +
@@ -2177,7 +2360,8 @@ function addWbFromSheet(){
   if (recent){ toast("📘 " + nm + " · 방금 등록했어요 (같은 문제집이 두 번 들어가지 않게 막았어요)"); closeSheet(); return; }
   WBADDING = true; WBLASTADD = { key:key, at:nowMs };
   setTimeout(function(){ WBADDING = false; }, 4000);
-  var w = wbNorm({ nm:nm, sub:sub, total:total, cur:cur, daily:daily, days:days, hw:hw, at:nowMs,
+  var slot = slotNorm(WBDRAFT.slot) || "pm";
+  var w = wbNorm({ nm:nm, sub:sub, total:total, cur:cur, daily:daily, days:days, hw:hw, slot:slot, at:nowMs,
                    startDate:todayIso() });   /* 📅 등록한 날 — 이 날부터 숙제에 나온다 */
   closeSheet();                       /* 등록을 누르면 바로 닫고 목록에 카드가 나타난다 */
   var today = todayIso(), inToday = !!hw && days.indexOf(dayIdxOf(today)) >= 0;
@@ -2194,7 +2378,7 @@ function addWbFromSheet(){
 /* =====================================================================
    📱 패드 학습 카드 — 요일 칩 · 평일/매일/주말 · 켜기/끄기 · 이름/과목 · 추가/삭제
    ===================================================================== */
-var PADDRAFT = { days:[0,1,2,3,4] };
+var PADDRAFT = { days:[0,1,2,3,4], slot:"pm" };
 function padCommit(mut, okMsg){
   /* 이 기기에 먼저 저장한다 — 인터넷이나 가족 코드가 없어도 삭제·수정이 바로 반영된다 */
   var ldoc = padMerge(padLocal(), null);
@@ -2274,6 +2458,7 @@ function renderPad(){
         '<button class="btn sm warn" type="button" data-paddel="' + esc(p.id) + '">삭제</button>' +
       '</div>' +
       '<div class="pad-now' + (p.on && !runs ? ' rest' : '') + '">' + now + '</div>' +
+      slotBtns("data-padslot", p.id, p.slot) +
       '<div class="chips"><span class="lb">요일</span>' + days + '</div>' +
       '<div class="chips pad-pre"><span class="lb">빠른 설정</span>' +
         '<button type="button" class="chip pre" data-padpreset="' + esc(p.id) + ':5">평일</button>' +
@@ -2314,6 +2499,12 @@ function padToggleOn(id, on){
   padSet(id, { on:!!on }, on ? ("📱 " + p.name + " 다시 켰어요 · 숙제에 나와요")
                              : ("📱 " + p.name + " 껐어요 · 숙제에서 빠져요"));
 }
+function padSetSlot(id, slot){
+  var p = padById(id); if (!p) return;
+  slot = slotNorm(slot) || slotDef(id);
+  if ((slotNorm(p.slot) || slotDef(id)) === slot){ renderPad(); return; }
+  padSet(id, { slot:slot }, "📱 " + p.name + " · " + slotLabel(slot) + " 숙제로 바꿨어요");
+}
 function padSaveCard(id){
   var p = padById(id); if (!p) return;
   var nmEl = document.querySelector('[data-padnm="' + id + '"]');
@@ -2333,12 +2524,15 @@ function padDelete(id){
   }, "📱 " + p.name + " 지웠어요");
 }
 function openAddPad(){
-  PADDRAFT = { days:[0,1,2,3,4] };
+  PADDRAFT = { days:[0,1,2,3,4], slot:"pm" };
   openSheet('📱 패드 학습 추가',
     '<div class="field"><span>이름</span><input type="text" id="dpNm" maxlength="40" placeholder="예: 아이캔두 영어" value=""></div>' +
     '<div class="field"><span>과목</span><select id="dpSub">' + PADSUBS.map(function(sb){
       return '<option value="' + sb + '"' + (sb === "패드" ? " selected" : "") + '>' + sb + '</option>';
     }).join("") + '</select></div>' +
+    '<div class="field"><span>시간대</span><div class="stchips" id="dpSlot">' +
+      '<button type="button" class="stchip' + (PADDRAFT.slot === "am" ? " on" : "") + '" data-pdslot="am" data-st="day" aria-pressed="' + (PADDRAFT.slot === "am" ? "true" : "false") + '">☀️ 오전</button>' +
+      '<button type="button" class="stchip' + (PADDRAFT.slot !== "am" ? " on" : "") + '" data-pdslot="pm" data-st="day" aria-pressed="' + (PADDRAFT.slot !== "am" ? "true" : "false") + '">🌙 오후</button></div></div>' +
     '<div class="field"><span>요일</span><div class="stchips" id="dpDays">' + DAYN.map(function(d, i){
       return '<button type="button" class="stchip' + (i < 5 ? " on" : "") + '" data-pdday="' + i + '" data-st="plan">' + d + '</button>';
     }).join("") + '</div></div>' +
@@ -2354,8 +2548,9 @@ function addPadFromSheet(){
   if (PADSUBS.indexOf(sb) < 0) sb = "기타";
   var id = "pad" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
   var days = PADDRAFT.days.slice(), now = Date.now();
+  var slot = slotNorm(PADDRAFT.slot) || "pm";
   padCommit(function(doc){
-    doc.list.push({ id:id, name:nm, subject:sb, days:days, on:true, builtIn:false, at:now,
+    doc.list.push({ id:id, name:nm, subject:sb, days:days, on:true, builtIn:false, slot:slot, at:now,
                     startDate:todayIso() });   /* 📅 오늘 등록 — 오늘부터 숙제에 나온다 */
   }, "📱 " + nm + " 추가 · " + dayLabel(days) + " 숙제에 나와요").then(function(ok){
     if (ok) closeSheet();
@@ -2398,7 +2593,7 @@ function wbAnnualSave(){
   var total = num(($("wbTotI") || {}).value, 0);
   if (total <= 0){ toast("전체 쪽수를 1쪽 이상으로 적어 주세요"); return; }
   var cur = Math.min(num(($("wbCurI") || {}).value, 0), total);
-  var next = wbNorm({ id:w.id, nm:w.nm, sub:w.sub, total:total, cur:cur, daily:w.daily, days:w.days,
+  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total, cur:cur, daily:w.daily, days:w.days,
     hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv });
   var year = AN.year;
   commit(function(d){
@@ -3014,6 +3209,7 @@ function renderAll(){
   renderCheck();
   renderWB();
   renderPad();
+  renderSlot();
   renderAnnual();
   renderMoney();
   paintSync();
@@ -3034,7 +3230,7 @@ function switchTab(name){
   $("tab-wb").hidden = (name !== "wb");
   $("tab-annual").hidden = (name !== "annual");
   $("tab-money").hidden = (name !== "money");
-  if (name === "wb"){ renderWB(); renderPad(); }
+  if (name === "wb"){ renderWB(); renderPad(); renderSlot(); }
   if (name === "annual"){ AN.scrollYear = null; renderAnnual(); }
   if (name === "money") renderMoney();
   if (name === "check") renderCheck();
@@ -3134,6 +3330,23 @@ document.addEventListener("click", function(e){
   }
   var psv = t.closest("[data-padsave]");
   if (psv){ padSaveCard(psv.getAttribute("data-padsave")); return; }
+  var pads = t.closest("[data-padslot]");
+  if (pads){
+    var ps1 = String(pads.getAttribute("data-padslot")).split(":");
+    padSetSlot(ps1[0], ps1[1]);
+    return;
+  }
+  var pdsl = t.closest("[data-pdslot]");
+  if (pdsl){
+    PADDRAFT.slot = slotNorm(pdsl.getAttribute("data-pdslot")) || "pm";
+    var psl = document.querySelectorAll("#dpSlot [data-pdslot]");
+    for (var ps2 = 0; ps2 < psl.length; ps2++){
+      var onp = psl[ps2].getAttribute("data-pdslot") === PADDRAFT.slot;
+      psl[ps2].classList.toggle("on", onp);
+      psl[ps2].setAttribute("aria-pressed", onp ? "true" : "false");
+    }
+    return;
+  }
   var pdl = t.closest("[data-paddel]");
   if (pdl){
     var pdlId = pdl.getAttribute("data-paddel");
@@ -3176,6 +3389,29 @@ document.addEventListener("click", function(e){
   }
   var sv = t.closest("[data-wbsave]");
   if (sv){ wbSaveOne(sv.getAttribute("data-wbsave")); return; }
+  var wbsl = t.closest("[data-wbslot]");
+  if (wbsl){
+    var ws1 = String(wbsl.getAttribute("data-wbslot")).split(":");
+    wbSetSlot(ws1[0], ws1[1]);
+    return;
+  }
+  var dsl = t.closest("[data-dslot]");
+  if (dsl){
+    WBDRAFT.slot = slotNorm(dsl.getAttribute("data-dslot")) || "pm";
+    var dsls = document.querySelectorAll("#dSlot [data-dslot]");
+    for (var ds2 = 0; ds2 < dsls.length; ds2++){
+      var ond = dsls[ds2].getAttribute("data-dslot") === WBDRAFT.slot;
+      dsls[ds2].classList.toggle("on", ond);
+      dsls[ds2].setAttribute("aria-pressed", ond ? "true" : "false");
+    }
+    return;
+  }
+  var hsl = t.closest("[data-slot]");
+  if (hsl){
+    var hs1 = String(hsl.getAttribute("data-slot")).split(":");
+    setHwSlot(hs1[0], hs1[1]);
+    return;
+  }
   var rs = t.closest("[data-wbreset]");
   if (rs){ wbReset(rs.getAttribute("data-wbreset")); return; }
   var ds = t.closest("[data-wbdismiss]");

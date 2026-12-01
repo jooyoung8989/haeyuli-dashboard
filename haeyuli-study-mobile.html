@@ -7432,6 +7432,19 @@ body.mob .rb-campill{width:6.4vw;height:6.4vw;font-size:3.1vw;}
 .hw-all{display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:.78rem;font-weight:900;
   color:#15805a;background:#eafaf1;border-radius:.7rem;padding:.5rem;}
 .hw-all.no{color:#8a5a08;background:#fff8e3;}
+/* ☀️ 오전 / 🌙 오후 숙제 묶음 */
+.hw-slot{grid-column:1/-1;display:flex;flex-direction:column;gap:.3rem;}
+.hw-slh{display:flex;align-items:center;gap:.34rem;padding:.12rem .1rem .02rem;}
+.hw-slh b{font-size:.78rem;font-weight:900;color:#41586b;letter-spacing:-.02em;}
+.hw-slh .hw-slp{font-size:.72rem;font-weight:900;color:#8fa6b8;background:#f1f6fa;border-radius:.45rem;padding:.1rem .38rem;font-variant-numeric:tabular-nums;}
+.hw-slh .hw-slp.ok{color:#15805a;background:#e8f8f0;}
+.hw-slh .hw-slc{font-size:.6rem;font-weight:800;color:#b3c2cf;}
+.hw-slot.pm .hw-slh b{color:#6b5578;}
+.hw-sle{font-size:.72rem;font-weight:700;color:#a9b8c5;padding:.34rem .5rem;background:#fafcfe;border:.14vh dashed #e6eef5;border-radius:.7rem;}
+.hwm-sl{list-style:none;display:flex;align-items:center;gap:.3rem;margin:.24rem 0 .1rem;font-size:.66rem;}
+.hwm-sl b{font-weight:900;color:#7b93a8;}
+.hwm-sl.pm b{color:#7d6a8b;}
+.hwm-none{list-style:none;font-size:.66rem;font-weight:700;color:#b3c0cb;padding:.1rem 0;}
 
 /* 잭팟 사다리 */
 .lad{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;background:#fffaf0;border:.16vh solid #f3e3bd;
@@ -24191,13 +24204,14 @@ function snap(){
     carry: read("haeyuli.hwcarry.v1", null),
     attend: (SB.attendDoc ? SB.attendDoc() : null),
     padplan: (padApi() ? padApi().load() : null),
+    hwslot: (SB.slot ? SB.slot.load() : null),
     quest: questRead()
   };
 }
 function body(d){
-  return JSON.stringify({ plan:d.plan, hw:d.hw, money:d.money, done:d.done, study:d.study, coupons:d.coupons, rb:d.rb, mathset:d.mathset, ntfy:d.ntfy, wg:d.wg, sg:d.sg, sgu:d.sgu, fg:d.fg, fgu:d.fgu, nir:d.nir, niru:d.niru, ort:d.ort, ortu:d.ortu, ortreset:d.ortreset, curri:d.curri, wb:d.wb, stars:d.stars, sled:d.sled, hwplan:d.hwplan, hwplanUn:d.hwplanUn, tama:d.tama, room:d.room, rides:d.rides, rp:d.rp, annual:d.annual, shelves:d.shelves, momnote:d.momnote, carry:d.carry, attend:d.attend, engread:d.engread, engwb:d.engwb, swwb:d.swwb, nirwb:d.nirwb, padplan:d.padplan, quest:d.quest });
+  return JSON.stringify({ plan:d.plan, hw:d.hw, money:d.money, done:d.done, study:d.study, coupons:d.coupons, rb:d.rb, mathset:d.mathset, ntfy:d.ntfy, wg:d.wg, sg:d.sg, sgu:d.sgu, fg:d.fg, fgu:d.fgu, nir:d.nir, niru:d.niru, ort:d.ort, ortu:d.ortu, ortreset:d.ortreset, curri:d.curri, wb:d.wb, stars:d.stars, sled:d.sled, hwplan:d.hwplan, hwplanUn:d.hwplanUn, tama:d.tama, room:d.room, rides:d.rides, rp:d.rp, annual:d.annual, shelves:d.shelves, momnote:d.momnote, carry:d.carry, attend:d.attend, engread:d.engread, engwb:d.engwb, swwb:d.swwb, nirwb:d.nirwb, padplan:d.padplan, quest:d.quest, hwslot:d.hwslot });
 }
-function sigOf(s){ return JSON.stringify([s.plan, s.hw, s.money, s.done, s.study, s.coupons, s.rb, s.mathset, s.ntfy, s.wg, s.sg, s.sgu, s.fg, s.fgu, s.nir, s.niru, s.ort, s.ortu, s.curri, s.wb, s.stars, s.sled, s.hwplan, s.hwplanUn, s.tama, s.room, s.rides, s.rp, s.annual, s.shelves, s.momnote, s.carry, s.attend, s.engread, s.engwb, s.swwb, s.nirwb, s.padplan, s.quest]); }
+function sigOf(s){ return JSON.stringify([s.plan, s.hw, s.money, s.done, s.study, s.coupons, s.rb, s.mathset, s.ntfy, s.wg, s.sg, s.sgu, s.fg, s.fgu, s.nir, s.niru, s.ort, s.ortu, s.curri, s.wb, s.stars, s.sled, s.hwplan, s.hwplanUn, s.tama, s.room, s.rides, s.rp, s.annual, s.shelves, s.momnote, s.carry, s.attend, s.engread, s.engwb, s.swwb, s.nirwb, s.padplan, s.quest, s.hwslot]); }
 
 /* 📐 수학 진도(기탄 단계 · 수세기 레벨) — 엄마가 마지막으로 바꾼 쪽(at 최신)이 이긴다 */
 function mergeMathset(l, c){
@@ -24836,6 +24850,7 @@ function buildDoc(local, cloud, base, code){
     attend: (SB.mergeAttend ? SB.mergeAttend(local.attend, c.attend) : null),
     padplan: (padApi() ? padApi().merge(local.padplan, c.padplan)
                         : (c.padplan || local.padplan || null)),
+    hwslot: (SB.slot ? SB.slot.merge(local.hwslot, c.hwslot) : (c.hwslot || local.hwslot || null)),
     quest: mergeQuest(local.quest, c.quest),
     hwday: local.hwday || c.hwday || null,
     at: Date.now()
@@ -25008,6 +25023,16 @@ function applyDoc(doc){
       try { if (SB.hwplanRefresh) SB.hwplanRefresh(); } catch(e){}
     }
   }
+  /* ☀️🌙 기본 숙제 오전/오후 — 부모 페이지에서 바꾼 시간대를 이 기기 오늘의 숙제·시간표에 */
+  if (doc.hwslot && typeof doc.hwslot === "object" && SB.slot){
+    var hsCur = SB.slot.load(), hsNew = SB.slot.merge(hsCur, doc.hwslot);
+    if (JSON.stringify(hsNew) !== JSON.stringify(hsCur)){
+      SB.slot.save(hsNew);
+      changed = true;
+      try { if (SB.hw5 && SB.hw5.render) SB.hw5.render(); } catch(e){}
+      try { if (SB.week && SB.week.render) SB.week.render(); } catch(e){}
+    }
+  }
   /* 🔔 ntfy 알림 설정 — 다른 기기에서 만든 토픽·켜짐 상태를 이 기기에도 반영 */
   if (doc.ntfy && typeof doc.ntfy === "object"){
     var ncur = ntRead(), nnew = mergeNtfy(ncur, doc.ntfy);
@@ -25172,7 +25197,7 @@ function createCode(){
   saveFam({ code:code, base:num(s.money.piggy), lastSync:0, sig:"", lastError:"", at:Date.now() });
   paint();
   setState("가족 코드를 만들었어요 · 클라우드에 올리는 중…");
-  apiPut(code, { v:1, code:code, plan:s.plan, hw:s.hw, money:s.money, done:s.done, study:s.study, coupons:s.coupons, rb:s.rb, mathset:s.mathset, ntfy:s.ntfy, sg:s.sg, sgu:s.sgu, fg:s.fg, fgu:s.fgu, ort:s.ort, ortu:s.ortu, curri:s.curri, hwplan:s.hwplan, hwplanUn:s.hwplanUn, tama:s.tama, room:s.room, rides:s.rides, rp:s.rp, annual:s.annual, shelves:s.shelves, hwday:s.hwday, momnote:s.momnote, carry:s.carry, attend:(SB.attendDoc ? SB.attendDoc() : null), at:Date.now() })
+  apiPut(code, { v:1, code:code, plan:s.plan, hw:s.hw, money:s.money, done:s.done, study:s.study, coupons:s.coupons, rb:s.rb, mathset:s.mathset, ntfy:s.ntfy, sg:s.sg, sgu:s.sgu, fg:s.fg, fgu:s.fgu, ort:s.ort, ortu:s.ortu, curri:s.curri, hwplan:s.hwplan, hwplanUn:s.hwplanUn, tama:s.tama, room:s.room, rides:s.rides, rp:s.rp, annual:s.annual, shelves:s.shelves, hwday:s.hwday, momnote:s.momnote, carry:s.carry, attend:(SB.attendDoc ? SB.attendDoc() : null), hwslot:s.hwslot, at:Date.now() })
     .then(function(){
       var g = fam();
       g.base = num(s.money.piggy); g.lastSync = Date.now(); g.sig = sigOf(s); g.lastError = "";
@@ -35008,6 +35033,7 @@ function norm(w){
     daily: num(w.daily, 0),
     days: days,
     hw: (w.hw === 0 || w.hw === false) ? 0 : 1,
+    slot: (w.slot === "am") ? "am" : "pm",     /* ☀️ 오전 / 🌙 오후 — 부모 페이지 📘 문제집 카드 */
     at: num(w.at, 0),
     alerted: num(w.alerted, 0),
     dismissed: String(w.dismissed || ""),
@@ -35735,6 +35761,77 @@ var PADP_DEF = [
 ];
 /* 기본 항목은 원래 있던 '바로 가기' 를 그대로 둔다 */
 var PADP_GO = { doyoen:["book","main"], doyocn:["study","cn","cards"] };
+/* =====================================================================
+   ☀️🌙 숙제 오전/오후 — haeyuli.hwslot.v1  ({ 숙제id: "am" | "pm" })
+   · 부모 페이지(parent.html)의 📋 기본 숙제 · 오전/오후 설정에서 바꾼 값을 받아
+     보드의 오늘의 숙제 · 이번 주 시간표 · 주간 계획표를 ☀️ 오전 / 🌙 오후로 나눈다
+   · 📘 지면 문제집은 문제집 객체의 slot, 📱 패드 학습은 padplan 항목의 slot 을 먼저 본다
+   · 값이 없을 때의 기본 — 아이캔두 학습(아침) · 라즈키즈 영어 · 오늘의 온라인 학습 → ☀️ 오전,
+     나머지(문제집 · 전화영어 · 책 · 영상 · 도요새 …) → 🌙 오후
+   ===================================================================== */
+var HWSLOT_KEY = "haeyuli.hwslot.v1";
+var SLOT_AM_DEF = { padam:1, razkids:1, boonline:1 };
+function slotNorm(v){ return v === "am" ? "am" : (v === "pm" ? "pm" : ""); }
+function slotDef(id){ id = String(id || ""); return SLOT_AM_DEF[id] ? "am" : "pm"; }
+function hwsRaw(v){
+  var out = {}, k, s;
+  v = (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+  for (k in v){
+    if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+    s = slotNorm(v[k]);
+    if (s) out[String(k)] = s;
+  }
+  return out;
+}
+function hwsLoad(){
+  try { return hwsRaw(JSON.parse(localStorage.getItem(HWSLOT_KEY) || "null")); } catch(e){ return {}; }
+}
+function hwsSave(m){
+  var o = hwsRaw(m);
+  try { localStorage.setItem(HWSLOT_KEY, JSON.stringify(o)); return true; } catch(e){ return false; }
+}
+/* 두 기기 값 합치기 — 클라우드(부모 페이지가 마지막에 올린 쪽)가 이긴다 */
+function mergeHwslot(local, cloud){
+  var a = hwsRaw(local), b = hwsRaw(cloud), out = {}, k;
+  for (k in a) out[k] = a[k];
+  for (k in b) out[k] = b[k];
+  return out;
+}
+function hwslotOf(id){
+  var m = hwsLoad();
+  return slotNorm(m[String(id)]) || slotDef(id);
+}
+/* 📘 문제집 — 문제집 객체의 slot (부모 페이지 📘 문제집 카드의 ☀️/🌙 버튼) */
+function wbSlotOf(wid){
+  var list = [];
+  try {
+    var d = JSON.parse(localStorage.getItem("haeyuli.workbooks.v1") || "null");
+    list = (d && Array.isArray(d.list)) ? d.list : [];
+  } catch(e){ list = []; }
+  for (var i = 0; i < list.length; i++)
+    if (list[i] && String(list[i].id) === String(wid)) return slotNorm(list[i].slot) || "pm";
+  return "pm";
+}
+/* 📱 패드 학습 — padplan 항목의 slot */
+function padSlotOf(id){
+  var list = padpList();
+  for (var i = 0; i < list.length; i++)
+    if (list[i].id === String(id)) return slotNorm(list[i].slot) || slotDef(id);
+  return slotDef(id);
+}
+function padpById(id){
+  var list = padpList();
+  for (var i = 0; i < list.length; i++) if (list[i].id === String(id)) return list[i];
+  return null;
+}
+/* 숙제 한 줄 → "am" | "pm" — 오늘의 숙제·이번 주 시간표·주간 계획표가 모두 이 함수를 쓴다 */
+function slotOfItem(it){
+  var id = String((it && it.id) || "");
+  if (id.indexOf("wb:") === 0) return wbSlotOf(id.slice(3));
+  if (it && (it.tag === "t" || it.g === "t")) return padSlotOf(id);
+  if (padpById(id)) return padSlotOf(id);
+  return hwslotOf(id);
+}
 function pNum(v, fb){
   var n = Number(v);
   return isFinite(n) ? n : (fb === undefined ? 0 : fb);
@@ -35773,6 +35870,7 @@ function padpMerge(local, cloud){
         name:String(x.name == null ? (x.nm || "") : x.name).slice(0, 40),
         subject:String(x.subject == null ? (x.sub || "패드") : x.subject).slice(0, 10),
         days:pDays(x.days),
+        slot:slotNorm(x.slot),
         on:!(x.on === 0 || x.on === false),
         builtIn:!!x.builtIn, startDate:dateOnly(x.startDate), at:at
       };
@@ -35783,6 +35881,7 @@ function padpMerge(local, cloud){
     prev.name = String(x.name == null ? prev.name : x.name).slice(0, 40);
     prev.subject = String(x.subject == null ? prev.subject : x.subject).slice(0, 10);
     prev.days = pDays(x.days);
+    if (x.slot !== undefined && slotNorm(x.slot)) prev.slot = slotNorm(x.slot);
     prev.on = !(x.on === 0 || x.on === false);
     prev.builtIn = !!x.builtIn;
     prev.startDate = dateOnly(x.startDate) || prev.startDate;   /* 옛 기기가 덮어써도 시작일은 남긴다 */
@@ -35796,9 +35895,10 @@ function padpMerge(local, cloud){
     if (pNum(del[d0.id]) > 0 && pNum(del[d0.id]) >= (e ? pNum(e.at) : 0)) return;
     if (!e){
       e = { id:d0.id, name:d0.name, subject:d0.subject, days:d0.days.slice(), on:true,
-            builtIn:true, at:0 };
+            builtIn:true, slot:slotDef(d0.id), at:0 };
     }
     if (!e.name) e.name = d0.name;
+    if (!e.slot) e.slot = slotDef(d0.id);
     e.name = String(e.name).slice(0, 40);
     e.builtIn = true;
     out.push(e);
@@ -36052,6 +36152,9 @@ function toggle(id){
 }
 SB.pad = { list:padpList, items:padpItems, merge:padpMerge, load:padpLoad, save:padpSave,
            rebuild:rebuildSched, def:PADP_DEF, key:PADP_KEY };
+/* ☀️🌙 오전/오후 — 오늘의 숙제 · 이번 주 시간표 · 주간 계획표가 함께 쓴다 */
+SB.slot = { key:HWSLOT_KEY, norm:slotNorm, def:slotDef, load:hwsLoad, save:hwsSave,
+            merge:mergeHwslot, of:hwslotOf, wb:wbSlotOf, pad:padSlotOf, item:slotOfItem };
 SB.hw5 = { status:status, toggle:toggle, sched:SCHED, ladder:LADDER,
            items:items, dayDone:dayDone, iso:iso, dayIdx:dayIdx, tag:TAG, wb:wbDay,
            onlineId:ONLINE_ID, onlineItem:function(){ return onlineItemIn(status().list); } };
@@ -36084,28 +36187,40 @@ function ladderHTML(){
 
 /* ---------------- 그리기 ---------------- */
 function groupsHTML(st){
-  var bySub = {}, order = [];
-  for (var i = 0; i < st.list.length; i++){
+  var am = [], pm = [], i;
+  for (i = 0; i < st.list.length; i++){
     var it = st.list[i];
-    if (!bySub[it.s]){ bySub[it.s] = []; order.push(it.s); }
-    bySub[it.s].push(it);
+    (slotOfItem(it) === "am" ? am : pm).push(it);
   }
-  return '<div class="hw-groups">' + order.map(function(s){
-    return '<div class="hw-grp"><div class="gh">' + esc(s) + '</div>' +
-      bySub[s].map(function(it){
-        var on = !!st.done[it.id], mv = !!it.moved, cy = !!it.carry;
-        var lbl = on ? " — 완료 (누르면 해제)" : (mv ? " — 내일로 미룸 (누르면 되돌리기)" : " — 완료 또는 내일로 미루기");
-        return '<div class="hw-item' + (on ? " done" : "") + (mv ? " moved" : "") + (cy ? " carry" : "") + '">' +
-          '<button class="hw-ck' + (mv ? " mv" : "") + '" type="button" data-hw5="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") +
-            '" aria-label="' + esc(it.t) + lbl + '">' + (on ? "✓" : (mv ? "➡️" : "")) + '</button>' +
-          '<span class="hw-tag ' + it.tag + '">' + TAG[it.tag] + '</span>' +
-          '<span class="hw-tx">' + esc(it.t) + '</span>' + onlineBadge(it) +
-          (mv ? '<span class="hw-mv">내일로 미룸</span>'
-              : (cy ? '<span class="hw-mv">➡️ 어제 미룬 숙제</span>' : "")) +
-          (it.go ? '<button class="hw-go" type="button" data-hwgo="' + esc(it.id) + '">바로 가기 ▶</button>' : "") +
-        '</div>';
-      }).join("") + '</div>';
-  }).join("") + '</div>';
+  function row(it){
+    var on = !!st.done[it.id], mv = !!it.moved, cy = !!it.carry;
+    var lbl = on ? " — 완료 (누르면 해제)" : (mv ? " — 내일로 미룸 (누르면 되돌리기)" : " — 완료 또는 내일로 미루기");
+    return '<div class="hw-item' + (on ? " done" : "") + (mv ? " moved" : "") + (cy ? " carry" : "") + '">' +
+      '<button class="hw-ck' + (mv ? " mv" : "") + '" type="button" data-hw5="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") +
+        '" aria-label="' + esc(it.t) + lbl + '">' + (on ? "✓" : (mv ? "➡️" : "")) + '</button>' +
+      '<span class="hw-tag ' + it.tag + '">' + TAG[it.tag] + '</span>' +
+      '<span class="hw-tx">' + esc(it.t) + '</span>' + onlineBadge(it) +
+      (mv ? '<span class="hw-mv">내일로 미룸</span>'
+          : (cy ? '<span class="hw-mv">➡️ 어제 미룬 숙제</span>' : "")) +
+      (it.go ? '<button class="hw-go" type="button" data-hwgo="' + esc(it.id) + '">바로 가기 ▶</button>' : "") +
+    '</div>';
+  }
+  function block(key, em, nm, list){
+    var act = 0, done = 0, j;
+    for (j = 0; j < list.length; j++){
+      if (list[j].moved) continue;
+      act++;
+      if (st.done[list[j].id]) done++;
+    }
+    return '<div class="hw-slot ' + key + '">' +
+      '<div class="hw-slh"><b>' + em + ' ' + nm + ' 숙제</b>' +
+        '<span class="hw-slp' + (act && done === act ? " ok" : "") + '">' + done + ' / ' + act + '</span>' +
+        '<span class="hw-slc">완료 / 전체</span></div>' +
+      (list.length ? list.map(row).join("")
+                   : '<div class="hw-sle">' + em + ' 숙제는 없어요</div>') +
+      '</div>';
+  }
+  return '<div class="hw-groups">' + block("am", "☀️", "오전", am) + block("pm", "🌙", "오후", pm) + '</div>';
 }
 function cardHTML(){
   var st = status();
@@ -36277,12 +36392,21 @@ function weekHTML(){
     cells += '<div class="hwm-day' + (ds === t ? " today" : "") + '">' +
       '<div class="hwm-dh"><b>' + DAYN[d] + '</b><span>' + (dt.getMonth() + 1) + "/" + dt.getDate() + '</span>' +
         '<em>' + n + "/" + act + '</em></div><ul>' +
-      list.map(function(it){
-        var on = !!done[it.id];
-        return '<li class="' + (on ? "on" : "") + (it.moved ? " moved" : "") + '"><span class="hw-tag ' + it.tag + '">' + TAG[it.tag] + '</span>' +
-          '<span>' + esc(it.t) + '</span>' +
-          (it.moved ? '<em class="mv">➡️ 내일</em>' : (it.carry ? '<em class="mv">➡️ 미룬</em>' : '')) + '</li>';
-      }).join("") + '</ul></div>';
+      (function(){
+        var amL = [], pmL = [];
+        list.forEach(function(it){ (slotOfItem(it) === "am" ? amL : pmL).push(it); });
+        function cell(key, em, nm, arr){
+          var hh = '<li class="hwm-sl ' + key + '"><b>' + em + ' ' + nm + ' 숙제</b></li>';
+          if (!arr.length) return hh + '<li class="hwm-none">' + em + ' 숙제는 없어요</li>';
+          return hh + arr.map(function(it){
+            var on = !!done[it.id];
+            return '<li class="' + (on ? "on" : "") + (it.moved ? " moved" : "") + '"><span class="hw-tag ' + it.tag + '">' + TAG[it.tag] + '</span>' +
+              '<span>' + esc(it.t) + '</span>' +
+              (it.moved ? '<em class="mv">➡️ 내일</em>' : (it.carry ? '<em class="mv">➡️ 미룬</em>' : '')) + '</li>';
+          }).join("");
+        }
+        return cell("am", "☀️", "오전", amL) + cell("pm", "🌙", "오후", pmL);
+      })() + '</ul></div>';
   }
   return '<div class="hwm-wrap" id="hwmWrap" role="dialog" aria-modal="true" aria-labelledby="hwmTitle">' +
     '<div class="hwm-card"><div class="hwm-hd"><b id="hwmTitle">📅 이번 주 숙제 계획표 (월~일)</b>' +
@@ -37770,6 +37894,7 @@ body #weekBoard .wp-h{ display:flex; align-items:center; gap:.35rem; padding-top
 body #weekBoard .wp-h b{ font-size:.72rem; font-weight:900; color:#7d8f9e; letter-spacing:-.01em; }
 body #weekBoard .wp-h .wp-p{ margin-left:auto; font-size:.7rem; font-weight:900; color:#a5b3c0; font-variant-numeric:tabular-nums; }
 body #weekBoard .wp-h .wp-p.ok{ color:#2f8b6b; }
+body #weekBoard .wp-h.pm b{ color:#8a6f9c; }
 body #weekBoard .wp-list{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:.14rem; }
 body #weekBoard .wp-list li{
   display:flex; align-items:center; gap:.3rem; min-width:0;
@@ -37927,6 +38052,10 @@ try {
 /* ---------------- 📅 이번 주 시간표 · 숙제 ← 오늘의 숙제 ---------------- */
 var TAGTX = { p:"지면", b:"보드", k:"책", t:"패드", v:"영상" };
 function hwApi(){ return (SB.hw5 && SB.hw5.items) ? SB.hw5 : null; }
+/* ☀️🌙 이 숙제가 오전인지 오후인지 — SB.slot(패드 학습 모듈)이 정한다 */
+function sbSlot(it){
+  try { return (window.SB && SB.slot && SB.slot.of) ? SB.slot.of(it) : "pm"; } catch(e){ return "pm"; }
+}
 function paintWeek(){
   var board = $("weekBoard");
   if (!board) return;
@@ -37951,19 +38080,26 @@ function paintWeek(){
       if (subs && subs.parentNode === card) card.insertBefore(box, subs.nextSibling);
       else card.appendChild(box);
     }
-    var h = '<div class="wp-h"><b>할 일</b><span class="wp-p' + (act && n === act ? " ok" : "") + '">'
-      + n + "/" + act + '</span></div><ul class="wp-list">';
-    if (!list.length) h += '<li class="none">오늘은 계획이 없어요</li>';
-    for (j = 0; j < list.length; j++){
-      var it = list[j], on = !!done[it.id];
-      h += '<li class="' + (on ? "ok" : "") + (it.moved ? " moved" : "") + '">'
-        + '<i class="wp-t">' + esc(TAGTX[it.tag] || it.tag || "") + '</i>'
-        + (it.carry ? '<i class="wp-t wp-carry" title="' + esc(it.from ? it.from.slice(5).replace("-", "/") + "에서 미룬 숙제" : "어제 미룬 숙제") + '">➡️ 미룬</i>' : '')
-        + '<span>' + esc(it.t) + '</span>'
-        + (it.moved ? '<em class="mv" aria-hidden="true">➡️ 내일</em>' : (on ? '<em aria-hidden="true">✓</em>' : ''))
-        + '</li>';
+    var h = '', amL = [], pmL = [], jj;
+    for (jj = 0; jj < list.length; jj++) (sbSlot(list[jj]) === "am" ? amL : pmL).push(list[jj]);
+    function block(key, em, nm, arr){
+      var a2 = 0, d2 = 0, q;
+      for (q = 0; q < arr.length; q++){ if (arr[q].moved) continue; a2++; if (done[arr[q].id]) d2++; }
+      var hh = '<div class="wp-h ' + key + '"><b>' + em + ' ' + nm + ' 숙제</b><span class="wp-p' + (a2 && d2 === a2 ? " ok" : "") + '">'
+        + d2 + "/" + a2 + '</span></div><ul class="wp-list">';
+      if (!arr.length) hh += '<li class="none">' + em + ' 숙제는 없어요</li>';
+      for (q = 0; q < arr.length; q++){
+        var it = arr[q], on = !!done[it.id];
+        hh += '<li class="' + (on ? "ok" : "") + (it.moved ? " moved" : "") + '">'
+          + '<i class="wp-t">' + esc(TAGTX[it.tag] || it.tag || "") + '</i>'
+          + (it.carry ? '<i class="wp-t wp-carry" title="' + esc(it.from ? it.from.slice(5).replace("-", "/") + "에서 미룬 숙제" : "어제 미룬 숙제") + '">➡️ 미룬</i>' : '')
+          + '<span>' + esc(it.t) + '</span>'
+          + (it.moved ? '<em class="mv" aria-hidden="true">➡️ 내일</em>' : (on ? '<em aria-hidden="true">✓</em>' : ''))
+          + '</li>';
+      }
+      return hh + '</ul>';
     }
-    h += '</ul>';
+    h = block("am", "☀️", "오전", amL) + block("pm", "🌙", "오후", pmL);
     if (box.__h !== h){ box.innerHTML = h; box.__h = h; }
   }
   paintTodayLine();
