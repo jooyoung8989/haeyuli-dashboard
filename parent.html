@@ -1326,6 +1326,11 @@ function setHwSlot(key, slot){
   }
   slotListItems().forEach(function(x){ if (x.id === key) nm = x.nm; });
   try { renderSlot(); renderCheck(); } catch(e){}
+  /* 가족 코드가 없으면 이 기기에만 — 가족 코드 연결 창을 띄우지 않는다 */
+  if (!famCode()){
+    toast("📋 " + (nm || "숙제") + " · " + slotLabel(slot) + " · 이 기기에 저장했어요 (가족 코드를 연결하면 보드에도 보여요)");
+    return;
+  }
   commit(function(d){
     if (!d.hwslot || typeof d.hwslot !== "object" || Array.isArray(d.hwslot)) d.hwslot = {};
     d.hwslot[key] = slot;
