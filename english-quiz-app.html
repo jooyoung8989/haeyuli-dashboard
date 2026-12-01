@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fef3c7">
+<title>영어 수수께끼 퀴즈 · 해율이</title>
+<style>
+  :root{
+    --bg1:#fff7e6; --bg2:#e8f7ff; --ink:#1f2a44; --ink2:#5b6b8c;
+    --blue:#2f7cf6; --blue-d:#1b5fd6; --green:#16b364; --green-l:#e6f9ef;
+    --red:#f05252; --red-l:#ffe9e9; --yellow:#ffcf3f; --line:#e3ebf7;
+    --card:#ffffff; --shadow:0 8px 24px rgba(31,42,68,.10);
+    --r:22px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:"Apple SD Gothic Neo","Pretendard","Malgun Gothic",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #ffe9b8 0%, rgba(255,233,184,0) 60%),
+      radial-gradient(1000px 700px at 100% 0%, #d6ecff 0%, rgba(214,236,255,0) 55%),
+      linear-gradient(180deg, var(--bg1), var(--bg2));
+    background-attachment:fixed;
+    min-height:100dvh;
+    overflow-x:hidden;
+    overflow-y:auto;
+  }
+  .app{
+    max-width:1080px; margin:0 auto; padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+    min-height:100dvh; display:flex; flex-direction:column; gap:12px;
+    position:relative; z-index:2;
+  }
+  /* ---------- header ---------- */
+  .top{display:flex; align-items:center; gap:12px;}
+  .brand{display:flex; align-items:center; gap:10px; min-width:0;}
+  .brand .logo{font-size:clamp(24px,4.4vw,34px); line-height:1; filter:drop-shadow(0 3px 0 rgba(0,0,0,.06));}
+  .brand h1{margin:0; font-size:clamp(17px,2.9vw,25px); letter-spacing:-.3px; font-weight:900;}
+  .brand p{margin:2px 0 0; font-size:clamp(10px,1.7vw,13px); color:var(--ink2); font-weight:700;}
+  .spacer{flex:1;}
+  .icon-btn{
+    width:clamp(44px,8vw,52px); height:clamp(44px,8vw,52px); border-radius:16px; border:2px solid #fff;
+    background:#fff; box-shadow:var(--shadow); font-size:clamp(19px,3.4vw,24px);
+    display:grid; place-items:center; cursor:pointer; transition:transform .12s;
+  }
+  .icon-btn:active{transform:scale(.94);}
+  /* ---------- home ---------- */
+  .panel{background:rgba(255,255,255,.72); border:2px solid #fff; border-radius:var(--r); padding:12px 14px; box-shadow:var(--shadow);}
+  .panel h2{margin:0 0 8px; font-size:clamp(13px,2.1vw,16px); color:var(--ink2); font-weight:900; letter-spacing:.2px;}
+  .panel h2 .em{margin-right:4px;}
+  .levels{display:grid; grid-template-columns:repeat(4,1fr); gap:8px;}
+  .lvl{
+    position:relative; border:3px solid #eef4ff; background:#fff; border-radius:18px; padding:9px 6px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer;
+    box-shadow:0 4px 0 #e6eefc; transition:transform .1s, box-shadow .1s, border-color .1s, background .1s;
+    font-family:inherit; color:inherit;
+  }
+  .lvl:active{transform:translateY(2px); box-shadow:0 2px 0 #e6eefc;}
+  .lvl .le{font-size:clamp(20px,3.6vw,28px); line-height:1.1;}
+  .lvl b{font-size:clamp(12px,2vw,16px); font-weight:900;}
+  .lvl small{font-size:clamp(9px,1.5vw,11px); color:var(--ink2); font-weight:800;}
+  .lvl .best{font-size:clamp(9px,1.5vw,11px); color:#c58b00; font-weight:900; min-height:11px;}
+  .lvl.on{border-color:var(--blue); background:linear-gradient(180deg,#eef5ff,#fff); box-shadow:0 4px 0 #b9d3ff;}
+  .lvl.on::after{content:""; position:absolute; top:6px; right:8px; width:8px; height:8px; border-radius:50%; background:var(--blue);}
+  .topics{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .chip{
+    border:3px solid #eef4ff; background:#fff; border-radius:16px; padding:9px 4px;
+    font-family:inherit; font-size:clamp(11px,1.9vw,15px); font-weight:900; color:var(--ink);
+    display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+    box-shadow:0 4px 0 #e6eefc; transition:transform .1s, box-shadow .1s, border-color .1s;
+  }
+  .chip:active{transform:translateY(2px); box-shadow:0 2px 0 #e6eefc;}
+  .chip.on{border-color:var(--green); background:var(--green-l); box-shadow:0 4px 0 #b5e7c9;}
+  .chip .ce{font-size:1.15em;}
+  .start-row{display:flex; align-items:center; gap:10px;}
+  .btn-big{
+    flex:1; border:none; border-radius:20px; padding:16px 10px; cursor:pointer;
+    font-family:inherit; font-size:clamp(18px,3.2vw,24px); font-weight:900; color:#fff;
+    background:linear-gradient(180deg,#3d8bff,#1f6fe8); box-shadow:0 6px 0 #1450b0, 0 10px 22px rgba(31,111,232,.3);
+    transition:transform .1s, box-shadow .1s; letter-spacing:.3px;
+  }
+  .btn-big:active{transform:translateY(3px); box-shadow:0 3px 0 #1450b0;}
+  .toggle{
+    display:flex; align-items:center; gap:7px; background:#fff; border:2px solid #eef4ff; border-radius:16px;
+    padding:10px 12px; font-family:inherit; font-size:clamp(11px,1.8vw,13px); font-weight:900; color:var(--ink2);
+    cursor:pointer; box-shadow:0 3px 0 #e6eefc; white-space:nowrap;
+  }
+  .toggle.on{color:var(--blue-d); border-color:#bfd8ff; background:#f2f8ff;}
+  .toggle:active{transform:translateY(2px); box-shadow:none;}
+  .memo{margin:0; font-size:clamp(10px,1.7vw,12px); color:var(--ink2); font-weight:700; line-height:1.5;}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:7px;}
+  .steps div{display:flex; align-items:center; gap:7px; background:#f7fbff; border-radius:13px; padding:7px 9px;}
+  .steps b{
+    flex:0 0 auto; width:22px; height:22px; border-radius:50%; background:var(--blue); color:#fff;
+    display:grid; place-items:center; font-size:12px; font-weight:900;
+  }
+  .steps span{font-size:clamp(10px,1.7vw,13px); font-weight:800; color:var(--ink2); line-height:1.3;}
+  #screenHome{justify-content:flex-start;}
+  .hero{
+    display:flex; align-items:center; gap:12px; margin-top:auto;
+    background:linear-gradient(120deg,#ffffff,#f1f9ff); border:3px solid #fff; border-radius:24px;
+    padding:10px 16px; box-shadow:var(--shadow);
+  }
+  .hero .mascot{font-size:clamp(34px,6.4vw,52px); line-height:1; animation:bob 2.6s ease-in-out infinite;}
+  .hero .bubble{display:flex; flex-direction:column; gap:2px; min-width:0;}
+  .hero .bubble b{
+    font-family:"Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif;
+    font-size:clamp(14px,2.5vw,22px); font-weight:900; color:#16233c;
+  }
+  .hero .bubble span{font-size:clamp(10px,1.8vw,14px); color:var(--ink2); font-weight:800;}
+  #homeStartPanel{margin-bottom:auto;}
+  @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+  /* ---------- quiz ---------- */
+  #screenQuiz .qtop{margin-top:auto;}
+  #screenQuiz .nextrow{margin-bottom:auto;}
+  .qtop{display:flex; align-items:center; gap:8px;}
+  .badge{
+    background:#fff; border-radius:14px; padding:7px 11px; font-size:clamp(11px,1.9vw,14px); font-weight:900;
+    color:var(--blue-d); box-shadow:var(--shadow); white-space:nowrap;
+  }
+  .score{
+    background:#fff; border-radius:14px; padding:7px 11px; font-size:clamp(11px,1.9vw,14px); font-weight:900;
+    color:#c58b00; box-shadow:var(--shadow); white-space:nowrap;
+  }
+  .barwrap{display:flex; flex-direction:column; gap:4px;}
+  .bar{height:12px; background:#fff; border-radius:99px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(31,42,68,.12);}
+  .bar > i{display:block; height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#5ad19a,#16b364); transition:width .35s ease;}
+  .prog{font-size:clamp(10px,1.7vw,12px); color:var(--ink2); font-weight:900; text-align:right;}
+  .qcard{
+    position:relative; background:#fff; border-radius:24px; padding:clamp(12px,2.4vw,20px);
+    box-shadow:var(--shadow); border:3px solid #fff; display:flex; flex-direction:column; gap:10px; align-items:center;
+    flex:0 0 auto; justify-content:center; min-height:clamp(150px,26vh,240px);
+  }
+  .qtext{
+    margin:0; text-align:center; font-weight:800; letter-spacing:.1px;
+    font-size:clamp(17px,3.1vw,31px); line-height:1.36; color:#16233c;
+    font-family:"Trebuchet MS","Helvetica Neue","Segoe UI",Verdana,system-ui,sans-serif;
+  }
+  .listen{display:flex; gap:8px; flex-wrap:wrap; justify-content:center;}
+  .btn-soft{
+    border:2.5px solid #dfeaff; background:#f6faff; border-radius:14px; padding:8px 13px;
+    font-family:inherit; font-size:clamp(11px,1.9vw,15px); font-weight:900; color:var(--blue-d);
+    cursor:pointer; display:flex; align-items:center; gap:5px; transition:transform .1s, background .1s;
+  }
+  .btn-soft:active{transform:scale(.96); background:#e8f2ff;}
+  .btn-soft .k{font-size:.92em;}
+  .hintbox{
+    margin:0; width:100%; text-align:center; background:#fffbe8; border:2px dashed #ffd964; border-radius:14px;
+    padding:8px 10px; font-size:clamp(11px,1.9vw,15px); font-weight:800; color:#8a6100;
+  }
+  .opts{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(8px,1.6vw,14px); flex:0 0 auto;}
+  .opt{
+    position:relative; background:#fff; border:3px solid #e8f0ff; border-radius:20px; padding:10px 6px 12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer;
+    font-family:inherit; color:var(--ink); box-shadow:0 5px 0 #e3ecfb; transition:transform .12s, box-shadow .12s, border-color .12s, background .12s;
+    min-height:clamp(88px,15vh,168px); height:clamp(112px,20vh,186px); overflow:hidden;
+  }
+  .opt:active{transform:translateY(3px); box-shadow:0 2px 0 #e3ecfb;}
+  .opt .emoji{font-size:clamp(38px,9.5vw,66px); line-height:1; transition:transform .15s;}
+  .opt .word{
+    font-size:clamp(13px,2.5vw,24px); font-weight:900; letter-spacing:.2px; text-align:center; line-height:1.15;
+    font-family:"Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif; word-break:break-word;
+  }
+  .opt.correct{border-color:var(--green); background:var(--green-l); box-shadow:0 5px 0 #b5e7c9; animation:pop .4s ease;}
+  .opt.correct .emoji{transform:scale(1.12) rotate(-4deg);}
+  .opt.wrong{border-color:#ffc9c9; background:#fff5f5; box-shadow:0 5px 0 #ffe1e1; opacity:.62; filter:grayscale(.55); animation:shake .42s ease;}
+  .opt.wrong::after{content:"✕"; position:absolute; top:6px; right:9px; color:var(--red); font-weight:900; font-size:clamp(14px,2.4vw,20px);}
+  .opt.done{cursor:default;}
+  body.hidePics .opt .emoji{display:none;}
+  body.hidePics .opt .word{font-size:clamp(16px,3.1vw,30px);}
+  .feedback{
+    border-radius:18px; padding:10px 14px; text-align:center; font-weight:900;
+    display:flex; flex-direction:column; gap:2px; align-items:center; animation:pop .35s ease;
+  }
+  .feedback.good{background:linear-gradient(180deg,#e9fbf1,#d6f7e4); border:3px solid #8fe0b4; color:#0b7a45;}
+  .feedback.bad{background:linear-gradient(180deg,#fff2f2,#ffe6e6); border:3px solid #ffb4b4; color:#b42323;}
+  .feedback .en{font-family:"Trebuchet MS","Segoe UI",Verdana,system-ui,sans-serif; font-size:clamp(15px,2.7vw,24px); line-height:1.25;}
+  .feedback .ko{font-size:clamp(10px,1.7vw,13px); font-weight:800; opacity:.85;}
+  .nextrow{display:flex; gap:10px;}
+  .btn-next{
+    flex:1; border:none; border-radius:18px; padding:13px; cursor:pointer; font-family:inherit;
+    font-size:clamp(15px,2.6vw,20px); font-weight:900; color:#fff;
+    background:linear-gradient(180deg,#2fc97e,#16a75f); box-shadow:0 5px 0 #0d7b45; transition:transform .1s;
+  }
+  .btn-next:active{transform:translateY(3px); box-shadow:0 2px 0 #0d7b45;}
+  /* ---------- result ---------- */
+  .result{
+    background:#fff; border-radius:26px; box-shadow:var(--shadow); padding:clamp(18px,3.4vw,32px);
+    display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;
+    flex:0 0 auto; margin:auto 0; width:100%;
+  }
+  .result .big{font-size:clamp(46px,10vw,78px); line-height:1; animation:pop .5s ease;}
+  .result h2{margin:0; font-size:clamp(20px,3.6vw,30px); font-weight:900;}
+  .result .stars{font-size:clamp(28px,6vw,46px); letter-spacing:4px; line-height:1;}
+  .result .score-txt{margin:0; font-size:clamp(14px,2.4vw,19px); font-weight:900; color:var(--ink2);}
+  .result .best-txt{margin:0; font-size:clamp(11px,1.9vw,14px); font-weight:800; color:#c58b00;}
+  .result .btns{display:flex; gap:10px; width:100%; max-width:520px; margin-top:6px;}
+  .result .btns button{
+    flex:1; border:none; border-radius:18px; padding:14px 8px; font-family:inherit; font-weight:900;
+    font-size:clamp(13px,2.3vw,18px); cursor:pointer; transition:transform .1s;
+  }
+  .result .btns button:active{transform:translateY(3px);}
+  .b-primary{background:linear-gradient(180deg,#3d8bff,#1f6fe8); color:#fff; box-shadow:0 5px 0 #1450b0;}
+  .b-ghost{background:#f0f5ff; color:var(--blue-d); box-shadow:0 5px 0 #dbe7ff;}
+  /* ---------- fx ---------- */
+  .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1;}
+  .confetti i{position:absolute; top:-24px; width:10px; height:15px; border-radius:3px; animation:fall 1.7s linear forwards;}
+  @keyframes fall{to{transform:translateY(108vh) rotate(620deg); opacity:.85;}}
+  @keyframes pop{0%{transform:scale(.92);}60%{transform:scale(1.03);}100%{transform:scale(1);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(3px);}}
+  [hidden]{display:none !important;}
+  /* ---------- responsive ---------- */
+  @media (max-width:560px){
+    .app{padding:10px 11px calc(12px + env(safe-area-inset-bottom)); gap:9px;}
+    .panel{padding:10px 11px; border-radius:18px;}
+    .levels{grid-template-columns:repeat(4,1fr); gap:6px;}
+    .lvl{padding:7px 3px 6px; border-radius:15px; border-width:2.5px;}
+    .lvl .le{font-size:19px;}
+    .lvl b{font-size:11px;}
+    .lvl small{font-size:9px;}
+    .opts{gap:7px;}
+    .opt{border-radius:16px; padding:8px 4px 10px;}
+    .opt .emoji{font-size:34px;}
+    .qcard{border-radius:20px; padding:12px 11px; gap:8px;}
+    .qtext{font-size:17px;}
+  }
+  @media (min-height:720px){
+    .panel{padding:14px 16px;}
+    .panel h2{font-size:clamp(13px,2.2vw,17px);}
+    .hero{padding:12px 18px;}
+    .hero .mascot{font-size:clamp(40px,7.6vw,60px);}
+    .lvl{padding:12px 6px 11px;}
+    .lvl .le{font-size:clamp(24px,5vw,34px);}
+    .lvl b{font-size:clamp(14px,2.4vw,18px);}
+    .lvl small{font-size:clamp(11px,1.9vw,13px);}
+    .chip{padding:12px 6px; font-size:clamp(12px,2.2vw,16px);}
+    .btn-big{padding:18px 10px;}
+    .qtext{font-size:clamp(19px,3.4vw,33px);}
+    .opt{height:clamp(136px,23vh,210px);}
+    .opt .emoji{font-size:clamp(46px,11vw,76px);}
+    .opt .word{font-size:clamp(14px,2.7vw,26px);}
+    .qcard{min-height:clamp(170px,29vh,250px);}
+  }
+  @media (max-width:360px){
+    .levels{grid-template-columns:repeat(2,1fr);}
+    .topics{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (min-width:761px){
+    .app{padding:18px 22px 20px; gap:14px;}
+    .topics{grid-template-columns:repeat(3,1fr);}
+    .levels{gap:12px;}
+    .lvl{padding:14px 6px 12px;}
+    .chip{padding:14px 8px;}
+  }
+  @media (min-width:1000px){
+    .topics{grid-template-columns:repeat(6,1fr);}
+  }
+  @media (max-height:560px){
+    .app{gap:6px; padding-top:8px;}
+    .brand p{display:none;}
+    .qcard{padding:8px 12px; gap:6px;}
+    .qtext{font-size:clamp(14px,2.4vw,20px); line-height:1.3;}
+    .opt{min-height:78px; padding:6px 4px 8px;}
+    .opt .emoji{font-size:clamp(26px,5vw,40px);}
+    .opt .word{font-size:clamp(11px,1.9vw,17px);}
+    .btn-soft{padding:6px 10px;}
+    .feedback{padding:7px 10px;}
+    .btn-next{padding:9px;}
+    .panel{padding:8px 10px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span class="logo">🔍</span>
+      <div>
+        <h1>영어 수수께끼</h1>
+        <p>듣고, 고르고, 맞혀 봐요!</p>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnRefresh" title="새로고침" aria-label="새로고침">🔄</button>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <section id="screenHome" style="display:flex; flex-direction:column; gap:10px; flex:1; min-height:0;">
+    <div class="hero">
+      <div class="mascot">🦉</div>
+      <div class="bubble">
+        <b>Let's play a quiz!</b>
+        <span>질문을 듣고, 세 개 중에 골라 봐요 ⭐</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="em">🎚️</span>레벨을 골라요</h2>
+      <div class="levels" id="levelRow">
+        <button class="lvl" data-lv="0"><span class="le">🎲</span><b>전체</b><small>섞어서</small><span class="best" data-best="0"></span></button>
+        <button class="lvl" data-lv="1"><span class="le">🌱</span><b>Lv.1</b><small>기초</small><span class="best" data-best="1"></span></button>
+        <button class="lvl" data-lv="2"><span class="le">🌿</span><b>Lv.2</b><small>보통</small><span class="best" data-best="2"></span></button>
+        <button class="lvl" data-lv="3"><span class="le">🌳</span><b>Lv.3</b><small>도전</small><span class="best" data-best="3"></span></button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="em">🗂️</span>무엇에 관한 문제일까요?</h2>
+      <div class="topics" id="topicRow">
+        <button class="chip" data-topic="all"><span class="ce">🎲</span>전체</button>
+        <button class="chip" data-topic="food"><span class="ce">🍎</span>음식·과일</button>
+        <button class="chip" data-topic="animal"><span class="ce">🐶</span>동물</button>
+        <button class="chip" data-topic="object"><span class="ce">🚗</span>탈것·사물</button>
+        <button class="chip" data-topic="nature"><span class="ce">🌈</span>색깔·자연</button>
+        <button class="chip" data-topic="body"><span class="ce">👕</span>몸·옷</button>
+      </div>
+    </div>
+
+    <div class="panel" id="homeStartPanel" style="display:flex; flex-direction:column; gap:9px;">
+      <div class="start-row">
+        <button class="btn-big" id="btnStart">시작하기 ▶</button>
+        <button class="toggle" id="btnHidePics" title="그림 가리기">🙈 그림 가리기</button>
+      </div>
+      <p class="memo" id="homeMemo">한 판에 10문제 · 질문은 영어로 들려줘요 🔊 · 답도 영어로!</p>
+    </div>
+  </section>
+
+  <!-- ================= QUIZ ================= -->
+  <section id="screenQuiz" hidden style="display:flex; flex-direction:column; gap:8px; flex:1; min-height:0;">
+    <div class="qtop">
+      <button class="icon-btn" id="btnHome" aria-label="그만하기" title="그만하기">←</button>
+      <div class="badge" id="qBadge">🌱 Lv.1</div>
+      <div class="spacer"></div>
+      <div class="score" id="qScore">⭐ 0</div>
+    </div>
+
+    <div class="barwrap">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="prog" id="qProg">1 / 10</div>
+    </div>
+
+    <div class="qcard">
+      <p class="qtext" id="qText" lang="en">—</p>
+      <div class="listen">
+        <button class="btn-soft" id="btnListen">🔊 <span class="k">다시 듣기</span></button>
+        <button class="btn-soft" id="btnSlow">🐢 <span class="k">천천히</span></button>
+        <button class="btn-soft" id="btnHint">💡 <span class="k">힌트</span></button>
+      </div>
+      <p class="hintbox" id="qHint" hidden></p>
+    </div>
+
+    <div class="feedback" id="qFeedback" hidden>
+      <span class="en" id="fbEn"></span>
+      <span class="ko" id="fbKo"></span>
+    </div>
+
+    <div class="opts" id="qOptions"></div>
+
+    <div class="nextrow">
+      <button class="btn-next" id="btnNext" hidden>다음 문제 ▶</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="screenResult" hidden style="display:flex; flex:1; min-height:0;">
+    <div class="result">
+      <div class="big" id="rEmoji">🎉</div>
+      <h2 id="rTitle">잘했어요!</h2>
+      <div class="stars" id="rStars">⭐</div>
+      <p class="score-txt" id="rScore">10문제 중 8개 정답!</p>
+      <p class="best-txt" id="rBest"></p>
+      <div class="btns">
+        <button class="b-primary" id="btnAgain">한 번 더 🔁</button>
+        <button class="b-ghost" id="btnChange">주제 바꾸기 🏠</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+/* =========================================================
+   해율이 영어 수수께끼 퀴즈 — 3지선다 · 3레벨 · 87문제
+   ========================================================= */
+const PER_ROUND = 10;
+
+/* ---------- 단어 사전 (그림 + 영어 단어) ---------- */
+const ITEMS = {
+  /* food */
+  apple:{en:"Apple",emoji:"🍎",ko:"사과"},
+  grape:{en:"Grape",emoji:"🍇",ko:"포도"},
+  strawberry:{en:"Strawberry",emoji:"🍓",ko:"딸기"},
+  banana:{en:"Banana",emoji:"🍌",ko:"바나나"},
+  watermelon:{en:"Watermelon",emoji:"🍉",ko:"수박"},
+  orange:{en:"Orange",emoji:"🍊",ko:"오렌지"},
+  lemon:{en:"Lemon",emoji:"🍋",ko:"레몬"},
+  tomato:{en:"Tomato",emoji:"🍅",ko:"토마토"},
+  carrot:{en:"Carrot",emoji:"🥕",ko:"당근"},
+  corn:{en:"Corn",emoji:"🌽",ko:"옥수수"},
+  milk:{en:"Milk",emoji:"🥛",ko:"우유"},
+  egg:{en:"Egg",emoji:"🥚",ko:"달걀"},
+  bread:{en:"Bread",emoji:"🍞",ko:"빵"},
+  pizza:{en:"Pizza",emoji:"🍕",ko:"피자"},
+  icecream:{en:"Ice cream",emoji:"🍦",ko:"아이스크림"},
+  cake:{en:"Cake",emoji:"🍰",ko:"케이크"},
+  cookie:{en:"Cookie",emoji:"🍪",ko:"쿠키"},
+  cheese:{en:"Cheese",emoji:"🧀",ko:"치즈"},
+  rice:{en:"Rice",emoji:"🍚",ko:"밥"},
+  noodles:{en:"Noodles",emoji:"🍜",ko:"국수"},
+  juice:{en:"Juice",emoji:"🧃",ko:"주스"},
+  water:{en:"Water",emoji:"💧",ko:"물"},
+  /* animal */
+  cat:{en:"Cat",emoji:"🐱",ko:"고양이"},
+  dog:{en:"Dog",emoji:"🐶",ko:"강아지"},
+  cow:{en:"Cow",emoji:"🐮",ko:"소"},
+  pig:{en:"Pig",emoji:"🐷",ko:"돼지"},
+  sheep:{en:"Sheep",emoji:"🐑",ko:"양"},
+  horse:{en:"Horse",emoji:"🐴",ko:"말"},
+  duck:{en:"Duck",emoji:"🦆",ko:"오리"},
+  bird:{en:"Bird",emoji:"🐦",ko:"새"},
+  fish:{en:"Fish",emoji:"🐟",ko:"물고기"},
+  rabbit:{en:"Rabbit",emoji:"🐰",ko:"토끼"},
+  elephant:{en:"Elephant",emoji:"🐘",ko:"코끼리"},
+  lion:{en:"Lion",emoji:"🦁",ko:"사자"},
+  tiger:{en:"Tiger",emoji:"🐯",ko:"호랑이"},
+  monkey:{en:"Monkey",emoji:"🐵",ko:"원숭이"},
+  bear:{en:"Bear",emoji:"🐻",ko:"곰"},
+  frog:{en:"Frog",emoji:"🐸",ko:"개구리"},
+  bee:{en:"Bee",emoji:"🐝",ko:"벌"},
+  ant:{en:"Ant",emoji:"🐜",ko:"개미"},
+  turtle:{en:"Turtle",emoji:"🐢",ko:"거북이"},
+  snail:{en:"Snail",emoji:"🐌",ko:"달팽이"},
+  penguin:{en:"Penguin",emoji:"🐧",ko:"펭귄"},
+  giraffe:{en:"Giraffe",emoji:"🦒",ko:"기린"},
+  owl:{en:"Owl",emoji:"🦉",ko:"부엉이"},
+  spider:{en:"Spider",emoji:"🕷️",ko:"거미"},
+  butterfly:{en:"Butterfly",emoji:"🦋",ko:"나비"},
+  mouse:{en:"Mouse",emoji:"🐭",ko:"쥐"},
+  panda:{en:"Panda",emoji:"🐼",ko:"판다"},
+  koala:{en:"Koala",emoji:"🐨",ko:"코알라"},
+  dolphin:{en:"Dolphin",emoji:"🐬",ko:"돌고래"},
+  whale:{en:"Whale",emoji:"🐳",ko:"고래"},
+  crocodile:{en:"Crocodile",emoji:"🐊",ko:"악어"},
+  /* object / vehicle */
+  car:{en:"Car",emoji:"🚗",ko:"자동차"},
+  bus:{en:"Bus",emoji:"🚌",ko:"버스"},
+  bike:{en:"Bike",emoji:"🚲",ko:"자전거"},
+  train:{en:"Train",emoji:"🚂",ko:"기차"},
+  airplane:{en:"Airplane",emoji:"✈️",ko:"비행기"},
+  boat:{en:"Boat",emoji:"⛵",ko:"배"},
+  firetruck:{en:"Fire truck",emoji:"🚒",ko:"소방차"},
+  policecar:{en:"Police car",emoji:"🚓",ko:"경찰차"},
+  rocket:{en:"Rocket",emoji:"🚀",ko:"로켓"},
+  ball:{en:"Ball",emoji:"⚽",ko:"공"},
+  book:{en:"Book",emoji:"📕",ko:"책"},
+  pencil:{en:"Pencil",emoji:"✏️",ko:"연필"},
+  umbrella:{en:"Umbrella",emoji:"☂️",ko:"우산"},
+  cup:{en:"Cup",emoji:"☕",ko:"컵"},
+  spoon:{en:"Spoon",emoji:"🥄",ko:"숟가락"},
+  key:{en:"Key",emoji:"🔑",ko:"열쇠"},
+  watch:{en:"Watch",emoji:"⌚",ko:"손목시계"},
+  clock:{en:"Clock",emoji:"⏰",ko:"시계"},
+  bed:{en:"Bed",emoji:"🛏️",ko:"침대"},
+  chair:{en:"Chair",emoji:"🪑",ko:"의자"},
+  sofa:{en:"Sofa",emoji:"🛋️",ko:"소파"},
+  refrigerator:{en:"Refrigerator",emoji:"🧊",ko:"냉장고"},
+  toothbrush:{en:"Toothbrush",emoji:"🪥",ko:"칫솔"},
+  soap:{en:"Soap",emoji:"🧼",ko:"비누"},
+  scissors:{en:"Scissors",emoji:"✂️",ko:"가위"},
+  teddybear:{en:"Teddy bear",emoji:"🧸",ko:"곰인형"},
+  balloon:{en:"Balloon",emoji:"🎈",ko:"풍선"},
+  kite:{en:"Kite",emoji:"🪁",ko:"연"},
+  tv:{en:"TV",emoji:"📺",ko:"텔레비전"},
+  phone:{en:"Phone",emoji:"📱",ko:"전화기"},
+  bag:{en:"Bag",emoji:"🎒",ko:"가방"},
+  coin:{en:"Coin",emoji:"🪙",ko:"동전"},
+  /* nature / color */
+  sun:{en:"Sun",emoji:"☀️",ko:"해"},
+  moon:{en:"Moon",emoji:"🌙",ko:"달"},
+  star:{en:"Star",emoji:"⭐",ko:"별"},
+  cloud:{en:"Cloud",emoji:"☁️",ko:"구름"},
+  rain:{en:"Rain",emoji:"🌧️",ko:"비"},
+  snow:{en:"Snow",emoji:"❄️",ko:"눈"},
+  rainbow:{en:"Rainbow",emoji:"🌈",ko:"무지개"},
+  tree:{en:"Tree",emoji:"🌳",ko:"나무"},
+  flower:{en:"Flower",emoji:"🌸",ko:"꽃"},
+  grass:{en:"Grass",emoji:"🌿",ko:"풀"},
+  mountain:{en:"Mountain",emoji:"⛰️",ko:"산"},
+  fire:{en:"Fire",emoji:"🔥",ko:"불"},
+  red:{en:"Red",emoji:"🔴",ko:"빨강"},
+  blue:{en:"Blue",emoji:"🔵",ko:"파랑"},
+  yellow:{en:"Yellow",emoji:"🟡",ko:"노랑"},
+  green:{en:"Green",emoji:"🟢",ko:"초록"},
+  black:{en:"Black",emoji:"⚫",ko:"검정"},
+  orangecol:{en:"Orange",emoji:"🟠",ko:"주황"},
+  /* body / clothes */
+  eye:{en:"Eye",emoji:"👁️",ko:"눈"},
+  ear:{en:"Ear",emoji:"👂",ko:"귀"},
+  nose:{en:"Nose",emoji:"👃",ko:"코"},
+  mouth:{en:"Mouth",emoji:"👄",ko:"입"},
+  hat:{en:"Hat",emoji:"🧢",ko:"모자"},
+  shirt:{en:"Shirt",emoji:"👕",ko:"셔츠"},
+  pants:{en:"Pants",emoji:"👖",ko:"바지"},
+  shoes:{en:"Shoes",emoji:"👟",ko:"신발"},
+  gloves:{en:"Gloves",emoji:"🧤",ko:"장갑"},
+  socks:{en:"Socks",emoji:"🧦",ko:"양말"},
+  sunglasses:{en:"Sunglasses",emoji:"🕶️",ko:"선글라스"},
+  scarf:{en:"Scarf",emoji:"🧣",ko:"목도리"}
+};
+
+/* 문장 만들 때 복수형 처리 */
+const PLURAL = new Set(["shoes","gloves","socks","sunglasses","scissors","pants"]);
+
+/* ---------- 문제 은행 : [레벨, 주제, 영어 질문, 정답키, [보기3], 한국어 힌트] ---------- */
+const QUESTIONS = [
+  /* ============ Lv.1 기초 (28) ============ */
+  [1,"food","It is red and round. You can eat it. What is it?","apple",["apple","grape","strawberry"],"빨갛고 동그란 과일이에요"],
+  [1,"food","It is yellow and long. Monkeys love it. What is it?","banana",["banana","carrot","corn"],"노랗고 길쭉한 과일이에요"],
+  [1,"food","It is white. You drink it. What is it?","milk",["milk","juice","water"],"하얗고 마시는 거예요"],
+  [1,"food","It is long and orange. Rabbits love it. What is it?","carrot",["carrot","tomato","banana"],"길쭉하고 주황색이에요"],
+  [1,"food","It is cold and sweet. It melts. What is it?","icecream",["icecream","bread","egg"],"차갑고 달콤해서 녹아요"],
+  [1,"food","It is sweet. We eat it on your birthday. What is it?","cake",["cake","pizza","rice"],"생일날 먹는 달콤한 거예요"],
+  [1,"food","It is small and red. It is sweet. What is it?","strawberry",["strawberry","grape","lemon"],"작고 빨갛고 달아요"],
+  [1,"food","It is round and orange. It is a fruit. What is it?","orange",["orange","apple","lemon"],"동그랗고 주황색 과일이에요"],
+  [1,"animal","I say meow. I have soft fur. Who am I?","cat",["cat","dog","cow"],"야옹 하고 울어요"],
+  [1,"animal","I say woof. I like to run with you. Who am I?","dog",["dog","bird","fish"],"멍멍 하고 울어요"],
+  [1,"animal","I am big and gray. I have a long nose. Who am I?","elephant",["elephant","lion","rabbit"],"크고 회색이고 코가 길어요"],
+  [1,"animal","I have long ears. I hop, hop, hop. Who am I?","rabbit",["rabbit","turtle","duck"],"귀가 길고 깡충깡충 뛰어요"],
+  [1,"animal","I swim in the water. I have a tail. Who am I?","fish",["fish","bird","cat"],"물에서 헤엄쳐요"],
+  [1,"animal","I say oink. I am pink and round. Who am I?","pig",["pig","cow","sheep"],"꿀꿀 하고 울어요"],
+  [1,"animal","I say moo. I give you milk. Who am I?","cow",["cow","dog","duck"],"음매 하고 울고 우유를 줘요"],
+  [1,"animal","I fly in the sky. I have two wings. Who am I?","bird",["bird","fish","turtle"],"하늘을 날아요"],
+  [1,"animal","I say ribbit. I jump and I like water. Who am I?","frog",["frog","bee","ant"],"개굴개굴 하고 울어요"],
+  [1,"object","It has four wheels. You ride in it. What is it?","car",["car","boat","airplane"],"바퀴가 네 개예요"],
+  [1,"object","It has many pages. You read it. What is it?","book",["book","pencil","ball"],"책장을 넘기며 읽어요"],
+  [1,"object","It is round. You can kick it. What is it?","ball",["ball","book","cup"],"동글동글 발로 차요"],
+  [1,"object","I hold water. You drink from me. What am I?","cup",["cup","spoon","book"],"물을 담아 마셔요"],
+  [1,"object","It runs on tracks. It is very long. What is it?","train",["train","bus","bike"],"기찻길 위로 달려요"],
+  [1,"nature","I am the color of grass. What color am I?","green",["green","red","blue"],"풀의 색깔이에요"],
+  [1,"nature","I am big and hot. I am in the sky in the day. What am I?","sun",["sun","moon","star"],"낮에 하늘에서 빛나요"],
+  [1,"nature","I am the color of the sky in the day. What color am I?","blue",["blue","yellow","black"],"맑은 하늘의 색이에요"],
+  [1,"nature","I am round and yellow. I come out at night. What am I?","moon",["moon","sun","cloud"],"밤에 둥글게 떠요"],
+  [1,"body","You wear them on your feet. What are they?","shoes",["shoes","hat","gloves"],"발에 신는 거예요"],
+  [1,"body","You wear it on your head. What is it?","hat",["hat","shoes","socks"],"머리에 쓰는 거예요"],
+  [1,"body","It is on your face. You smell with it. What is it?","nose",["nose","eye","ear"],"냄새를 맡아요"],
+  [1,"body","I am on your head. I help you hear. What am I?","ear",["ear","eye","nose"],"소리를 들어요"],
+
+  /* ============ Lv.2 보통 (31) ============ */
+  [2,"food","I am big and green outside. I am red inside. I am very sweet. What am I?","watermelon",["watermelon","apple","tomato"],"밖은 초록, 속은 빨강이에요"],
+  [2,"food","I am small and round. I come in a bunch. I am purple or green. What am I?","grape",["grape","strawberry","lemon"],"송이째 달려 있어요"],
+  [2,"food","I am white or brown. I am in a shell. Birds lay me. What am I?","egg",["egg","bread","cheese"],"껍질 안에 노른자가 있어요"],
+  [2,"food","I am soft and brown. You put butter on me. What am I?","bread",["bread","cookie","cake"],"버터를 발라 먹어요"],
+  [2,"food","I am round and flat. I have cheese on top. You eat me by the slice. What am I?","pizza",["pizza","cake","cookie"],"동그랗게 잘라 먹어요"],
+  [2,"food","I am small and round. I have chocolate chips inside. What am I?","cookie",["cookie","bread","egg"],"초콜릿 칩이 콕콕 박혀 있어요"],
+  [2,"food","I am yellow. I am very sour. I am a fruit. What am I?","lemon",["lemon","banana","orange"],"아주 신맛이 나요"],
+  [2,"food","I have no color. You drink me every day. Fish live in me. What am I?","water",["water","milk","juice"],"색이 없고 물고기가 살아요"],
+  [2,"animal","I am big and strong. I have long hair around my head. I say roar. Who am I?","lion",["lion","tiger","bear"],"머리 둘레에 갈기가 있어요"],
+  [2,"animal","I am slow. I have a hard shell on my back. Who am I?","turtle",["turtle","rabbit","snail"],"등에 단단한 집이 있어요"],
+  [2,"animal","I am small and yellow and black. I fly from flower to flower. I make honey. Who am I?","bee",["bee","ant","butterfly"],"꽃에서 꿀을 모아요"],
+  [2,"animal","I like bananas. I climb trees. I have a long tail. Who am I?","monkey",["monkey","giraffe","elephant"],"나무를 잘 타요"],
+  [2,"animal","I am black and white. I cannot fly, but I swim well. I live where it is very cold. Who am I?","penguin",["penguin","owl","duck"],"아주 추운 곳에 살아요"],
+  [2,"animal","I am very tall. I have a long neck. I eat leaves from tall trees. Who am I?","giraffe",["giraffe","elephant","horse"],"목이 아주 길어요"],
+  [2,"animal","I am white and soft. My hair is wool. I say baa. Who am I?","sheep",["sheep","cow","pig"],"털로 옷을 만들어요"],
+  [2,"animal","I am a bird, but I sleep in the day. I have big eyes. I say hoo at night. Who am I?","owl",["owl","penguin","bee"],"밤에 눈이 커져요"],
+  [2,"animal","I am big. I run fast. People ride on my back. Who am I?","horse",["horse","cow","sheep"],"사람이 타고 달려요"],
+  [2,"animal","I have eight legs. I make a web. Who am I?","spider",["spider","bee","ant"],"거미줄을 쳐요"],
+  [2,"object","I have two wheels. You push my pedals. What am I?","bike",["bike","car","train"],"페달을 밟아요"],
+  [2,"object","I have wings and I fly in the sky. I carry many people. What am I?","airplane",["airplane","boat","bus"],"하늘을 나는 탈것이에요"],
+  [2,"object","I have a face but no eyes. I have two hands. I tell you the time. What am I?","clock",["clock","phone","tv"],"얼굴과 바늘이 있어요"],
+  [2,"object","I am long and thin. You write with me. I am made of wood. What am I?","pencil",["pencil","spoon","ball"],"나무로 만들었어요"],
+  [2,"object","I am round and I can fly up. You blow air into me. I pop! What am I?","balloon",["balloon","ball","kite"],"바람을 넣으면 커져요"],
+  [2,"object","I fly in the sky but I am not a bird. I have a string. What am I?","kite",["kite","balloon","airplane"],"실에 매달려 날아요"],
+  [2,"nature","You see me after the rain. I have many colors. What am I?","rainbow",["rainbow","cloud","sun"],"비가 그친 뒤에 보여요"],
+  [2,"nature","I am tall. I have leaves and branches. Birds make homes in me. What am I?","tree",["tree","flower","grass"],"새들이 둥지를 틀어요"],
+  [2,"nature","I am white and cold. I fall from the sky in winter. What am I?","snow",["snow","rain","cloud"],"겨울에 하늘에서 내려요"],
+  [2,"nature","I am the color of a carrot. What color am I?","orangecol",["orangecol","red","yellow"],"당근 색깔이에요"],
+  [2,"body","I am small and round. I help you see. What am I?","eye",["eye","ear","nose"],"보는 데 쓰는 거예요"],
+  [2,"body","You wear us on your hands when it is cold. What are we?","gloves",["gloves","socks","shoes"],"손에 끼는 거예요"],
+  [2,"body","You wear us on your feet, inside your shoes. What are we?","socks",["socks","gloves","hat"],"신발 안에 신어요"],
+  [2,"body","I am on your face. You eat and talk with me. What am I?","mouth",["mouth","ear","eye"],"먹고 말할 때 써요"],
+  [2,"body","I cover your body. I have sleeves. You wear me to school. What am I?","shirt",["shirt","shoes","hat"],"소매가 달려 있어요"],
+
+  /* ============ Lv.3 도전 (28) ============ */
+  [3,"food","I am red and round like an apple, but people put me in a salad. What am I?","tomato",["tomato","apple","strawberry"],"과일 같지만 샐러드에 들어가요"],
+  [3,"food","I am yellow. I am made from milk. Mice love me. What am I?","cheese",["cheese","egg","bread"],"우유로 만들어요"],
+  [3,"food","I am a drink. I am made from fruit. I am sweet. What am I?","juice",["juice","milk","water"],"과일로 만든 음료예요"],
+  [3,"food","I am white and small. I come in a bowl. People in Asia eat me every day. What am I?","rice",["rice","bread","corn"],"밥그릇에 담겨 있어요"],
+  [3,"food","I am long and soft. You eat me with chopsticks. I am in hot soup. What am I?","noodles",["noodles","rice","bread"],"젓가락으로 먹어요"],
+  [3,"animal","I was a caterpillar before. Now I have pretty wings and I fly. What am I?","butterfly",["butterfly","bee","bird"],"애벌레에서 변해요"],
+  [3,"animal","I am black and white. I eat bamboo. I live in China. Who am I?","panda",["panda","penguin","koala"],"대나무를 먹어요"],
+  [3,"animal","I live in the sea but I am not a fish. I am smart and I jump high. Who am I?","dolphin",["dolphin","whale","fish"],"물고기가 아닌 바다 동물이에요"],
+  [3,"animal","I am very small. I work with many friends. I carry food home. Who am I?","ant",["ant","bee","spider"],"줄지어 다녀요"],
+  [3,"animal","I am small and gray. I have a long tail. I like cheese. Who am I?","mouse",["mouse","cat","rabbit"],"치즈를 좋아해요"],
+  [3,"animal","I live in the water. I have many sharp teeth. I am green and long. Who am I?","crocodile",["crocodile","fish","frog"],"이가 아주 날카로워요"],
+  [3,"object","You use me when it rains outside. I keep you dry. What am I?","umbrella",["umbrella","hat","bag"],"비 올 때 쓰면 젖지 않아요"],
+  [3,"object","I am small. I open a door. I am made of metal. What am I?","key",["key","spoon","coin"],"문을 여는 작은 물건이에요"],
+  [3,"object","I am small and you wear me on your wrist. I tell the time. What am I?","watch",["watch","clock","phone"],"손목에 차는 거예요"],
+  [3,"object","You use me every night. I am soft. You sleep on me. What am I?","bed",["bed","chair","sofa"],"밤마다 사용해요"],
+  [3,"object","I am cold inside. I keep your food fresh. What am I?","refrigerator",["refrigerator","tv","clock"],"음식이 상하지 않게 해요"],
+  [3,"object","You use me every morning and every night. I am wet and I have small hairs. What am I?","toothbrush",["toothbrush","soap","spoon"],"이를 닦을 때 써요"],
+  [3,"object","I am small and slippery. I make bubbles with water. You wash your hands with me. What am I?","soap",["soap","cup","spoon"],"거품이 나요"],
+  [3,"object","I am red and I have a loud siren. I come when there is a fire. What am I?","firetruck",["firetruck","policecar","bus"],"불이 났을 때 달려와요"],
+  [3,"object","I am very long and fast. I fly to space. What am I?","rocket",["rocket","airplane","kite"],"우주로 날아가요"],
+  [3,"object","I have two blades. I cut paper. What am I?","scissors",["scissors","pencil","spoon"],"종이를 자를 때 써요"],
+  [3,"object","I am soft and you hug me at night. I am not a real animal. What am I?","teddybear",["teddybear","dog","ball"],"진짜 동물이 아니에요"],
+  [3,"nature","I am small and bright. You see me in the sky at night. What am I?","star",["star","moon","sun"],"밤하늘에 반짝여요"],
+  [3,"nature","I fall from the cloud. I make you wet. I help plants grow. What am I?","rain",["rain","snow","cloud"],"식물이 자라는 걸 도와요"],
+  [3,"nature","I am very tall and made of rock. People climb me. What am I?","mountain",["mountain","tree","cloud"],"사람들이 올라가요"],
+  [3,"nature","I am hot and bright and orange. You must not touch me. What am I?","fire",["fire","sun","water"],"만지면 뜨거워요"],
+  [3,"body","You wear me on your face when the sun is bright. I make things dark. What am I?","sunglasses",["sunglasses","hat","gloves"],"눈을 햇살에서 지켜 줘요"],
+  [3,"body","You wear me around your neck when it is cold. What am I?","scarf",["scarf","socks","hat"],"목에 두르는 거예요"],
+  [3,"body","I cover your legs. You wear me with a shirt. What am I?","pants",["pants","gloves","scarf"],"다리에 입어요"]
+];
+
+const TOPIC_LABEL = {all:"전체", food:"음식·과일", animal:"동물", object:"탈것·사물", nature:"색깔·자연", body:"몸·옷"};
+const TOPIC_EMOJI = {all:"🎲", food:"🍎", animal:"🐶", object:"🚗", nature:"🌈", body:"👕"};
+const LV_META = {0:{emoji:"🎲",name:"전체"},1:{emoji:"🌱",name:"Lv.1 기초"},2:{emoji:"🌿",name:"Lv.2 보통"},3:{emoji:"🌳",name:"Lv.3 도전"}};
+
+/* ---------- 저장 ---------- */
+const STORE_KEY = "haeyuli_en_quiz_v1";
+let store = {hidePics:false, best:{}, lastLevel:0, lastTopic:"all"};
+try{ const raw = localStorage.getItem(STORE_KEY); if(raw){ const o=JSON.parse(raw); store = Object.assign(store,o); store.best = o.best||{}; } }catch(e){}
+function saveStore(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
+
+/* ---------- 상태 ---------- */
+const state = {level:0, topic:"all", queue:[], idx:0, firstCorrect:0, wrongThis:false, answered:false, timer:null, stars:0};
+const $ = id => document.getElementById(id);
+const el = {home:$("screenHome"), quiz:$("screenQuiz"), result:$("screenResult")};
+
+/* ---------- 음성 (Web Speech API, en-US) ---------- */
+let ttsOK = ("speechSynthesis" in window);
+let voice = null, audioUnlocked = false;
+function pickVoice(){
+  if(!ttsOK) return;
+  let vs = [];
+  try{ vs = window.speechSynthesis.getVoices() || []; }catch(e){}
+  if(!vs.length) return;
+  voice = vs.find(v=>/^en[-_]US/i.test(v.lang) && /samantha|google us english|alex|ava|allison|karen|moira|tessa/i.test(v.name))
+       || vs.find(v=>/^en[-_]US/i.test(v.lang))
+       || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
+if(ttsOK){
+  pickVoice();
+  try{ window.speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
+}
+function unlockAudio(){
+  if(!ttsOK || audioUnlocked) return;
+  audioUnlocked = true;
+  try{
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0; u.lang = "en-US"; if(voice) u.voice = voice;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speak(text, rate, append){
+  if(!ttsOK || !text) return;
+  try{
+    if(!append) window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = rate || 0.9; u.pitch = 1.05; u.volume = 1;
+    if(voice) u.voice = voice;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+document.addEventListener("pointerdown", unlockAudio, {once:true, passive:true});
+document.addEventListener("touchstart", unlockAudio, {once:true, passive:true});
+
+/* ---------- 효과음 ---------- */
+let ac = null;
+function tone(freq, start, dur, type, vol){
+  if(!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, ac.currentTime + start);
+  g.gain.linearRampToValueAtTime(vol || 0.12, ac.currentTime + start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + start + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(ac.currentTime + start); o.stop(ac.currentTime + start + dur + 0.03);
+}
+function ensureAudioCtx(){
+  if(ac) return;
+  try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ ac = null; }
+  if(ac && ac.state === "suspended") ac.resume().catch(()=>{});
+}
+function sfxCorrect(){ ensureAudioCtx(); tone(660,0,0.12,"triangle",0.14); tone(880,0.1,0.14,"triangle",0.14); tone(1180,0.21,0.2,"triangle",0.12); }
+function sfxWrong(){ ensureAudioCtx(); tone(330,0,0.14,"sine",0.10); tone(247,0.12,0.22,"sine",0.10); }
+
+/* ---------- 색종이 ---------- */
+const CONF_COLORS = ["#ffd93d","#ff8fab","#6ec6ff","#8be28b","#c69bff","#ffb26b","#5ad19a"];
+function confetti(){
+  const box = $("confetti");
+  for(let i=0;i<26;i++){
+    const s = document.createElement("i");
+    s.style.left = Math.random()*100 + "%";
+    s.style.background = CONF_COLORS[i % CONF_COLORS.length];
+    s.style.animationDelay = (Math.random()*0.25).toFixed(2) + "s";
+    s.style.width = (7 + Math.random()*7).toFixed(0) + "px";
+    s.style.height = (10 + Math.random()*9).toFixed(0) + "px";
+    box.appendChild(s);
+    setTimeout(()=>{ s.remove(); }, 2200);
+  }
+}
+
+/* ---------- 화면 전환 ---------- */
+function show(which){
+  el.home.hidden = which !== "home";
+  el.quiz.hidden = which !== "quiz";
+  el.result.hidden = which !== "result";
+}
+
+/* ---------- 홈 ---------- */
+function starsText(n){ return "⭐".repeat(n) + "☆".repeat(3-n); }
+function renderHome(){
+  document.querySelectorAll("#levelRow .lvl").forEach(b=>{
+    const lv = +b.dataset.lv;
+    b.classList.toggle("on", lv === state.level);
+    const best = store.best[String(lv)];
+    const cell = b.querySelector(".best");
+    cell.textContent = best && best.stars ? "최고 " + "★".repeat(best.stars) : "";
+  });
+  document.querySelectorAll("#topicRow .chip").forEach(c=>{
+    c.classList.toggle("on", c.dataset.topic === state.topic);
+  });
+  $("btnHidePics").classList.toggle("on", !!store.hidePics);
+  document.body.classList.toggle("hidePics", !!store.hidePics);
+  const b = store.best[String(state.level)];
+  const totalQ = QUESTIONS.filter(q=>state.level===0 || q[0]===state.level).length;
+  $("homeMemo").textContent = "한 판에 " + PER_ROUND + "문제 · 질문은 영어로 들려줘요 🔊 · 답도 영어로!"
+    + (b && b.plays ? "  |  이 레벨 " + b.plays + "판 · 최고 " + starsText(b.stars) : "  |  이 레벨 " + totalQ + "문제 수록");
+}
+
+/* ---------- 문제 뽑기 ---------- */
+function shuffle(a){
+  const arr = a.slice();
+  for(let i=arr.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [arr[i],arr[j]] = [arr[j],arr[i]]; }
+  return arr;
+}
+function buildQueue(){
+  const lv = state.level, tp = state.topic;
+  const byLevelTopic = (l,t) => QUESTIONS.filter(q => q[0]===l && q[1]===t);
+  const byLevel = l => QUESTIONS.filter(q => q[0]===l);
+  const byTopic = t => QUESTIONS.filter(q => q[1]===t);
+  const used = new Set();
+  const take = (pool, n) => {
+    const out = [];
+    for(const q of shuffle(pool)){
+      if(out.length >= n) break;
+      if(used.has(q)) continue;
+      used.add(q); out.push(q);
+    }
+    return out;
+  };
+  let picked = [];
+  if(lv === 0){
+    /* 전체: 쉬운 것부터 Lv.1 4 · Lv.2 3 · Lv.3 3 으로 자연스럽게 올라가게 */
+    const plan = {1:4, 2:3, 3:3};
+    [1,2,3].forEach(l=>{
+      const first = (tp === "all") ? byLevel(l) : byLevelTopic(l, tp);
+      picked = picked.concat(take(first, plan[l]));
+    });
+    if(picked.length < PER_ROUND) picked = picked.concat(take(tp==="all" ? QUESTIONS : byTopic(tp), PER_ROUND - picked.length));
+    if(picked.length < PER_ROUND) picked = picked.concat(take(QUESTIONS, PER_ROUND - picked.length));
+    picked.sort((a,b)=>a[0]-b[0]);
+  } else {
+    picked = take(tp === "all" ? byLevel(lv) : byLevelTopic(lv, tp), PER_ROUND);
+    if(picked.length < PER_ROUND) picked = picked.concat(take(byLevel(lv), PER_ROUND - picked.length));
+    if(picked.length < PER_ROUND) picked = picked.concat(take(tp==="all" ? QUESTIONS : byTopic(tp), PER_ROUND - picked.length));
+    if(picked.length < PER_ROUND) picked = picked.concat(take(QUESTIONS, PER_ROUND - picked.length));
+  }
+  return picked.slice(0, PER_ROUND);
+}
+
+/* ---------- 시작 ---------- */
+function startRound(){
+  ensureAudioCtx(); unlockAudio();
+  state.queue = buildQueue();
+  state.idx = 0; state.firstCorrect = 0; state.stars = 0;
+  show("quiz");
+  renderQuestion();
+}
+function backHome(){
+  clearTimeout(state.timer);
+  try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+  show("home"); renderHome();
+}
+
+/* ---------- 문제 표시 ---------- */
+function renderQuestion(){
+  clearTimeout(state.timer);
+  const q = state.queue[state.idx];
+  if(!q){ finishRound(); return; }
+  state.answered = false; state.wrongThis = false;
+
+  const [lv, topic, text, ans, opts, hint] = q;
+  const meta = LV_META[lv] || LV_META[1];
+  $("qBadge").textContent = meta.emoji + " " + meta.name + " · " + (TOPIC_LABEL[topic]||"");
+  $("qScore").textContent = "⭐ " + state.stars;
+  $("qText").textContent = text;
+  $("qHint").textContent = "💡 " + hint;
+  $("qHint").hidden = true;
+
+  $("barFill").style.width = ((state.idx + 1) / PER_ROUND * 100) + "%";
+  $("qProg").textContent = (state.idx + 1) + " / " + PER_ROUND;
+
+  const fb = $("qFeedback"); fb.hidden = true; fb.className = "feedback";
+  $("fbEn").textContent = ""; $("fbKo").textContent = "";
+  $("btnNext").hidden = true;
+
+  const box = $("qOptions");
+  box.innerHTML = "";
+  shuffle(opts).forEach(key=>{
+    const item = ITEMS[key];
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.dataset.key = key;
+    btn.innerHTML = '<span class="emoji">' + item.emoji + '</span><span class="word" lang="en"></span>';
+    btn.querySelector(".word").textContent = item.en;
+    btn.addEventListener("click", ()=>choose(btn, key, ans));
+    box.appendChild(btn);
+  });
+
+  speak(text, 0.86);
+}
+
+/* ---------- 정답 고르기 ---------- */
+function choose(btn, key, ans){
+  if(state.answered) return;
+  if(btn.classList.contains("wrong")) return;
+  const item = ITEMS[key];
+  ensureAudioCtx();
+  speak(item.en, 0.9, true);
+
+  if(key === ans){
+    state.answered = true;
+    const correctWord = ITEMS[ans].en;
+    const praise = PLURAL.has(ans)
+      ? "Great job! They are " + correctWord.toLowerCase() + "!"
+      : "Great job! It's " + (/^[aeiou]/i.test(correctWord) ? "an " : "a ") + correctWord.toLowerCase() + "!";
+    btn.classList.add("correct","done");
+    document.querySelectorAll("#qOptions .opt").forEach(o=>{ if(o!==btn) o.classList.add("done"); });
+    if(!state.wrongThis){ state.firstCorrect++; state.stars++; }
+    $("qScore").textContent = "⭐ " + state.stars;
+    const fb = $("qFeedback");
+    fb.className = "feedback good"; fb.hidden = false;
+    $("fbEn").textContent = "🎉 " + praise;
+    $("fbKo").textContent = state.wrongThis ? "정답이에요! (" + ITEMS[ans].ko + ")" : "정답이에요! (" + ITEMS[ans].ko + ") ⭐";
+    $("btnNext").hidden = false;
+    sfxCorrect(); confetti();
+    speak(praise, 0.9, true);
+    state.timer = setTimeout(nextQuestion, 2600);
+  } else {
+    state.wrongThis = true;
+    btn.classList.add("wrong","done");
+    const fb = $("qFeedback");
+    fb.className = "feedback bad"; fb.hidden = false;
+    $("fbEn").textContent = "Try again! 💪";
+    $("fbKo").textContent = "다시 골라 봐요. 정답은 하나 더 있어요!";
+    sfxWrong();
+    speak("Try again!", 0.9, true);
+  }
+}
+
+/* ---------- 다음 ---------- */
+function nextQuestion(){
+  clearTimeout(state.timer);
+  state.idx++;
+  if(state.idx >= PER_ROUND){ finishRound(); return; }
+  renderQuestion();
+}
+
+/* ---------- 결과 ---------- */
+function finishRound(){
+  clearTimeout(state.timer);
+  try{ window.speechSynthesis && window.speechSynthesis.cancel(); }catch(e){}
+  const c = state.firstCorrect;
+  const stars = c >= 9 ? 3 : c >= 7 ? 2 : c >= 5 ? 1 : 0;
+  const key = String(state.level);
+  const prev = store.best[key] || {stars:0, plays:0, correct:0};
+  const updated = {stars: Math.max(prev.stars||0, stars), plays: (prev.plays||0)+1, correct: (prev.correct||0)+c};
+  store.best[key] = updated;
+  store.lastLevel = state.level; store.lastTopic = state.topic;
+  saveStore();
+
+  $("rStars").textContent = "⭐".repeat(stars) + "☆".repeat(3-stars);
+  $("rScore").textContent = PER_ROUND + "문제 중 " + c + "개 정답!";
+  $("rBest").textContent = (LV_META[state.level]||{}).name + " 최고 기록 " + starsText(updated.stars) + " · " + updated.plays + "판째";
+  if(stars === 3){ $("rEmoji").textContent = "🏆"; $("rTitle").textContent = "완벽해요!"; }
+  else if(stars === 2){ $("rEmoji").textContent = "🎉"; $("rTitle").textContent = "아주 잘했어요!"; }
+  else if(stars === 1){ $("rEmoji").textContent = "😊"; $("rTitle").textContent = "좋아요!"; }
+  else { $("rEmoji").textContent = "💪"; $("rTitle").textContent = "괜찮아요!"; }
+  show("result");
+  if(stars >= 2){ sfxCorrect(); confetti(); }
+  const msg = stars === 3 ? "Perfect! You are a quiz star!" : stars === 2 ? "Great job! You did very well!" : stars === 1 ? "Good job! Let's try one more time!" : "It's okay! Let's do it together!";
+  speak(msg, 0.9);
+}
+
+/* ---------- 이벤트 ---------- */
+document.querySelectorAll("#levelRow .lvl").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    state.level = +b.dataset.lv;
+    store.lastLevel = state.level; saveStore();
+    /* 레벨을 바꾸면 주제는 '전체'로 보기 좋게 */
+    renderHome();
+    if(ttsOK) speak(LV_META[state.level].name.replace("Lv.","Level "), 0.9);
+  });
+});
+document.querySelectorAll("#topicRow .chip").forEach(c=>{
+  c.addEventListener("click", ()=>{
+    state.topic = c.dataset.topic;
+    store.lastTopic = state.topic; saveStore();
+    renderHome();
+  });
+});
+$("btnHidePics").addEventListener("click", ()=>{
+  store.hidePics = !store.hidePics; saveStore(); renderHome();
+});
+$("btnStart").addEventListener("click", startRound);
+$("btnRefresh").addEventListener("click", ()=>{ saveStore(); location.reload(); });
+$("btnHome").addEventListener("click", backHome);
+$("btnListen").addEventListener("click", ()=>{
+  unlockAudio();
+  const q = state.queue[state.idx];
+  if(q) speak(q[2], 0.86);
+});
+$("btnSlow").addEventListener("click", ()=>{
+  unlockAudio();
+  const q = state.queue[state.idx];
+  if(q) speak(q[2], 0.58);
+});
+$("btnHint").addEventListener("click", ()=>{
+  const h = $("qHint");
+  h.hidden = !h.hidden;
+});
+$("btnNext").addEventListener("click", nextQuestion);
+$("btnAgain").addEventListener("click", startRound);
+$("btnChange").addEventListener("click", backHome);
+
+/* ---------- 자체 점검용 ---------- */
+window.__quizCheck = function(){
+  const missing = [];
+  const keys = new Set();
+  QUESTIONS.forEach((q,i)=>{
+    [q[3], ...q[4]].forEach(k=>{ keys.add(k); if(!ITEMS[k]) missing.push("Q"+(i+1)+":"+k); });
+    if(new Set(q[4]).size !== 3) missing.push("Q"+(i+1)+":보기중복");
+    if(!q[4].includes(q[3])) missing.push("Q"+(i+1)+":정답이보기에없음");
+    if(q[2].length < 12) missing.push("Q"+(i+1)+":질문이상");
+  });
+  const byLevel = [1,2,3].map(l=>QUESTIONS.filter(q=>q[0]===l).length);
+  const byTopic = {};
+  Object.keys(TOPIC_LABEL).filter(t=>t!=="all").forEach(t=>{ byTopic[t] = QUESTIONS.filter(q=>q[1]===t).length; });
+  return {total:QUESTIONS.length, byLevel, byTopic, missing};
+};
+
+/* ---------- 초기화 ---------- */
+state.level = [0,1,2,3].includes(+store.lastLevel) ? +store.lastLevel : 0;
+state.topic = Object.prototype.hasOwnProperty.call(TOPIC_LABEL, store.lastTopic) ? store.lastTopic : "all";
+renderHome();
+show("home");
+</script>
+</body>
+</html>
