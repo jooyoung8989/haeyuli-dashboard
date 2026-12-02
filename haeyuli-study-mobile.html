@@ -24401,10 +24401,39 @@ function mergeTodo(lh, ch){
   return out;
 }
 
+/* 💰 용돈 — 잔액은 내역(log)을 기준으로 맞춘다
+   · 두 기기의 내역을 rid(없으면 날짜·사유·금액)로 합치고
+   · 클라우드에 아직 없는 내역의 금액만 클라우드 잔액에 더한다 (한 번만 반영, 실패하면 다음 동기화에 다시)
+   · 예전 '기준값(base) 차이' 방식은 기기마다 기준값이 어긋나면 준 용돈이 사라지거나 두 배가 되어 바꿨다 */
+function moneyRowKey(x){
+  if (!x || typeof x !== "object") return "";
+  if (x.rid) return "r|" + String(x.rid);
+  return "x|" + [x.t, x.at, x.why, Math.round(num(x.amt))].join("|");
+}
 function mergeMoney(lm, cm, base){
-  lm = lm || {}; cm = cm || {};
-  var delta = num(lm.piggy) - num(base);
-  var piggy = Math.max(0, Math.round(num(cm.piggy) + delta));
+  lm = (lm && typeof lm === "object") ? lm : {};
+  cm = (cm && typeof cm === "object") ? cm : {};
+  var llog = arr(lm.log), clog = arr(cm.log);
+  var inCloud = {}, row = {}, order = [];
+  clog.forEach(function(x){
+    if (!x || typeof x !== "object") return;
+    inCloud[moneyRowKey(x)] = 1;
+  });
+  function putLog(x){
+    if (!x || typeof x !== "object") return;
+    var k = moneyRowKey(x);
+    if (!k || row[k]) return;
+    row[k] = x; order.push(k);
+  }
+  clog.forEach(putLog); llog.forEach(putLog);
+  var add = 0;
+  llog.forEach(function(x){
+    if (x && typeof x === "object" && !inCloud[moneyRowKey(x)]) add += Math.round(num(x.amt));
+  });
+  var piggy;
+  if (!Array.isArray(cm.log) && !(typeof cm.piggy === "number" && isFinite(cm.piggy))) piggy = Math.round(num(lm.piggy));
+  else if (!Array.isArray(cm.log)) piggy = Math.round(num(cm.piggy));
+  else piggy = Math.round(num(cm.piggy) + add);
   var bank = {}, border = [];
   function put(e){
     if (!e || !e.id) return;
@@ -24417,14 +24446,7 @@ function mergeMoney(lm, cm, base){
     if (!prev.out && e.out) prev.out = e.out;
   }
   arr(lm.bank).forEach(put); arr(cm.bank).forEach(put);
-  var log = {}, lorder = [];
-  function putLog(x){
-    if (!x) return;
-    var k = [x.t, x.at, x.why].join("|");
-    if (!log[k]){ log[k] = x; lorder.push(k); }
-  }
-  arr(lm.log).forEach(putLog); arr(cm.log).forEach(putLog);
-  var logs = lorder.map(function(k){ return log[k]; })
+  var logs = order.map(function(k){ return row[k]; })
     .sort(function(a, b){
       var ka = [a.at, a.t, a.why].join("|"), kb = [b.at, b.t, b.why].join("|");
       return ka < kb ? 1 : (ka > kb ? -1 : 0);
@@ -24432,7 +24454,7 @@ function mergeMoney(lm, cm, base){
     .slice(0, 600);
   var banks = border.map(function(id){ return bank[id]; });
   banks.sort(function(a, b){ return String(a.at || "").localeCompare(String(b.at || "")) || String(a.id).localeCompare(String(b.id)); });
-  return { piggy:piggy, bank:banks, log:logs };
+  return { piggy: Math.max(0, piggy), bank:banks, log:logs };
 }
 
 function mergeDone(ld, cd){
