@@ -3545,13 +3545,12 @@
                                  function(){ return { code:c, doc:null, bad:true }; });
     })).then(function(rs){
       if(rs.every(function(r){ return r.bad; })) throw new Error('연결 실패');
-      /* 문서가 있는 칸 → 그중 스터디 보드 내용이 많은 칸 (둘 다 같으면 짧은 이름) */
-      var pick = null, best = -1;
-      rs.forEach(function(r){
-        var sc = r.doc ? (100 + boardRich(r.doc)) : 0;
-        if(sc > best){ best = sc; pick = r; }
-      });
-      state.cloud.code = (pick && pick.doc) ? pick.code : cands[0];
+      /* 스터디 보드 내용(plan·hw·study…)이 실제로 들어 있는 칸을 먼저 쓴다.
+         그런 칸이 없으면 보드가 쓰는 짧은 이름(cands[0])으로 간다 —
+         계획표 내용만 들어 있는 빈 칸에 붙어 숙제가 비어 보이는 일을 막는다 */
+      var pick = null;
+      rs.forEach(function(r){ if(!pick && r.doc && boardRich(r.doc) >= 1) pick = r; });
+      state.cloud.code = pick ? pick.code : cands[0];
       return cloudSync(manual);
     }).catch(function(e){
       state.cloud.err = String((e && e.message) || '연결 실패');
