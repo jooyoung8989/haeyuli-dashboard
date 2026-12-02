@@ -72,6 +72,9 @@
   .wbrow{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:600;color:#82878e;letter-spacing:.2px}
   .wbrow input[type=range]{flex:1 1 auto;min-width:0}
   .wbrow span{flex:0 0 auto}
+  .wbrow span:first-child{flex:0 0 32px;color:#9aa0a7}
+  .wbrow b.wbnum{flex:0 0 26px;text-align:right;font-size:10.5px;font-weight:800;color:#e9ddc6;font-variant-numeric:tabular-nums}
+  .wbdir{font-size:9px;font-weight:600;color:#5f646b;letter-spacing:.2px;margin-top:-1px}
 
   /* ---------- stage ---------- */
   .stagewrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 7px}
@@ -286,14 +289,20 @@
 
   <div class="wbpanel" id="wbPanel">
     <div class="wbhead">
-      <span>화이트밸런스</span><b id="wbVal">0</b>
+      <span>화이트밸런스</span><b id="wbVal">0 · 0</b>
       <button type="button" id="wbReset">0으로</button>
     </div>
     <div class="wbrow">
-      <span>차갑게</span>
-      <input type="range" id="sWB" min="-10" max="10" step="1" value="0" aria-label="화이트밸런스 조절">
-      <span>따뜻하게</span>
+      <span>색온도</span>
+      <input type="range" id="sWB" min="-10" max="10" step="1" value="0" aria-label="색온도 조절 (차갑게 ↔ 따뜻하게)">
+      <b class="wbnum" id="wbTempVal">0</b>
     </div>
+    <div class="wbrow">
+      <span>색조</span>
+      <input type="range" id="sWBT" min="-10" max="10" step="1" value="0" aria-label="색조 조절 (초록 ↔ 보라)">
+      <b class="wbnum" id="wbTintVal">0</b>
+    </div>
+    <div class="wbdir">차갑게 ↔ 따뜻하게 · 초록 ↔ 보라 · 값은 0이 기본</div>
   </div>
 
   <main class="stagewrap" id="stagewrap">
@@ -391,22 +400,22 @@
  *  프리셋  (니콘 Zf 레퍼런스 색감 기반)
  * ------------------------------------------------------------------ */
 var PRESETS = [
-    /* 0 · 12/2 놀이터 1번 색감 — 뜬 매트 암부·크리미 피치-골드·파스텔 시안 */
+    /* 0 · 필름 소프트 — 뜬 매트 암부·부드러운 대비, 노란기 뺀 맑은 뉴트럴(살짝 시원) */
   { id:"fsoft", name:"필름 소프트", p:{
-      exposure:0.028, contrast:0.52, sat:1.03, fade:0.090, roll:0.42,
-      warmth:0.036, tint:0.004,
-      shadow:[0.012,0.024,0.040], shadowAmt:0.56,
-      high:[0.028,0.020,0.000], highAmt:0.52,
-      green:0.28, blue:-0.03, vig:0.06, grainMul:0.55, mono:0, clarity:0.09,
-      greenHue:0.022, red:0.03 } },
-  /* 1 · 12/2 놀이터 2번 색감 — 단단한 블랙·깊은 대비·묵직한 웜 앰버 */
+      exposure:-0.140, contrast:0.42, sat:1.02, fade:0.095, roll:0.40,
+      warmth:-0.022, tint:0.006,
+      shadow:[0.004,0.010,0.020], shadowAmt:0.28,
+      high:[0.004,0.014,0.010], highAmt:0.35,
+      green:0.26, blue:0.000, vig:0.02, grainMul:0.55, mono:0, clarity:0.08,
+      greenHue:0.010, red:0.03 } },
+  /* 1 · 필름 리치 — 단단한 블랙·선명한 대비, 같은 뉴트럴 베이스에 원색만 살림 */
   { id:"frich", name:"필름 리치", p:{
-      exposure:0.002, contrast:0.90, sat:1.08, fade:0.004, roll:0.22,
-      warmth:0.050, tint:-0.004,
-      shadow:[0.004,0.007,0.011], shadowAmt:0.22,
-      high:[0.040,0.023,-0.010], highAmt:0.88,
-      green:0.34, blue:-0.06, vig:0.18, grainMul:0.40, mono:0, clarity:0.32,
-      greenHue:0.012, red:0.15 } },
+      exposure:-0.065, contrast:0.62, sat:1.07, fade:0.012, roll:0.24,
+      warmth:-0.035, tint:0.002,
+      shadow:[0.002,0.006,0.014], shadowAmt:0.18,
+      high:[0.008,0.010,0.004], highAmt:0.20,
+      green:0.30, blue:-0.020, vig:0.05, grainMul:0.40, mono:0, clarity:0.24,
+      greenHue:0.006, red:0.10 } },
   /* 2 · 니콘 Zf 레퍼런스 — 뜬 매트 암부 + 청록 섀도우 + 따뜻한 피부톤 */
   { id:"zf", name:"Zf 데일리", p:{
       exposure:0.00, contrast:0.60, sat:0.92, fade:0.078, roll:0.50,
@@ -500,6 +509,7 @@ var FS_SRC = [
 "uniform float uWarmth;",
 "uniform float uTint;",
 "uniform float uWB;",
+"uniform float uWBT;",
 "uniform vec3  uShadowTint;",
 "uniform float uShadowAmt;",
 "uniform vec3  uHighTint;",
@@ -547,11 +557,7 @@ var FS_SRC = [
 "  col.g *= (1.0 + uTint * 0.30);",
 "  col.b *= (1.0 - uTint * 0.55);",
 
-/* WB 사용자 조절 (0이면 완전히 그대로) */
-"  if (uWB != 0.0){",
-"    col.r *= (1.0 + uWB * 0.62);",
-"    col.b *= (1.0 - uWB * 0.62);",
-"  }",
+/* (WB 조절은 후단에서 색온도·색조 두 축으로 처리) */
 
 /* exposure */
 "  if (uExposure != 0.0) col *= exp2(uExposure);",
@@ -610,6 +616,21 @@ var FS_SRC = [
 "  }",
 
 /* vignette */
+/* WB 사용자 조절 — 색온도(파랑↔노랑) + 색조(초록↔보라), 밝기(luma)는 그대로 유지 */
+"  if (uWB != 0.0 || uWBT != 0.0){",
+"    if (uWB != 0.0){",
+"      float Yb = luma(col);",
+"      float Cb = col.b - Yb - uWB * 0.30;",
+"      col.b = max(Yb + Cb, 0.0);",
+"      col.g = max((Yb - 0.2126 * col.r - 0.0722 * col.b) / 0.7152, 0.0);",
+"    }",
+"    if (uWBT != 0.0){",
+"      float Yr = luma(col);",
+"      float Cr = col.r - Yr + uWBT * 0.085;",
+"      col.r = max(Yr + Cr, 0.0);",
+"      col.g = max((Yr - 0.2126 * col.r - 0.0722 * col.b) / 0.7152, 0.0);",
+"    }",
+"  }",
 "  vec2 dv = (vUV - 0.5) * vec2(1.0, 0.94);",
 "  float vg = smoothstep(0.34, 0.92, length(dv) * 1.42);",
 "  col *= 1.0 - uVig * vg;",
@@ -682,7 +703,7 @@ function GLRenderer(canvas, preserve){
   var u = {};
   ["uTex","uCover","uPx","uMirror","uStrength","uExposure","uContrast","uSat","uFade","uRoll",
    "uWarmth","uTint","uShadowTint","uShadowAmt","uHighTint","uHighAmt","uFloor","uGreen","uBlue",
-   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uWB","uZoom"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
+   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uWB","uWBT","uZoom"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
   this.u = u;
   gl.uniform1i(u.uTex, 0);
   gl.clearColor(0,0,0,1);
@@ -718,6 +739,7 @@ GLRenderer.prototype.render = function(src, P, o){
   gl.uniform1f(u.uWarmth, P.warmth);
   gl.uniform1f(u.uTint, P.tint);
   gl.uniform1f(u.uWB, P.wb || 0);
+  gl.uniform1f(u.uWBT, P.wbt || 0);
   gl.uniform3f(u.uShadowTint, P.shadow[0], P.shadow[1], P.shadow[2]);
   gl.uniform1f(u.uShadowAmt, P.shadowAmt);
   gl.uniform3f(u.uHighTint, P.high[0], P.high[1], P.high[2]);
@@ -832,7 +854,7 @@ var $ = function(id){ return document.getElementById(id); };
 var S = {
   ar: 0.75,
   preset: "zf",
-  strength: 100, bright: 0, warm: 0, grain: 24, wb: 0,
+  strength: 100, bright: 0, warm: 0, grain: 24, wb: 0, wbt: 0,
   grainOn: true,
   mirror: false,
   facing: "environment",
@@ -905,6 +927,7 @@ function buildParams(){
     warmth: p.warmth + (S.warm/50)*0.10,
     tint: p.tint,
     wb: (S.wb || 0) * 0.020,
+    wbt: (S.wbt || 0) * 0.10,
     shadow: p.shadow,
     shadowAmt: p.shadowAmt,
     high: p.high,
@@ -1104,30 +1127,50 @@ var sWarm     = bindSlider("sWarm","vWarm", function(v){ return (v>0?"+":"") + v
 var sGrain    = bindSlider("sGrain","vGrain", function(v){ return String(v); }, function(v){ S.grain = v; });
 
 /* ---------- WB (화이트밸런스) ---------- */
-var wbPanel = $("wbPanel"), btnWB = $("btnWB"), sWB = $("sWB"), vWB = $("wbVal");
+var wbPanel = $("wbPanel"), btnWB = $("btnWB"), sWB = $("sWB"), sWBT = $("sWBT");
+var vWB = $("wbVal"), vWBTemp = $("wbTempVal"), vWBTint = $("wbTintVal");
 function wbLabel(v){ return (v > 0 ? "+" : "") + v; }
-function setWB(v, save){
-  v = Math.round(v) || 0;
-  if (v > 10) v = 10; if (v < -10) v = -10;
-  S.wb = v;
-  if (sWB && sWB.value !== String(v)) sWB.value = String(v);
-  if (vWB) vWB.textContent = wbLabel(v);
-  if (btnWB) btnWB.querySelector("span").textContent = (v === 0 ? "WB" : (v > 0 ? "WB+" + v : "WB" + v));
-  if (save){ try { localStorage.setItem("zf.wb", String(v)); } catch(e){} }
+function clampWB(v){ v = Math.round(v) || 0; if (v > 10) v = 10; if (v < -10) v = -10; return v; }
+function wbChipText(t, n){
+  if (!t && !n) return "WB";
+  if (!n) return (t > 0 ? "WB+" + t : "WB" + t);
+  if (!t) return (n > 0 ? "WB+" + n : "WB" + n);
+  return "WB·";
 }
-if (sWB) sWB.addEventListener("input", function(){ setWB(parseInt(sWB.value, 10), true); });
+function paintWB(){
+  var t = S.wb || 0, n = S.wbt || 0;
+  if (sWB && sWB.value !== String(t)) sWB.value = String(t);
+  if (sWBT && sWBT.value !== String(n)) sWBT.value = String(n);
+  if (vWBTemp) vWBTemp.textContent = wbLabel(t);
+  if (vWBTint) vWBTint.textContent = wbLabel(n);
+  if (vWB) vWB.textContent = wbLabel(t) + " · " + wbLabel(n);
+  if (btnWB) btnWB.querySelector("span").textContent = wbChipText(t, n);
+  if (btnWB) btnWB.classList.toggle("wbset", !!(t || n));
+}
+function setWB(t, n, save){
+  S.wb = clampWB(t);
+  S.wbt = clampWB(n);
+  paintWB();
+  if (save){ try { localStorage.setItem("zf.wb", String(S.wb)); localStorage.setItem("zf.wbt", String(S.wbt)); } catch(e){} }
+}
+function resetWB(){
+  setWB(0, 0, true);
+  toast("색온도 · 색조 0으로 되돌렸어요");
+}
+if (sWB) sWB.addEventListener("input", function(){ setWB(parseInt(sWB.value, 10), S.wbt || 0, true); });
+if (sWBT) sWBT.addEventListener("input", function(){ setWB(S.wb || 0, parseInt(sWBT.value, 10), true); });
 if (btnWB){
   var wbLastTap = 0;
   btnWB.addEventListener("click", function(){
     var now = Date.now();
-    if (now - wbLastTap < 450){ wbLastTap = 0; setWB(0, true); toast("WB 0으로 되돌렸어요"); return; }
+    if (now - wbLastTap < 450){ wbLastTap = 0; resetWB(); return; }
     wbLastTap = now;
     var open = wbPanel.classList.toggle("show");
     btnWB.classList.toggle("on", open);
   });
 }
 var wbReset = $("wbReset");
-if (wbReset) wbReset.addEventListener("click", function(){ setWB(0, true); });
+if (wbReset) wbReset.addEventListener("click", function(){ resetWB(); });
 
 $("btnTune").addEventListener("click", function(){
   var open = $("tune").classList.toggle("show");
@@ -1421,8 +1464,10 @@ function restore(){
     if (m === "1") S.mirror = true;
     var wbv = parseInt(localStorage.getItem("zf.wb"), 10);
     if (!isNaN(wbv)) S.wb = Math.max(-10, Math.min(10, wbv));
+    var wbn = parseInt(localStorage.getItem("zf.wbt"), 10);
+    if (!isNaN(wbn)) S.wbt = Math.max(-10, Math.min(10, wbn));
   } catch(e){}
-  setWB(S.wb || 0, false);
+  paintWB();
   Array.prototype.forEach.call(document.querySelectorAll(".pchip"), function(el){
     if (el.dataset.id) el.classList.toggle("on", el.dataset.id === S.preset);
   });
