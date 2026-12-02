@@ -870,7 +870,7 @@
 
       </div>
     </div>
-    <footer>Pickle이 해율이를 위해 만든 하루 계획표예요 🥒</footer>
+    <footer>Pickle이 해율이를 위해 만든 하루 계획표예요 🥒 <span style="opacity:.55;font-size:11.5px">v12-02</span></footer>
   </div>
 </main>
 
@@ -3386,17 +3386,29 @@
     if(!CLOUD.raw && !cloudCode()) return null;
     var items = boardItems();
     if(!items.length) return null;
-    var g = document.createElement('div');
-    g.className = 'hwModalGroup';
-    g.setAttribute('data-slot', 'board');
-    var n = 0;
-    items.forEach(function(it){ if(it.done) n++; });
-    var lab = document.createElement('div');
-    lab.className = 'hwModalLabel';
-    lab.textContent = '📖 스터디 보드 숙제 · ' + n + '/' + items.length + ' 완료';
-    g.appendChild(lab);
-    items.forEach(function(it){ g.appendChild(boardRowEl(it)); });
-    return g;
+    var frag = document.createDocumentFragment();
+    slotGroups().forEach(function(sg){
+      var sub = items.filter(function(it){ return (it.slot || 'pm') === sg.k; });
+      var n2 = 0;
+      sub.forEach(function(it){ if(it.done) n2++; });
+      var g = document.createElement('div');
+      g.className = 'hwModalGroup';
+      g.setAttribute('data-slot', sg.k);
+      var lab = document.createElement('div');
+      lab.className = 'hwModalLabel';
+      lab.textContent = sg.emo + ' ' + sg.nm + ' 숙제 · ' + n2 + '/' + sub.length + ' 완료';
+      g.appendChild(lab);
+      if(!sub.length){
+        var em = document.createElement('div');
+        em.className = 'hwSlotEmpty';
+        em.textContent = sg.nm + ' 숙제는 아직 없어요';
+        g.appendChild(em);
+      }else{
+        sub.forEach(function(it){ g.appendChild(boardRowEl(it)); });
+      }
+      frag.appendChild(g);
+    });
+    return frag;
   }
 
   /* ── 동기화 ── */
