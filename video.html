@@ -874,6 +874,13 @@ C2DRenderer.prototype.render = function(src, P, o){
     ctx.fillRect(0,0,W,H);
     ctx.globalCompositeOperation = "source-over";
   }
+  if (P.wbt){
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = P.wbt > 0 ? "rgba(200,120,240," + Math.min(0.45, P.wbt*1.1).toFixed(3) + ")"
+                              : "rgba(70,200,140," + Math.min(0.45, -P.wbt*1.1).toFixed(3) + ")";
+    ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation = "source-over";
+  }
   if (o.strength < 0.999){
     ctx.globalAlpha = 1 - o.strength;
     ctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
