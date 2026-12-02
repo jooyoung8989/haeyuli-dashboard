@@ -50,6 +50,28 @@
   .tbtn.on{background:rgba(233,221,198,.92);color:#15171a}
   .tbtn:active{transform:scale(.94)}
   .tbtn.off{opacity:.42}
+  .tbtn.wb span{font-size:10px;font-weight:800;letter-spacing:.2px;line-height:1;font-variant-numeric:tabular-nums}
+
+  /* ---------- WB (화이트밸런스) 패널 ---------- */
+  .wbpanel{
+    position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 50px);
+    z-index:45;display:none;flex-direction:column;gap:6px;
+    padding:9px 12px 10px;border-radius:14px;
+    background:rgba(18,20,24,.95);border:1px solid rgba(255,255,255,.10);
+    box-shadow:0 14px 34px rgba(0,0,0,.55);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  .wbpanel.show{display:flex}
+  .wbhead{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#cfd2d6;letter-spacing:.2px}
+  .wbhead b{margin-left:auto;font-size:12px;color:#e9ddc6;font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
+  .wbhead button{
+    appearance:none;border:0;background:rgba(255,255,255,.10);color:#dcdfe3;font:inherit;
+    font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;
+  }
+  .wbhead button:active{transform:scale(.94)}
+  .wbrow{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:600;color:#82878e;letter-spacing:.2px}
+  .wbrow input[type=range]{flex:1 1 auto;min-width:0}
+  .wbrow span{flex:0 0 auto}
 
   /* ---------- stage ---------- */
   .stagewrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 7px}
@@ -239,6 +261,7 @@
       <button class="rchip" data-ar="0.5625">9:16</button>
     </div>
     <div class="tools">
+      <button class="tbtn wb" id="btnWB" aria-label="화이트밸런스"><span>WB</span></button>
       <button class="tbtn on" id="btnGrain" aria-label="그레인">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
           <circle cx="7" cy="7" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="17" cy="8" r="1"/>
@@ -260,6 +283,18 @@
       </button>
     </div>
   </header>
+
+  <div class="wbpanel" id="wbPanel">
+    <div class="wbhead">
+      <span>화이트밸런스</span><b id="wbVal">0</b>
+      <button type="button" id="wbReset">0으로</button>
+    </div>
+    <div class="wbrow">
+      <span>차갑게</span>
+      <input type="range" id="sWB" min="-10" max="10" step="1" value="0" aria-label="화이트밸런스 조절">
+      <span>따뜻하게</span>
+    </div>
+  </div>
 
   <main class="stagewrap" id="stagewrap">
     <div class="stage" id="stage">
@@ -356,7 +391,23 @@
  *  프리셋  (니콘 Zf 레퍼런스 색감 기반)
  * ------------------------------------------------------------------ */
 var PRESETS = [
-  /* 1 · 니콘 Zf 레퍼런스 — 뜬 매트 암부 + 청록 섀도우 + 따뜻한 피부톤 */
+    /* 0 · 12/2 놀이터 1번 색감 — 뜬 매트 암부·크리미 피치-골드·파스텔 시안 */
+  { id:"fsoft", name:"필름 소프트", p:{
+      exposure:0.022, contrast:0.55, sat:1.02, fade:0.078, roll:0.44,
+      warmth:0.032, tint:0.004,
+      shadow:[0.010,0.021,0.034], shadowAmt:0.52,
+      high:[0.026,0.019,0.000], highAmt:0.44,
+      green:0.28, blue:0.00, vig:0.07, grainMul:0.55, mono:0, clarity:0.10,
+      greenHue:0.022, red:0.03 } },
+  /* 1 · 12/2 놀이터 2번 색감 — 단단한 블랙·깊은 대비·묵직한 웜 앰버 */
+  { id:"frich", name:"필름 리치", p:{
+      exposure:0.004, contrast:0.86, sat:1.07, fade:0.006, roll:0.24,
+      warmth:0.046, tint:-0.004,
+      shadow:[0.004,0.008,0.012], shadowAmt:0.24,
+      high:[0.038,0.022,-0.008], highAmt:0.82,
+      green:0.34, blue:-0.05, vig:0.17, grainMul:0.40, mono:0, clarity:0.30,
+      greenHue:0.012, red:0.14 } },
+  /* 2 · 니콘 Zf 레퍼런스 — 뜬 매트 암부 + 청록 섀도우 + 따뜻한 피부톤 */
   { id:"zf", name:"Zf 데일리", p:{
       exposure:0.00, contrast:0.60, sat:0.92, fade:0.078, roll:0.50,
       warmth:0.030, tint:0.004,
@@ -448,6 +499,7 @@ var FS_SRC = [
 "uniform float uRoll;",
 "uniform float uWarmth;",
 "uniform float uTint;",
+"uniform float uWB;",
 "uniform vec3  uShadowTint;",
 "uniform float uShadowAmt;",
 "uniform vec3  uHighTint;",
@@ -494,6 +546,12 @@ var FS_SRC = [
 "  col.b *= (1.0 - uWarmth * 0.62);",
 "  col.g *= (1.0 + uTint * 0.30);",
 "  col.b *= (1.0 - uTint * 0.55);",
+
+/* WB 사용자 조절 (0이면 완전히 그대로) */
+"  if (uWB != 0.0){",
+"    col.r *= (1.0 + uWB * 0.62);",
+"    col.b *= (1.0 - uWB * 0.62);",
+"  }",
 
 /* exposure */
 "  if (uExposure != 0.0) col *= exp2(uExposure);",
@@ -624,7 +682,7 @@ function GLRenderer(canvas, preserve){
   var u = {};
   ["uTex","uCover","uPx","uMirror","uStrength","uExposure","uContrast","uSat","uFade","uRoll",
    "uWarmth","uTint","uShadowTint","uShadowAmt","uHighTint","uHighAmt","uFloor","uGreen","uBlue",
-   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uZoom"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
+   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uWB","uZoom"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
   this.u = u;
   gl.uniform1i(u.uTex, 0);
   gl.clearColor(0,0,0,1);
@@ -659,6 +717,7 @@ GLRenderer.prototype.render = function(src, P, o){
   gl.uniform1f(u.uRoll, P.roll);
   gl.uniform1f(u.uWarmth, P.warmth);
   gl.uniform1f(u.uTint, P.tint);
+  gl.uniform1f(u.uWB, P.wb || 0);
   gl.uniform3f(u.uShadowTint, P.shadow[0], P.shadow[1], P.shadow[2]);
   gl.uniform1f(u.uShadowAmt, P.shadowAmt);
   gl.uniform3f(u.uHighTint, P.high[0], P.high[1], P.high[2]);
@@ -720,6 +779,13 @@ C2DRenderer.prototype.render = function(src, P, o){
   ctx.drawImage(src, sx0, sy0, ssw, ssh, (W-dw)/2, (H-dh)/2, dw, dh);
   ctx.restore();
   ctx.filter = "none";
+  if (P.wb){
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = P.wb > 0 ? "rgba(255,190,120," + Math.min(0.5, P.wb*1.4).toFixed(3) + ")"
+                             : "rgba(120,180,255," + Math.min(0.5, -P.wb*1.4).toFixed(3) + ")";
+    ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation = "source-over";
+  }
   if (P.fade>0.001){
     ctx.globalCompositeOperation = "lighten";
     ctx.fillStyle = "rgba(" + Math.round(P.fade*FLOOR_COLOR[0]*255) + "," +
@@ -766,7 +832,7 @@ var $ = function(id){ return document.getElementById(id); };
 var S = {
   ar: 0.75,
   preset: "zf",
-  strength: 100, bright: 0, warm: 0, grain: 24,
+  strength: 100, bright: 0, warm: 0, grain: 24, wb: 0,
   grainOn: true,
   mirror: false,
   facing: "environment",
@@ -838,6 +904,7 @@ function buildParams(){
     roll: p.roll,
     warmth: p.warmth + (S.warm/50)*0.10,
     tint: p.tint,
+    wb: (S.wb || 0) * 0.020,
     shadow: p.shadow,
     shadowAmt: p.shadowAmt,
     high: p.high,
@@ -1035,6 +1102,32 @@ var sStrength = bindSlider("sStrength","vStrength", function(v){ return v + "%";
 var sBright   = bindSlider("sBright","vBright", function(v){ return (v>0?"+":"") + v; }, function(v){ S.bright = v; });
 var sWarm     = bindSlider("sWarm","vWarm", function(v){ return (v>0?"+":"") + v; }, function(v){ S.warm = v; });
 var sGrain    = bindSlider("sGrain","vGrain", function(v){ return String(v); }, function(v){ S.grain = v; });
+
+/* ---------- WB (화이트밸런스) ---------- */
+var wbPanel = $("wbPanel"), btnWB = $("btnWB"), sWB = $("sWB"), vWB = $("wbVal");
+function wbLabel(v){ return (v > 0 ? "+" : "") + v; }
+function setWB(v, save){
+  v = Math.round(v) || 0;
+  if (v > 10) v = 10; if (v < -10) v = -10;
+  S.wb = v;
+  if (sWB && sWB.value !== String(v)) sWB.value = String(v);
+  if (vWB) vWB.textContent = wbLabel(v);
+  if (btnWB) btnWB.querySelector("span").textContent = (v === 0 ? "WB" : (v > 0 ? "WB+" + v : "WB" + v));
+  if (save){ try { localStorage.setItem("zf.wb", String(v)); } catch(e){} }
+}
+if (sWB) sWB.addEventListener("input", function(){ setWB(parseInt(sWB.value, 10), true); });
+if (btnWB){
+  var wbLastTap = 0;
+  btnWB.addEventListener("click", function(){
+    var now = Date.now();
+    if (now - wbLastTap < 450){ wbLastTap = 0; setWB(0, true); toast("WB 0으로 되돌렸어요"); return; }
+    wbLastTap = now;
+    var open = wbPanel.classList.toggle("show");
+    btnWB.classList.toggle("on", open);
+  });
+}
+var wbReset = $("wbReset");
+if (wbReset) wbReset.addEventListener("click", function(){ setWB(0, true); });
 
 $("btnTune").addEventListener("click", function(){
   var open = $("tune").classList.toggle("show");
@@ -1326,7 +1419,10 @@ function restore(){
     if (g === "0") S.grainOn = false;
     var m = localStorage.getItem("zf.mirror");
     if (m === "1") S.mirror = true;
+    var wbv = parseInt(localStorage.getItem("zf.wb"), 10);
+    if (!isNaN(wbv)) S.wb = Math.max(-10, Math.min(10, wbv));
   } catch(e){}
+  setWB(S.wb || 0, false);
   Array.prototype.forEach.call(document.querySelectorAll(".pchip"), function(el){
     if (el.dataset.id) el.classList.toggle("on", el.dataset.id === S.preset);
   });
