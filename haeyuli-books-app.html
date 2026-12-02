@@ -21831,7 +21831,7 @@ function showPop(id){
   if (!b) return;
   curPop = id;
   setTxt("bkPopTitle", "📖 " + b.title);
-  setTxt("bkPopMeta", fmtDate(b.date) + " · " + (stats(read()).all) + "권째 쌓은 책");
+  setTxt("bkPopMeta", fmtDate(b.date) + " · " + (stats(read()).all) + "권째 쌓은 책" + (b.s ? " · " + b.s : ""));
   var p = $("bkPop"); if (p) p.hidden = false;
 }
 function hidePop(){
@@ -21867,6 +21867,41 @@ function addBook(title){
   hidePop();
   render(true);
   try { if (SB.readlog) SB.readlog.render(); } catch(e){}
+  return b;
+}
+
+/* =====================================================================
+   🌳 2026-12-02 · 책장 '읽었어요(✓ 완독)' → 나의 책나무에 자동으로 쌓기
+   · 빨간펜 · 삼국지 · 프뢰벨 · 전집 10종(ORT·나우 아임 리딩 포함) 어디서 눌러도
+     그 책이 책나무에 한 권으로 쌓인다.
+   · 같은 책은 책장 장부 키(lk)를 id 로 써서 한 번만 쌓인다 (여러 번 눌러도 그대로).
+   · 별은 주지 않는다 — 2026-11-29 별 정책(별 총합은 하루 공부 완주에서만) 그대로,
+     책장이 이미 원장에 읽음 기록을 남긴다.
+   ===================================================================== */
+function stackFromShelf(info){
+  info = info || {};
+  var sid = String(info.sid || "").trim();
+  if (!sid) return null;
+  var list = read(), i;
+  for (i = 0; i < list.length; i++) if (list[i] && String(list[i].id) === sid) return null;   /* 이미 쌓은 책 */
+  var t = String(info.title == null ? "" : info.title).replace(/\s+/g, " ").trim().slice(0, 30);
+  if (!t) t = "오늘 읽은 책";
+  var b = {
+    id: sid,
+    date: SB.today ? SB.today() : (function(){ var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); })(),
+    title: t,
+    color: COLORS[list.length % COLORS.length],
+    s: String(info.s || ""),         /* 시리즈 이름 — 쌓은 책을 누르면 함께 보인다 */
+    lk: String(info.lk || sid),      /* 그 책장 장부 키 — 오늘 권수·챌린지에서 두 번 세지 않게 */
+    from: "shelf"
+  };
+  list.push(b);
+  write(list);
+  hidePop();
+  render(true);
+  try { if (SB.readlog) SB.readlog.render(); } catch(e){}
+  /* 책장이 먼저 띄우는 안내(완독! · 읽었어요로 표시) 뒤에 이어서 보이게 */
+  setTimeout(function(){ try { if (SB.toast) SB.toast("🌳 「" + t + "」 나의 책나무에 쌓았어요"); } catch(e){} }, 0);
   return b;
 }
 
@@ -22018,6 +22053,7 @@ SB.book = {
   list: read,
   stats: function(){ return stats(read()); },
   add: addBook,
+  stack: stackFromShelf,
   remove: removeBook,
   undo: undoRemove,
   render: render,
@@ -22094,9 +22130,14 @@ function rbKeysOn(day, log, rm){
   for (k in rm) if (dayOfTs(rm[k]) === day) set[k] = 1;
   return set;
 }
-function bkCountOn(day, list){
+function bkCountOn(day, list, seenSet){
   var n = 0;
-  for (var i = 0; i < list.length; i++) if (String(list[i].date) === day) n++;
+  for (var i = 0; i < list.length; i++){
+    if (String(list[i].date) !== day) continue;
+    /* 책장에서 자동으로 쌓인 책은 같은 날 장부에 이미 기록이 있으면 두 번 세지 않는다 */
+    if (list[i].lk && seenSet && seenSet[list[i].lk]) continue;
+    n++;
+  }
   return n;
 }
 /* 날짜별 { rb:빨간펜 권수, bk:쌓은 책 권수, all:합계 } */
@@ -22106,7 +22147,7 @@ function dayMap(log, rm, list){
   for (k in rm){ dd = dayOfTs(rm[k]); if (dd) days[dd] = 1; }
   for (i = 0; i < list.length; i++){ if (list[i].date) days[String(list[i].date)] = 1; }
   for (d in days){
-    var rb = Object.keys(rbKeysOn(d, log, rm)).length, bk = bkCountOn(d, list);
+    var keys = rbKeysOn(d, log, rm), rb = Object.keys(keys).length, bk = bkCountOn(d, list, keys);
     map[d] = { rb: rb, bk: bk, all: rb + bk };
   }
   return map;
@@ -25572,6 +25613,14 @@ function readCount(serKey){
 function seriesOf(k){ return SERIES.filter(function(s){ return s.k === k; })[0]; }
 function seriesLabel(s){ return s.short || String(s.n).replace("솔루토이 ", ""); }
 
+/* 2026-12-02 · 빨간펜 책장 '읽었어요' → 나의 책나무에도 한 권 (같은 책은 한 번만) */
+function rbStackBook(key){
+  try {
+    var b = BYKEY[key];
+    if (b && SB.book && SB.book.stack)
+      SB.book.stack({ sid:"rb:" + key, lk:key, title:b.t, s:b.serName || "빨간펜 책장" });
+  } catch(e){}
+}
 function setRead(key, on){
   if (!BYKEY[key]) return;
   var prevTs = read[key];
@@ -25598,6 +25647,7 @@ function setRead(key, on){
   var t = rd(K.today, null);
   if (t && t.k === key){ var h = $("rbHome"); if (h) h.innerHTML = homeCard(); var aw = $("rbAskWrap"); if (aw) aw.innerHTML = askCard(); }
   RB.sync();
+  if (on) rbStackBook(key);
 }
 /* 카드 한 장만 다시 그린다 (230장 전체를 다시 만들지 않게) */
 function refreshCard(key){
@@ -26590,6 +26640,7 @@ function sgToggle(n){
   wr(SGKEY, sgRead);
   touchFam();                                  /* 가족 코드로 다른 기기에도 바로 */
   sgPaint(true);
+  if (sgRead[key]){ try { if (SB.book && SB.book.stack) SB.book.stack({ sid:"sg:" + key, lk:"sg:" + key, title:b[2], s:"프뢰벨 삼국지" }); } catch(e){} }
 }
 var SGA = {
   1:[["유비·관우·장비 세 사람이 처음 만나 맺은 약속은?",["서로 싸우기로 했어요","의형제가 되기로 했어요","임금이 되기로 했어요"],1],["세 사람이 의형제를 맺은 곳은 어디일까요?",["깊은 바닷속","높은 성 위","복숭아꽃이 핀 정원"],2]],
@@ -27041,6 +27092,7 @@ function frToggle(n){
   wr(FRK.read, frRead);
   touchFam();                                  /* 가족 코드로 다른 기기에도 바로 */
   frPaint(true);
+  if (frRead[key]){ try { if (SB.book && SB.book.stack) SB.book.stack({ sid:"fr:" + key, lk:"fr:" + key, title:b[2], s:"프뢰벨 책장" }); } catch(e){} }
 }
 
 /* ---------- 6.8 📕 프뢰벨 독후활동 — 작은 퀴즈 2문항 + 기억나는 장면 그리기 ---------- */
@@ -27449,6 +27501,7 @@ function shToggle(d, id){
   wr(d.s.read, s.read);
   touchFam();
   shPaint(d.k, true);
+  if (s.read[key]){ try { if (SB.book && SB.book.stack) SB.book.stack({ sid:"sh:" + d.k + ":" + key, lk:"sh:" + d.k + ":" + key, title:b[3], s:d.n }); } catch(e){} }
 }
 
 /* ---------- 6.10 전집 독후활동 — 작은 퀴즈 2문항 + 기억나는 장면 그리기 (한 화면을 시리즈가 함께 쓴다) ---------- */
@@ -29764,7 +29817,7 @@ function toggleOf(e){
     if (e.src === "rb") { window.RB.setRead(e.key, !readOf(e)); return true; }
     if (e.src === "sg") { SB.sg.toggle(e.key); return true; }
     if (e.src === "gl") { SB.fr.toggle(e.key); return true; }
-    if (e.src === "sh") { SB.shelf.toggle(e.def, e.key); return true; }
+    if (e.src === "sh") { var d0 = SB.shelf.def(e.def); if (!d0) return false; SB.shelf.toggle(d0, e.key); return true; }
   } catch(err){}
   return false;
 }
@@ -33697,6 +33750,7 @@ function monthKeys(){
   for (var i = 0; i < tree.length; i++){
     var t = tree[i]; if (!t || !t.date) continue;
     if (String(t.date).slice(0,7) !== ym) continue;
+    if (t.lk && seen[t.lk]) continue;          /* 책장에서 온 책 — 장부에 이미 있으면 두 번 세지 않는다 */
     var tk = "bk:" + (t.id || t.title || i);
     if (seen[tk]) continue; seen[tk] = 1; out.push(tk);
   }
