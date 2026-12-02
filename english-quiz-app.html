@@ -737,8 +737,10 @@ function speakTTS(text, mult, opts){
     window._ttsUtters.push(u);
     if(window._ttsUtters.length > 8) window._ttsUtters.shift();
     u.onstart = ()=>{ if(o.btn) setReading(o.btn, true); };
-    u.onend = ()=>{ if(o.btn) setReading(o.btn, false); if(typeof o.after === "function") o.after(); };
-    u.onerror = ()=>{ if(o.btn) setReading(o.btn, false); };
+    u.onend = ()=>{ if(o.btn){ clearTimeout(o.btn._readT); setReading(o.btn, false); } if(typeof o.after === "function") o.after(); };
+    u.onerror = ()=>{ if(o.btn){ clearTimeout(o.btn._readT); setReading(o.btn, false); } };
+    /* 기기에 음성이 없어 onend/onerror 가 안 오는 경우에도 버튼이 "읽는 중..."에 묶이지 않게 */
+    if(o.btn){ clearTimeout(o.btn._readT); o.btn._readT = setTimeout(()=>setReading(o.btn, false), 8000); }
     try{ if(synth.paused) synth.resume(); synth.speak(u); }
     catch(e){ if(o.btn) setReading(o.btn, false); }
   };
