@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f3e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="모동숲 공략">
+<title>모동숲 통합 공략집 · 공략·가이드</title>
+<style>
+:root{
+  --mint:#e7f4ea; --mint2:#d6eede; --leaf:#2f9e6f; --leaf-d:#227d57;
+  --cream:#fffdf7; --cream2:#f8f3e6; --line:#e8e0cd; --ink:#2f382f; --ink2:#6f6a5b;
+  --gold:#e2a52f; --gold-l:#f8d998; --water:#7fb8dd; --rose:#cf5f56;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #f4fbf6 0%, rgba(244,251,246,0) 60%),
+    radial-gradient(900px 500px at 100% 0%, #fdf8ea 0%, rgba(253,248,234,0) 55%),
+    var(--mint);
+  color:var(--ink);min-height:100vh;overflow-x:hidden;-webkit-text-size-adjust:100%;
+}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+.shell{max-width:1180px;margin:0 auto;padding:9px 13px 40px}
+@media(min-width:768px){.shell{padding:20px 22px 56px}}
+
+/* header */
+.top{position:relative;overflow:hidden;background:linear-gradient(158deg,#fffdf7 0%,#faf4e4 100%);
+  border:1px solid var(--line);border-radius:24px;padding:10px 14px 12px;
+  box-shadow:0 10px 26px rgba(110,95,65,.09),0 2px 0 #efe7d4}
+.top::after{content:"";position:absolute;right:-26px;top:-30px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, rgba(126,201,162,.26), rgba(126,201,162,0) 68%);pointer-events:none}
+.brand{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.phonebtn{width:42px;height:42px;border-radius:14px;flex:0 0 42px;
+  background:linear-gradient(160deg,#fde9c6,#f6d79b);border:1.5px solid #e5c076;
+  display:flex;align-items:center;justify-content:center;font-size:21px;
+  box-shadow:inset 0 -2px 0 rgba(255,255,255,.7),0 3px 0 #e5c076}
+.brand h1{margin:0;font-size:21.5px;line-height:1.15;letter-spacing:-.6px}
+.brand .sub{margin:2px 0 0;font-size:11.5px;color:#8b8676;letter-spacing:.1px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px;position:relative;z-index:1}
+.switch a{display:flex;align-items:center;justify-content:center;gap:5px;min-height:40px;border-radius:14px;
+  border:1px solid var(--line);background:#fff;color:#6f7a6c;text-decoration:none;font-size:13px;font-weight:800;
+  letter-spacing:-.3px;box-shadow:0 2px 0 #ece4d2}
+.switch a.on{background:linear-gradient(180deg,#d9f2e4,#b8e5cd);border-color:#8bcdab;color:#1b5a3e;box-shadow:0 2px 0 #8bcdab}
+.switch a:active{transform:translateY(1px);box-shadow:none}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;position:relative;z-index:1}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 9px 7px;box-shadow:0 2px 0 #ece4d2}
+.stat .sl{display:flex;justify-content:space-between;align-items:baseline;font-size:10.5px;color:var(--ink2);font-weight:700}
+.stat .sl b{font-size:11.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .bar{height:6px;border-radius:99px;background:#efe8d8;margin-top:4px;overflow:hidden}
+.stat .bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bd3ae,#3ba876);border-radius:99px;transition:width .25s}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 11px}
+@media(min-width:700px){.tabs{grid-template-columns:repeat(6,1fr)}}
+.tab{min-height:60px;border-radius:16px;background:#fffdf7;border:1px solid var(--line);
+  box-shadow:0 3px 0 #ece4d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 2px}
+.tab .te{font-size:18px;line-height:1.05}
+.tab .tn{font-size:11.5px;font-weight:800;color:#5f6a5c;letter-spacing:-.4px}
+.tab .tc{font-size:9px;font-weight:800;color:#b0a992;font-variant-numeric:tabular-nums}
+.tab.on{background:linear-gradient(180deg,#d9f2e4,#b8e5cd);border-color:#8bcdab;box-shadow:0 3px 0 #8bcdab,0 8px 18px rgba(50,140,95,.14)}
+.tab.on .tn{color:#1b5a3e}.tab.on .tc{color:#2d7b56}
+.tab:active{transform:translateY(1px);box-shadow:none}
+
+.view{display:none}
+.view.on{display:block;animation:fade .18s ease-out}
+@keyframes fade{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* panels & tools */
+.panel{background:rgba(255,253,247,.78);border:1px solid var(--line);border-radius:20px;padding:11px 11px 12px;
+  margin-bottom:10px;box-shadow:0 2px 0 rgba(236,228,210,.65)}
+.panel>h2{font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:6px;letter-spacing:-.3px}
+.panel>h2 .pc{margin-left:auto;font-size:11px;color:#8b8676;font-weight:700}
+.hint{font-size:11px;color:#8b8676;margin:7px 2px 0;line-height:1.5}
+.note{background:#fffaf0;border:1px dashed #e6d9bb;border-radius:13px;padding:8px 10px;font-size:11.5px;color:#7a6f56;line-height:1.5;margin:8px 0 0}
+.searchwrap{position:relative;flex:1}
+.searchwrap .mag{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.65;pointer-events:none}
+.searchwrap input{width:100%;height:44px;border-radius:14px;border:1px solid var(--line);background:#fff;
+  padding:0 34px 0 34px;font-size:13.5px;color:var(--ink);box-shadow:inset 0 1px 2px rgba(120,105,75,.05)}
+.searchwrap input::placeholder{color:#b3ac99}
+.qclear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;
+  border:0;background:#f3eddd;color:#8a8371;font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrap{flex-wrap:wrap;overflow:visible;row-gap:5px}
+.chip{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;
+  font-size:12px;font-weight:700;color:#6f6a5b;letter-spacing:-.2px}
+.chip.on{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:0 2px 0 var(--leaf-d)}
+.chip .cn{font-size:10px;opacity:.7;margin-left:3px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:7px;align-items:center}
+.row+.row{margin-top:7px}
+.sortsel{height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:#5f6a5c;padding:0 8px}
+.empty{padding:26px 10px;text-align:center;color:#9a9481;font-size:13px}
+
+/* art */
+.agrid{display:grid;grid-template-columns:1fr;gap:9px}
+@media(min-width:600px){.agrid{grid-template-columns:1fr 1fr}}
+@media(min-width:740px){.agrid{grid-template-columns:repeat(3,1fr)}}
+.acard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:11px;box-shadow:0 2px 0 #ece4d2;display:flex;flex-direction:column;gap:7px}
+.acard.done{background:linear-gradient(180deg,#f4fbf6,#eef9f2);border-color:#b9e0c9}
+.ahead{display:flex;align-items:flex-start;gap:8px}
+.aname{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;letter-spacing:-.4px;line-height:1.25;flex:1;min-width:0}
+.aname .ae{font-size:17px}
+.atag{flex:0 0 auto;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:99px;letter-spacing:-.2px}
+.atag.warn{background:#fdeceb;color:#b3453c}
+.atag.ok{background:#e8f5ec;color:#2c7f56}
+.arow{display:grid;grid-template-columns:42px 1fr;gap:7px;align-items:start}
+.arow span{font-size:9.5px;font-weight:800;text-align:center;padding:3px 0;border-radius:8px}
+.arow.good span{background:#e8f5ec;color:#2c7f56}
+.arow.bad span{background:#fdeceb;color:#b3453c}
+.arow p{margin:1px 0 0;font-size:12px;line-height:1.45;color:#3c473c}
+.don{margin-top:1px;min-height:38px;border-radius:12px;border:1px solid var(--line);background:#fdfaf1;
+  font-size:12px;font-weight:800;color:#7d7663;letter-spacing:-.2px}
+.don.on{background:linear-gradient(180deg,#d9f2e4,#bfe6d1);border-color:#8bcdab;color:#1b5a3e}
+
+/* fossils */
+.fwrap{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 2px 0 #ece4d2}
+.frow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #f1ebdd}
+.frow:last-child{border-bottom:0}
+.frow.done{background:#f5fbf7}
+.tick{width:32px;height:32px;border-radius:50%;border:1.5px solid #ddd5c1;background:#fff;color:#d7cfbc;font-size:15px;font-weight:900;line-height:1}
+.tick[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf-d);color:#fff}
+.fmain b{display:block;font-size:13px;letter-spacing:-.3px;line-height:1.25}
+.fmain span{display:block;font-size:10px;color:#a09a87;margin-top:1px}
+.fprice{font-size:12.5px;font-weight:800;color:#8a6420;font-variant-numeric:tabular-nums;text-align:right}
+.fprice i{display:block;font-style:normal;font-size:9px;color:#b3ac99;font-weight:700}
+
+/* flower */
+.sptabs .chip{font-size:12.5px}
+.tw{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;border:1px solid var(--line);background:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:260px}
+.tbl th{background:var(--cream2);color:#7a7360;font-size:10.5px;font-weight:800;text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:7px 9px;border-bottom:1px solid #f3eddf;color:#3d473d;line-height:1.4;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td b.res{font-weight:800;color:#2f6f52}
+.tbl .mini{display:inline-block;font-style:normal;font-size:9.5px;font-weight:800;color:#2d7b56;background:#e8f5ec;border-radius:99px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
+.calc select{height:44px;border-radius:13px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:#39433a;padding:0 8px;width:100%}
+.calcres{margin-top:9px;background:#f4fbf6;border:1px solid #b9e0c9;border-radius:14px;padding:10px;font-size:12.5px;line-height:1.5}
+.calcres .cr{font-size:15px;font-weight:800;color:#1b5a3e;letter-spacing:-.3px}
+.calcres .cg{font-size:11px;color:#7a8a78;margin-top:2px}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;position:relative;padding:0 0 8px 27px;font-size:12.5px;line-height:1.5;color:#3d473d}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;
+  background:#e8f5ec;color:#2c7f56;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.steps li:last-child{padding-bottom:0}
+.sub{font-size:12px;font-weight:800;color:#5a655a;margin:10px 0 5px}
+.blist{margin:0;padding:0 0 0 16px}
+.blist li{font-size:12px;line-height:1.55;color:#3d473d;margin-bottom:3px}
+.kv{display:grid;gap:5px}
+.kv div{display:grid;grid-template-columns:80px 1fr;gap:8px;font-size:12px;line-height:1.4}
+.kv dt{color:#8b8676;font-weight:700}
+.kv dd{margin:0;color:#39433a}
+
+/* residents */
+.rsum{display:flex;align-items:center;gap:7px;font-size:12px;color:#7a7360;margin-bottom:8px}
+.rsum b{color:var(--ink)}
+.heartbtn{margin-left:auto;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid #f0cfc9;background:#fff;color:#b35a52;font-size:11.5px;font-weight:800}
+.heartbtn.on{background:#fdeceb;border-color:#e8a9a2}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(min-width:600px){.rgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:820px){.rgrid{grid-template-columns:repeat(4,1fr)}}
+.rcard{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 9px 10px;box-shadow:0 2px 0 #ece4d2}
+.rcard.fav{background:linear-gradient(180deg,#fffaf7,#fff2ee);border-color:#f0cfc9}
+.remoji{font-size:22px;line-height:1;margin-bottom:3px}
+.rname{font-size:14px;font-weight:800;letter-spacing:-.4px;line-height:1.2;padding-right:22px}
+.rtags{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 5px}
+.rtags span{font-size:9px;font-weight:800;padding:2px 5px;border-radius:99px;background:#f3efe3;color:#6f6a5b}
+.rtags span:first-child{background:#e8f5ec;color:#2c7f56}
+.rmeta{font-size:10.5px;color:#8b8676;line-height:1.4}
+.rcatch{font-size:11px;color:#39433a;font-weight:700;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heart{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:transparent;font-size:15px;color:#d8cfc2;line-height:1}
+.heart.on{color:#cf5f56}
+.pop{margin-bottom:8px}
+.pop summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 0 #ece4d2}
+.pop summary::-webkit-details-marker{display:none}
+.pop summary .arr{margin-left:auto;font-size:11px;color:#a09a87;transition:transform .15s}
+.pop[open] summary .arr{transform:rotate(180deg)}
+.poprow{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:7px 10px;border-bottom:1px solid #f3eddf;background:#fff}
+.poprow:last-child{border-bottom:0}
+.poprow b{font-size:12.5px;letter-spacing:-.3px}
+.poprow .pm{font-size:10px;color:#a09a87}
+.poprow .pd{grid-column:1/-1;font-size:11px;color:#6f6a5b;line-height:1.4}
+
+/* daily */
+.dayhead{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dayhead .dday{font-size:13px;font-weight:800;letter-spacing:-.3px}
+.dayhead .dcnt{margin-left:auto;font-size:11px;font-weight:800;color:#2d7b56}
+.dbar{height:7px;border-radius:99px;background:#efe8d8;overflow:hidden;margin-bottom:9px}
+.dbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bd3ae,#3ba876);transition:width .25s}
+.dlist{display:grid;gap:5px}
+.drow{display:grid;grid-template-columns:32px 1fr;gap:8px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 9px}
+.drow.on{background:#f5fbf7;border-color:#b9e0c9}
+.drow .tick{margin-top:1px}
+.drow b{display:block;font-size:12.5px;letter-spacing:-.3px;line-height:1.3}
+.drow p{margin:2px 0 0;font-size:11px;line-height:1.45;color:#7a7360}
+.resetbtn{margin-left:auto;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid #e6d9bb;background:#fffaf0;font-size:11px;font-weight:800;color:#9a7b3c}
+.resetbtn.arm{background:#fdeceb;border-color:#e8a9a2;color:#b3453c}
+
+/* guide accordion */
+.gcard{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:7px;box-shadow:0 2px 0 #ece4d2;overflow:hidden}
+.ghead{width:100%;display:grid;grid-template-columns:30px 1fr 18px;gap:7px;align-items:center;text-align:left;
+  background:transparent;border:0;padding:10px 11px;min-height:56px}
+.ghead .ge{font-size:19px;line-height:1}
+.ghead b{display:block;font-size:13.5px;letter-spacing:-.4px;line-height:1.25}
+.ghead span{display:block;font-size:11px;color:#8b8676;line-height:1.35;margin-top:2px}
+.ghead .garr{font-size:12px;color:#a09a87;transition:transform .16s}
+.gcard.open .ghead .garr{transform:rotate(180deg)}
+.gcard.open .ghead{background:#fbf8ee}
+.gbody{display:none;padding:2px 11px 12px;border-top:1px solid #f3eddf}
+.gcard.open .gbody{display:block}
+.gbody p{margin:9px 0 0;font-size:12.5px;line-height:1.55;color:#3d473d}
+.gbody .sub:first-child{margin-top:9px}
+.gbody .tw{margin-top:8px}
+
+/* codes */
+.codecard{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:8px;box-shadow:0 2px 0 #ece4d2;overflow:hidden}
+.cchead{padding:10px 11px 8px;background:linear-gradient(180deg,#fffdf7,#faf5e7);border-bottom:1px solid #f0e9d8}
+.cchead b{font-size:13.5px;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}
+.cchead span{display:block;font-size:10.5px;color:#8b8676;margin-top:2px}
+.crow{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:8px 11px;border-bottom:1px solid #f3eddf}
+.crow:last-child{border-bottom:0}
+.crow .cl{font-size:11.5px;color:#3d473d;line-height:1.35}
+.crow .cl i{display:block;font-style:normal;font-size:9.5px;color:#a09a87;margin-top:1px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;font-weight:700;color:#2f6f52;letter-spacing:.2px}
+.cbtn{min-height:36px;padding:0 10px;border-radius:11px;border:1px solid #b9e0c9;background:#f2fbf6;color:#287452;font-size:11px;font-weight:800;white-space:nowrap}
+.cbtn:active{background:#dff3e8}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);background:#2f382f;color:#fff;font-size:12.5px;font-weight:700;
+  padding:10px 15px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.18);max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;font-size:10.5px;color:#a09a87;line-height:1.6;padding:14px 6px 0}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="phonebtn" aria-hidden="true">📖</div>
+      <div>
+        <h1>공략·가이드</h1>
+        <p class="sub">모여봐요 동물의 숲 · 쪼이데일리 블로그 50편</p>
+      </div>
+    </div>
+    <nav class="switch" aria-label="앱 전환">
+      <a href="./acnh-dex.html">🐟 생물 도감</a>
+      <a href="./acnh-guide.html" class="on" aria-current="page">📖 공략·가이드</a>
+    </nav>
+    <div class="stats">
+      <div class="stat">
+        <div class="sl"><span>🖼️ 미술품 기증</span><b><i id="artDone">0</i> / <span id="artTot">42</span></b></div>
+        <div class="bar"><span id="artBar"></span></div>
+      </div>
+      <div class="stat">
+        <div class="sl"><span>🦴 화석 기증</span><b><i id="fosDone">0</i> / <span id="fosTot">73</span></b></div>
+        <div class="bar"><span id="fosBar"></span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="공략 탭">
+    <button type="button" class="tab on" data-view="art"><span class="te">🖼️</span><span class="tn">미술품</span><span class="tc" id="tabArt">42점</span></button>
+    <button type="button" class="tab" data-view="fos"><span class="te">🦴</span><span class="tn">화석</span><span class="tc" id="tabFos">73개</span></button>
+    <button type="button" class="tab" data-view="flower"><span class="te">🌸</span><span class="tn">꽃 교배</span><span class="tc">8종</span></button>
+    <button type="button" class="tab" data-view="res"><span class="te">🐾</span><span class="tn">주민 도감</span><span class="tc" id="tabRes">274명</span></button>
+    <button type="button" class="tab" data-view="daily"><span class="te">📅</span><span class="tn">일일·공략</span><span class="tc">19개</span></button>
+    <button type="button" class="tab" data-view="code"><span class="te">🎨</span><span class="tn">코드</span><span class="tc">37개</span></button>
+  </nav>
+
+  <!-- ============ 미술품 ============ -->
+  <section class="view on" id="v-art">
+    <div class="panel">
+      <div class="row">
+        <div class="searchwrap">
+          <span class="mag">🔍</span>
+          <input id="artQ" type="text" inputmode="search" placeholder="작품 이름 검색 (예: 명화, 조각)" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button class="qclear" id="artQc" hidden aria-label="검색 지우기">✕</button>
+        </div>
+      </div>
+      <div class="chips wrap" id="artChips">
+        <button class="chip on" data-f="all">전체 <span class="cn">42</span></button>
+        <button class="chip" data-f="fake">가품 주의 <span class="cn">26</span></button>
+        <button class="chip" data-f="real">항상 진품 <span class="cn">16</span></button>
+        <button class="chip" data-f="명화">🖼️ 명화</button>
+        <button class="chip" data-f="조각">🗿 조각</button>
+        <button class="chip" data-f="todo">미기증만</button>
+      </div>
+      <p class="hint">여욱의 미술품은 4,980벨이에요. 가품은 박물관 기증·되팔기가 안 되고 인테리어나 쓰레기통행. 카드를 눌러 기증 체크를 남겨두세요.</p>
+    </div>
+    <div class="agrid" id="artGrid"></div>
+    <div class="empty" id="artEmpty" hidden>해당하는 작품이 없어요.</div>
+  </section>
+
+  <!-- ============ 화석 ============ -->
+  <section class="view" id="v-fos">
+    <div class="panel">
+      <div class="row">
+        <div class="searchwrap">
+          <span class="mag">🔍</span>
+          <input id="fosQ" type="text" inputmode="search" placeholder="화석 이름 검색 (예: 티렉스, 머리)" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button class="qclear" id="fosQc" hidden aria-label="검색 지우기">✕</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:7px">
+        <select id="fosSort" class="sortsel" aria-label="정렬">
+          <option value="no">도감 번호순</option>
+          <option value="price">가격 높은순</option>
+          <option value="name">이름순</option>
+        </select>
+        <div class="chips wrap" id="fosChips">
+          <button class="chip on" data-f="all">전체</button>
+          <button class="chip" data-f="todo">미기증만</button>
+        </div>
+      </div>
+      <p class="hint">감정 전 화석은 100벨, 부엉에게 감정 받으면 표의 가격이 돼요. 73개를 부위별로 모으면 35세트. 체크는 박물관 기증 표시예요.</p>
+    </div>
+    <div class="panel" style="padding:9px 11px">
+      <div class="row" style="font-size:11.5px;color:#7a7360">
+        <span>기증 <b id="fosStat" style="color:#2d7b56">0</b> / 73</span>
+        <span style="margin-left:auto">기증한 화석 값 <b id="fosValue" style="color:#8a6420">0</b>벨</span>
+      </div>
+    </div>
+    <div class="fwrap" id="fosList"></div>
+    <div class="empty" id="fosEmpty" hidden>해당하는 화석이 없어요.</div>
+  </section>
+
+  <!-- ============ 꽃 교배 ============ -->
+  <section class="view" id="v-flower">
+    <div class="panel">
+      <h2>🌸 꽃 교배표 <span class="pc" id="flCount"></span></h2>
+      <div class="chips wrap sptabs" id="flChips"></div>
+      <div class="tw" style="margin-top:8px"><div id="flTable"></div></div>
+      <p class="hint">같은 종류·완전 개화·빈 공간·물 주기 4조건을 지켜야 해요. 하이브리드는 두 꽃 바로 아래(2×1) 또는 3×3 가운데에 피어요.</p>
+    </div>
+    <div class="panel">
+      <h2>🧪 교배 조합 계산기</h2>
+      <div class="calc">
+        <select id="calcA" aria-label="부모 1 색"></select>
+        <select id="calcB" aria-label="부모 2 색"></select>
+      </div>
+      <div class="calcres" id="calcRes"></div>
+    </div>
+    <div class="panel">
+      <h2>🌹 장미로 황금장미까지</h2>
+      <ol class="steps">
+        <li>빨간 장미 씨앗을 심어요 — 길에 핀 장미는 하이브리드일 수 있어 씨앗이 안전해요.</li>
+        <li>빨간 장미를 바둑판처럼 한 칸씩 띄워 심고 물을 주면 검은 장미가 나와요.</li>
+        <li>검은 장미가 나오면 다른 색과 섞이지 않게 따로 옮겨 심어요 (3×3, 1열, 가운데 빈 다이아몬드형).</li>
+        <li>섬 평판 5성으로 황금 물뿌리개 레시피를 받고 금광석+물뿌리개로 제작해요.</li>
+        <li>검은 장미에 황금 물뿌리개로 물을 주면 다음 날 확률로 황금장미가 피어요.</li>
+      </ol>
+      <p class="note">황금장미끼리 교배는 안 돼요. 늘리려면 검은 장미를 확보해 황금 물뿌리개로 물 주기를 반복해요. 비 오는 날엔 낮은 확률로 피지만 비효율적이에요. 잎을 따서 팔면 부유한 섬 기준 1,000벨에 가까운 수익.</p>
+    </div>
+    <div class="panel">
+      <h2>🔔 은방울꽃 & 교배 팁</h2>
+      <ul class="blist">
+        <li>은방울꽃은 섬 평점 5성이 되면 절벽(고지대) 쪽에 랜덤으로 피어나요. 교배표에는 없어요.</li>
+        <li>교배 가능한 꽃은 8종(장미·튤립·코스모스·팬지·히아신스·아네모네·백합·국화) + 은방울꽃 = 9종.</li>
+        <li>늘봉에게 씨앗을 사서 직접 심는 게 안전해요. 섬이나 마일섬에서 퍼온 꽃은 하이브리드일 수 있어요.</li>
+        <li>교배 조건을 다 채워도 다음 날 바로 피지 않아요. 새 하이브리드가 나올 때까지 물을 계속 주세요.</li>
+        <li>파란 장미·초록 국화·보라 팬지 같은 희귀 꽃은 별도 구역을 만들어 관리하는 게 편해요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 주민 ============ -->
+  <section class="view" id="v-res">
+    <div class="panel">
+      <details class="pop">
+        <summary>🔥 인기 주민 <span style="font-size:10px;color:#a09a87;font-weight:700">한국·영어권·일본 집계</span><span class="arr">▼</span></summary>
+        <div id="popBox"></div>
+      </details>
+      <p class="hint" style="margin-top:7px">블로그 22종족 274명. 인기 순위는 사이트·투표·나라마다 달라요. 참고로만 봐 주세요.</p>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <div class="searchwrap">
+          <span class="mag">🔍</span>
+          <input id="resQ" type="text" inputmode="search" placeholder="이름·말버릇·초성 검색 (예: ㅉㄴ)" autocomplete="off" autocorrect="off" spellcheck="false">
+          <button class="qclear" id="resQc" hidden aria-label="검색 지우기">✕</button>
+        </div>
+        <select id="resSp" class="sortsel" aria-label="종족" style="max-width:104px"></select>
+      </div>
+      <div class="chips wrap" id="resPers" style="margin-top:7px"></div>
+      <div class="rsum"><span><b id="resN">274</b>명</span><span>·</span><span>♥ <b id="favN">0</b></span>
+        <button class="heartbtn" id="favBtn">♥ 우리 섬만</button></div>
+    </div>
+    <div class="rgrid" id="resGrid"></div>
+    <div class="empty" id="resEmpty" hidden>해당하는 주민이 없어요.</div>
+  </section>
+
+  <!-- ============ 일일·공략 ============ -->
+  <section class="view" id="v-daily">
+    <div class="panel">
+      <div class="dayhead">
+        <span class="dday" id="dayLabel">오늘</span>
+        <span class="dcnt" id="dayCnt">0 / 8</span>
+        <button class="resetbtn" id="dayReset">초기화</button>
+      </div>
+      <div class="dbar"><span id="dayBar"></span></div>
+      <div class="dlist" id="dayList"></div>
+      <p class="hint">날짜가 바뀌면 자동으로 새로 시작해요. 매일 5~10분이면 충분해요.</p>
+    </div>
+    <div class="panel">
+      <h2>📖 공략 백과 <span class="pc" id="gCount"></span></h2>
+      <div class="chips wrap" id="gChips"></div>
+    </div>
+    <div id="gList"></div>
+    <div class="empty" id="gEmpty" hidden>해당하는 공략이 없어요.</div>
+  </section>
+
+  <!-- ============ 코드 ============ -->
+  <section class="view" id="v-code">
+    <div class="panel">
+      <h2>🎨 마이디자인·꿈번지 코드</h2>
+      <div class="chips wrap" id="cChips">
+        <button class="chip on" data-f="all">전체 <span class="cn">37</span></button>
+        <button class="chip" data-f="의상">👕 의상 <span class="cn">15</span></button>
+        <button class="chip" data-f="바닥·길">❄️ 바닥·길 <span class="cn">9</span></button>
+        <button class="chip" data-f="꿈번지">💤 꿈번지 <span class="cn">13</span></button>
+      </div>
+      <p class="hint">MA는 작가 코드, MO는 개별 작품 코드, DA는 꿈번지예요. 버튼을 누르면 복사돼요. 코드는 블로그 게시 시점 기준이라 지금은 만료됐을 수 있어요.</p>
+    </div>
+    <div id="codeList"></div>
+  </section>
+
+  <footer>
+    <b>모동숲 통합 공략집</b> · 미술품 42 · 화석 73 · 주민 274 · 공략 19<br>
+    출처: 네이버 블로그 쪼이데일리(soipapai) 동물의숲 카테고리<br>
+    체크·즐겨찾기는 이 기기에만 저장돼요
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.GUIDE={"art":[{"name":"유명한 명화","kind":"명화","good":"눈썹이 없어요","bad":"눈썹이 있어요"},{"name":"예쁜 명화","kind":"명화","good":"오른쪽에 나무가 있어요","bad":"나무가 없어요"},{"name":"침착한 명화","kind":"명화","good":"우유가 적게 흘러요","bad":"우유가 많이 흘러요"},{"name":"아카데믹한 명화","kind":"명화","good":"오른쪽 위가 깨끗해요","bad":"얼룩이 있어요"},{"name":"용감한 명화","kind":"명화","good":"앞머리가 적어요","bad":"앞머리가 풍성해요"},{"name":"엄숙한 명화","kind":"명화","good":"남자의 손이 커튼에 닿아요","bad":"손이 커튼에서 떨어져 있어요"},{"name":"대단한 명화","kind":"명화","good":"가운데 인물이 모자를 쓰고 있어요","bad":"모자가 없어요"},{"name":"재미있는 명화","kind":"명화","good":"가슴 쪽에 꽃이 있어요","bad":"꽃이 없어요"},{"name":"뛰어난 명화","kind":"명화","good":"사냥꾼이 2명이에요","bad":"사냥꾼이 1명이에요"},{"name":"아늑한 명화","kind":"명화","good":"담비가 밝은 색이에요","bad":"담비가 어두운 색이에요"},{"name":"근사한 명화","kind":"명화","good":"둥근 진주 귀걸이, 눈을 감지 않아요","bad":"별 모양 귀걸이이거나 눈을 감고 있어요"},{"name":"혼란스러운 명화","kind":"명화","good":"왼쪽 인물은 흰색, 오른쪽 인물은 녹색","bad":"왼쪽 인물이 녹색, 오른쪽 인물이 흰색"},{"name":"섬세한 명화","kind":"명화","good":"잎이 정상 색이에요","bad":"잎이 보라색 등 이상한 색이에요"},{"name":"절제된 명화","kind":"명화","good":"인물이 작고 오른쪽을 봐요","bad":"인물이 크거나 반대 방향을 봐요"},{"name":"씩씩한 명화","kind":"명화","good":"표정이 정상이에요","bad":"눈썹·입꼬리가 달라져 있어요"},{"name":"아름다운 조각","kind":"조각","good":"목걸이가 없어요","bad":"목걸이를 하고 있어요"},{"name":"늠름한 조각","kind":"조각","good":"책이 없어요","bad":"책을 들고 있어요"},{"name":"듬직한 조각","kind":"조각","good":"시계가 없어요","bad":"손목시계를 차고 있어요"},{"name":"거룩한 조각","kind":"조각","good":"오른발이 앞으로 나와 있어요","bad":"왼발이 앞으로 나와 있어요"},{"name":"무사의 조각","kind":"조각","good":"빈손이에요","bad":"삽을 들고 있어요"},{"name":"신비로운 조각","kind":"조각","good":"귀걸이가 없어요","bad":"귀걸이가 있어요"},{"name":"돌머리의 조각","kind":"조각","good":"무표정이에요","bad":"미소를 짓고 있어요"},{"name":"모성이 느껴지는 조각","kind":"조각","good":"혀가 안 보여요","bad":"혀를 내밀고 있어요"},{"name":"단서가 되는 조각","kind":"조각","good":"회색이에요","bad":"파란색이에요"},{"name":"어마어마한 조각","kind":"조각","good":"손잡이가 없어요","bad":"뚜껑 손잡이가 있어요"},{"name":"태고의 조각","kind":"조각","good":"안테나가 없어요","bad":"안테나가 있거나 눈이 빛나요"},{"name":"가라앉는 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"가치있는 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"느낌이 좋은 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"멋들어진 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"미스터리한 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"반짝이는 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"빛의 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"좋은 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"진귀한 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"평범한 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"평온한 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"활기 넘치는 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"훌륭한 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"힘찬 명화","kind":"명화","good":"무조건 진품 (가품 없음)","bad":null},{"name":"위대한 조각","kind":"조각","good":"무조건 진품 (가품 없음)","bad":null},{"name":"익숙한 조각","kind":"조각","good":"무조건 진품 (가품 없음)","bad":null}],"fossils":[{"n":1,"name":"대변 화석","price":1100,"part":"단품","set":"기타"},{"n":2,"name":"데이노니쿠스의 꼬리","price":2500,"part":"꼬리","set":"데이노니쿠스"},{"n":3,"name":"데이노니쿠스의 머리","price":3000,"part":"머리","set":"데이노니쿠스"},{"n":4,"name":"둔클레오스테우스","price":3500,"part":"단품","set":"기타"},{"n":5,"name":"디메트로돈의 머리","price":5500,"part":"머리","set":"디메트로돈"},{"n":6,"name":"디메트로돈의 몸통","price":5000,"part":"몸통","set":"디메트로돈"},{"n":7,"name":"디플로도쿠스의 가슴","price":4000,"part":"가슴","set":"디플로도쿠스"},{"n":8,"name":"디플로도쿠스의 꼬리","price":5000,"part":"꼬리","set":"디플로도쿠스"},{"n":9,"name":"디플로도쿠스의 꼬리 끝","price":4000,"part":"꼬리 끝","set":"디플로도쿠스"},{"n":10,"name":"디플로도쿠스의 머리","price":5000,"part":"머리","set":"디플로도쿠스"},{"n":11,"name":"디플로도쿠스의 목","price":4500,"part":"목","set":"디플로도쿠스"},{"n":12,"name":"디플로도쿠스의 허리","price":4500,"part":"허리","set":"디플로도쿠스"},{"n":13,"name":"매머드의 머리","price":3000,"part":"머리","set":"매머드"},{"n":14,"name":"매머드의 몸통","price":2500,"part":"몸통","set":"매머드"},{"n":15,"name":"메가케롭스의 꼬리","price":3000,"part":"꼬리","set":"메가케롭스"},{"n":16,"name":"메가케롭스의 머리","price":4500,"part":"머리","set":"메가케롭스"},{"n":17,"name":"메가케롭스의 몸통","price":3500,"part":"몸통","set":"메가케롭스"},{"n":18,"name":"메갈로케로스의 오른쪽 반신","price":5500,"part":"오른쪽 반신","set":"메갈로케로스"},{"n":19,"name":"메갈로케로스의 왼쪽 반신","price":4000,"part":"왼쪽 반신","set":"메갈로케로스"},{"n":20,"name":"밀로쿤밍기아","price":1500,"part":"단품","set":"기타"},{"n":21,"name":"발자국 화석","price":1000,"part":"단품","set":"기타"},{"n":22,"name":"브라키오사우루스의 가슴","price":5500,"part":"가슴","set":"브라키오사우루스"},{"n":23,"name":"브라키오사우루스의 꼬리","price":5500,"part":"꼬리","set":"브라키오사우루스"},{"n":24,"name":"브라키오사우루스의 머리","price":6000,"part":"머리","set":"브라키오사우루스"},{"n":25,"name":"브라키오사우루스의 허리","price":5000,"part":"허리","set":"브라키오사우루스"},{"n":26,"name":"삼엽충","price":1300,"part":"단품","set":"기타"},{"n":27,"name":"상어 이빨 화석","price":1000,"part":"단품","set":"기타"},{"n":28,"name":"스밀로돈의 머리","price":2500,"part":"머리","set":"스밀로돈"},{"n":29,"name":"스밀로돈의 몸통","price":2000,"part":"몸통","set":"스밀로돈"},{"n":30,"name":"스테고사우루스의 꼬리","price":4000,"part":"꼬리","set":"스테고사우루스"},{"n":31,"name":"스테고사우루스의 머리","price":5000,"part":"머리","set":"스테고사우루스"},{"n":32,"name":"스테고사우루스의 몸통","price":4500,"part":"몸통","set":"스테고사우루스"},{"n":33,"name":"스피노사우루스의 꼬리","price":2500,"part":"꼬리","set":"스피노사우루스"},{"n":34,"name":"스피노사우루스의 머리","price":4000,"part":"머리","set":"스피노사우루스"},{"n":35,"name":"스피노사우루스의 몸통","price":3000,"part":"몸통","set":"스피노사우루스"},{"n":36,"name":"시조새","price":1300,"part":"단품","set":"기타"},{"n":37,"name":"아노말로카리스","price":2000,"part":"단품","set":"기타"},{"n":38,"name":"아르켈론의 머리","price":4000,"part":"머리","set":"아르켈론"},{"n":39,"name":"아르켈론의 몸통","price":3500,"part":"몸통","set":"아르켈론"},{"n":40,"name":"아칸토스테가","price":2000,"part":"단품","set":"기타"},{"n":41,"name":"안킬로사우루스의 꼬리","price":2500,"part":"꼬리","set":"안킬로사우루스"},{"n":42,"name":"안킬로사우루스의 머리","price":3500,"part":"머리","set":"안킬로사우루스"},{"n":43,"name":"안킬로사우루스의 몸통","price":3000,"part":"몸통","set":"안킬로사우루스"},{"n":44,"name":"암모나이트","price":1100,"part":"단품","set":"기타"},{"n":45,"name":"에우스테놉테론","price":2000,"part":"단품","set":"기타"},{"n":46,"name":"오스트랄로피테쿠스","price":1100,"part":"단품","set":"기타"},{"n":47,"name":"오프탈모사우루스의 머리","price":2500,"part":"머리","set":"오프탈모사우루스"},{"n":48,"name":"오프탈모사우루스의 몸통","price":2000,"part":"몸통","set":"오프탈모사우루스"},{"n":49,"name":"이구아노돈의 꼬리","price":3000,"part":"꼬리","set":"이구아노돈"},{"n":50,"name":"이구아노돈의 머리","price":4000,"part":"머리","set":"이구아노돈"},{"n":51,"name":"이구아노돈의 몸통","price":3500,"part":"몸통","set":"이구아노돈"},{"n":52,"name":"쥐라마이아","price":1500,"part":"단품","set":"기타"},{"n":53,"name":"케찰코아틀루스의 머리","price":4500,"part":"머리","set":"케찰코아틀루스"},{"n":54,"name":"케찰코아틀루스의 오른날개","price":5000,"part":"오른날개","set":"케찰코아틀루스"},{"n":55,"name":"케찰코아틀루스의 왼날개","price":5000,"part":"왼날개","set":"케찰코아틀루스"},{"n":56,"name":"트리케라톱스의 꼬리","price":4500,"part":"꼬리","set":"트리케라톱스"},{"n":57,"name":"트리케라톱스의 머리","price":5500,"part":"머리","set":"트리케라톱스"},{"n":58,"name":"트리케라톱스의 몸통","price":5000,"part":"몸통","set":"트리케라톱스"},{"n":59,"name":"티렉스의 꼬리","price":5000,"part":"꼬리","set":"티렉스"},{"n":60,"name":"티렉스의 머리","price":6000,"part":"머리","set":"티렉스"},{"n":61,"name":"티렉스의 몸통","price":5500,"part":"몸통","set":"티렉스"},{"n":62,"name":"파라사우롤로푸스의 꼬리","price":2500,"part":"꼬리","set":"파라사우롤로푸스"},{"n":63,"name":"파라사우롤로푸스의 머리","price":3500,"part":"머리","set":"파라사우롤로푸스"},{"n":64,"name":"파라사우롤로푸스의 몸통","price":3000,"part":"몸통","set":"파라사우롤로푸스"},{"n":65,"name":"파키케팔로사우루스의 머리","price":4000,"part":"머리","set":"파키케팔로사우루스"},{"n":66,"name":"파키케팔로사우루스의 몸통","price":3500,"part":"몸통","set":"파키케팔로사우루스"},{"n":67,"name":"프테라노돈의 머리","price":4000,"part":"머리","set":"프테라노돈"},{"n":68,"name":"프테라노돈의 오른날개","price":4500,"part":"오른날개","set":"프테라노돈"},{"n":69,"name":"프테라노돈의 왼날개","price":4500,"part":"왼날개","set":"프테라노돈"},{"n":70,"name":"호박","price":1200,"part":"단품","set":"기타"},{"n":71,"name":"후타바사우루스의 꼬리","price":4500,"part":"꼬리","set":"후타바사우루스"},{"n":72,"name":"후타바사우루스의 머리","price":4000,"part":"머리","set":"후타바사우루스"},{"n":73,"name":"후타바사우루스의 몸통","price":4500,"part":"몸통","set":"후타바사우루스"}],"flowers":[{"name":"장미","emoji":"🌹","colors":["레드","화이트","옐로우","핑크","오렌지","퍼플","블랙","블루","황금","특수 레드(1)","특수 블랙(2)"],"combos":[{"r":"핑크","a":"레드","b":"화이트","n":""},{"r":"핑크","a":"레드","b":"레드","n":""},{"r":"오렌지","a":"레드","b":"옐로우","n":""},{"r":"퍼플","a":"화이트","b":"화이트","n":""},{"r":"특수 레드(1)","a":"퍼플","b":"오렌지","n":""},{"r":"특수 블랙(2)","a":"오렌지","b":"오렌지","n":""},{"r":"블랙","a":"레드","b":"레드","n":""},{"r":"블루","a":"특수 레드(1)","b":"특수 레드(1)","n":"효율적"},{"r":"블루","a":"블랙","b":"블랙","n":""},{"r":"황금","a":"특수 블랙(2)","b":"특수 블랙(2)","n":"황금 물뿌리개 필요"}]},{"name":"튤립","emoji":"🌷","colors":["붉은","화이트","옐로우","오렌지","핑크","블랙","퍼플"],"combos":[{"r":"오렌지","a":"붉은","b":"옐로우","n":""},{"r":"핑크","a":"붉은","b":"화이트","n":""},{"r":"블랙","a":"붉은","b":"붉은","n":"효율적"},{"r":"블랙","a":"오렌지","b":"오렌지","n":""},{"r":"퍼플","a":"오렌지","b":"오렌지","n":"효율적"},{"r":"퍼플","a":"블랙","b":"블랙","n":""},{"r":"퍼플","a":"옐로우","b":"블랙","n":""}]},{"name":"코스모스","emoji":"🌸","colors":["레드","화이트","옐로우","오렌지","핑크","블랙"],"combos":[{"r":"오렌지","a":"레드","b":"옐로우","n":""},{"r":"핑크","a":"레드","b":"화이트","n":""},{"r":"블랙","a":"오렌지","b":"오렌지","n":"효율적"},{"r":"블랙","a":"핑크","b":"오렌지","n":""}]},{"name":"팬지","emoji":"🌼","colors":["레드","화이트","옐로우","오렌지","블루","특수 레드(1)","퍼플"],"combos":[{"r":"오렌지","a":"레드","b":"옐로우","n":""},{"r":"블루","a":"화이트","b":"화이트","n":""},{"r":"특수 레드(1)","a":"레드","b":"블루","n":""},{"r":"퍼플","a":"특수 레드(1)","b":"특수 레드(1)","n":"효율적"},{"r":"퍼플","a":"블루","b":"블루","n":""}]},{"name":"히아신스","emoji":"🪻","colors":["붉은","화이트","노란","주황","핑크","블루","퍼플"],"combos":[{"r":"핑크","a":"붉은","b":"화이트","n":""},{"r":"주황","a":"붉은","b":"노란","n":""},{"r":"블루","a":"화이트","b":"화이트","n":"효율적"},{"r":"블루","a":"주황","b":"주황","n":""},{"r":"퍼플","a":"주황","b":"주황","n":"효율적"},{"r":"퍼플","a":"블루","b":"블루","n":""}]},{"name":"아네모네","emoji":"🌺","colors":["붉은","화이트","오렌지","푸른","핑크","특수 붉은(1)","보라"],"combos":[{"r":"푸른","a":"화이트","b":"화이트","n":""},{"r":"핑크","a":"붉은","b":"오렌지","n":""},{"r":"특수 붉은(1)","a":"푸른","b":"붉은","n":""},{"r":"보라","a":"특수 붉은(1)","b":"특수 붉은(1)","n":"효율적"},{"r":"보라","a":"핑크","b":"핑크","n":""},{"r":"보라","a":"푸른","b":"푸른","n":""},{"r":"보라","a":"푸른","b":"핑크","n":""}]},{"name":"백합","emoji":"🌷","colors":["레드","화이트","옐로우","오렌지","핑크","블랙"],"combos":[{"r":"핑크","a":"레드","b":"화이트","n":""},{"r":"오렌지","a":"레드","b":"옐로우","n":""},{"r":"블랙","a":"오렌지","b":"오렌지","n":"효율적"},{"r":"블랙","a":"레드","b":"레드","n":""}]},{"name":"국화","emoji":"🌻","colors":["레드","화이트","옐로우","핑크","특수 옐로우(1)","퍼플","그린"],"combos":[{"r":"핑크","a":"레드","b":"화이트","n":""},{"r":"특수 옐로우(1)","a":"옐로우","b":"레드","n":""},{"r":"퍼플","a":"화이트","b":"화이트","n":"효율적"},{"r":"퍼플","a":"특수 옐로우(1)","b":"특수 옐로우(1)","n":""},{"r":"퍼플","a":"레드","b":"옐로우","n":""},{"r":"그린","a":"특수 옐로우(1)","b":"특수 옐로우(1)","n":"효율적"},{"r":"그린","a":"퍼플","b":"퍼플","n":""}]}],"residents":[{"species":"개","name":"땡칠이","pers":"먹보","gender":"남자","bday":"8월 3일","catch":"그럼그럼","src":"224478876978","bdayM":8,"emoji":"🐶"},{"species":"개","name":"럭키","pers":"먹보","gender":"남자","bday":"11월 4일","catch":"그렇대","src":"224478876978","bdayM":11,"emoji":"🐶"},{"species":"개","name":"로빈","pers":"먹보","gender":"남자","bday":"5월 13일","catch":"멍멍","src":"224478876978","bdayM":5,"emoji":"🐶"},{"species":"개","name":"마롱","pers":"아이돌","gender":"여자","bday":"1월 11일","catch":"달코미","src":"224478876978","bdayM":1,"emoji":"🐶"},{"species":"개","name":"바닐라","pers":"친절함","gender":"여자","bday":"11월 16일","catch":"그렇죠","src":"224478876978","bdayM":11,"emoji":"🐶"},{"species":"개","name":"밥","pers":"느끼함","gender":"남자","bday":"11월 24일","catch":"안보여","src":"224478876978","bdayM":11,"emoji":"🐶"},{"species":"개","name":"베리","pers":"아이돌","gender":"여자","bday":"6월 18일","catch":"초롱초롱","src":"224478876978","bdayM":6,"emoji":"🐶"},{"species":"개","name":"베이글","pers":"친절함","gender":"여자","bday":"10월 15일","catch":"쫀득","src":"224478876978","bdayM":10,"emoji":"🐶"},{"species":"개","name":"벤","pers":"먹보","gender":"남자","bday":"6월 10일","catch":"컹컹","src":"224478876978","bdayM":6,"emoji":"🐶"},{"species":"개","name":"블랜더","pers":"성숙함","gender":"여자","bday":"10월 25일","catch":"흥","src":"224478876978","bdayM":10,"emoji":"🐶"},{"species":"개","name":"샹펜","pers":"무뚝뚝","gender":"남자","bday":"10월 30일","catch":"참나","src":"224478876978","bdayM":10,"emoji":"🐶"},{"species":"개","name":"에드워드","pers":"먹보","gender":"남자","bday":"12월 31일","catch":"하옵소서","src":"224478876978","bdayM":12,"emoji":"🐶"},{"species":"개","name":"존","pers":"무뚝뚝","gender":"남자","bday":"11월 1일","catch":"아니","src":"224478876978","bdayM":11,"emoji":"🐶"},{"species":"개","name":"챔프","pers":"운동광","gender":"남자","bday":"11월 11일","catch":"우물우물","src":"224478876978","bdayM":11,"emoji":"🐶"},{"species":"개","name":"카라멜","pers":"친절함","gender":"여자","bday":"12월 27일","catch":"왈왈","src":"224478876978","bdayM":12,"emoji":"🐶"},{"species":"개","name":"토미","pers":"먹보","gender":"남자","bday":"8월 4일","catch":"옙","src":"224478876978","bdayM":8,"emoji":"🐶"},{"species":"개","name":"한나","pers":"단순활발","gender":"여자","bday":"5월 11일","catch":"그냥저냥","src":"224478876978","bdayM":5,"emoji":"🐶"},{"species":"개구리","name":"가위","pers":"아이돌","gender":"여자","bday":"1월 13일","catch":"그랬쪄","src":"224478890862","bdayM":1,"emoji":"🐸"},{"species":"개구리","name":"개군","pers":"먹보","gender":"남자","bday":"6월 6일","catch":"콜록","src":"224478890862","bdayM":6,"emoji":"🐸"},{"species":"개구리","name":"구리구리","pers":"운동광","gender":"남자","bday":"2월 8일","catch":"객울","src":"224478890862","bdayM":2,"emoji":"🐸"},{"species":"개구리","name":"덕","pers":"운동광","gender":"남자","bday":"10월 9일","catch":"개굴개굴","src":"224478890862","bdayM":10,"emoji":"🐸"},{"species":"개구리","name":"드리미","pers":"먹보","gender":"남자","bday":"7월 8일","catch":"딩동댕","src":"224478890862","bdayM":7,"emoji":"🐸"},{"species":"개구리","name":"레이니","pers":"친절함","gender":"여자","bday":"2월 4일","catch":"그래요","src":"224478890862","bdayM":2,"emoji":"🐸"},{"species":"개구리","name":"린다","pers":"성숙함","gender":"여자","bday":"8월 11일","catch":"베이비","src":"224478890862","bdayM":8,"emoji":"🐸"},{"species":"개구리","name":"샘","pers":"무뚝뚝","gender":"남자","bday":"8월 21일","catch":"므흣","src":"224478890862","bdayM":8,"emoji":"🐸"},{"species":"개구리","name":"스트로","pers":"느끼함","gender":"남자","bday":"7월 9일","catch":"싸우자","src":"224478890862","bdayM":7,"emoji":"🐸"},{"species":"개구리","name":"아이다","pers":"단순활발","gender":"여자","bday":"10월 2일","catch":"흐응","src":"224478890862","bdayM":10,"emoji":"🐸"},{"species":"개구리","name":"에스메랄다","pers":"친절함","gender":"여자","bday":"10월 27일","catch":"쪼오옥","src":"224478890862","bdayM":10,"emoji":"🐸"},{"species":"개구리","name":"왕서방","pers":"운동광","gender":"남자","bday":"12월 17일","catch":"라이라이","src":"224478890862","bdayM":12,"emoji":"🐸"},{"species":"개구리","name":"철컥","pers":"운동광","gender":"남자","bday":"2월 13일","catch":"오버","src":"224478890862","bdayM":2,"emoji":"🐸"},{"species":"개구리","name":"충성","pers":"무뚝뚝","gender":"남자","bday":"6월 5일","catch":"와이","src":"224478890862","bdayM":6,"emoji":"🐸"},{"species":"개구리","name":"카일","pers":"먹보","gender":"남자","bday":"7월 21일","catch":"이리오슈","src":"224478890862","bdayM":7,"emoji":"🐸"},{"species":"개구리","name":"텀보","pers":"운동광","gender":"남자","bday":"8월 3일","catch":"흐압","src":"224478890862","bdayM":8,"emoji":"🐸"},{"species":"개구리","name":"투투","pers":"무뚝뚝","gender":"남자","bday":"7월 18일","catch":"툴툴","src":"224478890862","bdayM":7,"emoji":"🐸"},{"species":"개구리","name":"헨리","pers":"느끼함","gender":"남자","bday":"9월 21일","catch":"음냐음냐","src":"224478890862","bdayM":9,"emoji":"🐸"},{"species":"개미핥기","name":"사지마","pers":"무뚝뚝","gender":"남자","bday":"3월 9일","catch":"임돠","src":"224478897344","bdayM":3,"emoji":"🐜"},{"species":"개미핥기","name":"설백","pers":"친절함","gender":"여자","bday":"2월 6일","catch":"하양하양","src":"224478897344","bdayM":2,"emoji":"🐜"},{"species":"개미핥기","name":"소면","pers":"친절함","gender":"여자","bday":"2월 10일","catch":"중얼중얼","src":"224478897344","bdayM":2,"emoji":"🐜"},{"species":"개미핥기","name":"스누티","pers":"성숙함","gender":"여자","bday":"10월 24일","catch":"추릅","src":"224478897344","bdayM":10,"emoji":"🐜"},{"species":"개미핥기","name":"아롱이","pers":"아이돌","gender":"여자","bday":"2월 16일","catch":"정말","src":"224478897344","bdayM":2,"emoji":"🐜"},{"species":"개미핥기","name":"안토니오","pers":"느끼함","gender":"남자","bday":"5월 19일","catch":"무쵸","src":"224478897344","bdayM":5,"emoji":"🐜"},{"species":"개미핥기","name":"패트라","pers":"아이돌","gender":"여자","bday":"11월 9일","catch":"라지요","src":"224478897344","bdayM":11,"emoji":"🐜"},{"species":"개미핥기","name":"퍼머거","pers":"운동광","gender":"남자","bday":"10월 20일","catch":"진짜로","src":"224478897344","bdayM":10,"emoji":"🐜"},{"species":"고릴라","name":"4호","pers":"단순활발","gender":"여자","bday":"4월 14일","catch":"끼얍","src":"224478905216","bdayM":4,"emoji":"🦍"},{"species":"고릴라","name":"덤벨","pers":"무뚝뚝","gender":"남자","bday":"9월 11일","catch":"겉멋","src":"224478905216","bdayM":9,"emoji":"🦍"},{"species":"고릴라","name":"만복이","pers":"운동광","gender":"남자","bday":"9월 12일","catch":"야임마","src":"224478905216","bdayM":9,"emoji":"🦍"},{"species":"고릴라","name":"머슬","pers":"운동광","gender":"남자","bday":"3월 26일","catch":"하압","src":"224478905216","bdayM":3,"emoji":"🦍"},{"species":"고릴라","name":"보이드","pers":"무뚝뚝","gender":"남자","bday":"10월 1일","catch":"오우오우","src":"224478905216","bdayM":10,"emoji":"🦍"},{"species":"고릴라","name":"스나일","pers":"느끼함","gender":"남자","bday":"12월 5일","catch":"알만하다","src":"224478905216","bdayM":12,"emoji":"🦍"},{"species":"고릴라","name":"앨런","pers":"무뚝뚝","gender":"남자","bday":"9월 12일","catch":"우갸우갸","src":"224478905216","bdayM":9,"emoji":"🦍"},{"species":"고릴라","name":"우락","pers":"먹보","gender":"남자","bday":"10월 18일","catch":"부락","src":"224478905216","bdayM":10,"emoji":"🦍"},{"species":"고릴라","name":"줌마","pers":"성숙함","gender":"여자","bday":"9월 1일","catch":"에그머닛","src":"224478905216","bdayM":9,"emoji":"🦍"},{"species":"고양이","name":"1호","pers":"운동광","gender":"남자","bday":"8월 1일","catch":"얍","src":"224478952455","bdayM":8,"emoji":"🐱"},{"species":"고양이","name":"가북희","pers":"무뚝뚝","gender":"남자","bday":"11월 29일","catch":"꺄","src":"224478952455","bdayM":11,"emoji":"🐱"},{"species":"고양이","name":"땀띠","pers":"운동광","gender":"남자","bday":"8월 17일","catch":"아뵤","src":"224478952455","bdayM":8,"emoji":"🐱"},{"species":"고양이","name":"마르","pers":"친절함","gender":"여자","bday":"9월 25일","catch":"야～옹","src":"224478952455","bdayM":9,"emoji":"🐱"},{"species":"고양이","name":"백프로","pers":"아이돌","gender":"여자","bday":"6월 17일","catch":"귤귤","src":"224478952455","bdayM":6,"emoji":"🐱"},{"species":"고양이","name":"밴덤","pers":"무뚝뚝","gender":"남자","bday":"12월 10일","catch":"쳇","src":"224478952455","bdayM":12,"emoji":"🐱"},{"species":"고양이","name":"부케","pers":"아이돌","gender":"여자","bday":"2월 27일","catch":"헤이","src":"224478952455","bdayM":2,"emoji":"🐱"},{"species":"고양이","name":"빙티","pers":"먹보","gender":"남자","bday":"4월 11일","catch":"노라줘","src":"224478952455","bdayM":4,"emoji":"🐱"},{"species":"고양이","name":"사이다","pers":"친절함","gender":"여자","bday":"3월 27일","catch":"퐁퐁","src":"224478952455","bdayM":3,"emoji":"🐱"},{"species":"고양이","name":"쇼콜라","pers":"성숙함","gender":"여자","bday":"2월 15일","catch":"자갸","src":"224478952455","bdayM":2,"emoji":"🐱"},{"species":"고양이","name":"예링","pers":"아이돌","gender":"여자","bday":"3월 30일","catch":"우앙","src":"224478952455","bdayM":3,"emoji":"🐱"},{"species":"고양이","name":"올리비아","pers":"성숙함","gender":"여자","bday":"2월 3일","catch":"머냐","src":"224478952455","bdayM":2,"emoji":"🐱"},{"species":"고양이","name":"유네찌","pers":"아이돌","gender":"여자","bday":"6월 29일","catch":"냥냥","src":"224478952455","bdayM":6,"emoji":"🐱"},{"species":"고양이","name":"잭슨","pers":"느끼함","gender":"남자","bday":"10월 1일","catch":"우쭐","src":"224478952455","bdayM":10,"emoji":"🐱"},{"species":"고양이","name":"제인","pers":"성숙함","gender":"여자","bday":"9월 30일","catch":"우","src":"224478952455","bdayM":9,"emoji":"🐱"},{"species":"고양이","name":"진상","pers":"먹보","gender":"남자","bday":"1월 12일","catch":"그치","src":"224478952455","bdayM":1,"emoji":"🐱"},{"species":"고양이","name":"찰스","pers":"운동광","gender":"남자","bday":"12월 20일","catch":"그러거나","src":"224478952455","bdayM":12,"emoji":"🐱"},{"species":"고양이","name":"쵸이","pers":"단순활발","gender":"여자","bday":"4월 27일","catch":"휘리릭","src":"224478952455","bdayM":4,"emoji":"🐱"},{"species":"고양이","name":"캐비어","pers":"친절함","gender":"여자","bday":"10월 8일","catch":"뭐라지요","src":"224478952455","bdayM":10,"emoji":"🐱"},{"species":"고양이","name":"클레오","pers":"성숙함","gender":"여자","bday":"9월 22일","catch":"파트라","src":"224478952455","bdayM":9,"emoji":"🐱"},{"species":"고양이","name":"타마","pers":"성숙함","gender":"여자","bday":"5월 29일","catch":"냠","src":"224478952455","bdayM":5,"emoji":"🐱"},{"species":"고양이","name":"호냥이","pers":"아이돌","gender":"여자","bday":"8월 13일","catch":"삐뽀","src":"224478952455","bdayM":8,"emoji":"🐱"},{"species":"고양이","name":"히죽","pers":"먹보","gender":"남자","bday":"1월 1일","catch":"고양이","src":"224478952455","bdayM":1,"emoji":"🐱"},{"species":"곰","name":"거무틱","pers":"무뚝뚝","gender":"남자","bday":"10월 23일","catch":"어쩌라구","src":"224478957118","bdayM":10,"emoji":"🐻"},{"species":"곰","name":"곰도로스","pers":"느끼함","gender":"남자","bday":"3월 31일","catch":"라저","src":"224478957118","bdayM":3,"emoji":"🐻"},{"species":"곰","name":"네이아","pers":"단순활발","gender":"여자","bday":"1월 16일","catch":"그라지","src":"224478957118","bdayM":1,"emoji":"🐻"},{"species":"곰","name":"대공","pers":"무뚝뚝","gender":"남자","bday":"5월 16일","catch":"터프","src":"224478957118","bdayM":5,"emoji":"🐻"},{"species":"곰","name":"뚝심","pers":"무뚝뚝","gender":"남자","bday":"7월 1일","catch":"음","src":"224478957118","bdayM":7,"emoji":"🐻"},{"species":"곰","name":"레이첼","pers":"단순활발","gender":"여자","bday":"3월 22일","catch":"야호야호","src":"224478957118","bdayM":3,"emoji":"🐻"},{"species":"곰","name":"링링","pers":"아이돌","gender":"여자","bday":"9월 9일","catch":"와","src":"224478957118","bdayM":9,"emoji":"🐻"},{"species":"곰","name":"무뚝","pers":"무뚝뚝","gender":"남자","bday":"7월 31일","catch":"냅둬","src":"224478957118","bdayM":7,"emoji":"🐻"},{"species":"곰","name":"박하스","pers":"먹보","gender":"남자","bday":"8월 16일","catch":"힘내","src":"224478957118","bdayM":8,"emoji":"🐻"},{"species":"곰","name":"베어드","pers":"느끼함","gender":"남자","bday":"9월 27일","catch":"오홍홍","src":"224478957118","bdayM":9,"emoji":"🐻"},{"species":"곰","name":"병태","pers":"운동광","gender":"남자","bday":"9월 26일","catch":"입네다","src":"224478957118","bdayM":9,"emoji":"🐻"},{"species":"곰","name":"연유","pers":"아이돌","gender":"여자","bday":"9월 15일","catch":"사르르","src":"224478957118","bdayM":9,"emoji":"🐻"},{"species":"곰","name":"챠미","pers":"단순활발","gender":"여자","bday":"4월 17일","catch":"으랏차차","src":"224478957118","bdayM":4,"emoji":"🐻"},{"species":"곰","name":"츄양","pers":"무뚝뚝","gender":"남자","bday":"7월 22일","catch":"그럼","src":"224478957118","bdayM":7,"emoji":"🐻"},{"species":"곰","name":"캔디","pers":"친절함","gender":"여자","bday":"3월 13일","catch":"낼름","src":"224478957118","bdayM":3,"emoji":"🐻"},{"species":"꼬마곰","name":"곰비","pers":"무뚝뚝","gender":"남자","bday":"8월 2일","catch":"참말로","src":"224478963347","bdayM":8,"emoji":"🧸"},{"species":"꼬마곰","name":"곰시","pers":"먹보","gender":"남자","bday":"3월 2일","catch":"아니그냥","src":"224478963347","bdayM":3,"emoji":"🧸"},{"species":"꼬마곰","name":"글루민","pers":"아이돌","gender":"여자","bday":"6월 24일","catch":"두근","src":"224478963347","bdayM":6,"emoji":"🧸"},{"species":"꼬마곰","name":"머피","pers":"무뚝뚝","gender":"남자","bday":"12월 29일","catch":"샐리","src":"224478963347","bdayM":12,"emoji":"🧸"},{"species":"꼬마곰","name":"메이","pers":"친절함","gender":"여자","bday":"5월 21일","catch":"있죠","src":"224478963347","bdayM":5,"emoji":"🧸"},{"species":"꼬마곰","name":"메이첼","pers":"친절함","gender":"여자","bday":"6월 15일","catch":"저기요","src":"224478963347","bdayM":6,"emoji":"🧸"},{"species":"꼬마곰","name":"미애","pers":"성숙함","gender":"여자","bday":"3월 10일","catch":"어머머","src":"224478963347","bdayM":3,"emoji":"🧸"},{"species":"꼬마곰","name":"봉추","pers":"운동광","gender":"남자","bday":"1월 2일","catch":"몽","src":"224478963347","bdayM":1,"emoji":"🧸"},{"species":"꼬마곰","name":"아네사","pers":"단순활발","gender":"여자","bday":"6월 23일","catch":"차라리","src":"224478963347","bdayM":6,"emoji":"🧸"},{"species":"꼬마곰","name":"아세로라","pers":"아이돌","gender":"여자","bday":"3월 17일","catch":"어쩜이래","src":"224478963347","bdayM":3,"emoji":"🧸"},{"species":"꼬마곰","name":"아이다호","pers":"운동광","gender":"남자","bday":"9월 28일","catch":"나는나야","src":"224478963347","bdayM":9,"emoji":"🧸"},{"species":"꼬마곰","name":"올리브","pers":"친절함","gender":"여자","bday":"7월 12일","catch":"오잉","src":"224478963347","bdayM":7,"emoji":"🧸"},{"species":"꼬마곰","name":"우띠","pers":"먹보","gender":"남자","bday":"6월 11일","catch":"아이참","src":"224478963347","bdayM":6,"emoji":"🧸"},{"species":"꼬마곰","name":"재스민","pers":"친절함","gender":"여자","bday":"5월 18일","catch":"띵호아","src":"224478963347","bdayM":5,"emoji":"🧸"},{"species":"꼬마곰","name":"패치","pers":"먹보","gender":"남자","bday":"2월 10일","catch":"그런거죠","src":"224478963347","bdayM":2,"emoji":"🧸"},{"species":"꼬마곰","name":"팬타","pers":"먹보","gender":"남자","bday":"8월 6일","catch":"부끄","src":"224478963347","bdayM":8,"emoji":"🧸"},{"species":"늑대","name":"늑태","pers":"무뚝뚝","gender":"남자","bday":"11월 5일","catch":"봐봐","src":"224478968951","bdayM":11,"emoji":"🐺"},{"species":"늑대","name":"대장","pers":"무뚝뚝","gender":"남자","bday":"12월 19일","catch":"그렇잖여","src":"224478968951","bdayM":12,"emoji":"🐺"},{"species":"늑대","name":"로보","pers":"무뚝뚝","gender":"남자","bday":"11월 25일","catch":"거봐","src":"224478968951","bdayM":11,"emoji":"🐺"},{"species":"늑대","name":"리카르도","pers":"느끼함","gender":"남자","bday":"12월 6일","catch":"오우예","src":"224478968951","bdayM":12,"emoji":"🐺"},{"species":"늑대","name":"릴리","pers":"친절함","gender":"여자","bday":"3월 24일","catch":"후와와","src":"224478968951","bdayM":3,"emoji":"🐺"},{"species":"늑대","name":"모니카","pers":"아이돌","gender":"여자","bday":"8월 31일","catch":"아하핫","src":"224478968951","bdayM":8,"emoji":"🐺"},{"species":"늑대","name":"바네사","pers":"성숙함","gender":"여자","bday":"1월 26일","catch":"그러하다","src":"224478968951","bdayM":1,"emoji":"🐺"},{"species":"늑대","name":"비앙카","pers":"성숙함","gender":"여자","bday":"9월 17일","catch":"멋져","src":"224478968951","bdayM":9,"emoji":"🐺"},{"species":"늑대","name":"산드라","pers":"성숙함","gender":"여자","bday":"12월 14일","catch":"유행이야","src":"224478968951","bdayM":12,"emoji":"🐺"},{"species":"늑대","name":"시베리아","pers":"무뚝뚝","gender":"남자","bday":"12월 18일","catch":"콜록콜록","src":"224478968951","bdayM":12,"emoji":"🐺"},{"species":"늑대","name":"켄","pers":"무뚝뚝","gender":"남자","bday":"2월 17일","catch":"음음","src":"224478968951","bdayM":2,"emoji":"🐺"},{"species":"사슴","name":"나디아","pers":"단순활발","gender":"여자","bday":"5월 4일","catch":"됐고","src":"224480243819","bdayM":5,"emoji":"🦌"},{"species":"사슴","name":"나탈리","pers":"성숙함","gender":"여자","bday":"1월 4일","catch":"라니까","src":"224480243819","bdayM":1,"emoji":"🦌"},{"species":"사슴","name":"넬슨","pers":"느끼함","gender":"남자","bday":"6월 7일","catch":"슴사사","src":"224480243819","bdayM":6,"emoji":"🦌"},{"species":"사슴","name":"록키","pers":"운동광","gender":"남자","bday":"11월 7일","catch":"슉슉","src":"224480243819","bdayM":11,"emoji":"🦌"},{"species":"사슴","name":"브루스","pers":"무뚝뚝","gender":"남자","bday":"5월 26일","catch":"아비옹","src":"224480243819","bdayM":5,"emoji":"🦌"},{"species":"사슴","name":"솔미","pers":"친절함","gender":"여자","bday":"3월 26일","catch":"파샵파샵","src":"224480243819","bdayM":3,"emoji":"🦌"},{"species":"사슴","name":"요비","pers":"아이돌","gender":"여자","bday":"10월 31일","catch":"아무튼","src":"224480243819","bdayM":10,"emoji":"🦌"},{"species":"사슴","name":"자끄","pers":"먹보","gender":"남자","bday":"7월 27일","catch":"뚜비뚜바","src":"224480243819","bdayM":7,"emoji":"🦌"},{"species":"사슴","name":"제시카","pers":"단순활발","gender":"여자","bday":"9월 19일","catch":"핑크크","src":"224480243819","bdayM":9,"emoji":"🦌"},{"species":"사슴","name":"톰슨","pers":"느끼함","gender":"남자","bday":"8월 20일","catch":"엣헴","src":"224480243819","bdayM":8,"emoji":"🦌"},{"species":"사슴","name":"피터","pers":"먹보","gender":"남자","bday":"4월 5일","catch":"우왕","src":"224480243819","bdayM":4,"emoji":"🦌"},{"species":"돼지","name":"글레이","pers":"무뚝뚝","gender":"남자","bday":"4월 7일","catch":"꾸엑","src":"224480245344","bdayM":4,"emoji":"🐷"},{"species":"돼지","name":"꽃지","pers":"친절함","gender":"여자","bday":"3월 5일","catch":"땡그랑","src":"224480245344","bdayM":3,"emoji":"🐷"},{"species":"돼지","name":"돈후앙","pers":"느끼함","gender":"남자","bday":"10월 13일","catch":"떼끼에로","src":"224480245344","bdayM":10,"emoji":"🐷"},{"species":"돼지","name":"루시","pers":"친절함","gender":"여자","bday":"6월 2일","catch":"예예","src":"224480245344","bdayM":6,"emoji":"🐷"},{"species":"돼지","name":"마가렛","pers":"친절함","gender":"여자","bday":"9월 3일","catch":"유후","src":"224480245344","bdayM":9,"emoji":"🐷"},{"species":"돼지","name":"먹고파","pers":"먹보","gender":"남자","bday":"12월 30일","catch":"아님말구","src":"224480245344","bdayM":12,"emoji":"🐷"},{"species":"돼지","name":"멧지","pers":"운동광","gender":"남자","bday":"4월 26일","catch":"냠냠","src":"224480245344","bdayM":4,"emoji":"🐷"},{"species":"돼지","name":"박사","pers":"운동광","gender":"남자","bday":"10월 7일","catch":"이노라","src":"224480245344","bdayM":10,"emoji":"🐷"},{"species":"돼지","name":"보리","pers":"무뚝뚝","gender":"남자","bday":"11월 6일","catch":"쌀","src":"224480245344","bdayM":11,"emoji":"🐷"},{"species":"돼지","name":"브리트니","pers":"성숙함","gender":"여자","bday":"11월 14일","catch":"어우야","src":"224480245344","bdayM":11,"emoji":"🐷"},{"species":"돼지","name":"아그네스","pers":"단순활발","gender":"여자","bday":"4월 21일","catch":"꿀꾸루","src":"224480245344","bdayM":4,"emoji":"🐷"},{"species":"돼지","name":"체리","pers":"아이돌","gender":"여자","bday":"5월 23일","catch":"아앙","src":"224480245344","bdayM":5,"emoji":"🐷"},{"species":"돼지","name":"탱고","pers":"아이돌","gender":"여자","bday":"7월 28일","catch":"거라예","src":"224480245344","bdayM":7,"emoji":"🐷"},{"species":"돼지","name":"포크","pers":"먹보","gender":"남자","bday":"9월 3일","catch":"꼬르륵","src":"224480245344","bdayM":9,"emoji":"🐷"},{"species":"돼지","name":"햄까스","pers":"운동광","gender":"남자","bday":"7월 26일","catch":"꿀꿀","src":"224480245344","bdayM":7,"emoji":"🐷"},{"species":"말","name":"꺼벙","pers":"느끼함","gender":"남자","bday":"9월 16일","catch":"게슴츠레","src":"224480246502","bdayM":9,"emoji":"🐴"},{"species":"말","name":"리아나","pers":"단순활발","gender":"여자","bday":"6월 4일","catch":"쉬익","src":"224480246502","bdayM":6,"emoji":"🐴"},{"species":"말","name":"마사마","pers":"먹보","gender":"남자","bday":"1월 10일","catch":"그런가","src":"224480246502","bdayM":1,"emoji":"🐴"},{"species":"말","name":"마철이","pers":"먹보","gender":"남자","bday":"5월 1일","catch":"다그닥","src":"224480246502","bdayM":5,"emoji":"🐴"},{"species":"말","name":"말자","pers":"친절함","gender":"여자","bday":"11월 28일","catch":"몰라요","src":"224480246502","bdayM":11,"emoji":"🐴"},{"species":"말","name":"바야시코프","pers":"운동광","gender":"남자","bday":"4월 4일","catch":"농담","src":"224480246502","bdayM":4,"emoji":"🐴"},{"species":"말","name":"사반나","pers":"친절함","gender":"여자","bday":"1월 25일","catch":"맞아요","src":"224480246502","bdayM":1,"emoji":"🐴"},{"species":"말","name":"샤브렌","pers":"먹보","gender":"남자","bday":"10월 5일","catch":"히히힝","src":"224480246502","bdayM":10,"emoji":"🐴"},{"species":"말","name":"센트엘로","pers":"아이돌","gender":"여자","bday":"7월 11일","catch":"달리자","src":"224480246502","bdayM":7,"emoji":"🐴"},{"species":"말","name":"슈베르트","pers":"무뚝뚝","gender":"남자","bday":"6월 16일","catch":"부르르","src":"224480246502","bdayM":6,"emoji":"🐴"},{"species":"말","name":"실부플레","pers":"성숙함","gender":"여자","bday":"12월 2일","catch":"봉쥬르","src":"224480246502","bdayM":12,"emoji":"🐴"},{"species":"말","name":"아이소토프","pers":"성숙함","gender":"여자","bday":"2월 9일","catch":"훗훗","src":"224480246502","bdayM":2,"emoji":"🐴"},{"species":"말","name":"안소니","pers":"느끼함","gender":"남자","bday":"5월 22일","catch":"이거봐","src":"224480246502","bdayM":5,"emoji":"🐴"},{"species":"말","name":"유니오","pers":"느끼함","gender":"남자","bday":"3월 15일","catch":"그대여","src":"224480246502","bdayM":3,"emoji":"🐴"},{"species":"말","name":"카로틴","pers":"아이돌","gender":"여자","bday":"1월 31일","catch":"당근당근","src":"224480246502","bdayM":1,"emoji":"🐴"},{"species":"문어","name":"기가","pers":"느끼함","gender":"남자","bday":"4월 1일","catch":"발사","src":"224480248251","bdayM":4,"emoji":"🐙"},{"species":"문어","name":"문리나","pers":"친절함","gender":"여자","bday":"6월 26일","catch":"캬캬","src":"224480248251","bdayM":6,"emoji":"🐙"},{"species":"문어","name":"문복","pers":"무뚝뚝","gender":"남자","bday":"9월 20일","catch":"쭉쭉","src":"224480248251","bdayM":9,"emoji":"🐙"},{"species":"문어","name":"탁호","pers":"먹보","gender":"남자","bday":"3월 8일","catch":"약히","src":"224480248251","bdayM":3,"emoji":"🐙"},{"species":"다람쥐","name":"2호","pers":"아이돌","gender":"여자","bday":"7월 2일","catch":"흠냐","src":"224480249758","bdayM":7,"emoji":"🐿️"},{"species":"다람쥐","name":"갈가리","pers":"무뚝뚝","gender":"남자","bday":"9월 14일","catch":"사각사각","src":"224480249758","bdayM":9,"emoji":"🐿️"},{"species":"다람쥐","name":"그리미","pers":"아이돌","gender":"여자","bday":"7월 19일","catch":"송송","src":"224480249758","bdayM":7,"emoji":"🐿️"},{"species":"다람쥐","name":"나타샤","pers":"성숙함","gender":"여자","bday":"11월 30일","catch":"굿굿","src":"224480249758","bdayM":11,"emoji":"🐿️"},{"species":"다람쥐","name":"다람","pers":"친절함","gender":"여자","bday":"8월 5일","catch":"도톨도톨","src":"224480249758","bdayM":8,"emoji":"🐿️"},{"species":"다람쥐","name":"라라미","pers":"친절함","gender":"여자","bday":"6월 19일","catch":"까꿍","src":"224480249758","bdayM":6,"emoji":"🐿️"},{"species":"다람쥐","name":"레베카","pers":"성숙함","gender":"여자","bday":"9월 10일","catch":"쯧쯧","src":"224480249758","bdayM":9,"emoji":"🐿️"},{"species":"다람쥐","name":"리키","pers":"먹보","gender":"남자","bday":"6월 3일","catch":"예용","src":"224480249758","bdayM":6,"emoji":"🐿️"},{"species":"다람쥐","name":"민트","pers":"성숙함","gender":"여자","bday":"5월 2일","catch":"우훗","src":"224480249758","bdayM":5,"emoji":"🐿️"},{"species":"다람쥐","name":"스파크","pers":"무뚝뚝","gender":"남자","bday":"7월 9일","catch":"콰광","src":"224480249758","bdayM":7,"emoji":"🐿️"},{"species":"다람쥐","name":"스피카","pers":"친절함","gender":"여자","bday":"9월 11일","catch":"빤짝","src":"224480249758","bdayM":9,"emoji":"🐿️"},{"species":"다람쥐","name":"실루엣","pers":"성숙함","gender":"여자","bday":"7월 3일","catch":"헤헤헤","src":"224480249758","bdayM":7,"emoji":"🐿️"},{"species":"다람쥐","name":"실바나","pers":"친절함","gender":"여자","bday":"10월 22일","catch":"퓨우","src":"224480249758","bdayM":10,"emoji":"🐿️"},{"species":"다람쥐","name":"아이리스","pers":"단순활발","gender":"여자","bday":"8월 30일","catch":"알아알아","src":"224480249758","bdayM":8,"emoji":"🐿️"},{"species":"다람쥐","name":"쭈니","pers":"느끼함","gender":"남자","bday":"9월 29일","catch":"어차피","src":"224480249758","bdayM":9,"emoji":"🐿️"},{"species":"다람쥐","name":"캐롤라인","pers":"친절함","gender":"여자","bday":"7월 15일","catch":"휴","src":"224480249758","bdayM":7,"emoji":"🐿️"},{"species":"다람쥐","name":"크리스","pers":"운동광","gender":"남자","bday":"2월 26일","catch":"땡글땡글","src":"224480249758","bdayM":2,"emoji":"🐿️"},{"species":"다람쥐","name":"파슬리","pers":"친절함","gender":"여자","bday":"9월 4일","catch":"랄랄라","src":"224480249758","bdayM":9,"emoji":"🐿️"},{"species":"다람쥐","name":"핑키","pers":"아이돌","gender":"여자","bday":"6월 8일","catch":"거얌","src":"224480249758","bdayM":6,"emoji":"🐿️"},{"species":"수소","name":"노르망","pers":"무뚝뚝","gender":"남자","bday":"12월 29일","catch":"뭐임","src":"224480269737","bdayM":12,"emoji":"🐂"},{"species":"수소","name":"로데오","pers":"먹보","gender":"남자","bday":"10월 29일","catch":"디용","src":"224480269737","bdayM":10,"emoji":"🐂"},{"species":"수소","name":"모리스","pers":"먹보","gender":"남자","bday":"4월 20일","catch":"알것소","src":"224480269737","bdayM":4,"emoji":"🐂"},{"species":"수소","name":"반데스","pers":"무뚝뚝","gender":"남자","bday":"4월 30일","catch":"우유우유","src":"224480269737","bdayM":4,"emoji":"🐂"},{"species":"수소","name":"철소","pers":"운동광","gender":"남자","bday":"4월 29일","catch":"땅땅","src":"224480269737","bdayM":4,"emoji":"🐂"},{"species":"수소","name":"티본","pers":"무뚝뚝","gender":"남자","bday":"5월 20일","catch":"워메에","src":"224480269737","bdayM":5,"emoji":"🐂"},{"species":"암소","name":"마틸다","pers":"성숙함","gender":"여자","bday":"8월 25일","catch":"우유우유","src":"224481882821","bdayM":8,"emoji":"🐄"},{"species":"암소","name":"미자","pers":"친절함","gender":"여자","bday":"9월 20일","catch":"에헤","src":"224481882821","bdayM":9,"emoji":"🐄"},{"species":"암소","name":"밀크","pers":"아이돌","gender":"여자","bday":"5월 10일","catch":"음메","src":"224481882821","bdayM":5,"emoji":"🐄"},{"species":"암소","name":"화자","pers":"성숙함","gender":"여자","bday":"2월 28일","catch":"메르시","src":"224481882821","bdayM":2,"emoji":"🐄"},{"species":"오리","name":"귀오미","pers":"친절함","gender":"여자","bday":"3월 7일","catch":"그럴지도","src":"224481888217","bdayM":3,"emoji":"🦆"},{"species":"오리","name":"나키","pers":"아이돌","gender":"여자","bday":"2월 23일","catch":"아잉","src":"224481888217","bdayM":2,"emoji":"🦆"},{"species":"오리","name":"다랑어","pers":"아이돌","gender":"여자","bday":"2월 19일","catch":"물물","src":"224481888217","bdayM":2,"emoji":"🦆"},{"species":"오리","name":"덕근","pers":"느끼함","gender":"남자","bday":"12월 22일","catch":"리얼리","src":"224481888217","bdayM":12,"emoji":"🦆"},{"species":"오리","name":"리처드","pers":"먹보","gender":"남자","bday":"1월 3일","catch":"그래유","src":"224481888217","bdayM":1,"emoji":"🦆"},{"species":"오리","name":"마리모","pers":"친절함","gender":"여자","bday":"6월 27일","catch":"우우","src":"224481888217","bdayM":6,"emoji":"🦆"},{"species":"오리","name":"마릴린","pers":"성숙함","gender":"여자","bday":"8월 12일","catch":"유～후","src":"224481888217","bdayM":8,"emoji":"🦆"},{"species":"오리","name":"미란다","pers":"성숙함","gender":"여자","bday":"4월 23일","catch":"괜찮아","src":"224481888217","bdayM":4,"emoji":"🦆"},{"species":"오리","name":"봉","pers":"먹보","gender":"남자","bday":"5월 25일","catch":"엄마","src":"224481888217","bdayM":5,"emoji":"🦆"},{"species":"오리","name":"스미모","pers":"성숙함","gender":"여자","bday":"11월 17일","catch":"모모","src":"224481888217","bdayM":11,"emoji":"🦆"},{"species":"오리","name":"아잠만","pers":"먹보","gender":"남자","bday":"6월 30일","catch":"꽥꽥","src":"224481888217","bdayM":6,"emoji":"🦆"},{"species":"오리","name":"앤","pers":"성숙함","gender":"여자","bday":"4월 8일","catch":"우아","src":"224481888217","bdayM":4,"emoji":"🦆"},{"species":"오리","name":"주디","pers":"아이돌","gender":"여자","bday":"2월 11일","catch":"다삐","src":"224481888217","bdayM":2,"emoji":"🦆"},{"species":"오리","name":"지키미","pers":"운동광","gender":"남자","bday":"6월 13일","catch":"꾸왁","src":"224481888217","bdayM":6,"emoji":"🦆"},{"species":"오리","name":"케첩","pers":"아이돌","gender":"여자","bday":"7월 27일","catch":"찌익","src":"224481888217","bdayM":7,"emoji":"🦆"},{"species":"오리","name":"코코아","pers":"운동광","gender":"남자","bday":"2월 1일","catch":"정보 없음","src":"224481888217","bdayM":2,"emoji":"🦆"},{"species":"오리","name":"푸아그라","pers":"먹보","gender":"남자","bday":"6월 25일","catch":"어쩌면…","src":"224481888217","bdayM":6,"emoji":"🦆"},{"species":"캥거루","name":"관록","pers":"무뚝뚝","gender":"남자","bday":"4월 24일","catch":"어험","src":"224483267180","bdayM":4,"emoji":"🦘"},{"species":"캥거루","name":"마리아","pers":"친절함","gender":"여자","bday":"5월 31일","catch":"조아요","src":"224483267180","bdayM":5,"emoji":"🦘"},{"species":"캥거루","name":"마미","pers":"친절함","gender":"여자","bday":"12월 5일","catch":"오롤로","src":"224483267180","bdayM":12,"emoji":"🦘"},{"species":"캥거루","name":"마이크","pers":"무뚝뚝","gender":"남자","bday":"12월 1일","catch":"아자","src":"224483267180","bdayM":12,"emoji":"🦘"},{"species":"캥거루","name":"실비아","pers":"단순활발","gender":"여자","bday":"5월 3일","catch":"이자슥","src":"224483267180","bdayM":5,"emoji":"🦘"},{"species":"캥거루","name":"안젤라","pers":"성숙함","gender":"여자","bday":"11월 12일","catch":"응","src":"224483267180","bdayM":11,"emoji":"🦘"},{"species":"캥거루","name":"애플리케","pers":"친절함","gender":"여자","bday":"10월 11일","catch":"폴짝","src":"224483267180","bdayM":10,"emoji":"🦘"},{"species":"캥거루","name":"펑키맘","pers":"성숙함","gender":"여자","bday":"9월 8일","catch":"뭘봐","src":"224483267180","bdayM":9,"emoji":"🦘"},{"species":"토끼","name":"닌토","pers":"운동광","gender":"남자","bday":"11월 3일","catch":"닌닌","src":"224484642306","bdayM":11,"emoji":"🐰"},{"species":"토끼","name":"대길","pers":"무뚝뚝","gender":"남자","bday":"10월 28일","catch":"쿨럭","src":"224484642306","bdayM":10,"emoji":"🐰"},{"species":"토끼","name":"로타","pers":"아이돌","gender":"여자","bday":"6월 14일","catch":"울랄라","src":"224484642306","bdayM":6,"emoji":"🐰"},{"species":"토끼","name":"루나","pers":"아이돌","gender":"여자","bday":"12월 25일","catch":"보통이지","src":"224484642306","bdayM":12,"emoji":"🐰"},{"species":"토끼","name":"릴리안","pers":"아이돌","gender":"여자","bday":"5월 9일","catch":"그렇지뭐","src":"224484642306","bdayM":5,"emoji":"🐰"},{"species":"토끼","name":"미랑","pers":"단순활발","gender":"여자","bday":"7월 6일","catch":"거봐라","src":"224484642306","bdayM":7,"emoji":"🐰"},{"species":"토끼","name":"미미","pers":"아이돌","gender":"여자","bday":"3월 3일","catch":"어뜨케","src":"224484642306","bdayM":3,"emoji":"🐰"},{"species":"토끼","name":"미첼","pers":"먹보","gender":"남자","bday":"5월 19일","catch":"동글","src":"224484642306","bdayM":5,"emoji":"🐰"},{"species":"토끼","name":"바슬레","pers":"성숙함","gender":"여자","bday":"1월 9일","catch":"라던데","src":"224484642306","bdayM":1,"emoji":"🐰"},{"species":"토끼","name":"비니거","pers":"먹보","gender":"남자","bday":"12월 3일","catch":"아으셔","src":"224484642306","bdayM":12,"emoji":"🐰"},{"species":"토끼","name":"산토스","pers":"느끼함","gender":"남자","bday":"7월 24일","catch":"아미고","src":"224484642306","bdayM":7,"emoji":"🐰"},{"species":"토끼","name":"서머","pers":"아이돌","gender":"여자","bday":"3월 14일","catch":"룰루랄라","src":"224484642306","bdayM":3,"emoji":"🐰"},{"species":"토끼","name":"아마민","pers":"먹보","gender":"남자","bday":"8월 10일","catch":"나도나도","src":"224484642306","bdayM":8,"emoji":"🐰"},{"species":"토끼","name":"이요","pers":"친절함","gender":"여자","bday":"3월 1일","catch":"삐용","src":"224484642306","bdayM":3,"emoji":"🐰"},{"species":"토끼","name":"초코","pers":"아이돌","gender":"여자","bday":"1월 6일","catch":"진짜진짜","src":"224484642306","bdayM":1,"emoji":"🐰"},{"species":"토끼","name":"크리스틴","pers":"아이돌","gender":"여자","bday":"8월 28일","catch":"샤방","src":"224484642306","bdayM":8,"emoji":"🐰"},{"species":"토끼","name":"토니","pers":"먹보","gender":"남자","bday":"3월 16일","catch":"그렇잖아","src":"224484642306","bdayM":3,"emoji":"🐰"},{"species":"토끼","name":"토시","pers":"운동광","gender":"남자","bday":"1월 21일","catch":"땡글","src":"224484642306","bdayM":1,"emoji":"🐰"},{"species":"토끼","name":"패티카","pers":"아이돌","gender":"여자","bday":"12월 16일","catch":"꺄오","src":"224484642306","bdayM":12,"emoji":"🐰"},{"species":"토끼","name":"프랑소와","pers":"성숙함","gender":"여자","bday":"1월 22일","catch":"쇼봉","src":"224484642306","bdayM":1,"emoji":"🐰"},{"species":"토끼","name":"홉킨스","pers":"먹보","gender":"남자","bday":"3월 11일","catch":"뿌우","src":"224484642306","bdayM":3,"emoji":"🐰"},{"species":"펭귄","name":"김말이","pers":"운동광","gender":"남자","bday":"11월 2일","catch":"펭글펭글","src":"224484643314","bdayM":11,"emoji":"🐧"},{"species":"펭귄","name":"달만이","pers":"무뚝뚝","gender":"남자","bday":"4월 6일","catch":"아따","src":"224484643314","bdayM":4,"emoji":"🐧"},{"species":"펭귄","name":"레이라","pers":"단순활발","gender":"여자","bday":"9월 2일","catch":"맞잖아","src":"224484643314","bdayM":9,"emoji":"🐧"},{"species":"펭귄","name":"볼트","pers":"느끼함","gender":"남자","bday":"10월 6일","catch":"베이베","src":"224484643314","bdayM":10,"emoji":"🐧"},{"species":"펭귄","name":"빙수","pers":"먹보","gender":"남자","bday":"1월 29일","catch":"땡땡","src":"224484643314","bdayM":1,"emoji":"🐧"},{"species":"펭귄","name":"사브리나","pers":"성숙함","gender":"여자","bday":"10월 16일","catch":"으쓱","src":"224484643314","bdayM":10,"emoji":"🐧"},{"species":"펭귄","name":"오로라","pers":"친절함","gender":"여자","bday":"1월 27일","catch":"랄라","src":"224484643314","bdayM":1,"emoji":"🐧"},{"species":"펭귄","name":"크리미","pers":"아이돌","gender":"여자","bday":"2월 20일","catch":"꽁꽁","src":"224484643314","bdayM":2,"emoji":"🐧"},{"species":"펭귄","name":"팽기","pers":"먹보","gender":"남자","bday":"2월 7일","catch":"에헴헴","src":"224484643314","bdayM":2,"emoji":"🐧"},{"species":"펭귄","name":"펭구","pers":"먹보","gender":"남자","bday":"12월 24일","catch":"겁나","src":"224484643314","bdayM":12,"emoji":"🐧"},{"species":"펭귄","name":"펭수","pers":"운동광","gender":"남자","bday":"1월 5일","catch":"팽팽","src":"224484643314","bdayM":1,"emoji":"🐧"},{"species":"펭귄","name":"폴라","pers":"성숙함","gender":"여자","bday":"1월 23일","catch":"우훗훗","src":"224484643314","bdayM":1,"emoji":"🐧"},{"species":"펭귄","name":"하키","pers":"먹보","gender":"남자","bday":"2월 21일","catch":"엣취","src":"224484643314","bdayM":2,"emoji":"🐧"},{"species":"펭귄","name":"호떡","pers":"먹보","gender":"남자","bday":"10월 30일","catch":"뒤집어","src":"224484643314","bdayM":10,"emoji":"🐧"},{"species":"하마","name":"가브리엘","pers":"운동광","gender":"남자","bday":"3월 29일","catch":"오도독","src":"224484644099","bdayM":3,"emoji":"🦛"},{"species":"하마","name":"곤잘레스","pers":"무뚝뚝","gender":"남자","bday":"8월 18일","catch":"그러마","src":"224484644099","bdayM":8,"emoji":"🦛"},{"species":"하마","name":"데이빗","pers":"느끼함","gender":"남자","bday":"10월 15일","catch":"예스","src":"224484644099","bdayM":10,"emoji":"🦛"},{"species":"하마","name":"베티","pers":"친절함","gender":"여자","bday":"4월 25일","catch":"맞습니다","src":"224484644099","bdayM":4,"emoji":"🦛"},{"species":"하마","name":"비티","pers":"성숙함","gender":"여자","bday":"10월 6일","catch":"쩝쩝","src":"224484644099","bdayM":10,"emoji":"🦛"},{"species":"하마","name":"올리버","pers":"무뚝뚝","gender":"남자","bday":"1월 7일","catch":"냉큼오슈","src":"224484644099","bdayM":1,"emoji":"🦛"},{"species":"하마","name":"차코","pers":"아이돌","gender":"여자","bday":"9월 18일","catch":"히포포","src":"224484644099","bdayM":9,"emoji":"🦛"},{"species":"햄스터","name":"글라햄","pers":"느끼함","gender":"남자","bday":"6월 20일","catch":"그렇다고","src":"224484644494","bdayM":6,"emoji":"🐹"},{"species":"햄스터","name":"보스터","pers":"무뚝뚝","gender":"남자","bday":"6월 26일","catch":"알겠냐","src":"224484644494","bdayM":6,"emoji":"🐹"},{"species":"햄스터","name":"뽀야미","pers":"친절함","gender":"여자","bday":"1월 30일","catch":"뽀드득","src":"224484644494","bdayM":1,"emoji":"🐹"},{"species":"햄스터","name":"샨티","pers":"성숙함","gender":"여자","bday":"8월 9일","catch":"파샤샤","src":"224484644494","bdayM":8,"emoji":"🐹"},{"species":"햄스터","name":"애플","pers":"아이돌","gender":"여자","bday":"9월 24일","catch":"큐룽","src":"224484644494","bdayM":9,"emoji":"🐹"},{"species":"햄스터","name":"지미","pers":"느끼함","gender":"남자","bday":"11월 10일","catch":"휴우","src":"224484644494","bdayM":11,"emoji":"🐹"},{"species":"햄스터","name":"햄둥","pers":"먹보","gender":"남자","bday":"10월 19일","catch":"둥게둥게","src":"224484644494","bdayM":10,"emoji":"🐹"},{"species":"햄스터","name":"햄스틴","pers":"운동광","gender":"남자","bday":"5월 30일","catch":"햄햄","src":"224484644494","bdayM":5,"emoji":"🐹"},{"species":"햄스터","name":"햄쥐","pers":"무뚝뚝","gender":"남자","bday":"2월 25일","catch":"카악","src":"224484644494","bdayM":2,"emoji":"🐹"},{"species":"호랑이","name":"고메스","pers":"운동광","gender":"남자","bday":"8월 26일","catch":"내참","src":"224484645294","bdayM":8,"emoji":"🐯"},{"species":"호랑이","name":"루주","pers":"아이돌","gender":"여자","bday":"8월 27일","catch":"쪼옥쪽","src":"224484645294","bdayM":8,"emoji":"🐯"},{"species":"호랑이","name":"백희","pers":"아이돌","gender":"여자","bday":"12월 13일","catch":"그래호","src":"224484645294","bdayM":12,"emoji":"🐯"},{"species":"호랑이","name":"범호","pers":"운동광","gender":"남자","bday":"5월 15일","catch":"어흥","src":"224484645294","bdayM":5,"emoji":"🐯"},{"species":"호랑이","name":"신디","pers":"성숙함","gender":"여자","bday":"11월 22일","catch":"잇힝","src":"224484645294","bdayM":11,"emoji":"🐯"},{"species":"호랑이","name":"티볼트","pers":"운동광","gender":"남자","bday":"8월 19일","catch":"으르렁","src":"224484645294","bdayM":8,"emoji":"🐯"},{"species":"호랑이","name":"호랭이","pers":"무뚝뚝","gender":"남자","bday":"8월 22일","catch":"근데","src":"224484645294","bdayM":8,"emoji":"🐯"}],"popular":[{"t":"세 나라 공통 인기","items":[["쭈니","다람쥐 · 느끼함","9월 29일","하얀 다람쥐에 도도한 느끼함 성격의 반전 매력"],["잭슨","고양이 · 느끼함","10월 1일","오드아이·안경·정장, 사무실 분위기 집까지 스타일 확실"],["미첼","토끼 · 먹보","5월 19일","소녀 같은 외모에 먹보 남자 주민이라는 갭"]]},{"t":"꾸준히 상위권","items":[["사이다","고양이 · 친절함","3월 27일","친절함 성격 중 특히 인기"],["미애","꼬마곰 · 성숙함","3월 10일","두 색이 섞인 털과 큰 눈의 신규 주민"],["스피카","다람쥐 · 친절함","9월 11일","별 모티프, 어두운 곳에서 귀·손발이 빛남"],["패치","꼬마곰 · 먹보","2월 10일","세 나라 집계 모두 20위 안"],["부케","고양이 · 아이돌","2월 27일","시리즈에 꾸준히 나온 대표 고양이"],["메이첼","꼬마곰 · 친절함","6월 15일","한국보다 영어권·일본에서 순위가 높음"],["다람","다람쥐 · 친절함","8월 5일","세 지역 집계에 모두 이름을 올림"]]},{"t":"일본 강세","items":[["피터","사슴 · 먹보","4월 5일","일본 월간 인기 투표에서 오래 1위"],["래미","염소 · 먹보","1월 18일","영어권·일본 강세"],["메이첼","꼬마곰 · 친절함","6월 15일","영어권·일본에서 한국보다 높음"]]},{"t":"한국 강세","items":[["애플","햄스터 · 아이돌","9월 24일","발랄한 아이돌 성격의 햄스터"],["뽀야미","햄스터 · 친절함","1월 30일","하얀 햄스터의 사랑스러운 인상"],["시베리아","늑대 · 무뚝뚝","12월 18일","중성적인 외모, 한국판 말버릇 '콜록콜록'"]]},{"t":"영어권 강세","items":[["귀오미","오리 · 친절함","3월 7일","영어권 월간 투표 2위권"],["요비","사슴 · 아이돌","10월 31일","한국·영어권 강세"],["래미","염소 · 먹보","1월 18일","영어권·일본 강세"]]}],"daily":[["너굴포트 출석","마을 회관 ATM에 접속해 보너스 마일 받기. 연속 출석일수에 따라 보상이 늘어요."],["바위 5개 캐기","바위 하나당 하루 1번. 돌·점토·철광석·금광석과 벨을 얻어요."],["화석 4개 발굴","섬 곳곳 X자 균열을 삽으로 파기. 중복 화석은 팔면 벨이 돼요."],["빛나는 땅 확인","매일 한 곳. 파서 1,000벨을 얻고 그 자리에 10,000벨을 묻기."],["해안가 병 줍기","바다에 떠 있는 메시지 보틀에서 DIY 레시피를 얻어요."],["주민과 대화","레시피·선물·친밀도 보상. 바쁘면 생략해도 괜찮아요."],["콩돌이 상점 확인","신상품과 '고가 매입' 물품 확인. 고가 매입은 평소보다 비싸게 팔려요."],["나무·과일·목재","나무 흔들어 나뭇가지, 과일 수확, 엉성한 도끼·돌도끼로 목재 확보."]],"guides":[{"id":"moneytree","cat":"돈벌기","emoji":"🌱","title":"돈나무 심기 — 10,000벨이 정답","summary":"빛나는 땅에 10,000벨을 묻으면 약 4일 뒤 30,000벨이 확정으로 돌아와요.","blocks":[{"t":"p","v":"빛나는 땅은 매일 새벽 5시에 리셋되며 섬 바닥 한 곳에 금빛으로 나타나요. 삽으로 파면 1,000벨이 나오고, 구멍을 덮지 않은 채 돈을 묻으면 돈나무가 자랍니다."},{"t":"ul","v":["빛나는 땅을 찾아 삽으로 파서 1,000벨을 얻기","구멍을 덮지 말고 그대로 두기","주머니에서 10,000벨을 돈주머니로 꺼내기","구멍 앞에서 '구멍에 묻기' 선택","새싹이 생기면 성공","약 4일 뒤 나무를 흔들어 돈주머니 3개 수확"],"note":""},{"t":"table","head":["심는 금액","결과","추천도"],"rows":[["10,000벨","10,000벨 × 3 = 30,000벨 확정","★★★★★"],["10,000벨 미만","3,000벨 수준의 낮은 수익","★★☆☆☆"],["10,001~99,000벨","30,000벨 아니면 심은 금액의 3배 (확률 약 30%)","★★☆☆☆"]],"note":""},{"t":"note","v":"99,000벨을 심었는데 30,000벨만 나오면 69,000벨 손해예요. 위치가 마음에 안 들면 심은 직후 삽으로 파서 옮기면 되고, 한 번 수확한 나무는 다시 돈이 열리지 않아요."}]},{"id":"rock","cat":"돈벌기","emoji":"🪨","title":"바위치기 — 철광석·돌 최대로","summary":"뒤로 밀리지 않게 구덩이를 파고 8연타. 끊기면 그 바위는 끝이에요.","blocks":[{"t":"p","v":"바위를 삽이나 도끼로 치면 돌·점토·철광석·금광석이 나와요. 초반 너굴의 철광석 30개 부탁을 받으려면 이 방법을 꼭 써야 합니다."},{"t":"ul","v":["바위 주변의 잡초·꽃·떨어진 물건 먼저 치우기","바위 정면에 서서 내 뒤쪽에 구덩이 2~3개 파기","삽이나 도끼를 들고 바위를 계속 치기","재료가 더 나오지 않을 때까지 빠르게 연타"],"note":""},{"t":"note","v":"구덩이가 없으면 캐릭터가 뒤로 밀려 두세 개에서 끝나요. 초보자는 3개 일렬이 안전하고 익숙해지면 2개로 충분해요. 한 번 치기 시작하면 도중에 멈추지 마세요."},{"t":"h","v":"나무에서 목재 얻기"},{"t":"ul","v":["활엽수: 부드러운 목재가 상대적으로 덜 나옴","침엽수: 단단한 목재가 상대적으로 덜 나옴","야자수: 일반 목재가 상대적으로 덜 나옴"],"note":""},{"t":"note","v":"목재는 매일 오전 5시에 리셋돼요. 엉성한 도끼·돌도끼는 나무를 베지 않지만, 그 위 도끼로 3번 넘게 치면 나무가 베어져요. 베인 그루터기는 삽으로 파면 됩니다."}]},{"id":"turnip","cat":"돈벌기","emoji":"🥬","title":"무트코인(무주식) — 일요일에 사서 고점에 팔기","summary":"일요일 오전 무파니에게 사서 월~토 무값이 오를 때 파는 차익 거래예요.","blocks":[{"t":"p","v":"무파니는 매주 일요일 오전 5시~12시 전에 섬을 돌아다니며 무를 팔아요. 섬 어딘가 숨어 있을 수 있어 뛰어다니며 찾아야 해요."},{"t":"ul","v":["일요일 오전에 무파니를 찾아 무값 확인 (90벨대면 좋고 100벨 이상이면 리스크)","소액으로 시작 — 100벨에 1,000개면 10만 벨 투입","월~토 콩돌이·밤돌이에게 '오늘 무값은?'으로 오전·오후 가격 모두 확인","산 가격보다 높으면 이익, 300벨 이상이면 큰 수익, 500~600벨대는 대박","토요일 밤 10시 전에는 무조건 처분"],"note":""},{"t":"kv","v":[["무 구입가","보통 90~110벨"],["큰 수익 구간","300벨 이상"],["대박 구간","500~600벨대"]]},{"t":"note","v":"가게가 문을 닫기 전에 팔지 않으면 전부 버려지고, 타임슬립으로 과거로 돌아가도 무는 무조건 썩어요."}]},{"id":"daily100k","cat":"돈벌기","emoji":"💰","title":"하루 10만 벨 루트","summary":"돈나무·돈바위·과일·화석 네 가지만 매일 반복해도 초반 벨 걱정이 줄어요.","blocks":[{"t":"ul","v":["빛나는 땅을 찾아 10,000벨 심기","돈바위를 찾아 8연타로 벨 얻기 (약 16,100벨)","과일나무를 돌며 과일 수확 — 다른 섬 과일이 더 비싸요","화석을 캐서 부엉에게 감정 받기","남는 화석·과일·물고기를 너굴 상점에 팔기","시간이 되면 잠수해 해산물을 잡아 판매"],"note":""},{"t":"note","v":"돈나무 수확 시점은 글마다 '3일'과 '4일'로 적혀 있어요(쪼이데일리 기준). 심은 날을 세어 3~4일 뒤 흔들면 됩니다. 매일 심는 습관이 핵심이에요."}]},{"id":"dec","cat":"시즌","emoji":"🎄","title":"12월 이벤트 캘린더 — 눈송이·오너먼트·토이데이","summary":"12월 11일 눈송이, 15일 오너먼트, 24일 토이데이. 준비물을 미리 챙기세요.","blocks":[{"t":"table","head":["날짜","할 일"],"rows":[["12월 1일~25일","너굴 상점에서 토이데이 선물 구매"],["12월 11일","눈이 쌓이고 눈송이 포획 시작"],["12월 15일~1월 6일","장식된 나무에서 오너먼트 수집, 크리스마스 DIY 레시피"],["12월 24일","토이데이: 루돌 만나기, 축제 포장지 제작, 주민 선물 배달"],["12월 25일","집에 건 토이데이 양말 확인, 징글 사진 수령"]],"note":""},{"t":"h","v":"눈송이 시즌 (북반구 12/11~2/24, 남반구 6/11~8/24)"},{"t":"ul","v":["눈의 결정: 눈이 있는 시즌에 하늘을 나는 것을 잠자리채로 잡기","커다란 눈의 결정: 완벽한 비율의 눈사람에게 하루 1번, 녹기 전에 매일 말 걸기","눈송이 시리즈 레시피: 눈이 올 때 풍선 선물","얼음 시리즈 레시피: 완벽한 눈사람에게 받기"],"note":""},{"t":"h","v":"오너먼트 시즌 (12/15~1/6, 남반구 동일)"},{"t":"ul","v":["12월 15일 접속하면 여울이가 오너먼트 리스 레시피를 줘요","장식된 나무를 흔들면 오너먼트가 떨어져요 — 3색 합쳐 약 20%, 금색이 가장 귀함","장식된 나무를 파서 옮기면 장식이 사라져요","크리스마스 레시피는 12/15부터 풍선 선물, 포장지 레시피는 12/24 루돌에게"],"note":""},{"t":"h","v":"토이데이 (12/24~12/25 오전 5시)"},{"t":"ul","v":["주민센터 광장에서 루돌 만나기","축제 포장지 DIY로 빨강·파랑·금색 오너먼트를 써서 3개 만들기","마법 가방과 토이데이 양말 받아 집 벽에 걸기","모든 주민에게 선물 배달 후 루돌에게 보고 → 토이데이 썰매·선물 더미","12/25에 양말을 확인하면 징글 사진"],"note":""}]},{"id":"celeste","cat":"시즌","emoji":"🌠","title":"부옥이 & 별똥별 소원","summary":"맑은 밤 7시~새벽 4시에 부옥이를 찾아 레시피를, 별똥별에 소원을 비세요.","blocks":[{"t":"kv","v":[["등장 시간","저녁 7시~새벽 4시, 맑은 밤 (별똥별 예고일엔 확률↑)"],["레시피","방문 1회당 1개"],["별조각 최대","하루 20개 (멀티플레이로 빌면 2배)"]]},{"t":"ul","v":["R 스틱을 위로 올려 하늘을 보기","별똥별이 지나갈 때 A 버튼 — 빛나며 사라져요","다음 날 해변에 별조각이 밀려와요 (한 번에 다 오지 않으니 여러 번 둘러보기)"],"note":""},{"t":"table","head":["조각","얻는 법","쓰임"],"rows":[["별의 조각","소원 빈 다음 날 해변","대부분의 별 레시피 재료"],["커다란 별의 조각","다음 날 해변, 낮은 확률","일부 별 지팡이·우주 가구"],["별자리 조각","해당 별자리 기간에 소원","별자리 가구"]],"note":""},{"t":"h","v":"레시피 받는 순서"},{"t":"ul","v":["처음 만나면 별 지팡이 레시피","그 시기 별자리 레시피를 아직 안 받았으면 그것부터","이미 받았으면 별 지팡이·우주 가구 등 무작위","모두 배운 뒤에는 별의 조각 5개 / 커다란 별의 조각 1개 / 별자리 조각 1개 중 하나"],"note":""},{"t":"note","v":"별자리 조각은 시기에 따라 달라요. 예: 물병자리 조각은 1월 20일~2월 18일."}]},{"id":"coffee","cat":"섬","emoji":"☕","title":"커피숍 비둘기둥지","summary":"박물관 2층, 24시간 영업. 3일 연속 방문하면 테이크아웃이 열려요.","blocks":[{"t":"ul","v":["블래더스에게 말을 걸어 마스터를 찾아달라는 부탁 받기","부두에서 갑돌 보트 투어로 무인도에 가서 마스터 만나기","기로이드 조각을 심고 물을 준 뒤 블래더스에게 다시 말 걸면 박물관에 카페가 생겨요"],"note":""},{"t":"table","head":["이용 방식","가격","방법"],"rows":[["매장 커피","200벨","카운터 의자에 앉아 마스터에게 주문"],["테이크아웃 커피","300벨","3일 연속 방문한 다음 날부터 구매"],["아미보 초대","커피값 별도","카페 왼쪽 노란 아미보 전화기로 초대"]],"note":""},{"t":"ul","v":["테이크아웃은 한 컵을 3번 나눠 마실 수 있고, 마실 때마다 음식 게이지 1칸","테이블 좌석은 예약석이라 혼자서는 앉을 수 없어요","친구와 함께 가면 마지막에 앉은 사람이 본인 것만/둘 다 결제 선택","친구와 함께 있을 때는 아미보 전화기 사용 불가","커피를 7~12잔쯤 마시고 방문 일수가 쌓이면 피존밀크 선택지가 나와요 (능력치 변화는 없음)"],"note":""},{"t":"note","v":"동물의 숲 아미보만 초대할 수 있어요. 마리오·젤다 등 다른 시리즈 아미보는 안 됩니다."}]},{"id":"tools","cat":"도구","emoji":"🛠️","title":"장비 내구도 — 도구별 몇 회?","summary":"엉성한 도구 → 일반 도구 → 금 도구. 장대·사다리만 내구도가 없어요.","blocks":[{"t":"table","head":["잠자리채","내구도","획득","재료"],"rows":[["엉성한 잠자리채","10회","초반 레시피, 상점 판매","나뭇가지 5개"],["잠자리채","30회","너굴포트 3,000마일 레시피","엉성한 잠자리채 + 철광석 1개"],["아웃도어·컬러풀 잠자리채","30회","상점 증축 후 구매","구매 아이템"],["금 잠자리채","90회","곤충 도감 80종 완성 후 다음 날 우편","잠자리채 + 금광석 1개"]],"note":""},{"t":"table","head":["낚싯대","내구도","획득","비고"],"rows":[["엉성한 낚싯대","10회","나뭇가지 5개 제작·초기 상점","초반용"],["낚싯대","30회","엉성한 낚싯대 + 철광석 1개","레시피는 마일 교환"],["물고기·아웃도어·컬러풀 낚싯대","30회","상점 증축 후 2,500벨","디자인만 다름"],["금 낚싯대","90회","물고기 도감 80종 완성 후 다음 날 우편","낚싯대 + 금광석 1개"]],"note":""},{"t":"table","head":["삽","내구도","획득","재료"],"rows":[["엉성한 삽","20회","콩돌이·밤돌이 상점에서 레시피 구매","단단한 목재 5개"],["삽","40회","너굴포트 레시피","엉성한 삽 + 철광석"],["아웃도어 삽","40회","상점 증축 후 구매","구매 아이템"],["금 삽","200회","죠니 30회 도움 후 다음 날 우편","삽 + 금광석 1개"]],"note":""},{"t":"table","head":["도끼","내구도","획득","재료"],"rows":[["엉성한 도끼","40회","상점에서 레시피 구매","나뭇가지 5개 + 돌 1개"],["도끼","100회","너굴포트 레시피","엉성한 도끼 + 나뭇가지 3개 + 철광석 1개"],["금 도끼","200회","도끼 종류 불문 100개 부수기","도끼 + 금광석 1개"]],"note":""},{"t":"table","head":["새총","내구도","획득","재료"],"rows":[["엉성한 새총","20회","상점에서 레시피 구매","나뭇가지 5개"],["새총","40회","너굴포트 레시피","엉성한 새총 + 철광석 1개"],["아웃도어 새총","40회","상점 증축 후 구매","구매 아이템"],["금 새총","60회","풍선 300개 떨어뜨리기","새총 + 금광석 1개"]],"note":""},{"t":"table","head":["물뿌리개","내구도","획득/재료"],"rows":[["엉성한 물뿌리개","20회","부드러운 목재 5개"],["물뿌리개","60회","엉성한 물뿌리개 + 철광석 1개"],["금 물뿌리개","180회","섬 평판 별 5개 후 레시피, 물뿌리개 + 금광석 1개"]],"note":""},{"t":"table","head":["도구","내구도","획득","용도"],"rows":[["장대","무제한","너굴포트 레시피, 부드러운 목재 5개","강 건너기"],["사다리","무제한","너굴포트 레시피, 목재 3종 각 4개","절벽 오르기"]],"note":""}]},{"id":"golden","cat":"도구","emoji":"🏅","title":"황금 도구 6종 조건","summary":"레시피 조건은 도감 완성·죠니 30회·풍선 300개·평판 5성. 공통 재료는 금광석.","blocks":[{"t":"table","head":["황금 도구","레시피 조건","제작 재료","내구도"],"rows":[["황금 도끼","도끼 100개 부수기","도끼 1개 + 금광석 1개","200회"],["황금 삽","죠니 30회 도와주기","삽 1개 + 금광석 1개","200회"],["황금 낚싯대","물고기 도감 80종 완성","낚싯대 1개 + 금광석 1개","90회"],["황금 잠자리채","곤충 도감 80종 완성","잠자리채 1개 + 금광석 1개","90회"],["황금 물뿌리개","섬 평판 별 5개","물뿌리개 1개 + 금광석 1개","180회"],["황금 새총","풍선 300개 떨어뜨리기","새총 1개 + 금광석 1개","60회"]],"note":""},{"t":"ul","v":["가장 빨리 도전: 황금 도끼 — 싼 엉성한 도끼를 계속 부수면 돼요","가장 꾸준함 필요: 황금 낚싯대·잠자리채","섬 꾸미기 유저: 황금 물뿌리개","취향껏: 황금 새총"],"note":""},{"t":"note","v":"도감은 박물관에 기증하지 않아도 기록되면 조건 달성으로 인정돼요. 황금 새총은 내구도 60회에 리폼도 안 돼서 실용성은 낮아요. 황금 풍선은 조건 달성 후 날아와요."}]},{"id":"johny","cat":"섬","emoji":"🕊️","title":"죠니 깨우기 & 보상 29종","summary":"해변에 쓰러진 죠니를 깨우고 통신 부품 5개를 모아주면 다음 날 보상이 와요.","blocks":[{"t":"ul","v":["죠니에게 여러 번 말을 걸거나 잠자리채로 맞히면 깨어나요","해변 모래에서 물이 분출되는 구멍을 삽으로 파면 바지락 또는 통신 장치 부품","부품 5개를 모아 죠니에게 주면 완료, 다음 날 우편으로 보상"],"note":""},{"t":"h","v":"머리 장식 보상 16종"},{"t":"ul","v":["알프스 등산 모자","고대 관리 모자","사탕 해골 가면","동전 머리 장식","노인 가면","게이샤 가발","케피예","우유 짜는 소녀 모자","변발 가발","사무라이 가발","중국식 비단 모자","솜브레로","탐 오 섄터 모자","튀베테이카","터번","베일"],"note":""},{"t":"h","v":"가구 보상 13종"},{"t":"ul","v":["달라 말","훌라 인형","일본도 장식","복 고양이","모아이 석상","호두까기 인형","오층탑","피라미드","남극점 표지","스핑크스","자유의 여신상","스톤헨지","피사의 사탑"],"note":""},{"t":"note","v":"도운 다음 날 재활용함에서 '녹슨 부품'(히어로 로봇 재료)을 챙기세요. 해적 죠니는 부품 1개만 건져오면 되지만 황금 삽 카운터에는 집계되지 않아요."}]},{"id":"staff","cat":"도구","emoji":"🪄","title":"지팡이 — 옷 8벌 순간 변신","summary":"옷장에서 코디를 미리 등록하면 야외에서 A 버튼으로 바로 갈아입어요.","blocks":[{"t":"p","v":"지팡이마다 외형만 다르고 성능은 같아요. 코디 8개까지 등록되고, 실제로 옷을 입히는 게 아니라 겉모습만 바꿔요. 변신 중에는 옷장을 열 수 없어요."},{"t":"ul","v":["집 안 옷장에서 '지팡이 코디 편집' 선택","8칸 중 원하는 칸 고르기","'코디 만들기' 또는 '지금 입은 옷 등록'","이름 붙이기 (낚시복·외출복 등)","등록한 옷은 옷장에서 빠져 코디 칸에 보관, 삭제하면 옷장으로 복귀"],"note":""},{"t":"ul","v":["밖에서 지팡이를 들고 A 버튼","스틱으로 코디 선택","A로 변신","돌아가려면 지팡이 다시 사용 또는 X 버튼"],"note":""},{"t":"table","head":["지팡이","재료"],"rows":[["지팡이(기본)","별의 조각 2개"],["별 지팡이","커다란 별의 조각 1개 + 별의 조각 3개"],["철 지팡이","철광석 3개 + 별의 조각 3개"],["황금 지팡이","금광석 2개 + 별의 조각 3개"],["나뭇가지 지팡이","나뭇가지 5개 + 별의 조각 3개"],["대나무 지팡이","봄의 대나무 6개 + 별의 조각 3개"],["벚꽃 지팡이","벚꽃잎 1개 + 별의 조각 3개"],["조개껍데기 지팡이","여름 조개 3개 + 별의 조각 3개"],["버섯 지팡이","가는 버섯 3개 + 별의 조각 3개"],["이스터 지팡이","토빗 오뚜기 1개 + 별의 조각 3개"]],"note":""},{"t":"table","head":["꽃 지팡이","필요한 꽃 (각각 별의 조각 3개)"],"rows":[["국화 지팡이","노란 국화 1개"],["코스모스 지팡이","하얀 코스모스 1개"],["튤립 지팡이","빨간 튤립 1개"],["팬지 지팡이","노란 팬지 1개"],["히아신스 지팡이","핑크 히아신스 1개"],["아네모네 지팡이","핑크 아네모네 1개"],["장미 지팡이","빨간 장미 1개"],["백합 지팡이","하얀 백합 1개"]],"note":""},{"t":"table","head":["레시피 없이 얻기","방법"],"rows":[["물고기 지팡이","낚시대회 10포인트 교환 상품 중 랜덤"],["곤충 지팡이","곤충 채집대회 10포인트 교환 상품 중 랜덤"],["얼음 지팡이","완벽한 크기의 눈사람 만들기"]],"note":""}]},{"id":"miles","cat":"섬","emoji":"✈️","title":"마일섬 16종 한눈에","summary":"마일 티켓으로 가는 섬은 지형·과일·생물·자원이 달라요. 사다리·장대는 필수.","blocks":[{"t":"table","head":["섬 종류","주요 특징","활용 포인트"],"rows":[["평범한 섬","내 섬 특산물 과일과 평범한 자원","재료·가구 파밍 기본 섬"],["폭포섬","폭포 지형, 사다리 필요","지형 파밍"],["산 섬","3층 산 지형","사다리 필수"],["과수원 섬","내 특산물이 아닌 다른 과일","과일 수급·판매"],["대나무 섬","대나무만 자람","대나무 묘목·재료"],["꽃 섬","희귀 꽃과 꽃 곤충","교배용 꽃·곤충 수집 (하루 1회)"],["수상 곤충·잠자리 섬","강·연못 곤충과 잠자리","물가 곤충 도감"],["돈바위 호수 섬","돈바위 6개","삽으로 돈 파밍"],["돈바위 전갈 섬","돈바위 7개, 전갈 출현","돈+전갈"],["금광석 전갈 섬","금광석 바위 1개, 전갈","최고급 레어 섬"],["대형 물고기 섬","대형 어종만","대어 낚시"],["지느러미 물고기 섬","등지느러미 어종만","상어 도감"],["나무 섬","나무 서식 곤충만","장수풍뎅이·사슴벌레"],["타란튤라 섬","타란튤라만","곤충 판매 고수익"],["전갈 섬","전갈만","곤충 판매·도감"],["쓰레기 섬","낚시하면 쓰레기만","수집 가치 낮음"]],"note":""},{"t":"note","v":"장대·사다리·삽·잠자리채·낚싯대를 챙기세요. 특히 산 섬·폭포섬은 사다리가 없으면 이동이 어려워요. 타란튤라·전갈은 공격하니 도망가거나 구덩이를 파서 대응해요."}]},{"id":"kapp","cat":"섬","emoji":"⛵","title":"갑돌섬 9종 & 보트 팁","summary":"1,000마일로 가는 특별한 섬. 하루 2회까지, 두 번째는 호텔 쿠폰 100장.","blocks":[{"t":"kv","v":[["이용료","1,000마일"],["추가 이용","호텔 쿠폰 100장"],["하루 횟수","2회"]]},{"t":"ul","v":["덩굴섬 — 덩굴·빛이끼, 관련 DIY","별똥별섬 — 별 조각·별자리 조각","작물섬 — 호박·토마토·감자·당근, 요리 레시피","밀섬 — 겨울 밀밭, 밀가루 요리","버섯섬 — 버섯·도토리·솔방울","눈섬 — 눈덩이·겨울 재료","대나무섬 — 대나무 숲","벨바위섬 — 바위를 두드리면 벨","금나무섬 — 나무를 흔들면 벨"],"note":""},{"t":"ul","v":["A 버튼: 박수, X: 웃기, Y: 놀라기 — 갑돌이 노래에 호응","B 연타로 노래를 끊으면 빨리 이동 (갑돌이는 불쾌해해요)","삽·도끼·잠자리채·사다리·나무장대 지참, 가방은 비워 가기"],"note":""},{"t":"note","v":"노래 끝까지 듣고 박수를 치면 특정 섬이 나올 확률이 높다는 후기가 있지만 공식 확인된 효과는 아니에요."}]},{"id":"farm","cat":"섬","emoji":"🥕","title":"작물 농사 — 물 주기가 수확량","summary":"모종은 늘봉에게. 이틀 내리 물을 주면 한 뿌리에서 3개까지 수확해요.","blocks":[{"t":"p","v":"2.0 업데이트로 호박·당근·감자·토마토·밀·사탕수수를 키울 수 있어요. 모종은 늘봉이 섬에 왔을 때 사거나 파니의 섬 늘봉 가게에서 구매해요. 가게 목록은 매주 월요일 바뀌어요."},{"t":"table","head":["물 주기","수확량"],"rows":[["물을 아예 안 줌","1개"],["하루만 물 줌","2개"],["자라는 동안 매일 물 줌","3개"]],"note":""},{"t":"ul","v":["모래가 아닌 일반 땅에만 심을 수 있어요","물뿌리개는 한 번에 3×2칸 — 작물을 3×2로 배치하면 효율적","비·눈 오는 날은 물을 준 것으로 처리","호박은 색이 3가지, 심기 전까지는 무슨 색인지 몰라요","보리·보리밭은 작물이 아니라 아이템 — 너굴 상점 랜덤 또는 해피홈 파라다이스 너티 주문, 카탈로그 주문 가능"],"note":""},{"t":"note","v":"처음엔 당근·감자부터 추천. 요리 레시피에 자주 쓰이고 색도 예뻐요."}]},{"id":"friend","cat":"주민","emoji":"💌","title":"주민 친밀도 & 액자(사진)","summary":"매일 말 걸고 포장한 선물을 주세요. 액자는 판매가 750벨 이상 선물의 답례로 나와요.","blocks":[{"t":"kv","v":[["친구 단계","친밀도 약 150점 이상"],["액자","최고 단계 근처에서 확률적으로"]]},{"t":"ul","v":["하루 한 번 말 걸기","손으로 직접 선물 주기 (하루 1회)","포장지로 포장해서 주기 — 더 유리","부탁 들어주기 (배달·보물찾기·벼룩 잡기, 벼룩이 특히 좋아요)","편지 보내기 — 답장이 오면 상승, 선물 동봉하면 더","액자를 노리면 판매가 750벨 이상 아이템을 포장해 선물"],"note":""},{"t":"table","head":["선물 종류","친밀도 효과"],"rows":[["가구","높은 편, 약 3점"],["꽃·곤충·물고기·도구·좋아하는 음악·취향 옷·우산","약 2점"],["그 외 일반 아이템","약 1점"],["쓰레기·썩은 무","마이너스"]],"note":""},{"t":"note","v":"액자는 도감에 등록되지 않고 되팔 수도 없어요. 같은 주민에게 여러 번 받을 수 있지만 매번은 아니에요."}]},{"id":"star3","cat":"섬","emoji":"⭐","title":"섬 평판 3성 — KK 엔딩","summary":"쓰레기 정리 + 주민 8명 + 꽃·가구·울타리. 3성이 되면 섬 크리에이터가 열려요.","blocks":[{"t":"ul","v":["잡초와 쓰레기(캔·타이어·낡은 신발) 정리, 바닥에 널린 아이템 치우기","주민 8명 이상 채우기","꽃과 나무 심기 — 주민 집 주변·광장 근처","가구를 여러 구역에 골고루, 울타리로 구분","다리와 비탈길 설치","여울이에게 매일 평가 받고 부족한 부분만 보완"],"note":""},{"t":"note","v":"3성 달성 시 KK 라이브와 엔딩 크레딧, 이후 섬 크리에이터·지형 공사가 열려요. KK는 이후 매주 토요일 찾아와요."}]},{"id":"star5","cat":"섬","emoji":"🌟","title":"섬 평판 5성 — 은방울꽃·황금 물뿌리개","summary":"4성에서 막히면 주민 수·가구 수·잡초·쓰레기를 함께 점검하세요.","blocks":[{"t":"p","v":"섬 평판은 발전 점수(다리·비탈길·상점·주민 수)와 경관 점수(꽃·나무·울타리·가구)로 나뉘어요. 꽃만 많이 심어도 5성이 되지 않아요."},{"t":"ul","v":["쓰레기·잡초 정리, 바닥에 버린 아이템 치우기","주민 10명 채우기","박물관·상점·마을회관 업그레이드, 다리·비탈길","가구 50개 이상을 여러 구역에 배치","꽃과 나무의 균형 — 나무가 지나치게 많으면 감점","여울이 평가 확인 후 부족한 부분 보완"],"note":""},{"t":"table","head":["감점 요소","기준"],"rows":[["바닥에 나뭇가지·레시피·쓰레기 방치","수납함·집에 보관"],["잡초","15개 미만으로"]],"note":""},{"t":"note","v":"5성이 되면 황금 물뿌리개 레시피를 받고 절벽 위에 은방울꽃이 피기 시작해요."}]},{"id":"ord","cat":"섬","emoji":"📜","title":"섬 조례 4종","summary":"3성 후 여울에게 20,000벨로 제정. 하나만 적용되고 다음 날부터 효과가 나요.","blocks":[{"t":"table","head":["조례","효과","추천"],"rows":[["부지런한 섬","주민 기상 1시간 빠름, 상점·에이블 1시간 일찍","아침 플레이"],["아름다운 섬","주민이 꽃에 물을 자주 줌, 잡초 덜 자람, 교배 개화율↑","정원·꽃꽂이"],["잠들지 않는 섬","주민 취침 1시간 늦음, 상점·에이블 1시간 늦게 닫음","밤 플레이"],["부유한 섬","상점·에이블 판매·구매 가격 1.2배","벨 모으기"]],"note":""},{"t":"ul","v":["섬 평판 3성 달성","마을 안내소에서 여울에게 '섬 방침 상담 → 섬의 조례'","원하는 조례 선택 후 20,000벨"],"note":""},{"t":"note","v":"뉴비는 부유한 섬으로 대출 상환, 익숙해지면 잠들지 않는 섬으로 바꾸는 흐름을 추천해요. 부유한 섬은 사는 물건도 1.2배라는 점 주의."}]},{"id":"invite","cat":"주민","emoji":"🏝️","title":"인기 주민 데려오기 5가지","summary":"아미보와 다른 유저의 섬이 가장 확실해요. 주민은 최대 10명.","blocks":[{"t":"ul","v":["자연 이사 — 빈 집터에 랜덤, 원하는 주민은 비효율","마일섬 — 종족이 먼저 정해진 뒤 주민 결정","캠핑장 — 손님이 오면 영입 시도","다른 유저의 섬 — 이사 예정 주민 영입, 노리기 좋음","아미보 — 너굴 포트에서 인식 → 캠핑장 방문 → 사흘간 부탁 → 영입"],"note":""},{"t":"note","v":"10명이 다 찬 상태에서 아미보로 부르면 내보낼 주민을 직접 골라요. 미리 정해두면 편해요. 인기 순위는 사이트·투표·나라마다 달라요."}]}],"codes":[{"cat":"의상","emoji":"👕","title":"치이카와 마이디자인","by":"노리코·모모·미·테치·아스·마우마우","items":[{"label":"치이카와·우사기 상의 (노리코)","code":"MO-P573-3LJT-KDQB"},{"label":"치이카와·우사기 상의 2 (노리코)","code":"MO-GPJR-9DYL-KTT6"},{"label":"페도라 + 동전 크로스백 (모모)","code":"MO-6DK8-BXR9-QL65"},{"label":"치이카와 의상 2 (모모)","code":"MO-D23H-5NGN-R2SB"},{"label":"치이카와 모자 (미)","code":"MA-6043-9907-5107"},{"label":"치이카와 모자 (테치)","code":"MA-7163-9771-7649"},{"label":"세이렌·섬아저씨 (아스)","code":"MA-5672-7124-5392"},{"label":"쿠리만쥬·마녀 (마우마우)","code":"MO-5LCJ-Q22N-PD87"},{"label":"쿠리만쥬·마녀 2 (마우마우)","code":"MO-KQWL-SRHJ-205M"}]},{"cat":"의상","emoji":"🧥","title":"겨울옷 마이디자인","by":"iori·morimorim25·rani_mori·cotton","items":[{"label":"더플·체크 코트, 유니크 후드티, 프릴 레이스 니트 (iori)","code":"MA-0570-2452-1953","note":"@iorinyuzu"},{"label":"빈티지 에이프런·레드&그린 드레스 (iori)","code":"MA-7423-6587-6172","note":"@iorinyuzu"},{"label":"노딕 니트, 보아 코트·니트 (morimorim25)","code":"MA-8088-8702-1718","note":"@mayu_acnh"},{"label":"숏 더플코트 (10색)","code":"MA-5207-7337-9069"},{"label":"목도리 세트 더플코트 (rani_mori)","code":"MA-3925-3411-9190"},{"label":"니트 코트 & 목도리 (cotton, Sweet Pota Island)","code":"MA-7012-0597-9741"}]},{"cat":"바닥·길","emoji":"❄️","title":"겨울 눈바닥·눈길 마이디자인","by":"ずーさん·rico.ravi·シエナ·rinnekira 외","items":[{"label":"눈 발자국 + 사과 박스 간판 세트 (ずーさん)","code":"MA-1474-4447-2355"},{"label":"유럽풍 벽돌·창문 파사드 (rico.ravi)","code":"MA-5290-7180-3371","note":"@rico.ravi_acnh"},{"label":"눈 덮인 돌·벽돌길 + 카페 간판 (シエナ)","code":"MA-2623-4827-8770"},{"label":"눈밭 자갈·돌 바닥","code":"MA-5210-4880-3205"},{"label":"벽돌 광장·물길 테두리 (rinnekira)","code":"MA-9611-6541-4595","note":"@rinnekira"},{"label":"눈 덮인 꽃잎 잔디길 (Kayarine1)","code":"MA-6916-7139-3107","note":"@Kayarine1"},{"label":"겨울 콘크리트 도로 44종 (bertcrossing)","code":"MA-8257-1171-9929","note":"@bertcrossing"},{"label":"곡선 흙길·산책로 (사계절)","code":"MA-0246-0326-4824"},{"label":"크리스마스 벽돌길","code":"MA-3916-5651-0119","note":"MO-CJSM-MYL9-3FD"}]},{"cat":"꿈번지","emoji":"💤","title":"인기 꿈번지 10곳","by":"해외 커뮤니티 추천","items":[{"label":"아이카섬 — 호러 섬의 전설","code":"DA-1182-7179-4326"},{"label":"마코이섬 — 다크 포레스트","code":"DA-3258-5626-9286"},{"label":"클라이언섬 — 동화 속 가을 마을","code":"DA-5925-5978-1036"},{"label":"스위트베리섬 — 페어리코어","code":"DA-8371-2842-5566"},{"label":"아마섬 — 서커스 테마","code":"DA-1497-1926-1474"},{"label":"헥사섬 — 육각형 설계","code":"DA-8580-3615-2515"},{"label":"스페이스섬 — 우주 콘셉트","code":"DA-1525-0125-2989"},{"label":"눌날리아섬 — 시티코어","code":"DA-1862-2456-1929"},{"label":"설퍼섬 — 20세기 일본 시골","code":"DA-1649-2999-2923"},{"label":"하쿠호섬 — 가마쿠라 해안 도시","code":"DA-2557-1607-2056"}]},{"cat":"꿈번지","emoji":"🥑","title":"유튜버 아오니 꿈번지","by":"아오니","items":[{"label":"아보카도섬 — 메인, 숲속 힐링","code":"DA-2528-5743-8067"},{"label":"마라도 — 두 번째 섬, 무지개 꽃밭","code":"DA-6351-3927-7264"},{"label":"오니기리섬 — 세 번째 섬","code":"DA-6740-6276-7508"}]}]};</script>
+<script>
+"use strict";
+const D = window.GUIDE;
+const $ = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.prototype.slice.call((r||document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nf = n => Number(n).toLocaleString("ko-KR");
+const KEY = "acnh.guide.v1";
+
+function todayKey(){
+  const d = new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+let S = {art:{}, fos:{}, fav:{}, daily:{d:"", c:{}}};
+try{
+  const raw = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(raw && typeof raw === "object"){
+    S.art = raw.art || {}; S.fos = raw.fos || {}; S.fav = raw.fav || {};
+    S.daily = raw.daily || {d:"", c:{}};
+  }
+}catch(e){}
+if(S.daily.d !== todayKey()) S.daily = {d:todayKey(), c:{}};
+let saveT = null;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 120);
+}
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("on"), 1600);
+}
+
+/* ---------- header stats ---------- */
+const ART_N = D.art.length, FOS_N = D.fossils.length;
+function paintStats(){
+  const a = Object.keys(S.art).filter(k=>S.art[k]).length;
+  const f = Object.keys(S.fos).filter(k=>S.fos[k]).length;
+  $("#artDone").textContent = a; $("#artTot").textContent = ART_N;
+  $("#fosDone").textContent = f; $("#fosTot").textContent = FOS_N;
+  $("#artBar").style.width = (a/ART_N*100).toFixed(1)+"%";
+  $("#fosBar").style.width = (f/FOS_N*100).toFixed(1)+"%";
+  $("#tabArt").textContent = a ? a+"/"+ART_N : ART_N+"점";
+  $("#tabFos").textContent = f ? f+"/"+FOS_N : FOS_N+"개";
+  $("#fosStat").textContent = f;
+}
+function fosVal(){
+  return D.fossils.reduce((s,x)=> s + (S.fos[x.n] ? x.price : 0), 0);
+}
+
+/* ---------- tabs ---------- */
+const VIEWS = ["art","fos","flower","res","daily","code"];
+function show(v, scroll){
+  if(VIEWS.indexOf(v) < 0) v = "art";
+  $$("#tabs .tab").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+  $$(".view").forEach(s=>s.classList.toggle("on", s.id==="v-"+v));
+  if(scroll) window.scrollTo({top:0,behavior:"smooth"});
+}
+$("#tabs").addEventListener("click", e=>{
+  const b = e.target.closest(".tab"); if(!b) return;
+  show(b.dataset.view, true);
+  try{ history.replaceState(null,"","#"+b.dataset.view); }catch(err){}
+});
+
+/* ---------- art ---------- */
+let AF = {q:"", f:"all"};
+function artMatch(a){
+  if(AF.f==="fake" && !a.bad) return false;
+  if(AF.f==="real" && a.bad) return false;
+  if((AF.f==="명화"||AF.f==="조각") && a.kind!==AF.f) return false;
+  if(AF.f==="todo" && S.art[a.name]) return false;
+  if(AF.q){
+    const q = AF.q.toLowerCase();
+    if(a.name.toLowerCase().indexOf(q)<0 && a.good.toLowerCase().indexOf(q)<0 && (a.bad||"").toLowerCase().indexOf(q)<0 && a.kind.indexOf(AF.q)<0) return false;
+  }
+  return true;
+}
+function renderArt(){
+  const list = D.art.filter(artMatch);
+  $("#artGrid").innerHTML = list.map(a=>{
+    const done = !!S.art[a.name];
+    return `<article class="acard${done?" done":""}">
+      <div class="ahead">
+        <div class="aname"><span class="ae">${a.kind==="명화"?"🖼️":"🗿"}</span>${esc(a.name)}</div>
+        <span class="atag ${a.bad?"warn":"ok"}">${a.bad?"가품 주의":"항상 진품"}</span>
+      </div>
+      <div class="arow good"><span>진품</span><p>${esc(a.good)}</p></div>
+      ${a.bad?`<div class="arow bad"><span>가품</span><p>${esc(a.bad)}</p></div>`:""}
+      <button class="don${done?" on":""}" data-art="${esc(a.name)}" aria-pressed="${done}">${done?"✓ 박물관 기증 완료":"○ 기증 체크"}</button>
+    </article>`;
+  }).join("");
+  $("#artEmpty").hidden = list.length>0;
+  $("#artChips").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c.dataset.f===AF.f));
+}
+$("#artGrid").addEventListener("click", e=>{
+  const b = e.target.closest(".don"); if(!b) return;
+  const k = b.dataset.art;
+  if(S.art[k]) delete S.art[k]; else S.art[k] = 1;
+  save(); paintStats(); renderArt();
+});
+$("#artChips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  AF.f = b.dataset.f; renderArt();
+});
+$("#artQ").addEventListener("input", e=>{
+  AF.q = e.target.value.trim(); $("#artQc").hidden = !AF.q; renderArt();
+});
+$("#artQc").addEventListener("click", ()=>{ $("#artQ").value=""; AF.q=""; $("#artQc").hidden=true; renderArt(); });
+
+/* ---------- fossils ---------- */
+let FF = {q:"", f:"all", sort:"no"};
+function renderFos(){
+  let list = D.fossils.filter(x=>{
+    if(FF.f==="todo" && S.fos[x.n]) return false;
+    if(FF.q){
+      const q = FF.q.toLowerCase();
+      if(x.name.toLowerCase().indexOf(q)<0 && x.part.indexOf(FF.q)<0 && x.set.indexOf(FF.q)<0) return false;
+    }
+    return true;
+  });
+  if(FF.sort==="price") list = list.slice().sort((a,b)=> b.price-a.price || a.n-b.n);
+  if(FF.sort==="name") list = list.slice().sort((a,b)=> a.name.localeCompare(b.name,"ko"));
+  $("#fosList").innerHTML = list.map(x=>{
+    const done = !!S.fos[x.n];
+    return `<div class="frow${done?" done":""}">
+      <button class="tick" data-fos="${x.n}" aria-pressed="${done}" aria-label="${esc(x.name)} 기증 체크">✓</button>
+      <div class="fmain"><b>${esc(x.name)}</b><span>${esc(x.part)}${x.set!=="기타"?" · "+esc(x.set):""}</span></div>
+      <div class="fprice">${nf(x.price)}벨<i>+1 기증</i></div>
+    </div>`;
+  }).join("");
+  $("#fosEmpty").hidden = list.length>0;
+  $("#fosStat").textContent = Object.keys(S.fos).filter(k=>S.fos[k]).length;
+  $("#fosValue").textContent = nf(fosVal());
+  $("#fosChips").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on", c.dataset.f===FF.f));
+}
+$("#fosList").addEventListener("click", e=>{
+  const b = e.target.closest(".tick"); if(!b) return;
+  const k = b.dataset.fos;
+  if(S.fos[k]) delete S.fos[k]; else S.fos[k] = 1;
+  save(); paintStats(); renderFos();
+});
+$("#fosChips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  FF.f = b.dataset.f; renderFos();
+});
+$("#fosSort").addEventListener("change", e=>{ FF.sort = e.target.value; renderFos(); });
+$("#fosQ").addEventListener("input", e=>{
+  FF.q = e.target.value.trim(); $("#fosQc").hidden = !FF.q; renderFos();
+});
+$("#fosQc").addEventListener("click", ()=>{ $("#fosQ").value=""; FF.q=""; $("#fosQc").hidden=true; renderFos(); });
+
+/* ---------- flowers ---------- */
+let FI = 0;
+const norm = s => String(s).replace(/\s/g,"");
+function flTable(){
+  const sp = D.flowers[FI];
+  const rows = sp.combos.map(c=>{
+    const note = c.n ? `<i class="mini">${esc(c.n)}</i>` : "";
+    return `<tr><td><b class="res">${esc(c.r)}</b>${note}</td><td>${esc(c.a)}</td><td>${esc(c.b)}</td></tr>`;
+  }).join("");
+  $("#flTable").innerHTML = `<table class="tbl"><thead><tr><th>결과</th><th>부모 1</th><th>부모 2</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $("#flCount").textContent = sp.name+" · "+sp.colors.length+"색 · 조합 "+sp.combos.length;
+  $$("#flChips .chip").forEach(c=>c.classList.toggle("on", +c.dataset.i===FI));
+  const opts = sp.colors.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("#calcA").innerHTML = opts; $("#calcB").innerHTML = opts;
+  $("#calcA").value = sp.colors[0]; $("#calcB").value = sp.colors[1] || sp.colors[0];
+  calc();
+}
+function calc(){
+  const sp = D.flowers[FI];
+  const a = $("#calcA").value, b = $("#calcB").value;
+  const set = [norm(a),norm(b)].sort().join("|");
+  const hits = sp.combos.filter(c=>[norm(c.a),norm(c.b)].sort().join("|")===set);
+  if(!hits.length){
+    $("#calcRes").innerHTML = `<div class="cr">${esc(a)} + ${esc(b)}</div><div class="cg">교배표에 없는 조합이에요. 다른 색을 골라보세요.</div>`;
+    return;
+  }
+  const names = hits.map(h=>`${esc(h.r)}${h.n?` <i class="mini">${esc(h.n)}</i>`:""}`).join(" · ");
+  $("#calcRes").innerHTML = `<div class="cr">${esc(a)} + ${esc(b)} → ${names}</div><div class="cg">${esc(sp.name)} · 빈 칸에 나란히 심고 매일 물을 주세요.</div>`;
+}
+$("#flChips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  FI = +b.dataset.i; flTable();
+});
+$("#calcA").addEventListener("change", calc);
+$("#calcB").addEventListener("change", calc);
+
+/* ---------- residents ---------- */
+const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+function cho(s){
+  return Array.from(s).map(ch=>{
+    const c = ch.charCodeAt(0);
+    if(c>=0xAC00 && c<=0xD7A3) return CHO[Math.floor((c-0xAC00)/588)];
+    return ch;
+  }).join("");
+}
+const SPORD = {};
+D.residents.forEach((r,i)=>{ if(SPORD[r.species]===undefined) SPORD[r.species]=i; });
+let RF = {q:"", pers:"all", sp:"all", fav:false};
+function renderRes(){
+  const list = D.residents.filter(r=>{
+    if(RF.pers!=="all" && r.pers!==RF.pers) return false;
+    if(RF.sp!=="all" && r.species!==RF.sp) return false;
+    if(RF.fav && !S.fav[r.species+"|"+r.name]) return false;
+    if(RF.q){
+      const q = RF.q.toLowerCase();
+      const hay = (r.name+" "+r.catch+" "+r.pers+" "+r.species+" "+cho(r.name)).toLowerCase();
+      if(hay.indexOf(q)<0) return false;
+    }
+    return true;
+  }).sort((a,b)=> (SPORD[a.species]-SPORD[b.species]) || a.name.localeCompare(b.name,"ko"));
+  $("#resGrid").innerHTML = list.map(r=>{
+    const k = r.species+"|"+r.name, on = !!S.fav[k];
+    return `<article class="rcard${on?" fav":""}">
+      <button class="heart${on?" on":""}" data-fav="${esc(k)}" aria-pressed="${on}" aria-label="${esc(r.name)} 즐겨찾기">♥</button>
+      <div class="remoji">${r.emoji}</div>
+      <div class="rname">${esc(r.name)}</div>
+      <div class="rtags"><span>${esc(r.species)}</span><span>${esc(r.pers)}</span><span>${r.gender==="남자"?"남":"여"}</span></div>
+      <div class="rmeta">🎂 ${esc(r.bday)}</div>
+      <div class="rcatch">“${esc(r.catch)}”</div>
+    </article>`;
+  }).join("");
+  $("#resN").textContent = list.length;
+  $("#favN").textContent = Object.keys(S.fav).filter(k=>S.fav[k]).length;
+  $("#resEmpty").hidden = list.length>0;
+  $("#tabRes").textContent = Object.keys(S.fav).filter(k=>S.fav[k]).length ? "♥"+Object.keys(S.fav).filter(k=>S.fav[k]).length : D.residents.length+"명";
+  $("#favBtn").classList.toggle("on", RF.fav);
+  $$("#resPers .chip").forEach(c=>c.classList.toggle("on", c.dataset.p===RF.pers));
+}
+$("#resGrid").addEventListener("click", e=>{
+  const b = e.target.closest(".heart"); if(!b) return;
+  const k = b.dataset.fav;
+  if(S.fav[k]) delete S.fav[k]; else S.fav[k] = 1;
+  save(); renderRes();
+});
+$("#resPers").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  RF.pers = b.dataset.p; renderRes();
+});
+$("#resSp").addEventListener("change", e=>{ RF.sp = e.target.value; renderRes(); });
+$("#resQ").addEventListener("input", e=>{
+  RF.q = e.target.value.trim(); $("#resQc").hidden = !RF.q; renderRes();
+});
+$("#resQc").addEventListener("click", ()=>{ $("#resQ").value=""; RF.q=""; $("#resQc").hidden=true; renderRes(); });
+$("#favBtn").addEventListener("click", ()=>{ RF.fav = !RF.fav; renderRes(); });
+
+/* ---------- daily ---------- */
+const WD = ["일","월","화","수","목","금","토"];
+let resetArm = false;
+function renderDaily(){
+  const t = todayKey();
+  if(S.daily.d !== t){ S.daily = {d:t, c:{}}; save(); }
+  const now = new Date();
+  $("#dayLabel").textContent = (now.getMonth()+1)+"월 "+now.getDate()+"일 ("+WD[now.getDay()]+")";
+  $("#dayList").innerHTML = D.daily.map((d,i)=>{
+    const on = !!S.daily.c[i];
+    return `<div class="drow${on?" on":""}">
+      <button class="tick" data-day="${i}" aria-pressed="${on}" aria-label="${esc(d[0])} 체크">✓</button>
+      <div><b>${esc(d[0])}</b><p>${esc(d[1])}</p></div>
+    </div>`;
+  }).join("");
+  const n = Object.keys(S.daily.c).filter(k=>S.daily.c[k]).length;
+  $("#dayCnt").textContent = n+" / "+D.daily.length;
+  $("#dayBar").style.width = (n/D.daily.length*100)+"%";
+}
+$("#dayList").addEventListener("click", e=>{
+  const b = e.target.closest(".tick"); if(!b) return;
+  const i = b.dataset.day;
+  if(S.daily.c[i]) delete S.daily.c[i]; else S.daily.c[i] = 1;
+  save(); renderDaily();
+});
+$("#dayReset").addEventListener("click", ()=>{
+  if(!resetArm){
+    resetArm = true;
+    const b = $("#dayReset"); b.textContent = "정말 초기화?"; b.classList.add("arm");
+    setTimeout(()=>{ resetArm=false; b.textContent="초기화"; b.classList.remove("arm"); }, 2600);
+    return;
+  }
+  S.daily = {d:todayKey(), c:{}}; save(); resetArm = false;
+  const b = $("#dayReset"); b.textContent="초기화"; b.classList.remove("arm");
+  renderDaily(); toast("오늘 체크를 초기화했어요");
+});
+
+/* ---------- guide ---------- */
+let GF = "전체";
+function blocksHTML(bs){
+  return bs.map(b=>{
+    if(b.t==="p") return `<p>${esc(b.v)}</p>`;
+    if(b.t==="h") return `<div class="sub">${esc(b.v)}</div>`;
+    if(b.t==="ul") return `<ul class="blist">${b.v.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+    if(b.t==="kv") return `<div class="kv">${b.v.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</div>`;
+    if(b.t==="note") return `<p class="note">${esc(b.v)}</p>`;
+    if(b.t==="table"){
+      const head = b.head.map(h=>`<th>${esc(h)}</th>`).join("");
+      const rows = b.rows.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?" style=\"font-weight:700\"":""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+      return `<div class="tw"><table class="tbl"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+    return "";
+  }).join("");
+}
+function renderGuides(){
+  const cats = ["전체"].concat(Array.from(new Set(D.guides.map(g=>g.cat))));
+  $("#gChips").innerHTML = cats.map(c=>{
+    const n = c==="전체" ? D.guides.length : D.guides.filter(g=>g.cat===c).length;
+    return `<button class="chip${c===GF?" on":""}" data-g="${esc(c)}">${c==="전체"?"전체":esc(c)} <span class="cn">${n}</span></button>`;
+  }).join("");
+  const list = D.guides.filter(g=> GF==="전체" || g.cat===GF);
+  $("#gList").innerHTML = list.map(g=>`<article class="gcard" data-id="${esc(g.id)}">
+    <button type="button" class="ghead" aria-expanded="false">
+      <span class="ge">${g.emoji}</span>
+      <span><b>${esc(g.title)}</b><span>${esc(g.summary)}</span></span>
+      <span class="garr">▼</span>
+    </button>
+    <div class="gbody">${blocksHTML(g.blocks)}</div>
+  </article>`).join("");
+  $("#gCount").textContent = list.length+"개";
+  $("#gEmpty").hidden = list.length>0;
+}
+$("#gList").addEventListener("click", e=>{
+  const h = e.target.closest(".ghead"); if(!h) return;
+  const card = h.closest(".gcard");
+  const open = card.classList.toggle("open");
+  h.setAttribute("aria-expanded", open ? "true" : "false");
+});
+$("#gChips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  GF = b.dataset.g; renderGuides();
+});
+
+/* ---------- codes ---------- */
+let CF = "all";
+function renderCodes(){
+  $$("#cChips .chip").forEach(c=>c.classList.toggle("on", c.dataset.f===CF));
+  const list = D.codes.filter(c=> CF==="all" || c.cat===CF);
+  $("#codeList").innerHTML = list.map(c=>`<section class="codecard">
+    <div class="cchead"><b>${c.emoji} ${esc(c.title)}</b><span>${esc(c.by)}</span></div>
+    ${c.items.map(it=>`<div class="crow">
+      <div class="cl">${esc(it.label)}${it.note?`<i>${esc(it.note)}</i>`:""}</div>
+      <button class="cbtn" data-code="${esc(it.code)}" aria-label="${esc(it.code)} 복사"><span class="code">${esc(it.code)}</span></button>
+    </div>`).join("")}
+  </section>`).join("");
+}
+$("#cChips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(!b) return;
+  CF = b.dataset.f; renderCodes();
+});
+$("#codeList").addEventListener("click", async e=>{
+  const b = e.target.closest(".cbtn"); if(!b) return;
+  const txt = b.dataset.code;
+  let ok = true;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(txt); }
+    else throw new Error("no clipboard");
+  }catch(err){
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }catch(e2){ ok = false; }
+  }
+  toast(ok ? "복사했어요 · "+txt : "복사가 안 됐어요. 길게 눌러 복사해 주세요");
+});
+
+/* ---------- init ---------- */
+(function init(){
+  $("#artTot").textContent = ART_N;
+  $("#fosTot").textContent = FOS_N;
+  $("#tabRes").textContent = D.residents.length+"명";
+  $("#popBox").innerHTML = D.popular.map(g=>`<div style="padding:8px 4px 2px;font-size:11px;font-weight:800;color:#8b8676">${esc(g.t)}</div>
+    <div style="border:1px solid var(--line);border-radius:13px;overflow:hidden">${g.items.map(it=>`<div class="poprow">
+      <b>${esc(it[0])}</b><span class="pm">${esc(it[2])}</span>
+      <span class="pm" style="grid-column:1/-1">${esc(it[1])}</span>
+      <span class="pd">${esc(it[3])}</span></div>`).join("")}</div>`).join("");
+
+  $("#flChips").innerHTML = D.flowers.map((f,i)=>`<button class="chip" data-i="${i}">${f.emoji} ${esc(f.name)}</button>`).join("");
+  const pers = ["all"].concat(Array.from(new Set(D.residents.map(r=>r.pers))));
+  $("#resPers").innerHTML = pers.map(pf=>{
+    const n = pf==="all" ? D.residents.length : D.residents.filter(r=>r.pers===pf).length;
+    return `<button class="chip" data-p="${esc(pf)}">${pf==="all"?"전체":esc(pf)} <span class="cn">${n}</span></button>`;
+  }).join("");
+  const sps = Array.from(new Set(D.residents.map(r=>r.species)));
+  $("#resSp").innerHTML = `<option value="all">전체 종족</option>` + sps.map(sp=>`<option value="${esc(sp)}">${esc(sp)} ${D.residents.filter(r=>r.species===sp).length}</option>`).join("");
+
+  paintStats();
+  renderArt(); renderFos(); flTable(); renderRes(); renderDaily(); renderGuides(); renderCodes();
+  const h = (location.hash||"").replace("#","");
+  show(VIEWS.indexOf(h)>=0 ? h : "art", false);
+})();
+</script>
+</body>
+</html>
