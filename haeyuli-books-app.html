@@ -7577,41 +7577,8 @@ body.mob .searchview>#bkPickWrap{overflow:visible;flex:0 0 auto;}
     <!-- ================= 🏛️ 역사 (연도표 · 고려 · 조선) ================= -->
     
     <section class="view bookview" id="viewBook" data-view="book" hidden>
-      <div class="bk-panel">
-        <div class="bk-h"><b>📚 나의 책나무</b><span class="bk-today" id="bkToday">오늘 0권</span></div>
-        <div class="bk-stage" id="bkStage">
-          <div class="bk-guide" aria-hidden="true">
-            <span class="bk-gslot s3"></span>
-            <span class="bk-gslot s2"></span>
-            <span class="bk-gslot s1"></span>
-          </div>
-          <div class="bk-gcap">📚 여기에 책을 쌓아요</div>
-          <div class="bk-stack" id="bkStack" aria-label="쌓은 책"></div>
-          <div class="bk-pop" id="bkPop" hidden>
-            <div class="bk-pop-t" id="bkPopTitle"></div>
-            <div class="bk-pop-m" id="bkPopMeta"></div>
-            <div class="bk-pop-a">
-              <button class="bk-pop-del" id="bkPopDel" type="button">🗑 책 빼기</button>
-              <button class="bk-pop-x" id="bkPopClose" type="button" aria-label="닫기">✕</button>
-            </div>
-          </div>
-        </div>
-        <div class="bk-stats">
-          <div class="bk-stat w"><b id="bkWeek">0</b><span>이번 주</span></div>
-          <div class="bk-stat m"><b id="bkMonth">0</b><span>이번 달</span></div>
-          <div class="bk-stat a"><b id="bkAll">0</b><span>전체</span></div>
-        </div>
-      </div>
-      <div class="bk-panel bk-shelf-panel">
-        <div class="bk-h"><b>📖 책장</b><span class="bk-hint">책을 손으로 끌어 나무에 쌓아요 (콕 눌러도 OK)</span></div>
-        <div class="bk-shelf" id="bkShelf" aria-label="책장"></div>
-        <div class="bk-add">
-          <input id="bkTitle" type="text" maxlength="30" autocomplete="off" placeholder="책 제목 (비워도 돼요)">
-          <button class="bk-btn" id="bkAdd" type="button">📚 책 꺼내 쌓기</button>
-        </div>
-        <p class="bk-note">책 한 권마다 '읽었어요'를 눌러요 · 쌓은 책을 누르면 되돌릴 수 있어요
-          <button class="bk-undo" id="bkUndo" type="button" hidden>↩ 방금 뺀 책</button></p>
-      </div>
+      <!-- 💮 2026-12-04 — '나의 책나무' 자리를 50·100권 목표 책 도장판으로 바꿨다.
+           도장판은 buildBookView()가 #rbStampWrap 으로 만든다. -->
     </section>
     <!-- ================= 📔 그림일기 — 위는 그림·사진, 아래는 원고지 손글씨 ================= -->
       </div>
@@ -21858,7 +21825,7 @@ function addBook(title){
   write(list);
   var got = 0;
   try { if (SB.earn) got = SB.earn("bk|read|" + b.id, 1, { skipStudyBonus: true }); } catch(e){}
-  try { if (SB.starFX) SB.starFX(got, "📚 「" + t + "」 나무에 쌓았어요!"); } catch(e){}
+  try { if (SB.starFX) SB.starFX(got, "📚 「" + t + "」 읽었어요 기록!"); } catch(e){}
   try {
     var st = stats(list);
     if (SB.ntfySend) SB.ntfySend("📚 해율이가 책을 읽었어요!",
@@ -21901,7 +21868,7 @@ function stackFromShelf(info){
   render(true);
   try { if (SB.readlog) SB.readlog.render(); } catch(e){}
   /* 책장이 먼저 띄우는 안내(완독! · 읽었어요로 표시) 뒤에 이어서 보이게 */
-  setTimeout(function(){ try { if (SB.toast) SB.toast("🌳 「" + t + "」 나의 책나무에 쌓았어요"); } catch(e){} }, 0);
+  setTimeout(function(){ try { if (SB.toast) SB.toast("📚 「" + t + "」 오늘 읽은 책으로 기록했어요"); } catch(e){} }, 0);
   return b;
 }
 
@@ -22308,7 +22275,7 @@ function subText(m){
   }
   if (m.streak > 0) return "오늘 한 권 읽으면 " + (m.streak + 1) + "일째! · 최장 " + m.best + "일";
   if (m.best > 0) return "쉬는 날이었어요 · 다시 " + (m.best >= 3 ? "도전해 볼까요?" : "시작해 볼까요?");
-  return "책을 쌓거나 빨간펜 책장에서 ✓를 누르면 기록돼요";
+  return "빨간펜 책장에서 ✓를 누르면 독서 기록이 쌓여요";
 }
 function render(){
   var m;
@@ -24586,7 +24553,7 @@ function mountRewardGuide(){
     +   '<li><b>📝 숙제 하나마다</b><span>홈의 오늘 숙제를 하나씩 체크해요 — 다 하면 <em>+500원</em>까지</span></li>'
     +   '<li><b>🔥 연속 숙제 잭팟</b><span>5일 <em>+1,000원</em> · 14일 <em>+1,000원</em> · 21일 <em>+1,000원</em> · 30일 <em>+10,000원</em></span></li>'
     +   '<li><b>🏆 숙제 30일 연속</b><span>한 달 내리 다 하면 <em>🎟️ 원하는 거 사기 쿠폰</em> 1장 · 60·90일도 한 장씩</span></li>'
-    +   '<li><b>📖 연속 독서 보너스</b><span>북트리 책 + 빨간펜 ‘읽었어요 ✓’ 합산 — 3일 <em>+200원</em> · 7일 <em>+400원</em> · 14일 <em>+600원</em> · 30일 <em>+1,000원</em></span></li>'
+    +   '<li><b>📖 연속 독서 보너스</b><span>읽은 책 + 빨간펜 ‘읽었어요 ✓’ 합산 — 3일 <em>+200원</em> · 7일 <em>+400원</em> · 14일 <em>+600원</em> · 30일 <em>+1,000원</em></span></li>'
     +   '<li><b>🎟️ 엄마 쿠폰</b><span>엄마가 <em>💰 용돈 → 🔒 엄마 쿠폰 주기</em>에서 내용을 직접 적어 주면 쿠폰함에 들어가요</span></li>'
     +   '<li><b>⭐ 별 보너스</b><span><em>오늘의 온라인 학습을 다 끝내면 하루 한 번 ⭐ +3</em> — 다마고치 간식·별가게에 써요</span></li>'
     + '</ul>'
@@ -25819,7 +25786,7 @@ function quizFor(book){
 }
 
 /* ---------- 5. 화면 만들기 ---------- */
-var MODE = "tree";           /* tree | shelf | act | korbook */
+var MODE = "stamp50";        /* stamp50 | stamp100 | tree | shelf | act | korbook */
 var ACTIVE = null;           /* 독후활동 중인 책 key */
 var CHIP = "";               /* 시리즈 필터 */
 var SHOWN = 120;             /* 한 번에 그리는 책 수(전체 보기 성능) */
@@ -25945,7 +25912,8 @@ function buildTabs(){
   box.className = "rb-tabs"; box.id = "rbTabs";
   box.setAttribute("role", "tablist");
   box.innerHTML =
-    '<button class="rb-tab on" type="button" data-rbtab="tree" role="tab" aria-pressed="true">🌳 북트리</button>' +
+    '<button class="rb-tab on" type="button" data-rbtab="stamp50" role="tab" aria-pressed="true">🎯 50권 목표<span class="rb-tab-n" id="stkTabN50"></span></button>' +
+    '<button class="rb-tab" type="button" data-rbtab="stamp100" role="tab" aria-pressed="false">🏆 100권 목표<span class="rb-tab-n" id="stkTabN100"></span></button>' +
     '<button class="rb-tab" type="button" data-rbtab="shelf" role="tab" aria-pressed="false">📚 우리 집 빨간펜 책장<span class="rb-tab-n" id="rbTabN"></span></button>' +
     '<button class="rb-tab" type="button" data-rbtab="engbook" role="tab" aria-pressed="false">📖 영어책 읽어주기</button>' +
     '<button class="rb-tab" type="button" data-rbtab="korbook" role="tab" aria-pressed="false">📕 한글책 읽어주기</button>' +
@@ -26069,6 +26037,12 @@ function buildBookView(){
   var act = document.createElement("div");
   act.className = "rb-act rb-hide"; act.id = "rbActWrap";
   view.appendChild(act);
+  /* 💮 50권·100권 목표 책 도장판 — '나의 책나무'를 대신한다 */
+  var stw = document.createElement("div");
+  stw.className = "rb-act rb-hide stk-view"; stw.id = "rbStampWrap";
+  stw.setAttribute("aria-label", "책 도장판 — 50권 목표 · 100권 목표");
+  view.appendChild(stw);
+  try { if (window.STK) STK.mount(stw); } catch(e){}
   /* 📕 한글책 읽어주기 — 영어책 읽어주기와 같은 2단 영상관 */
   var kwrap = document.createElement("div");
   kwrap.className = "rb-act rb-hide kb-act"; kwrap.id = "rbKorWrap";
@@ -26234,14 +26208,22 @@ function buildHome(){
 
 function applyMode(){
   var treeOn = (MODE === "tree");
+  var stOn = (MODE === "stamp50" || MODE === "stamp100");
   var view = $("viewBook"); if (!view) return;
   var tree = $("rbTreeBody");
   if (tree) tree.classList.toggle("rb-hide", !treeOn);
   var panels = view.querySelectorAll(".bk-panel");
   for (var i = 0; i < panels.length; i++) panels[i].classList.toggle("rb-hide", !treeOn);
   var dash = $("bkDash");
-  /* 연속 독서 배너·1주일 그래프는 🌳 북트리 탭에서만 (빨간펜 책장은 목록이 바로 보이게) */
-  if (dash) dash.classList.toggle("rb-hide", MODE !== "tree");
+  /* 연속 독서 배너·1주일 그래프 — 도장판 탭에서도 함께 보여 준다 (좁은 화면은 CSS로 숨김) */
+  if (dash){
+    dash.classList.toggle("rb-hide", MODE !== "tree" && !stOn);
+    dash.classList.toggle("stk-dash", !!stOn);
+  }
+  /* 💮 50·100권 목표 도장판 */
+  var stw = $("rbStampWrap");
+  if (stw) stw.classList.toggle("rb-hide", !stOn);
+  if (stOn && window.STK){ try { STK.show(MODE === "stamp100" ? 100 : 50); } catch(e){} }
   var sw = $("rbShelfWrap"), aw = $("rbActWrap");
   if (sw) sw.classList.toggle("rb-hide", MODE !== "shelf");
   if (aw) aw.classList.toggle("rb-hide", MODE !== "act");
@@ -26296,7 +26278,7 @@ function enShelfDetach(){
   var aw = $("rbShActWrap"), book = $("viewBook");
   if (aw && book && aw.parentNode !== book) book.appendChild(aw);
   EN_SH.k = "";
-  if (MODE === "sh:nir" || MODE === "sh:ort" || MODE === "shact") MODE = "tree";
+  if (MODE === "sh:nir" || MODE === "sh:ort" || MODE === "shact") MODE = "stamp50";
   try { applyMode(); } catch(e){}
 }
 function enShelfMount(sec){
@@ -28293,8 +28275,8 @@ document.addEventListener("click", function(e){
   var tab = el.closest("[data-rbtab]");
   if (tab){
     var m = tab.getAttribute("data-rbtab");
-    MODE = (m === "shelf" || m === "korbook" || m === "engbook" || m === "samguk" || m === "froebel" || m === "readfolio") ? m :
-      ((m && m.indexOf("sh:") === 0) ? m : "tree");
+    MODE = (m === "stamp50" || m === "stamp100" || m === "shelf" || m === "korbook" || m === "engbook" || m === "samguk" || m === "froebel" || m === "readfolio") ? m :
+      ((m && m.indexOf("sh:") === 0) ? m : "stamp50");
     applyMode();
     if (MODE === "shelf") paintShelves();
     if (MODE === "korbook" && SB.videoHub && SB.videoHub.renderKB) SB.videoHub.renderKB();
@@ -34304,6 +34286,614 @@ function repaint(){
 }
 setTimeout(repaint, 700);
 setTimeout(repaint, 1600);
+})();
+</script>
+<style id="stkCss">
+/* =====================================================================
+   💮 50권·100권 목표 — 책 도장판 (2026-12-04)
+   기존 '나의 책나무' 자리를 대신한다.
+   ===================================================================== */
+.stk-view{gap:.8vh;-webkit-overflow-scrolling:touch;}
+.stk-head{position:sticky;top:0;z-index:6;flex:0 0 auto;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45vh 1vh;
+  padding:.9vh 1.2vh 1vh;border-radius:1.7vh;
+  background:linear-gradient(135deg,#fff9f4 0%,#eef8ff 52%,#f1fff5 100%);
+  box-shadow:inset 0 0 0 1.6px #dce9f4,0 .5vh 1.4vh rgba(40,90,140,.10);}
+.stk-goal{display:flex;align-items:center;gap:.75vh;min-width:0;}
+.stk-em{flex:0 0 auto;width:clamp(30px,4.6vh,52px);height:clamp(30px,4.6vh,52px);border-radius:50%;
+  display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1.5px #e7eef7,0 .2vh .5vh rgba(40,90,140,.08);
+  font-size:clamp(16px,2.5vh,28px);line-height:1;}
+.stk-goal-t{min-width:0;}
+.stk-goal-t b{display:block;font-size:clamp(13px,1.85vh,21px);font-weight:900;color:#173e5b;letter-spacing:-.03em;line-height:1.15;}
+.stk-goal-t span{display:block;font-size:clamp(9.5px,1.12vh,13px);font-weight:800;color:#8ba3b6;letter-spacing:-.02em;margin-top:.15em;}
+.stk-num{display:flex;align-items:baseline;gap:.35vh;justify-self:end;white-space:nowrap;}
+.stk-num b{font-size:clamp(26px,5vh,54px);font-weight:900;line-height:.95;color:#e5453f;letter-spacing:-.05em;
+  text-shadow:0 .18vh 0 #ffd6d3,0 .35vh .6vh rgba(200,60,50,.16);font-variant-numeric:tabular-nums;}
+.stk-num i{font-style:normal;font-size:clamp(11px,1.5vh,18px);font-weight:900;color:#8ba3b6;letter-spacing:-.02em;}
+.stk-bar{grid-column:1 / -1;position:relative;height:clamp(9px,1.5vh,17px);border-radius:999px;background:#e4edf6;
+  overflow:hidden;box-shadow:inset 0 1px 2px rgba(30,70,110,.12);}
+.stk-bar > span{display:block;position:relative;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#ffc247 0%,#ff8a4c 48%,#ef4b52 100%);
+  transition:width .38s cubic-bezier(.3,1.35,.5,1);}
+.stk-bar > span::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.42) 0 5px,rgba(255,255,255,0) 5px 11px);}
+.stk-chips{grid-column:1 / -1;display:flex;gap:.35vh;flex-wrap:wrap;margin-top:.1vh;}
+.stk-chip{font-size:clamp(9.5px,1.12vh,13px);font-weight:900;color:#5f7d95;background:#fff;
+  border-radius:999px;padding:.24vh .72vh;box-shadow:inset 0 0 0 1.2px #e3edf6;letter-spacing:-.02em;white-space:nowrap;}
+.stk-chip.hot{color:#bc4a10;background:#fff4e8;box-shadow:inset 0 0 0 1.2px #ffd9b5;}
+
+/* 도장판 — 휴대폰은 5열, 넓은 화면은 10열 */
+.stk-grid{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,.85vh,13px);padding:.15vh .1vh;}
+@media (min-width:620px){.stk-grid{grid-template-columns:repeat(10,minmax(0,1fr));}}
+.stk-cell{position:relative;aspect-ratio:1/1;min-width:0;min-height:34px;padding:0;border:0;cursor:pointer;
+  border-radius:clamp(9px,1.5vh,18px);background:#f7fbfe;box-shadow:inset 0 0 0 2px #d6e5f1;
+  display:grid;place-items:center;overflow:visible;
+  transition:transform .12s ease,box-shadow .2s ease,background .2s ease;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.stk-cell:active{transform:scale(.93);}
+.stk-cell .stk-n{position:absolute;left:.8em;top:.68em;font-size:clamp(8px,.98vh,12px);font-weight:900;
+  color:#bdd2e3;line-height:1;pointer-events:none;letter-spacing:-.02em;}
+.stk-cell .stk-plus{font-size:clamp(15px,2.4vh,26px);font-weight:900;color:#d3e2ee;line-height:1;pointer-events:none;}
+.stk-cell.next{background:#eefaff;animation:stkNext 1.9s ease-in-out infinite;}
+@keyframes stkNext{
+  0%,100%{box-shadow:inset 0 0 0 2.4px #8fd3f4,0 0 0 0 rgba(110,200,240,.55);}
+  55%{box-shadow:inset 0 0 0 2.4px #3f9fd8,0 0 0 7px rgba(110,200,240,0);}
+}
+.stk-cell.on{background:linear-gradient(160deg,#fffdf6,#fff4f1);box-shadow:inset 0 0 0 2px #f2ddd4;}
+.stk-cell.on .stk-n{color:#dcc0b7;}
+.stk-cell.on .stk-plus{display:none;}
+.stk-ink{position:absolute;inset:7%;display:grid;place-items:center;pointer-events:none;}
+.stk-ink svg{width:100%;height:100%;display:block;filter:drop-shadow(0 .1vh .2vh rgba(150,60,40,.18));}
+.stk-cell.just .stk-ink{animation:stkSlam .44s cubic-bezier(.2,1.6,.45,1) both;}
+@keyframes stkSlam{
+  0%{transform:scale(2.4) rotate(-17deg);opacity:0;}
+  44%{transform:scale(.84) rotate(-3deg);opacity:1;}
+  64%{transform:scale(1.12) rotate(1.5deg);}
+  100%{transform:scale(1) rotate(0deg);}
+}
+.stk-cell .stk-wave{position:absolute;inset:0;border-radius:inherit;pointer-events:none;}
+.stk-cell.just .stk-wave{animation:stkWave .58s ease-out both;}
+@keyframes stkWave{0%{box-shadow:0 0 0 0 rgba(230,80,70,.5);}100%{box-shadow:0 0 0 16px rgba(230,80,70,0);}}
+
+.stk-foot{flex:0 0 auto;display:flex;align-items:center;gap:.6vh;flex-wrap:wrap;padding:.1vh .3vh .2vh;margin-top:auto;}
+@media (max-width:700px){ .bk-dash.stk-dash{display:none !important;} }
+.stk-foot > span{font-size:clamp(9.5px,1.14vh,13px);font-weight:800;color:#95a7b6;letter-spacing:-.02em;}
+.stk-reset{margin-left:auto;font-size:clamp(10.5px,1.24vh,14px);font-weight:900;color:#72879a;background:#fff;
+  border:0;cursor:pointer;border-radius:999px;padding:.55vh 1.2vh;box-shadow:inset 0 0 0 1.4px #e2ebf3;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.stk-reset:active{transform:scale(.96);}
+
+/* 잭팟 — 폭죽 캔버스 + 축하 카드 */
+.stk-fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9998;}
+.stk-mask{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:14px;
+  background:radial-gradient(circle at 50% 44%,rgba(20,50,74,.26),rgba(8,22,36,.66));
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+.stk-mask[hidden]{display:none !important;}
+.stk-card{position:relative;width:min(540px,92vw);max-height:92dvh;overflow:hidden;text-align:center;
+  border-radius:clamp(18px,3.2vh,34px);
+  padding:clamp(18px,3.4vh,38px) clamp(16px,3vh,34px) clamp(15px,2.6vh,28px);
+  background:linear-gradient(158deg,#fffdf4 0%,#fff0e0 46%,#ffe6ee 100%);
+  box-shadow:0 2.4vh 5vh rgba(18,38,58,.4),inset 0 0 0 2px rgba(255,255,255,.92),inset 0 0 0 5px rgba(255,196,84,.35);
+  animation:stkCardIn .5s cubic-bezier(.18,1.5,.42,1) both;}
+@keyframes stkCardIn{0%{transform:scale(.72) translateY(16px);opacity:0;}62%{transform:scale(1.03);opacity:1;}100%{transform:scale(1);}}
+.stk-rays{position:absolute;left:-30%;right:-30%;top:-55%;height:210%;pointer-events:none;opacity:.5;
+  background:conic-gradient(from 0deg,rgba(255,190,80,.55) 0 9deg,rgba(255,190,80,0) 9deg 18deg,
+    rgba(255,120,150,.4) 18deg 27deg,rgba(255,120,150,0) 27deg 36deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 42%,#000 0 18%,rgba(0,0,0,.55) 42%,transparent 72%);
+  mask-image:radial-gradient(circle at 50% 42%,#000 0 18%,rgba(0,0,0,.55) 42%,transparent 72%);
+  animation:stkSpin 14s linear infinite;}
+@keyframes stkSpin{to{transform:rotate(360deg);}}
+.stk-card-em{position:relative;font-size:clamp(44px,10vh,88px);line-height:1;
+  animation:stkBob .95s ease-in-out infinite alternate;filter:drop-shadow(0 .6vh 1vh rgba(190,110,10,.28));}
+@keyframes stkBob{from{transform:translateY(0) rotate(-4deg) scale(1);}to{transform:translateY(-.7vh) rotate(4deg) scale(1.06);}}
+.stk-card-t{position:relative;margin:.7vh 0 0;font-size:clamp(19px,3.5vh,34px);font-weight:900;color:#c3282a;
+  letter-spacing:-.045em;line-height:1.18;text-shadow:0 .15vh 0 #fff,0 .5vh 1vh rgba(190,80,60,.22);}
+.stk-card-m{position:relative;margin:.8vh 0 0;font-size:clamp(11.5px,1.5vh,17px);font-weight:800;color:#7d6a5e;
+  line-height:1.55;letter-spacing:-.02em;}
+.stk-card-m b{color:#c3282a;}
+.stk-card-b{position:relative;margin-top:clamp(13px,2.3vh,26px);display:flex;gap:.7vh;justify-content:center;flex-wrap:wrap;}
+.stk-card-b button{border:0;cursor:pointer;font-family:inherit;font-weight:900;letter-spacing:-.02em;
+  font-size:clamp(12px,1.55vh,17px);padding:clamp(11px,1.7vh,17px) clamp(15px,2.5vh,26px);border-radius:999px;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease;}
+.stk-card-b button:active{transform:scale(.96);}
+.stk-btn-main{background:linear-gradient(135deg,#ff9d3d,#ff5f57);color:#fff;
+  box-shadow:0 .5vh 1.2vh rgba(220,90,70,.38),inset 0 -2px 0 rgba(160,40,30,.28);}
+.stk-btn-sub{background:#fff;color:#7b8fa1;box-shadow:inset 0 0 0 1.6px #e5edf5;}
+@media (max-height:560px){
+  .stk-card-em{font-size:clamp(30px,7vh,48px);}
+  .stk-card-t{font-size:clamp(16px,3vh,24px);}
+  .stk-card-m{font-size:clamp(10.5px,1.6vh,14px);}
+}
+</style>
+
+<script id="stkBoardJs">/* =====================================================================
+   💮 50권·100권 목표 — 책 도장판 (2026-12-04)
+   · 기존 '나의 책나무' 자리를 대신한다. 해율이가 빈 칸을 누르면
+     "쾅! 뽁!" 소리와 함께 도장이 찍힌다.
+   · 50칸·100칸은 각각 따로 저장한다 (haeyuli.stamp.board50.v1 / board100.v1).
+   · 50번째·100번째 도장에서 팡파레 + 폭죽 + 잭팟 축하 팝업.
+   ===================================================================== */
+(function(){
+"use strict";
+var SB = window.SB = window.SB || {};
+if (window.STK) return;
+
+function $(id){ return document.getElementById(id); }
+
+var KEY  = { 50:"haeyuli.stamp.board50.v1", 100:"haeyuli.stamp.board100.v1" };
+var GOAL = { 50:50, 100:100 };
+var INKS = ["#e8463f","#ef7a1f","#d9a01a","#22a06a","#2f7fd6","#8b55d6","#e0508f"];
+var S = { k:50, st:null, nodes:[] };
+
+/* ---------- 저장 ---------- */
+function blank(){ return { v:1, on:[], at:{} }; }
+function load(k){
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(KEY[k]) || "null"); } catch(e){ o = null; }
+  if (!o || typeof o !== "object") return blank();
+  var arr = [], src = o.on, i, n;
+  if (Object.prototype.toString.call(src) === "[object Array]"){
+    for (i = 0; i < src.length; i++){
+      n = parseInt(src[i], 10);
+      if (isFinite(n) && n >= 0 && n < GOAL[k] && arr.indexOf(n) < 0) arr.push(n);
+    }
+  }
+  return { v:1, on:arr, at:(o.at && typeof o.at === "object") ? o.at : {} };
+}
+function save(k, st){
+  try { localStorage.setItem(KEY[k], JSON.stringify({ v:1, on:st.on, at:st.at })); return true; }
+  catch(e){ return false; }
+}
+function set(id, txt){ var n = $(id); if (n) n.textContent = txt; }
+
+/* ---------- 도장 그림 (SVG) ---------- */
+var BOOK = '<g fill="currentColor">'
+  + '<path d="M32 25.2c-3.2-2.3-7.1-3.1-11.7-3.1v16.3c4.6 0 8.5.8 11.7 3.1z"/>'
+  + '<path d="M32 25.2c3.2-2.3 7.1-3.1 11.7-3.1v16.3c-4.6 0-8.5.8-11.7 3.1z" opacity=".55"/>'
+  + '<rect x="31.1" y="24.3" width="1.8" height="17.4" rx=".9"/></g>'
+  + '<circle cx="46.5" cy="18" r="2.1" fill="currentColor" opacity=".5"/>'
+  + '<circle cx="18" cy="45.5" r="1.6" fill="currentColor" opacity=".42"/>';
+var STAR = '<path d="M32 13.6 37.6 25.7 51 27.4 41.1 36.5 43.8 50 32 43.6 20.2 50 22.9 36.5 13 27.4 26.4 25.7Z" fill="currentColor"/>';
+var FLOWER = '<g fill="currentColor"><circle cx="32" cy="20.6" r="7.1"/><circle cx="43.2" cy="28.6" r="7.1"/>'
+  + '<circle cx="39.3" cy="41.6" r="7.1"/><circle cx="24.7" cy="41.6" r="7.1"/><circle cx="20.8" cy="28.6" r="7.1"/></g>'
+  + '<circle cx="32" cy="32" r="5.7" fill="#fffbe8"/>';
+var HEART = '<path d="M32 48.6C20.4 41 14 34.4 14 27.5c0-5.1 4-9.1 9-9.1 3.7 0 6.9 2 8.9 5 2-3 5.2-5 8.9-5 5 0 9 4 9 9.1 0 6.9-6.4 13.5-18 21.1z" fill="currentColor"/>';
+var SHAPES = [BOOK, STAR, FLOWER, BOOK, HEART, STAR];
+
+function inkHTML(i){
+  var c = INKS[i % INKS.length], rot = ((i * 37) % 23) - 11;
+  return '<span class="stk-ink" style="transform:rotate(' + rot + 'deg)">'
+    + '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" style="color:' + c + '">'
+    +   '<circle cx="32" cy="32" r="27.4" fill="rgba(255,255,255,.74)" stroke="currentColor" stroke-width="3.2"/>'
+    +   '<circle cx="32" cy="32" r="22.6" fill="none" stroke="currentColor" stroke-width="1.25" stroke-dasharray="3 2.6" opacity=".72"/>'
+    +   SHAPES[i % SHAPES.length]
+    + '</svg></span>';
+}
+
+/* ---------- 화면 ---------- */
+function html(){
+  return ''
+  + '<div class="stk-head" id="stkHead">'
+  +   '<div class="stk-goal">'
+  +     '<span class="stk-em" id="stkEm">🎯</span>'
+  +     '<div class="stk-goal-t"><b id="stkGoalT">50권 목표</b>'
+  +       '<span id="stkGoalS">빈 칸을 콕 누르면 도장이 쾅!</span></div>'
+  +   '</div>'
+  +   '<div class="stk-num"><b id="stkNum">0</b><i id="stkOf">/ 50권</i></div>'
+  +   '<div class="stk-bar"><span id="stkFill"></span></div>'
+  +   '<div class="stk-chips">'
+  +     '<span class="stk-chip hot" id="stkStreakChip">🔥 0일 연속</span>'
+  +     '<span class="stk-chip" id="stkTodayChip">오늘 0권</span>'
+  +     '<span class="stk-chip" id="stkWeekChip">이번 주 0권</span>'
+  +     '<span class="stk-chip" id="stkMonthChip">이번 달 0권</span>'
+  +   '</div>'
+  + '</div>'
+  + '<div class="stk-grid" id="stkGrid" role="group" aria-label="도장판"></div>'
+  + '<div class="stk-foot">'
+  +   '<span>찍힌 도장을 한 번 더 누르면 지울 수 있어요</span>'
+  +   '<button class="stk-reset" id="stkReset" type="button">🔄 새 도장판</button>'
+  + '</div>';
+}
+
+function buildGrid(){
+  var grid = $("stkGrid"); if (!grid) return;
+  var g = GOAL[S.k], h = "", i;
+  for (i = 0; i < g; i++){
+    h += '<button class="stk-cell" type="button" data-i="' + i + '" aria-pressed="false" aria-label="'
+      + (i + 1) + '번째 칸">'
+      + '<span class="stk-n">' + (i + 1) + '</span>'
+      + '<span class="stk-plus">+</span>'
+      + '<span class="stk-wave"></span></button>';
+  }
+  grid.innerHTML = h;
+  grid.setAttribute("data-goal", String(g));
+  grid.setAttribute("aria-label", g + "권 도장판");
+  S.nodes = grid.querySelectorAll(".stk-cell");
+}
+
+function paint(i, on, slam){
+  var c = S.nodes[i]; if (!c) return;
+  var old = c.querySelector(".stk-ink");
+  if (on){
+    if (!old) c.insertAdjacentHTML("beforeend", inkHTML(i));
+    c.classList.add("on");
+    if (slam){
+      c.classList.remove("just");
+      void c.offsetWidth;
+      c.classList.add("just");
+      setTimeout(function(){ try { c.classList.remove("just"); } catch(e){} }, 560);
+    }
+  } else {
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    c.classList.remove("on");
+    c.classList.remove("just");
+  }
+  c.setAttribute("aria-pressed", on ? "true" : "false");
+  c.setAttribute("aria-label", (i + 1) + "번째 칸 " + (on ? "도장 찍음" : "비어 있음"));
+}
+
+function refresh(){
+  var k = S.k, g = GOAL[k], st = S.st || blank();
+  var n = st.on.length, pct = Math.round(n / g * 100), i, map = {}, next = -1;
+  set("stkNum", String(n));
+  set("stkOf", " / " + g + "권");
+  set("stkGoalT", g + "권 목표");
+  set("stkEm", k === 100 ? "🏆" : "🎯");
+  set("stkGoalS", n >= g ? "다 채웠어요! 새 도장판을 눌러 봐요"
+              : (n === 0 ? "빈 칸을 콕 누르면 도장이 쾅!" : "다음 칸을 콕 눌러요!"));
+  var fill = $("stkFill"); if (fill) fill.style.width = pct + "%";
+  for (i = 0; i < st.on.length; i++) map[st.on[i]] = 1;
+  for (i = 0; i < g; i++) if (!map[i]) { next = i; break; }
+  for (i = 0; i < S.nodes.length; i++) S.nodes[i].classList.toggle("next", i === next);
+
+  /* 오늘·이번 주·이번 달 읽은 권수 + 연속 독서 (책장 앱이 이미 계산해 둔 값을 그대로) */
+  var sp = null, streak = 0;
+  try { sp = (SB.book && SB.book.stats) ? SB.book.stats() : null; } catch(e){}
+  try { streak = (SB.readlog && SB.readlog.streak) ? Number(SB.readlog.streak()) || 0 : 0; } catch(e){}
+  set("stkStreakChip", "🔥 " + streak + "일 연속");
+  if (sp){
+    set("stkTodayChip", "오늘 " + sp.today + "권");
+    set("stkWeekChip", "이번 주 " + sp.week + "권");
+    set("stkMonthChip", "이번 달 " + sp.month + "권");
+  }
+  /* 하위 탭 옆 숫자 */
+  try {
+    var c50 = load(50).on.length, c100 = load(100).on.length;
+    set("stkTabN50", c50 ? String(c50) : "");
+    set("stkTabN100", c100 ? String(c100) : "");
+  } catch(e){}
+}
+
+function show(k){
+  k = (k === 100) ? 100 : 50;
+  var grid = $("stkGrid");
+  var same = (S.k === k) && grid && grid.getAttribute("data-goal") === String(GOAL[k]);
+  S.k = k; S.st = load(k);
+  if (!same) buildGrid();
+  for (var i = 0; i < S.nodes.length; i++) paint(i, S.st.on.indexOf(i) >= 0, false);
+  refresh();
+}
+
+/* ---------- 소리 (Web Audio) ---------- */
+var AC = null, NB = null;
+function ac(){
+  var C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return null;
+  try {
+    if (!AC) AC = new C();
+    if (AC.state === "suspended" && AC.resume){ try { AC.resume(); } catch(e){} }
+  } catch(e){ return null; }
+  return AC;
+}
+function nbuf(cx){
+  if (NB && NB.sampleRate === cx.sampleRate) return NB;
+  var len = Math.floor(cx.sampleRate * 0.5), b = cx.createBuffer(1, len, cx.sampleRate), d = b.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  NB = b; return b;
+}
+function tone(cx, o){
+  var t0 = cx.currentTime + (o.t || 0);
+  var os = cx.createOscillator(), g = cx.createGain();
+  os.type = o.type || "sine";
+  os.frequency.setValueAtTime(Math.max(20, o.f0), t0);
+  if (o.f1 && o.f1 !== o.f0) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1), t0 + (o.dur || .2));
+  g.gain.setValueAtTime(.0001, t0);
+  g.gain.exponentialRampToValueAtTime(o.gain || .2, t0 + (o.atk || .012));
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + (o.dur || .2));
+  os.connect(g); g.connect(cx.destination);
+  os.start(t0); os.stop(t0 + (o.dur || .2) + .04);
+}
+function noise(cx, o){
+  var t0 = cx.currentTime + (o.t || 0), dur = o.dur || .08;
+  var s = cx.createBufferSource(); s.buffer = nbuf(cx);
+  var f = cx.createBiquadFilter(); f.type = o.ft || "bandpass";
+  f.frequency.setValueAtTime(o.f || 1200, t0);
+  if (o.f1) f.frequency.exponentialRampToValueAtTime(Math.max(60, o.f1), t0 + dur);
+  f.Q.value = o.q || 1;
+  var g = cx.createGain();
+  g.gain.setValueAtTime(o.gain || .3, t0);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  s.connect(f); f.connect(g); g.connect(cx.destination);
+  s.start(t0); s.stop(t0 + dur + .03);
+}
+/* 쾅! 뽁! */
+function sndStamp(){
+  var cx = ac(); if (!cx) return;
+  tone(cx, { type:"sine", f0:210, f1:48, t:0, dur:.19, gain:.5, atk:.004 });
+  tone(cx, { type:"triangle", f0:118, f1:62, t:0, dur:.12, gain:.3, atk:.004 });
+  noise(cx, { t:0, dur:.05, f:1700, f1:700, q:.9, gain:.4 });
+  tone(cx, { type:"sine", f0:920, f1:1520, t:.055, dur:.1, gain:.16, atk:.006 });
+  tone(cx, { type:"sine", f0:1980, f1:2400, t:.1, dur:.08, gain:.07, atk:.006 });
+}
+/* 팡파레 + 코인·종소리 */
+function sndJackpot(k){
+  var cx = ac(); if (!cx) return;
+  var i, j;
+  tone(cx, { type:"sine", f0:150, f1:42, t:0, dur:.3, gain:.5 });
+  noise(cx, { t:0, dur:.11, f:1000, f1:300, q:.8, gain:.34 });
+  var mel = [523.25, 659.25, 783.99, 1046.5];
+  for (i = 0; i < mel.length; i++){
+    tone(cx, { type:"square", f0:mel[i], t:.1 + i * .135, dur:.15, gain:.14 });
+    tone(cx, { type:"sawtooth", f0:mel[i] * 2, t:.1 + i * .135, dur:.12, gain:.05 });
+  }
+  var ch = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+  for (j = 0; j < ch.length; j++){
+    tone(cx, { type:"triangle", f0:ch[j], t:.66, dur:1.5, gain:.11 });
+    tone(cx, { type:"sine", f0:ch[j] * 2, t:.66, dur:1.1, gain:.04 });
+  }
+  var coin = [1046.5, 1318.5, 1568, 2093, 2637, 3136, 2637, 3136];
+  for (i = 0; i < coin.length; i++) tone(cx, { type:"sine", f0:coin[i], t:.95 + i * .055, dur:.15, gain:.1, atk:.006 });
+  tone(cx, { type:"sine", f0:1568, t:1.45, dur:1.7, gain:.12 });
+  tone(cx, { type:"sine", f0:2093, t:1.45, dur:1.3, gain:.06 });
+  for (i = 0; i < 8; i++) noise(cx, { t:.64 + i * .1, dur:.05, f:2600, q:1.2, gain:.09 });
+  if (k >= 100){
+    setTimeout(function(){
+      var c2 = ac(); if (!c2) return;
+      tone(c2, { type:"square", f0:1046.5, t:0, dur:.22, gain:.16 });
+      tone(c2, { type:"square", f0:1568, t:.16, dur:.35, gain:.14 });
+      tone(c2, { type:"sine", f0:3136, t:.16, dur:.5, gain:.08 });
+    }, 1600);
+  }
+}
+
+/* ---------- 폭죽 ---------- */
+function confetti(n){
+  var host = null;
+  try { host = document.getElementById("stkMask"); } catch(e){}
+  var cv = document.getElementById("stkFx");
+  if (cv && (!host || cv.parentNode === host)){ /* 팝업 안 캔버스 재사용 */ }
+  else {
+    if (cv && cv.parentNode) cv.parentNode.removeChild(cv);
+    cv = null;
+  }
+  var cx;
+  try {
+    if (!cv){
+      cv = document.createElement("canvas");
+      if (!cv.getContext) return;
+      cv.id = "stkFx"; cv.className = "stk-fx";
+      (host || document.body).appendChild(cv);
+    }
+    cx = cv.getContext("2d");
+  } catch(e){ return; }
+  var dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+  var W = Math.max(320, window.innerWidth || 320), H = Math.max(480, window.innerHeight || 480);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  cv.style.width = W + "px"; cv.style.height = H + "px";
+  try { cx.setTransform(dpr, 0, 0, dpr, 0, 0); } catch(e){}
+  var COLS = ["#ff4d6d","#ffd23f","#4ecdc4","#5b8def","#b980f0","#ff9f1c","#3ec46d","#ff77c8","#ff5f57","#ffe066"];
+  var ps = [];
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function spawn(cnt, kind){
+    for (var i = 0; i < cnt; i++){
+      var left = Math.random() < .5, sp = rnd(9, 20), ang = rnd(.58, 1.26);
+      var p = {
+        x: left ? -12 : W + 12, y: H + 8,
+        vx: (left ? 1 : -1) * Math.cos(ang) * sp * 1.45,
+        vy: -Math.sin(ang) * sp * 1.75,
+        w: rnd(6, 14), h: rnd(8, 18), rot: rnd(0, 6.283), vr: rnd(-.32, .32),
+        col: COLS[(Math.random() * COLS.length) | 0],
+        sh: Math.random() < .2 ? 1 : 0
+      };
+      if (kind === "rain"){ p.x = rnd(0, W); p.y = rnd(-H * .55, -12); p.vx = rnd(-1.6, 1.6); p.vy = rnd(2.6, 6); }
+      ps.push(p);
+    }
+  }
+  var t0 = performance.now(), fired = 0, stopped = false;
+  var shots = [[0, Math.round(n * .42), "gun"], [.34, Math.round(n * .2), "rain"],
+               [.95, Math.round(n * .2), "gun"], [1.75, Math.round(n * .18), "rain"]];
+  function frame(now){
+    if (stopped) return;
+    if (!cv.parentNode){ stopped = true; return; }
+    var el = (now - t0) / 1000;
+    while (fired < shots.length && el >= shots[fired][0]){ spawn(shots[fired][1], shots[fired][2]); fired++; }
+    cx.clearRect(0, 0, W, H);
+    for (var i = 0; i < ps.length; i++){
+      var p = ps[i];
+      p.vy += .16; p.vx *= .995; p.vy *= .995;
+      p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      if (p.y > H + 70) continue;
+      cx.save();
+      cx.globalAlpha = el > 4.2 ? Math.max(0, 1 - (el - 4.2) / 1.1) : 1;
+      cx.translate(p.x, p.y); cx.rotate(p.rot);
+      cx.fillStyle = p.col;
+      if (p.sh === 1){ cx.beginPath(); cx.arc(0, 0, p.w * .46, 0, 6.2832); cx.fill(); }
+      else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cx.restore();
+    }
+    if (el < 5.2) requestAnimationFrame(frame);
+    else {
+      stopped = true;
+      try { cx.clearRect(0, 0, W, H); } catch(e){}
+      if (cv.parentNode && cv.parentNode === document.body && cv.parentNode.removeChild) cv.parentNode.removeChild(cv);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 팝업 (잭팟 · 확인) ---------- */
+var MASK = null;
+function openCard(o){
+  if (!MASK){
+    var d = document.createElement("div");
+    d.className = "stk-mask"; d.id = "stkMask"; d.hidden = true;
+    d.innerHTML = '<canvas class="stk-fx stk-fx-in" id="stkFx" aria-hidden="true"></canvas>'
+      + '<div class="stk-card" id="stkCard" role="dialog" aria-modal="true" aria-labelledby="stkCardT">'
+      + '<div class="stk-rays" aria-hidden="true"></div>'
+      + '<div class="stk-card-em" id="stkCardEm">🎉</div>'
+      + '<h2 class="stk-card-t" id="stkCardT"></h2>'
+      + '<p class="stk-card-m" id="stkCardM"></p>'
+      + '<div class="stk-card-b" id="stkCardB"></div>'
+      + '</div>';
+    document.body.appendChild(d);
+    MASK = d;
+    d.addEventListener("click", function(e){
+      if (e.target === d){ closeMask(); return; }
+      var b = e.target && e.target.closest ? e.target.closest("[data-stk]") : null;
+      if (!b) return;
+      var a = b.getAttribute("data-stk");
+      if (a === "close"){ closeMask(); return; }
+      if (a === "new"){ askReset(); return; }
+      if (a === "reset"){ closeMask(); resetAll(); return; }
+      if (a === "erase"){
+        var i = parseInt(b.getAttribute("data-i"), 10);
+        closeMask();
+        if (isFinite(i)) erase(i);
+        return;
+      }
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && MASK && !MASK.hidden) closeMask();
+    });
+  }
+  $("stkCardEm").textContent = o.em || "🎉";
+  $("stkCardT").textContent = o.t || "";
+  $("stkCardM").innerHTML = o.m || "";
+  var h = "", i;
+  for (i = 0; i < (o.b || []).length; i++){
+    h += '<button type="button" class="' + (i === 0 ? "stk-btn-main" : "stk-btn-sub") + '" data-stk="'
+      + o.b[i][0] + '"' + (o.i != null ? ' data-i="' + o.i + '"' : '') + '>' + o.b[i][1] + '</button>';
+  }
+  var box = $("stkCardB"); box.innerHTML = h;
+  var card = $("stkCard");
+  try { card.style.animation = "none"; void card.offsetWidth; card.style.animation = ""; } catch(e){}
+  MASK.hidden = false;
+  var f = box.querySelector("button");
+  if (f) { try { f.focus(); } catch(e){} }
+}
+function closeMask(){ if (MASK) MASK.hidden = true; }
+
+/* ---------- 동작 ---------- */
+function jackpot(k){
+  var g = GOAL[k];
+  try { sndJackpot(k); } catch(e){}
+  openCard({
+    em: k >= 100 ? "🏆" : "🎉",
+    t: k >= 100 ? "100권 완주 잭팟!!" : "50권 달성 대성공!!",
+    m: "해율이가 책 <b>" + g + "권</b>을 다 읽었어요!"
+       + "<br>도장 " + g + "개를 하나도 안 빼먹고 꽉 채웠어요 🥳",
+    b: [["new", "🎊 다시 시작하기"], ["close", "닫기"]]
+  });
+  try { confetti(k >= 100 ? 260 : 190); } catch(e){}   /* 팝업 카드 뒤에서 터진다 */
+}
+function askReset(){
+  var n = (S.st && S.st.on) ? S.st.on.length : 0;
+  if (!n){ resetAll(); return; }
+  openCard({
+    em: "🆕",
+    t: "새 도장판으로 시작할까요?",
+    m: "지금까지 찍은 도장 <b>" + n + "개</b>가 모두 사라져요.",
+    b: [["reset", "응, 새로 시작"], ["close", "아니야"]]
+  });
+}
+function askErase(i){
+  openCard({
+    em: "💮",
+    t: "이 도장을 지울까요?",
+    m: (i + 1) + "번째 칸에 찍은 도장이에요.",
+    b: [["erase", "🩹 지우기"], ["close", "그대로 두기"]],
+    i: i
+  });
+}
+function stamp(i){
+  var k = S.k, st = S.st, g = GOAL[k];
+  if (!st || st.on.indexOf(i) >= 0) return false;
+  st.on.push(i);
+  if (!st.at) st.at = {};
+  st.at[i] = Date.now();
+  save(k, st);
+  paint(i, true, true);
+  try { sndStamp(); } catch(e){}
+  var n = st.on.length;
+  refresh();
+  if (n >= g) setTimeout(function(){ try { jackpot(k); } catch(e){} }, 430);
+  else if (SB.toast) { try { SB.toast("쾅! " + n + "권째 도장 💮"); } catch(e){} }
+  return true;
+}
+function erase(i){
+  var st = S.st;
+  if (!st) return false;
+  var p = st.on.indexOf(i);
+  if (p < 0) return false;
+  st.on.splice(p, 1);
+  if (st.at) delete st.at[i];
+  save(S.k, st);
+  paint(i, false, false);
+  refresh();
+  if (SB.toast) { try { SB.toast("도장을 지웠어요"); } catch(e){} }
+  return true;
+}
+function resetAll(){
+  S.st = blank();
+  save(S.k, S.st);
+  for (var i = 0; i < S.nodes.length; i++) paint(i, false, false);
+  refresh();
+  if (SB.toast) { try { SB.toast("🆕 새 " + GOAL[S.k] + "권 도장판을 준비했어요"); } catch(e){} }
+}
+
+function bind(el){
+  el.addEventListener("click", function(e){
+    var cell = e.target && e.target.closest ? e.target.closest(".stk-cell") : null;
+    if (cell){
+      var i = parseInt(cell.getAttribute("data-i"), 10);
+      if (!isFinite(i)) return;
+      if (S.st && S.st.on.indexOf(i) >= 0) askErase(i);
+      else stamp(i);
+      return;
+    }
+    var rb = e.target && e.target.closest ? e.target.closest("#stkReset") : null;
+    if (rb) askReset();
+  });
+}
+
+function mount(el){
+  if (!el || el.__stk) return false;
+  el.__stk = 1;
+  el.innerHTML = html();
+  bind(el);
+  return true;
+}
+function init(){
+  var el = $("rbStampWrap");
+  if (!el) return false;
+  mount(el);
+  if (!S.st) show(50);
+  return true;
+}
+
+window.STK = {
+  mount: mount,
+  show: function(k){ try { show(k); } catch(e){} },
+  refresh: function(){ try { refresh(); } catch(e){} },
+  stamp: stamp, erase: erase, reset: resetAll,
+  state: function(){ return { k:S.k, on:(S.st ? S.st.on.slice() : []) }; },
+  keys: KEY
+};
+SB.stamp = window.STK;
+
+[0, 160, 480, 1100, 2200].forEach(function(ms){
+  setTimeout(function(){ try { init(); } catch(e){} }, ms);
+});
 })();
 </script>
 </body>
