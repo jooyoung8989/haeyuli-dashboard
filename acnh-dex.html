@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e7f4ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="생물 도감">
+<title>모동숲 생물 도감 · 200종</title>
+<style>
+
+:root{
+  --mint:#e7f4ea; --mint2:#d6eede; --leaf:#2f9e6f; --leaf-d:#227d57;
+  --cream:#fffdf7; --cream2:#f8f3e6; --line:#e8e0cd; --ink:#2f382f; --ink2:#6f6a5b;
+  --gold:#e2a52f; --gold-l:#f8d998; --water:#7fb8dd; --wood:#b98a5e;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #f4fbf6 0%, rgba(244,251,246,0) 60%),
+    radial-gradient(900px 500px at 100% 0%, #fdf8ea 0%, rgba(253,248,234,0) 55%),
+    var(--mint);
+  color:var(--ink); min-height:100vh; overflow-x:hidden;
+  -webkit-text-size-adjust:100%;
+}
+body.lock{overflow:hidden}
+button,select,input{font-family:inherit}
+button{cursor:pointer}
+.shell{max-width:1180px;margin:0 auto;padding:9px 13px 40px}
+@media(min-width:768px){.shell{padding:20px 22px 56px}}
+
+/* ---------- header ---------- */
+.top{
+  position:relative;overflow:hidden;
+  background:linear-gradient(158deg,#fffdf7 0%,#faf4e4 100%);
+  border:1px solid var(--line);border-radius:24px;padding:10px 14px 11px;
+  box-shadow:0 10px 26px rgba(110,95,65,.09), 0 2px 0 #efe7d4;
+}
+.top::after{
+  content:"";position:absolute;right:-26px;top:-30px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle at 40% 40%, rgba(126,201,162,.28), rgba(126,201,162,0) 68%);
+  pointer-events:none;
+}
+.brand{display:flex;align-items:center;gap:11px;position:relative;z-index:1}
+.phonebtn{
+  width:42px;height:42px;border-radius:14px;flex:0 0 42px;
+  background:linear-gradient(160deg,#d9f0e3,#bfe6d1);border:1.5px solid #a9d9be;
+  display:flex;align-items:center;justify-content:center;font-size:21px;
+  box-shadow:inset 0 -2px 0 rgba(255,255,255,.7), 0 3px 0 #a9d9be;
+}
+.brand h1{margin:0;font-size:21.5px;line-height:1.15;letter-spacing:-.6px}
+.brand .sub{margin:2px 0 0;font-size:11.5px;color:#8b8676;letter-spacing:.1px}
+.spacer{flex:1}
+.icon-btn{
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  font-size:18px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 0 #ece4d2;color:#5f6b5f;
+}
+.icon-btn:active{transform:translateY(1px);box-shadow:none}
+.progress{display:grid;gap:7px;margin-top:9px;position:relative;z-index:1}
+.prow{display:grid;gap:5px}
+.plabel{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--ink2);font-weight:600}
+.plabel b{color:var(--ink);font-size:12.5px;font-variant-numeric:tabular-nums}
+.plabel b i{font-style:normal;color:var(--leaf);font-size:14px}
+.bar{height:10px;background:#eee7d6;border-radius:99px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(90,70,40,.07)}
+.bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8fdcb5,#2f9e6f);transition:width .35s ease}
+.bar.donate span{background:linear-gradient(90deg,#f8d58c,#e0a128)}
+
+/* ---------- now hero ---------- */
+.hero{
+  margin-top:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:nowrap;
+  background:linear-gradient(135deg,#dcf2e5 0%,#eef9f1 62%,#f7fbf3 100%);
+  border:1px solid #c6e5d4;border-radius:22px;padding:9px 14px;
+  box-shadow:0 6px 18px rgba(80,140,105,.10);
+}
+.hero-l{min-width:0}
+.hero-kicker{font-size:11px;font-weight:800;letter-spacing:.4px;color:#3d8a65;display:flex;align-items:center;gap:5px}
+.hero-main{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:3px;font-size:13px;color:#3b5346;font-weight:700}
+.hero-main b{font-size:20px;letter-spacing:-.4px;color:#235c42}
+.hero-main .dot{color:#9dc4ad}
+.hero-count{margin-top:2px;font-size:12px;color:#5a7566}
+.hero-count b{font-size:15px;color:var(--leaf-d);font-variant-numeric:tabular-nums}
+.hero-count .rain-note{display:block;font-size:10.5px;color:#7b8f83;margin-top:2px}
+.hero-r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.now-btn{
+  min-height:46px;padding:0 18px;border-radius:15px;border:0;
+  background:linear-gradient(180deg,#35ab79,#268a61);color:#fff;font-weight:800;font-size:13.5px;
+  box-shadow:0 3px 0 #1c6d4c, 0 8px 16px rgba(40,120,85,.22);
+}
+.now-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1c6d4c}
+.now-btn.on{background:linear-gradient(180deg,#f3c25a,#dfa02a);color:#3c2d05;box-shadow:0 3px 0 #a97a16}
+.rain-link{display:inline-flex;align-items:center;gap:3px;margin-left:5px;font-size:10.5px;font-weight:800;color:#2b7091;background:#e4f1fa;border:1px solid #c4dff0;border-radius:8px;padding:2px 7px;min-height:23px;vertical-align:2px;white-space:nowrap}
+.rain-link.on{background:#2f8fb8;border-color:#2f8fb8;color:#fff}
+
+/* ---------- controls ---------- */
+.controls{margin-top:8px;background:var(--cream);border:1px solid var(--line);border-radius:22px;padding:9px;box-shadow:0 4px 16px rgba(110,95,65,.06)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:#efe9d8;border-radius:13px;padding:3px;gap:2px;flex:0 0 auto}
+.seg button{border:0;background:transparent;padding:0 12px;min-height:38px;border-radius:10px;font-size:12.5px;font-weight:800;color:#7c755f}
+.seg button.on{background:#fff;color:#2b7a56;box-shadow:0 1px 4px rgba(70,60,40,.12)}
+.searchwrap{position:relative;flex:1 1 190px;min-width:0}
+.searchwrap input{
+  width:100%;height:44px;border-radius:13px;border:1px solid #e6deca;background:#fdfbf4;
+  padding:0 34px 0 34px;font-size:13.5px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;
+}
+.searchwrap input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.searchwrap input:focus{border-color:#9ed3b6;background:#fff;box-shadow:0 0 0 3px rgba(126,201,162,.18)}
+.mag{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.6;pointer-events:none}
+.qclear{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:#f0ebdc;color:#7c7563;font-size:12px}
+.monthbar{display:flex;gap:6px;align-items:center;margin-top:6px;overflow-x:auto;padding:1px 1px 3px;scrollbar-width:none}
+.monthbar::-webkit-scrollbar{display:none}
+.mlabel{font-size:10.5px;font-weight:800;color:#a29a85;flex:0 0 auto;margin-right:2px;letter-spacing:.5px}
+.mchip{flex:0 0 auto;min-width:46px;min-height:35px;padding:0 11px;border-radius:11px;border:1px solid #e8e0cd;background:#fbf8ef;font-size:12px;font-weight:700;color:#7b745f}
+.mchip.on{background:#2f9e6f;border-color:#2f9e6f;color:#fff;box-shadow:0 2px 0 #217a54}
+.mchip.now{background:#fdf3d8;border-color:#eccf8d;color:#96700f}
+.mchip.now.on{background:linear-gradient(180deg,#f5c65f,#e0a128);border-color:#d59a24;color:#3a2c07;box-shadow:0 2px 0 #b07f14}
+.chips{display:flex;gap:6px;margin-top:5px;overflow-x:auto;padding:1px 1px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips.fade,.monthbar.fade{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.chip{flex:0 0 auto;min-height:37px;padding:0 13px;border-radius:12px;border:1px solid #e8e0cd;background:#fbf8ef;font-size:12px;font-weight:700;color:#7b745f;white-space:nowrap}
+.chip.on{background:#dff1e6;border-color:#a9d8bd;color:#227350;box-shadow:0 2px 0 #cbe7d6}
+.chip.rain.on{background:#dcecf8;border-color:#a5cbe6;color:#1f6390}
+.chip.don.on{background:#fdefd2;border-color:#e9c67e;color:#8a6208}
+.sortrow{display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.result{font-size:12px;font-weight:700;color:#8b8571;flex:1 1 auto}
+.result b{color:var(--leaf-d);font-size:13.5px}
+.sortsel{height:38px;border-radius:11px;border:1px solid #e8e0cd;background:#fbf8ef;font-size:12px;font-weight:700;color:#6d6653;padding:0 8px}
+.tips-btn{min-height:38px;padding:0 13px;border-radius:11px;border:1px solid #f0d79a;background:linear-gradient(180deg,#fff6de,#fbe9bd);font-size:12px;font-weight:800;color:#8a6408}
+
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px;margin-top:8px}
+@media(min-width:620px){.chips{flex-wrap:wrap;overflow:visible}.monthbar{flex-wrap:wrap;overflow:visible}}
+@media(min-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:13px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.card{
+  position:relative;display:flex;flex-direction:column;gap:4px;
+  background:var(--cream);border:1px solid #e9e1ce;border-radius:20px;padding:9px 9px 10px;
+  box-shadow:0 2px 0 #ece4d2, 0 8px 18px rgba(120,100,65,.05);
+  cursor:pointer;transition:transform .12s ease,box-shadow .18s ease,border-color .18s;
+  text-align:left;min-width:0;
+}
+.card:active{transform:scale(.985)}
+.card.caught{border-color:#b3dfc4;background:linear-gradient(180deg,#fcfffd,#f1faf4)}
+.card.donated{border-color:#efcd84;background:linear-gradient(180deg,#fffdf5,#fdf4dd)}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:17px}
+.no{font-size:10.5px;font-weight:800;color:#b0a992;letter-spacing:.3px;font-variant-numeric:tabular-nums}
+.chead .rbadge{font-size:10px;background:#e2f0fa;color:#2a6f9c;border-radius:7px;padding:2px 5px;font-weight:800}
+.art{
+  position:relative;height:76px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 15%, #f2f9f4 0%, #f7f3e6 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.art::before{
+  content:"";position:absolute;left:-20%;right:-20%;bottom:-42%;height:70%;border-radius:50%;
+  background:rgba(146,199,180,.16);
+}
+.art svg{width:100%;height:100%;display:block;position:relative;z-index:1}
+.stamp{position:absolute;z-index:2;top:5px;right:5px;width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:11px;color:#fff}
+.card.caught .stamp.c{display:flex;background:#34a874;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.card.donated .stamp.c{display:none}
+.card.donated .stamp.d{display:flex;background:#e0a128;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.cname{font-size:14.5px;font-weight:800;letter-spacing:-.35px;margin:1px 1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cprice{font-size:12.5px;font-weight:800;color:#5b6a5c;font-variant-numeric:tabular-nums;margin:0 1px;display:flex;align-items:center;gap:4px}
+.cprice .bell{font-size:10px;font-weight:700;color:#9a9482}
+.cprice.gold{color:#9a6b00}
+.gtag{font-size:9.5px;font-weight:800;color:#7a5500;background:linear-gradient(180deg,#fbe6ac,#f5d077);border-radius:6px;padding:1px 5px;letter-spacing:.2px}
+.cmeta{display:flex;gap:4px;flex-wrap:wrap;margin:0 1px;min-height:18px}
+.ltag{font-size:10px;font-weight:800;background:#eef2e9;color:#5b7358;border-radius:7px;padding:2px 6px;white-space:nowrap}
+.ltag.sea{background:#e6f1f9;color:#2f6d95}
+.ltag.pier{background:#efeafa;color:#5b478f}
+.rt{font-size:10.5px;line-height:1.5}
+.tm{font-size:10.5px;color:#8d8674;font-weight:700;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cacts{display:flex;gap:5px;margin-top:auto;padding-top:3px}
+.cacts button{
+  flex:1;min-height:40px;border-radius:12px;border:1px solid #e6dfcd;background:#fbf8ee;
+  font-size:12px;font-weight:800;color:#8a8471;display:flex;align-items:center;justify-content:center;gap:3px;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.cacts button[data-act="c"].on{background:#2f9e6f;border-color:#2f9e6f;color:#fff;box-shadow:0 2px 0 #227a55}
+.cacts button[data-act="d"].on{background:#e6a72c;border-color:#e6a72c;color:#3d2d06;box-shadow:0 2px 0 #b07f14}
+.empty{margin:26px auto;max-width:420px;text-align:center;background:#fffdf7;border:1px dashed #d8cfb8;border-radius:20px;padding:26px 18px;color:#8b8470;font-size:13px;line-height:1.7}
+.empty b{display:block;font-size:22px;margin-bottom:6px}
+.empty button{margin-top:12px;min-height:40px;padding:0 16px;border-radius:12px;border:1px solid #cfe6d9;background:#e6f5ec;color:#227350;font-weight:800;font-size:12.5px}
+footer{margin-top:22px;text-align:center;font-size:10.5px;color:#9aa392;line-height:1.7}
+footer b{color:#7d8878}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(32,42,36,.46);display:flex;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(2px)}
+.modal[hidden]{display:none}
+.sheet{
+  width:100%;max-width:620px;max-height:93vh;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--cream);border-radius:26px 26px 0 0;padding:0 0 max(18px,env(safe-area-inset-bottom));
+  box-shadow:0 -12px 44px rgba(0,0,0,.28);animation:up .22s ease;
+}
+@media(min-width:760px){.modal{align-items:center;padding:26px}.sheet{border-radius:26px;max-height:88vh}}
+@keyframes up{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{position:relative;padding:16px 16px 12px;background:linear-gradient(150deg,#e4f4ea,#f7fbf2 70%,#fdf6e4);border-bottom:1px solid #e9e2cf}
+.sheet-head .close{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:1px solid #e0d9c5;background:#fff;font-size:14px;color:#6f6a58;z-index:3}
+.sheet-art{height:134px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.sheet-art svg{width:100%;height:100%}
+.sheet-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sheet-title h2{margin:0;font-size:23px;letter-spacing:-.6px}
+.sheet-title .no{font-size:12px}
+.sheet-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.sbd{font-size:11px;font-weight:800;border-radius:8px;padding:3px 8px;background:#eef2e9;color:#5b7358}
+.sbd.gold{background:linear-gradient(180deg,#fbe6ac,#f5cf78);color:#7a5500}
+.sbd.sea{background:#e3f0f9;color:#2b6b93}
+.sbd.rain{background:#ddecf8;color:#226a97}
+.sbd.pier{background:#efeafa;color:#5b478f}
+.sheet-body{padding:13px 15px 0}
+.blk{margin-bottom:13px}
+.blk h4{margin:0 0 7px;font-size:12px;color:#8a8371;font-weight:800;letter-spacing:.3px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.blk h4 small{font-size:10.5px;color:#a9a18d;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.cell{
+  position:relative;border-radius:11px;border:1px solid #ece5d3;background:#fbf8ef;
+  padding:6px 0 5px;text-align:center;font-size:11.5px;font-weight:800;color:#c3bca7;
+}
+.cell .mn{font-size:12px;font-variant-numeric:tabular-nums}
+.cell .mt{display:block;font-size:8px;font-weight:700;color:#cfc8b5;margin-top:1px}
+.cell.act{background:linear-gradient(180deg,#a9e3c3,#7ccfa5);border-color:#77c79c;color:#14563b}
+.cell.act .mt{color:#2c7355}
+.cell.cur{box-shadow:0 0 0 2px #e2a52f;border-color:#e2a52f}
+.cell.cur::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#e2a52f}
+.calwrap{padding-bottom:2px}
+.note{font-size:10.5px;color:#948d79;margin:6px 0 0;line-height:1.6}
+.tl{position:relative;height:24px;border-radius:9px;background:#efe9d9;overflow:hidden;border:1px solid #e7e0ce}
+.tl .s{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#8fd9b3,#3aa978)}
+.tl .s.dim{background:linear-gradient(180deg,#cfe9da,#a8d6bd)}
+.tl .mk{position:absolute;top:0;bottom:0;width:1px;background:rgba(80,70,45,.12)}
+.tl .nw{position:absolute;top:-2px;bottom:-2px;width:2px;background:#e0703c;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
+.tllab{display:flex;justify-content:space-between;font-size:9.5px;color:#a9a18b;margin-top:3px;font-variant-numeric:tabular-nums}
+.tltext{font-size:12.5px;font-weight:800;color:#41604f;margin:7px 0 0}
+.info2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.info2>div,.price2>div{background:#f9f5e9;border:1px solid #eee7d5;border-radius:13px;padding:8px 10px}
+.info2 span,.price2 span{display:block;font-size:10px;font-weight:800;color:#a29a84;letter-spacing:.2px}
+.info2 b,.price2 b{font-size:13.5px;color:#37453a}
+.price2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.price2 .cj{background:linear-gradient(160deg,#fff7e2,#fdefcd);border-color:#f0dcaa}
+.price2 .cj b{color:#8a5f06}
+.modal-acts{display:flex;gap:8px;margin:4px 0 6px}
+.modal-acts button{flex:1;min-height:52px;border-radius:15px;border:1px solid #e6dfcd;background:#fbf8ee;font-size:14px;font-weight:800;color:#8a8471}
+.modal-acts button[data-act="c"].on{background:linear-gradient(180deg,#39b07c,#2a9168);border-color:#2a9168;color:#fff;box-shadow:0 3px 0 #1e7150}
+.modal-acts button[data-act="d"].on{background:linear-gradient(180deg,#f0bb4b,#e0a128);border-color:#e0a128;color:#3d2d06;box-shadow:0 3px 0 #ac7d15}
+.small{font-size:10.5px;color:#9c9683;text-align:center;margin:2px 0 0;line-height:1.5}
+
+/* tips */
+.tipblk{background:#f9f5e9;border:1px solid #eee6d3;border-radius:16px;padding:11px 12px;margin-bottom:10px}
+.tipblk h5{margin:0 0 6px;font-size:13px;color:#3d5a49;letter-spacing:-.2px}
+.tipblk p{margin:0;font-size:11.5px;line-height:1.7;color:#6d6757}
+.tiprow{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-top:1px dashed #e6dcc5}
+.tiprow:first-of-type{border-top:0}
+.tiprow .moneybadge{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:8px;padding:3px 7px;background:linear-gradient(180deg,#fbe6ac,#f2c85f);color:#6f4d00;margin-top:1px;font-variant-numeric:tabular-nums}
+.tiprow .names{font-size:11.5px;line-height:1.6;color:#4d5c4f;font-weight:600}
+.season{display:flex;gap:8px;padding:5px 0;border-top:1px dashed #e6dcc5;font-size:11.5px;line-height:1.6;color:#5d6757}
+.season:first-of-type{border-top:0}
+.season b{flex:0 0 62px;color:#3f7a5d;font-size:11.5px}
+@media(max-width:400px){
+  .brand h1{font-size:20px}
+  .hero{padding:12px 13px}
+  .hero-main b{font-size:19px}
+  .now-btn{min-height:44px;padding:0 14px;font-size:13px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:9px}
+  .card{padding:8px 8px 9px;border-radius:18px}
+  .art{height:76px}
+  .cname{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- 카테고리 탭 200종 ---------- */
+.catTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.cattab{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:8px 3px 7px;border-radius:17px;border:1.5px solid #e6dfcb;
+  background:linear-gradient(180deg,#fffdf7,#f7f2e4);box-shadow:0 3px 0 #ece4d2;
+  min-height:56px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;
+}
+.cattab:active{transform:translateY(1px)}
+.cattab .ce{font-size:19px;line-height:1.05}
+.cattab .cn2{font-size:12.5px;font-weight:800;color:#5f6a5c;letter-spacing:-.4px}
+.cattab .cc{font-size:9px;font-weight:800;color:#b0a992;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.cattab.on{background:linear-gradient(180deg,#d9f2e4,#b8e5cd);border-color:#8bcdab;box-shadow:0 3px 0 #8bcdab, 0 8px 18px rgba(50,140,95,.16)}
+.cattab.on .cn2{color:#1b5a3e}
+.cattab.on .cc{color:#2d7b56}
+.ltag.rain{background:#ddecf8;color:#226a97}
+.ltag.spd{background:#efe8f8;color:#5b478f}
+.tm{font-size:10.5px;color:#8d8674;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 1px;min-height:14px}
+.cmeta{min-height:18px}
+.price2.one{grid-template-columns:1fr}
+@media(max-width:400px){
+  .cattab{min-height:58px;padding:7px 2px 6px}
+  .cattab .ce{font-size:17px}
+  .cattab .cn2{font-size:11.5px}
+  .cattab .cc{font-size:8.5px}
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="phonebtn" aria-hidden="true">🐟</div>
+      <div>
+        <h1>생물 도감</h1>
+        <p class="sub">모여봐요 동물의 숲 · 200종</p>
+      </div>
+      <div class="spacer"></div>
+      <button id="refresh" class="icon-btn" title="새로고침" aria-label="새로고침">🔄</button>
+    </div>
+    <div class="progress">
+      <div class="prow">
+        <div class="plabel"><span>🐟 잡은 생물</span><b><i id="caughtN">0</i> / 200</b></div>
+        <div class="bar"><span id="caughtBar"></span></div>
+      </div>
+      <div class="prow">
+        <div class="plabel"><span>🦉 박물관 기증</span><b><i id="donatedN">0</i> / 200</b></div>
+        <div class="bar donate"><span id="donatedBar"></span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="catTabs" id="catTabs" aria-label="생물 종류">
+    <button type="button" class="cattab on" data-cat="fish"><span class="ce">🐟</span><span class="cn2">물고기 80</span><span class="cc">잡음 0 / 80</span></button>
+    <button type="button" class="cattab" data-cat="bug"><span class="ce">🦋</span><span class="cn2">곤충 80</span><span class="cc">잡음 0 / 80</span></button>
+    <button type="button" class="cattab" data-cat="sea"><span class="ce">🐚</span><span class="cn2">해산물 40</span><span class="cc">잡음 0 / 40</span></button>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-l">
+      <div class="hero-kicker">🕐 지금 이 시간</div>
+      <div class="hero-main">
+        <b id="heroMonth">12월</b><span class="dot">·</span><span id="heroHour">오전 7시</span><span class="dot">·</span><span id="heroHemi">북반구</span>
+      </div>
+      <div class="hero-count"><b id="heroN">0</b>종 <span id="heroUnit">물고기</span> 지금 가능<button type="button" id="rainToggle" class="rain-link" aria-pressed="false">🌧️ 비 오는 날 포함</button></div>
+    </div>
+    <div class="hero-r">
+      <button id="nowBtn" class="now-btn">모아 보기</button>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="row">
+      <div class="seg" id="hemiSeg">
+        <button data-hemi="north" class="on">🌍 북반구</button>
+        <button data-hemi="south">🌏 남반구</button>
+      </div>
+      <div class="searchwrap">
+        <span class="mag">🔍</span>
+        <input id="q" type="text" inputmode="search" placeholder="이름·초성 검색 (예: ㄱㅅㅇ)" autocomplete="off" autocorrect="off" spellcheck="false">
+        <button id="qclear" class="qclear" hidden aria-label="검색 지우기">✕</button>
+      </div>
+    </div>
+    <div class="monthbar" id="monthBar">
+      <span class="mlabel">월</span>
+      <button class="mchip now on" data-month="0">지금</button>
+    </div>
+    <div class="chips" id="locChips"></div>
+    <div class="sortrow">
+      <span class="result" id="resultN"><b>80</b>종</span>
+      <select id="sort" class="sortsel" aria-label="정렬">
+        <option value="no">도감 번호순</option>
+        <option value="price">가격 높은순</option>
+        <option value="name">이름순</option>
+      </select>
+      <button id="tipsBtn" class="tips-btn">💡 고가·꿀팁</button>
+    </div>
+  </section>
+
+  <main id="grid" class="grid" aria-live="polite"></main>
+  <div id="empty" class="empty" hidden></div>
+
+  <footer>
+    <b>모동숲 생물 도감 200종</b> · 물고기 80 · 곤충 80 · 해산물 40<br>
+    북반구/남반구 자동 변환 · 잡음·기증은 이 기기에 저장돼요<br>
+    가격은 너굴상점 판매가 기준 · 참고: 쪼이데일리 블로그
+  </footer>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetName"></div>
+</div>
+
+<script>
+"use strict";
+function defs(id,c1,c2){
+  return `<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">`
+    + `<stop offset="0" stop-color="${c1}"/><stop offset=".72" stop-color="${c2}"/><stop offset="1" stop-color="#ffffff" stop-opacity=".92"/>`
+    + `</linearGradient></defs>`;
+}
+const ground = `<ellipse cx="60" cy="66" rx="30" ry="3" fill="#2f4a3a" opacity=".08"/>`;
+
+function generic(a,id,opt){
+  const h=a.h||18, cy=35, ct=cy-h*0.5, cb=cy+h*0.5;
+  const body=`M14,${cy} C14,${cy-h*0.40} 26,${cy-h*0.52} 48,${cy-h*0.52} C70,${cy-h*0.52} 84,${cy-h*0.26} 90,${cy} C84,${cy+h*0.26} 70,${cy+h*0.52} 48,${cy+h*0.52} C26,${cy+h*0.52} 14,${cy+h*0.40} 14,${cy} Z`;
+  let tail;
+  if(a.tail==="round") tail=`M90,${cy-h*0.34} L108,${cy-h*0.62} L104,${cy} L108,${cy+h*0.62} L90,${cy+h*0.34} Z`;
+  else if(a.tail==="fan") tail=`M90,${cy} C101,${cy-h*0.9} 113,${cy-h*0.7} 108,${cy-h*0.13} L100,${cy} L108,${cy+h*0.13} C113,${cy+h*0.7} 101,${cy+h*0.9} 90,${cy} Z`;
+  else tail=`M90,${cy} L110,${cy-h*0.55} L106,${cy} L110,${cy+h*0.55} Z`;
+  let dorsal="";
+  if(a.dorsal==="spiny") dorsal=`<path d="M40,${ct+3} l4,-8 l4,7 l4,-8 l4,7 l4,-8 l4,7 l4,-7 l3,9 Z" fill="${a.ac}" opacity=".8"/>`;
+  else if(a.dorsal==="long") dorsal=`<path d="M38,${ct+2} C46,${ct-13} 64,${ct-12} 74,${ct+2} Z" fill="${a.ac}" opacity=".75"/>`;
+  else dorsal=`<path d="M44,${ct+2} L53,${ct-8} L64,${ct+2} Z" fill="${a.ac}" opacity=".8"/>`;
+  const pat = pattern(a,id,cy,h);
+  const eye = Math.max(2.2, Math.min(4.2, h*0.2));
+  return `${ground}${dorsal}${tail?`<path d="${tail}" fill="${a.ac}" opacity=".82"/>`:""}`
+    + `<path d="${body}" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>`
+    + `<g clip-path="url(#c${id})">${pat}</g>`
+    + `<path d="M46,${cy+2} C54,${cy+10} 61,${cy+8} 63,${cy+4} C56,${cy+4} 50,${cy+2} 46,${cy+2} Z" fill="${a.ac}" opacity=".5"/>`
+    + `<path d="M40,${ct+4} Q45,${cy} 40,${cb-4}" fill="none" stroke="${a.ac}" stroke-opacity=".3" stroke-width="1.2"/>`
+    + `<circle cx="31" cy="${cy-h*0.12}" r="${eye}" fill="#24312c"/>`
+    + `<circle cx="30.2" cy="${cy-h*0.12-eye*0.4}" r="${eye*0.34}" fill="#fff"/>`
+    + `<path d="M15.5,${cy+2.5} q4.5,2 7.5,.5" fill="none" stroke="#3b4a42" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>`
+    + (opt&&opt.snout ? `<path d="M15,${cy-3} L3,${cy-1} L3,${cy+1.5} L15,${cy+4} Z" fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".5"/>` : "");
+}
+
+function pattern(a,id,cy,h){
+  const ac=a.ac, p=a.pat||"none";
+  if(p==="band") return `<rect x="18" y="${cy-h*0.1}" width="70" height="${Math.max(2.4,h*0.16)}" fill="${ac}" opacity=".38"/>`;
+  if(p==="stripes") return [0,1,2,3].map(i=>`<rect x="${40+i*9}" y="${cy-h*0.46}" width="2.6" height="${h*0.92}" rx="1.2" fill="${ac}" opacity=".38"/>`).join("");
+  if(p==="spots") return [[9,-0.18],[18,0.12],[27,-0.05],[15,0.3],[31,0.24]].map(([dx,dy])=>`<circle cx="${38+dx}" cy="${cy+h*dy}" r="${Math.max(1.1,h*0.075)}" fill="${ac}" opacity=".45"/>`).join("");
+  if(p==="blotch") return [[10,-0.2,4.6],[22,0.05,5.4],[15,0.28,3.8],[30,-0.02,4]].map(([dx,dy,r])=>`<circle cx="${38+dx}" cy="${cy+h*dy}" r="${r}" fill="${ac}" opacity=".55"/>`).join("");
+  if(p==="neon") return `<rect x="18" y="${cy-h*0.16}" width="70" height="2.4" fill="#3fd0e0" opacity=".85"/><rect x="24" y="${cy+h*0.06}" width="62" height="2" fill="#e05a5a" opacity=".8"/>`;
+  if(p==="rainbow") return `<rect x="18" y="${cy-h*0.14}" width="70" height="2" fill="#4fbfa0" opacity=".7"/><rect x="18" y="${cy-0.5}" width="70" height="2" fill="#e8c34a" opacity=".7"/><rect x="18" y="${cy+h*0.1}" width="70" height="2" fill="#de7f57" opacity=".7"/>`;
+  if(p==="clown") return `<rect x="32" y="${cy-h*0.52}" width="5" height="${h*1.04}" fill="#fff" stroke="#7a3d0a" stroke-opacity=".35" stroke-width=".6"/><rect x="52" y="${cy-h*0.52}" width="5" height="${h*1.04}" fill="#fff" stroke="#7a3d0a" stroke-opacity=".35" stroke-width=".6"/><rect x="70" y="${cy-h*0.44}" width="4" height="${h*0.88}" fill="#fff" stroke="#7a3d0a" stroke-opacity=".35" stroke-width=".6"/>`;
+  return "";
+}
+function clip(id,body){ return `<clipPath id="c${id}"><path d="${body}"/></clipPath>`; }
+
+function svgFor(f,sfx){
+  const id = (f.cat||"fish").slice(0,1)+f.n+(sfx||"");
+  const a = f.art;
+  let inner = "";
+  const K = a.kind;
+  if(K==="fish"){
+    const h=a.h||18, cy=35;
+    const body=`M14,${cy} C14,${cy-h*0.40} 26,${cy-h*0.52} 48,${cy-h*0.52} C70,${cy-h*0.52} 84,${cy-h*0.26} 90,${cy} C84,${cy+h*0.26} 70,${cy+h*0.52} 48,${cy+h*0.52} C26,${cy+h*0.52} 14,${cy+h*0.40} 14,${cy} Z`;
+    inner = generic(a,id,{snout:!!a.snout}) + clip(id,body);
+  } else if(K==="fancy"){
+    inner = fancy(a,id);
+  } else if(K==="crab"){
+    inner = crab(a,id);
+  } else if(K==="turtle"){
+    inner = turtle(a,id);
+  } else if(K==="tadpole"){
+    inner = tadpole(a,id);
+  } else if(K==="frog"){
+    inner = frog(a,id);
+  } else if(K==="cat"){
+    inner = catfish(a,id);
+  } else if(K==="snake"){
+    inner = snakehead(a,id);
+  } else if(K==="eel"){
+    inner = eel(a,id);
+  } else if(K==="sturgeon"){
+    inner = sturgeon(a,id);
+  } else if(K==="arowana"){
+    inner = arowana(a,id);
+  } else if(K==="arapaima"){
+    inner = arapaima(a,id);
+  } else if(K==="gar"){
+    inner = gar(a,id);
+  } else if(K==="seahorse"){
+    inner = seahorse(a,id);
+  } else if(K==="clione"){
+    inner = clione(a,id);
+  } else if(K==="puffer"){
+    inner = puffer(a,id,false);
+  } else if(K==="spiky"){
+    inner = puffer(a,id,true);
+  } else if(K==="squid"){
+    inner = squid(a,id);
+  } else if(K==="shark"){
+    inner = shark(a,id,false);
+  } else if(K==="whaleshark"){
+    inner = shark(a,id,true);
+  } else if(K==="hammer"){
+    inner = hammer(a,id);
+  } else if(K==="saw"){
+    inner = saw(a,id);
+  } else if(K==="sun"){
+    inner = sunfish(a,id);
+  } else if(K==="ray"){
+    inner = ray(a,id);
+  } else if(K==="bill"){
+    inner = billfish(a,id);
+  } else if(K==="tuna"){
+    inner = tuna(a,id);
+  } else if(K==="flounder"){
+    inner = flounder(a,id);
+  } else if(K==="angler"){
+    inner = angler(a,id);
+  } else if(K==="oarfish"){
+    inner = oarfish(a,id);
+  } else if(K==="coelacanth"){
+    inner = coelacanth(a,id);
+  } else if(K==="butterfly"){
+    inner = butterfly(a,id);
+  } else if(K==="barreleye"){
+    inner = barreleye(a,id);
+  } else if(K==="sucker"){
+    inner = sucker(a,id);
+  } else if(BUGART[K]){
+    inner = BUGART[K](a,id);
+  } else if(SEAART[K]){
+    inner = SEAART[K](a,id);
+  } else {
+    inner = generic(a,id,{});
+  }
+  return `<svg viewBox="0 4 120 64" role="img" aria-label="${f.name}">${defs(id,a.c1,a.c2)}${inner}</svg>`;
+}
+
+function fancy(a,id){
+  const cy=35;
+  const body=`M16,${cy} C16,${cy-14} 30,${cy-18} 50,${cy-17} C70,${cy-16} 82,${cy-8} 86,${cy} C82,${cy+8} 70,${cy+16} 50,${cy+17} C30,${cy+18} 16,${cy+14} 16,${cy} Z`;
+  const eye = a.bigeye?4.4:3.6;
+  const tail = a.tail==="round"
+    ? `<path d="M86,${cy} C98,${cy-15} 110,${cy-13} 108,${cy} C110,${cy+13} 98,${cy+15} 86,${cy} Z" fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".45"/>`
+    : `<path d="M86,${cy} C100,${cy-18} 116,${cy-16} 112,${cy-6} C118,${cy-2} 118,${cy+4} 111,${cy+7} C115,${cy+16} 99,${cy+19} 86,${cy+3} Z" fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".4"/>`;
+  const patches = a.pat==="blotch"
+    ? `<g clip-path="url(#c${id})"><ellipse cx="42" cy="29" rx="9" ry="7" fill="${a.ac}" opacity=".85"/><ellipse cx="62" cy="34" rx="8" ry="6.5" fill="${a.ac}" opacity=".8"/><ellipse cx="50" cy="47" rx="7" ry="5" fill="${a.ac}" opacity=".8"/></g>`
+    : "";
+  const eyeM = a.bigeye
+    ? `<circle cx="31" cy="${cy-3}" r="${eye+1.4}" fill="#f7f3e8"/><circle cx="31" cy="${cy-3}" r="${eye*0.62}" fill="#1d2226"/><circle cx="30" cy="${cy-4}" r="1.2" fill="#fff"/>`
+    : `<circle cx="31" cy="${cy-3}" r="${eye}" fill="#20262a"/><circle cx="29.8" cy="${cy-3-eye*0.45}" r="${eye*0.34}" fill="#fff"/>`;
+  return `${ground}
+  ${tail}
+  <path d="M42,${cy-16} C48,${cy-27} 62,${cy-26} 68,${cy-14} Z" fill="${a.ac}" opacity=".75"/>
+  <path d="${body}" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".6" stroke-width="1.2"/>
+  ${patches}
+  <path d="M50,${cy+3} C60,${cy+12} 72,${cy+9} 76,${cy+4} C68,${cy+6} 58,${cy+3} 50,${cy+3} Z" fill="${a.ac}" opacity=".45"/>
+  <path d="M40,${cy-10} Q46,${cy} 40,${cy+10}" fill="none" stroke="${a.ac}" stroke-opacity=".3" stroke-width="1.3"/>
+  ${eyeM}
+  <path d="M16,${cy+3} q4.5,2.4 7.5,.8" fill="none" stroke="#3b4a42" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>
+  ${clip(id,body)}`;
+}
+function crab(a,id){
+  const wide=a.wide?1.12:1, cx=58;
+  return `${ground}
+  <g stroke="${a.ac}" stroke-width="2.4" stroke-linecap="round" opacity=".85">
+    <path d="M${cx-16},44 l-13,8"/><path d="M${cx-13},50 l-10,11"/><path d="M${cx-4},53 l-4,12"/>
+    <path d="M${cx+16},44 l13,8"/><path d="M${cx+13},50 l10,11"/><path d="M${cx+4},53 l4,12"/>
+  </g>
+  <ellipse cx="${cx}" cy="40" rx="${20*wide}" ry="13" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".6" stroke-width="1.2"/>
+  <path d="M${cx-9},32 Q${cx},27 ${cx+9},32" fill="none" stroke="${a.ac}" stroke-opacity=".4" stroke-width="1.2"/>
+  <g fill="${a.c1}" stroke="${a.ac}" stroke-opacity=".6">
+    <path d="M${cx-20*wide},36 q-9,-9 -3,-16 q9,-1 8,10 z"/>
+    <path d="M${cx+20*wide},36 q9,-9 3,-16 q-9,-1 -8,10 z"/>
+  </g>
+  <g stroke="${a.ac}" stroke-width="1.6" fill="none" opacity=".7">
+    <path d="M${cx-14},29 q-2,-6 1,-8"/><path d="M${cx+14},29 q2,-6 -1,-8"/>
+  </g>
+  <circle cx="${cx-15}" cy="21" r="3.4" fill="#2a2118"/><circle cx="${cx+15}" cy="21" r="3.4" fill="#2a2118"/>
+  <circle cx="${cx-16}" cy="20" r="1.2" fill="#fff"/><circle cx="${cx+14}" cy="20" r="1.2" fill="#fff"/>`;
+}
+function turtle(a,id){
+  return `${ground}
+  <path d="M20,44 q-8,-2 -9,-8 q6,-4 12,0 z" fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".6"/>
+  <circle cx="14" cy="36" r="1.6" fill="#1f2a22"/>
+  <g fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".55">
+    <ellipse cx="36" cy="54" rx="7" ry="4"/><ellipse cx="80" cy="54" rx="7" ry="4"/>
+    <ellipse cx="34" cy="36" rx="6" ry="4"/><ellipse cx="82" cy="36" rx="6" ry="4"/>
+  </g>
+  <ellipse cx="58" cy="45" rx="28" ry="17" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".7" stroke-width="1.4"/>
+  <g fill="none" stroke="${a.ac}" stroke-opacity=".45" stroke-width="1.1">
+    <ellipse cx="58" cy="45" rx="12" ry="7"/><path d="M58,28 L58,38 M58,52 L58,62 M34,45 L46,45 M70,45 L82,45"/>
+    <path d="M42,33 L50,39 M74,33 L66,39 M42,57 L50,51 M74,57 L66,51"/>
+  </g>`;
+}
+function tadpole(a,id){
+  return `${ground}
+  <path d="M52,36 C66,26 82,48 96,34 C104,27 110,32 112,28" fill="none" stroke="${a.c1}" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+  <circle cx="40" cy="36" r="15" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".5"/>
+  <circle cx="34" cy="32" r="3.2" fill="#20261f"/><circle cx="33" cy="31" r="1.1" fill="#fff"/>
+  <circle cx="45" cy="30" r="3.2" fill="#20261f"/><circle cx="44" cy="29" r="1.1" fill="#fff"/>
+  <path d="M34,43 q6,3 11,0" fill="none" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function frog(a,id){
+  return `${ground}
+  <ellipse cx="60" cy="44" rx="26" ry="16" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <circle cx="44" cy="28" r="9" fill="${a.c1}" stroke="${a.ac}" stroke-opacity=".5"/>
+  <circle cx="76" cy="28" r="9" fill="${a.c1}" stroke="${a.ac}" stroke-opacity=".5"/>
+  <circle cx="44" cy="28" r="4.6" fill="#1f2a1c"/><circle cx="76" cy="28" r="4.6" fill="#1f2a1c"/>
+  <circle cx="42.4" cy="26.4" r="1.6" fill="#fff"/><circle cx="74.4" cy="26.4" r="1.6" fill="#fff"/>
+  <path d="M48,50 q12,7 24,0" fill="none" stroke="${a.ac}" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>
+  <g stroke="${a.ac}" stroke-width="2.2" stroke-linecap="round" opacity=".8">
+    <path d="M40,56 l-6,8"/><path d="M80,56 l6,8"/><path d="M34,48 l-9,2"/><path d="M86,48 l9,2"/>
+  </g>`;
+}
+function catfish(a,id){
+  const h=a.small?20:24, cy=36;
+  const body=`M15,${cy} C15,${cy-h*0.45} 30,${cy-h*0.5} 52,${cy-h*0.48} C74,${cy-h*0.46} 86,${cy-h*0.2} 90,${cy} C86,${cy+h*0.2} 74,${cy+h*0.46} 52,${cy+h*0.48} C30,${cy+h*0.5} 15,${cy+h*0.45} 15,${cy} Z`;
+  return `${ground}
+  <path d="M90,${cy} L110,${cy-13} L106,${cy} L110,${cy+13} Z" fill="${a.ac}" opacity=".8"/>
+  <path d="${body}" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M34,${cy-h*0.46} C40,${cy-h*0.72} 56,${cy-h*0.7} 64,${cy-h*0.44} Z" fill="${a.ac}" opacity=".7"/>
+  <g fill="none" stroke="${a.ac}" stroke-width="1.6" stroke-linecap="round" opacity=".8">
+    <path d="M17,${cy+1} C8,${cy-4} 4,${cy+2} 6,${cy+9}"/>
+    <path d="M17,${cy+3} C9,${cy+8} 5,${cy+14} 9,${cy+18}"/>
+    <path d="M20,${cy+5} C14,${cy+13} 15,${cy+18} 20,${cy+20}"/>
+  </g>
+  <circle cx="30" cy="${cy-h*0.16}" r="${Math.max(2.4,h*0.12)}" fill="#232b26"/>
+  <circle cx="29" cy="${cy-h*0.2}" r="1.2" fill="#fff"/>
+  <path d="M16,${cy+3} q5,2.6 8,1" fill="none" stroke="#3b4a42" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>`;
+}
+function snakehead(a,id){
+  return `${ground}
+  <path d="M8,38 C20,26 44,22 66,26 C84,29 92,34 92,38 C92,42 84,47 66,50 C44,54 20,50 8,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M92,38 L112,26 L108,38 L112,50 Z" fill="${a.ac}" opacity=".75"/>
+  <g fill="${a.ac}" opacity=".3">
+    <ellipse cx="44" cy="31" rx="7" ry="3.4" transform="rotate(-8 44 31)"/>
+    <ellipse cx="62" cy="35" rx="7" ry="3.6" transform="rotate(6 62 35)"/>
+    <ellipse cx="54" cy="45" rx="6" ry="3"/>
+    <ellipse cx="74" cy="43" rx="5" ry="2.6"/>
+  </g>
+  <path d="M26,29 C34,24 48,23 58,24" fill="none" stroke="${a.ac}" stroke-opacity=".3" stroke-width="1.4"/>
+  <circle cx="24" cy="33" r="3.2" fill="#1e241e"/><circle cx="23" cy="32" r="1.1" fill="#fff"/>
+  <path d="M9,38 q7,3 11,1" fill="none" stroke="#2a322a" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>`;
+}
+function eel(a,id){
+  return `${ground}
+  <path d="M8,42 C22,20 36,54 50,36 C64,18 78,48 90,32 C98,22 106,26 112,22"
+        fill="none" stroke="url(#g${id})" stroke-width="9" stroke-linecap="round"/>
+  <path d="M8,42 C22,20 36,54 50,36 C64,18 78,48 90,32 C98,22 106,26 112,22"
+        fill="none" stroke="${a.ac}" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 0"/>
+  <ellipse cx="12" cy="42" rx="7" ry="5.4" fill="${a.c1}" stroke="${a.ac}" stroke-opacity=".5"/>
+  <circle cx="14" cy="40" r="1.9" fill="#1e241e"/><circle cx="13.4" cy="39.4" r=".7" fill="#fff"/>
+  <path d="M46,28 q4,-6 9,-3" fill="none" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.6"/>
+  <path d="M76,40 q5,-5 9,-1" fill="none" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1.6"/>`;
+}
+function sturgeon(a,id){
+  return `${ground}
+  <path d="M6,38 C14,30 26,27 42,28 C66,29 84,32 92,36 C84,42 66,46 42,47 C26,47 14,45 6,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M92,37 L112,24 L108,37 L112,48 Z" fill="${a.ac}" opacity=".7"/>
+  <g fill="${a.ac}" opacity=".55">
+    <path d="M40,28 l3,-6 l3,6 z"/><path d="M52,28 l3,-6 l3,6 z"/><path d="M64,29 l3,-6 l3,6 z"/><path d="M76,31 l3,-5 l3,5 z"/>
+  </g>
+  <path d="M40,47 l3,6 l3,-6 z M58,46 l3,6 l3,-6 z" fill="${a.ac}" opacity=".4"/>
+  <path d="M20,28 C32,24 46,24 58,25" fill="none" stroke="${a.ac}" stroke-opacity=".35" stroke-width="1.3"/>
+  <g stroke="${a.ac}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8">
+    <path d="M8,40 C3,42 2,46 4,48"/><path d="M10,42 C6,46 6,50 8,52"/>
+  </g>
+  <circle cx="19" cy="34" r="2.9" fill="#232a24"/><circle cx="18.2" cy="33.2" r="1" fill="#fff"/>
+  <path d="M6,38 q5,2.4 8,1" fill="none" stroke="#3b4a42" stroke-opacity=".5" stroke-width="1.3"/>`;
+}
+function arowana(a,id){
+  return `${ground}
+  <path d="M8,38 C20,30 44,28 68,30 C84,31 92,35 94,38 C92,41 84,45 68,46 C44,48 20,46 8,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1.1"/>
+  <path d="M94,38 L114,28 L108,38 L114,48 Z" fill="${a.ac}" opacity=".7"/>
+  <path d="M30,30 C50,22 78,26 90,33" fill="none" stroke="${a.ac}" stroke-opacity=".45" stroke-width="3.2"/>
+  <path d="M30,46 C50,54 78,50 90,43" fill="none" stroke="${a.ac}" stroke-opacity=".45" stroke-width="3.2"/>
+  <g fill="none" stroke="${a.ac}" stroke-opacity=".3" stroke-width=".9">
+    <path d="M34,34 q4,4 0,8"/><path d="M42,33 q4,5 0,10"/><path d="M50,32 q4,6 0,12"/><path d="M58,32 q4,6 0,12"/><path d="M66,32 q4,6 0,12"/>
+  </g>
+  <circle cx="20" cy="35" r="2.8" fill="#232a24"/><circle cx="19.2" cy="34.2" r="1" fill="#fff"/>
+  <path d="M9,38 q7,3 10,1" fill="none" stroke="#3b4a42" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function arapaima(a,id){
+  return `${ground}
+  <path d="M6,38 C16,26 34,22 56,24 C78,26 90,31 94,38 C90,45 78,50 56,52 C34,54 16,50 6,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M94,38 L114,26 L110,38 L114,50 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M40,24 C52,18 70,22 82,30" fill="none" stroke="${a.ac}" stroke-opacity=".4" stroke-width="3"/>
+  <path d="M40,52 C52,58 70,54 82,46" fill="none" stroke="${a.ac}" stroke-opacity=".4" stroke-width="3"/>
+  <g fill="none" stroke="${a.ac}" stroke-opacity=".28" stroke-width=".9">
+    <path d="M26,30 q5,8 0,16"/><path d="M36,28 q5,10 0,20"/><path d="M46,27 q5,11 0,22"/><path d="M56,27 q5,11 0,22"/><path d="M66,28 q5,10 0,20"/><path d="M76,30 q4,8 0,16"/>
+  </g>
+  <circle cx="18" cy="34" r="2.9" fill="#232a24"/><circle cx="17.2" cy="33.2" r="1" fill="#fff"/>
+  <path d="M6,40 q8,3 11,1" fill="none" stroke="#2c3830" stroke-opacity=".5" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function gar(a,id){
+  return `${ground}
+  <g stroke="${a.ac}" stroke-width="1.2" fill="none" opacity=".55">
+    <path d="M14,38 l-10,-3 l10,-3"/><path d="M16,40 l-10,3 l10,3"/>
+  </g>
+  <path d="M14,38 C24,32 44,30 66,31 C84,32 92,35 94,38 C92,41 84,44 66,45 C44,46 24,44 14,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1.1"/>
+  <path d="M94,38 L112,29 L108,38 L112,47 Z" fill="${a.ac}" opacity=".7"/>
+  <g fill="${a.ac}" opacity=".3">
+    <circle cx="46" cy="34" r="2"/><circle cx="56" cy="33" r="2.2"/><circle cx="66" cy="34" r="2"/><circle cx="52" cy="41" r="1.8"/><circle cx="62" cy="41" r="1.8"/>
+  </g>
+  <circle cx="24" cy="35" r="2.6" fill="#222a20"/><circle cx="23.2" cy="34.2" r="1" fill="#fff"/>
+  <path d="M14,38 l8,1" fill="none" stroke="#33402c" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function seahorse(a,id){
+  return `${ground}
+  <path d="M56,18 C70,20 74,34 66,42 C62,46 62,50 66,54 C60,58 50,56 48,50 C46,45 52,42 54,38 C56,33 52,28 50,26 C46,22 50,16 56,18 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M56,20 C50,14 42,14 38,17 C42,20 48,22 52,21 Z" fill="${a.c1}" stroke="${a.ac}" stroke-opacity=".45"/>
+  <circle cx="41" cy="19" r="1.5" fill="#2a2a1c"/>
+  <path d="M60,30 q10,-6 14,2 q-8,4 -14,2 z" fill="${a.ac}" opacity=".55"/>
+  <g stroke="${a.ac}" stroke-width="1" opacity=".45" fill="none">
+    <path d="M60,28 l6,-2"/><path d="M62,34 l6,-1"/><path d="M60,40 l6,1"/><path d="M58,46 l5,2"/>
+  </g>
+  <path d="M66,54 q6,4 2,8 q-5,2 -6,-3" fill="none" stroke="${a.ac}" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`;
+}
+function clione(a,id){
+  return `${ground}
+  <ellipse cx="60" cy="36" rx="9" ry="16" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".45"/>
+  <path d="M52,32 C38,22 28,28 34,40 C40,52 52,46 56,42 Z" fill="#ffffff" stroke="${a.ac}" stroke-opacity=".4" opacity=".92"/>
+  <path d="M68,32 C82,22 92,28 86,40 C80,52 68,46 64,42 Z" fill="#ffffff" stroke="${a.ac}" stroke-opacity=".4" opacity=".92"/>
+  <path d="M56,20 q-4,-6 -8,-5 M64,20 q4,-6 8,-5" fill="none" stroke="${a.ac}" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="57" cy="22" r="1.3" fill="#b06a86"/><circle cx="63" cy="22" r="1.3" fill="#b06a86"/>
+  <path d="M58,38 q2,3 4,0" fill="none" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1.2"/>`;
+}
+function puffer(a,id,spiky){
+  const spikes = spiky ? `<g stroke="${a.ac}" stroke-width="1.8" stroke-linecap="round" opacity=".8">
+    ${[0,30,60,90,120,150,180,210,240,270,300,330].map(d=>{
+      const r1=25, r2=31, cx=60, cy=36, ar=d*Math.PI/180;
+      return `<line x1="${(cx+Math.cos(ar)*r1).toFixed(1)}" y1="${(cy+Math.sin(ar)*r1).toFixed(1)}" x2="${(cx+Math.cos(ar)*r2).toFixed(1)}" y2="${(cy+Math.sin(ar)*r2).toFixed(1)}"/>`;
+    }).join("")}</g>` : "";
+  return `${ground}${spikes}
+  <circle cx="60" cy="36" r="25" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M78,26 q10,-6 8,4 q-6,4 -8,-4 z" fill="${a.ac}" opacity=".6"/>
+  <path d="M84,40 q9,4 4,9 q-7,1 -6,-9 z" fill="${a.ac}" opacity=".5"/>
+  <g fill="${a.ac}" opacity=".25"><circle cx="56" cy="30" r="2.6"/><circle cx="66" cy="44" r="2.2"/><circle cx="48" cy="42" r="2"/><circle cx="70" cy="24" r="1.8"/></g>
+  <circle cx="44" cy="31" r="4.6" fill="#252b23"/><circle cx="42.6" cy="29.4" r="1.7" fill="#fff"/>
+  <ellipse cx="60" cy="48" rx="6" ry="3.2" fill="${a.ac}" opacity=".5"/>`;
+}
+function squid(a,id){
+  return `${ground}
+  <path d="M60,10 C74,18 80,30 78,42 L42,42 C40,30 46,18 60,10 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1.2"/>
+  <path d="M60,10 q-18,-6 -22,6 q12,4 22,0 z" fill="${a.ac}" opacity=".55"/>
+  <path d="M60,10 q18,-6 22,6 q-12,4 -22,0 z" fill="${a.ac}" opacity=".55"/>
+  <g stroke="${a.c2}" stroke-width="3" stroke-linecap="round" fill="none">
+    <path d="M50,44 q-6,10 -2,18"/><path d="M56,45 q-3,11 0,18"/><path d="M62,45 q3,11 0,18"/><path d="M68,44 q6,10 2,18"/>
+  </g>
+  <circle cx="52" cy="30" r="4" fill="#f7f3e6" stroke="${a.ac}" stroke-opacity=".5"/><circle cx="68" cy="30" r="4" fill="#f7f3e6" stroke="${a.ac}" stroke-opacity=".5"/>
+  <circle cx="52" cy="30" r="2" fill="#22282a"/><circle cx="68" cy="30" r="2" fill="#22282a"/>`;
+}
+function shark(a,id,whale){
+  const spots = whale ? `<g fill="#f4fafc" opacity=".85">
+    ${[[30,30],[40,38],[52,29],[60,40],[70,32],[44,46],[76,42],[34,44],[66,24],[56,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7"/>`).join("")}</g>` : "";
+  return `${ground}${spots?`<g>${spots}</g>`:""}
+  <path d="M86,36 C96,32 106,30 110,26 C108,34 108,40 112,46 C104,42 96,40 86,38 Z" fill="${a.ac}" opacity=".85"/>
+  <path d="M10,38 C18,32 34,29 52,30 C70,31 82,34 88,38 C82,42 68,45 50,46 C32,46 18,43 10,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M50,30 L58,16 L66,31 Z" fill="${a.ac}" opacity=".85"/>
+  <path d="M42,44 L36,54 L50,47 Z" fill="${a.ac}" opacity=".65"/>
+  <g stroke="${a.ac}" stroke-opacity=".4" stroke-width="1.1"><path d="M36,34 v8"/><path d="M40,34 v8"/><path d="M44,34 v8"/></g>
+  <circle cx="22" cy="35" r="2.6" fill="#1d262b"/><circle cx="21.2" cy="34.2" r=".9" fill="#fff"/>
+  <path d="M10,38 q6,2 9,1" fill="none" stroke="#2c383e" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function hammer(a,id){
+  return `${ground}
+  <path d="M86,36 C96,32 106,30 110,26 C108,34 108,40 112,46 C104,42 96,40 86,38 Z" fill="${a.ac}" opacity=".85"/>
+  <path d="M26,36 C34,30 48,28 62,30 C76,32 84,34 88,36 C84,38 76,40 62,42 C48,44 34,42 26,36 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M56,30 L62,18 L70,31 Z" fill="${a.ac}" opacity=".85"/>
+  <path d="M28,28 C20,22 14,22 10,26 C12,32 18,38 26,42 C22,36 24,31 28,28 Z" fill="${a.c1}" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <circle cx="14" cy="28" r="2.2" fill="#1d262b"/><circle cx="24" cy="39" r="2.2" fill="#1d262b"/>
+  <g stroke="${a.ac}" stroke-opacity=".35" stroke-width="1"><path d="M48,33 v6"/><path d="M52,33 v6"/></g>`;
+}
+function saw(a,id){
+  return `${ground}
+  <path d="M52,36 L40,26 L14,26 L18,31 L12,34 L18,37 L14,42 L40,42 Z" fill="${a.c1}" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1"/>
+  <g fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".35"><path d="M18,26 l-4,-4 l6,0 z"/><path d="M26,26 l-2,-4 l6,0 z"/><path d="M34,26 l-1,-4 l6,0 z"/><path d="M18,42 l-4,4 l6,0 z"/><path d="M26,42 l-2,4 l6,0 z"/></g>
+  <path d="M50,36 C58,30 72,30 84,33 C94,35 100,36 96,38 C90,42 70,44 56,42 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M94,37 L112,26 L106,37 L112,48 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M82,32 L88,20 L94,33 Z" fill="${a.ac}" opacity=".8"/>
+  <circle cx="44" cy="33" r="2.4" fill="#1d262b"/><circle cx="43.2" cy="32.2" r=".9" fill="#fff"/>
+  <g stroke="${a.ac}" stroke-opacity=".35" stroke-width="1"><path d="M62,32 v7"/><path d="M66,32 v7"/></g>`;
+}
+function sunfish(a,id){
+  return `${ground}
+  <path d="M84,38 C96,34 104,34 108,30 C106,36 106,40 110,46 C102,42 92,42 84,40 Z" fill="${a.ac}" opacity=".8"/>
+  <ellipse cx="56" cy="37" rx="28" ry="24" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M40,15 C48,2 66,2 74,15 C64,12 50,12 40,15 Z" fill="${a.ac}" opacity=".72"/>
+  <path d="M40,59 C48,70 66,70 74,59 C64,62 50,62 40,59 Z" fill="${a.ac}" opacity=".72"/>
+  <g fill="${a.ac}" opacity=".22"><circle cx="58" cy="30" r="3"/><circle cx="48" cy="42" r="2.4"/><circle cx="66" cy="44" r="2.4"/><circle cx="62" cy="24" r="1.8"/></g>
+  <circle cx="40" cy="32" r="4" fill="#23302c"/><circle cx="38.8" cy="30.6" r="1.5" fill="#fff"/>
+  <path d="M30,40 q4,3 7,1" fill="none" stroke="#31413b" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function ray(a,id){
+  return `${ground}
+  <path d="M10,38 C28,22 46,20 60,26 C74,20 92,22 110,38 C92,50 74,52 60,46 C46,52 28,50 10,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M60,45 C58,54 62,60 70,66" fill="none" stroke="${a.ac}" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+  <g fill="${a.ac}" opacity=".3"><circle cx="38" cy="32" r="2"/><circle cx="48" cy="36" r="1.7"/><circle cx="72" cy="32" r="2"/><circle cx="80" cy="37" r="1.7"/><circle cx="60" cy="34" r="1.6"/></g>
+  <circle cx="52" cy="29" r="2.4" fill="#22281f"/><circle cx="68" cy="29" r="2.4" fill="#22281f"/>
+  <path d="M56,40 q4,2 8,0" fill="none" stroke="${a.ac}" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>`;
+}
+function billfish(a,id){
+  return `${ground}
+  <path d="M4,35 L46,33 L46,37 L4,38 Z" fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".5" stroke-width=".8"/>
+  <path d="M44,36 C56,30 70,30 82,34 C88,36 92,38 92,38 C88,42 74,44 58,42 C50,41 46,39 44,36 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M92,37 L112,25 L106,37 L112,50 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M56,32 C58,12 70,8 76,22 C70,20 62,24 60,32 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M62,42 L66,52 L72,43 Z" fill="${a.ac}" opacity=".6"/>
+  <circle cx="50" cy="35" r="2.4" fill="#1d262b"/><circle cx="49.2" cy="34.2" r=".9" fill="#fff"/>
+  <g stroke="${a.ac}" stroke-opacity=".3" stroke-width="1"><path d="M68,34 v6"/><path d="M72,34 v6"/></g>`;
+}
+function tuna(a,id){
+  return `${ground}
+  <path d="M10,36 C22,28 44,26 66,28 C80,29 88,33 90,36 C88,39 80,43 66,44 C44,46 22,44 10,36 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M90,36 L110,24 L104,36 L110,50 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M40,28 L52,18 L60,29 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M46,44 L50,52 L58,45 Z" fill="${a.ac}" opacity=".6"/>
+  <g fill="#f2d35c"><path d="M62,30 l5,-6 l1,7 z"/><path d="M62,42 l5,6 l1,-7 z"/><path d="M72,31 l4,-5 l1,6 z"/></g>
+  <circle cx="20" cy="33" r="2.6" fill="#1b2833"/><circle cx="19.2" cy="32.2" r="1" fill="#fff"/>
+  <path d="M10,38 q7,2 10,1" fill="none" stroke="#25333f" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function flounder(a,id){
+  return `${ground}
+  <path d="M12,38 C14,26 34,20 58,22 C80,24 94,30 94,38 C94,46 78,52 56,52 C34,52 14,46 12,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M94,38 L112,30 L106,38 L112,46 Z" fill="${a.ac}" opacity=".7"/>
+  <path d="M18,38 C22,28 38,25 56,27" fill="none" stroke="${a.ac}" stroke-opacity=".3" stroke-width="3"/>
+  <g fill="${a.ac}" opacity=".28"><circle cx="38" cy="34" r="3"/><circle cx="52" cy="42" r="2.6"/><circle cx="66" cy="33" r="2.4"/><circle cx="46" cy="46" r="2"/><circle cx="74" cy="42" r="2.2"/></g>
+  <circle cx="30" cy="31" r="2.8" fill="#26261c"/><circle cx="42" cy="30" r="2.8" fill="#26261c"/>
+  <circle cx="29" cy="30" r="1" fill="#fff"/><circle cx="41" cy="29" r="1" fill="#fff"/>
+  <path d="M14,42 q6,2 9,1" fill="none" stroke="#4a4630" stroke-opacity=".5" stroke-width="1.3" stroke-linecap="round"/>`;
+}
+function angler(a,id){
+  return `${ground}
+  <path d="M74,27 C68,10 58,8 50,12" fill="none" stroke="${a.ac}" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="49" cy="11" r="6" fill="${a.ac}" opacity=".28"/><circle cx="49" cy="11" r="3" fill="#f8e08a"/>
+  <ellipse cx="52" cy="40" rx="30" ry="21" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.2"/>
+  <path d="M86,36 C98,32 106,30 110,26 C108,34 108,40 112,46 C104,42 96,40 86,38 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M34,44 C40,54 52,58 62,54 C54,51 46,48 34,44 Z" fill="${a.ac}" opacity=".65"/>
+  <path d="M26,38 q10,8 22,6 q-10,-2 -14,-8 Z" fill="#2a2230"/>
+  <g fill="#f4f0e2"><path d="M30,39 l3,-3 l3,3 z"/><path d="M38,42 l3,-3 l3,3 z"/><path d="M46,44 l3,-3 l3,3 z"/></g>
+  <circle cx="36" cy="31" r="3.4" fill="#f2d75c"/><circle cx="36" cy="31" r="1.4" fill="#2a2230"/>
+  <g fill="${a.ac}" opacity=".2"><circle cx="62" cy="32" r="2.4"/><circle cx="70" cy="42" r="2"/><circle cx="52" cy="48" r="2"/></g>`;
+}
+function oarfish(a,id){
+  return `${ground}
+  <path d="M6,44 C26,36 46,34 66,36 C84,38 96,42 104,46" fill="none" stroke="url(#g${id})" stroke-width="9" stroke-linecap="round"/>
+  <path d="M6,44 C26,36 46,34 66,36 C84,38 96,42 104,46" fill="none" stroke="${a.ac}" stroke-opacity=".35" stroke-width="9"/>
+  <path d="M22,38 C30,24 44,18 56,20 C44,22 34,30 30,40 Z" fill="${a.ac}" opacity=".75"/>
+  <g stroke="#d6554f" stroke-width="1.6" stroke-linecap="round" opacity=".8">
+    <path d="M34,33 l-2,-9"/><path d="M40,30 l-1,-9"/><path d="M46,28 l0,-9"/><path d="M52,27 l1,-9"/>
+  </g>
+  <circle cx="12" cy="43" r="2.4" fill="#1e262c"/><circle cx="11.2" cy="42.2" r=".9" fill="#fff"/>
+  <path d="M102,45 q6,3 8,7" fill="none" stroke="${a.ac}" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>`;
+}
+function coelacanth(a,id){
+  return `${ground}
+  <path d="M94,38 L114,22 L108,38 L114,54 Z" fill="${a.ac}" opacity=".85"/>
+  <path d="M10,38 C18,28 34,24 56,26 C76,28 88,33 94,38 C88,43 76,48 56,50 C34,52 18,48 10,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".6" stroke-width="1.3"/>
+  <g fill="${a.ac}" opacity=".55">
+    <path d="M38,46 q4,10 12,10 q-2,-8 -4,-10 z"/>
+    <path d="M58,49 q4,9 11,8 q-2,-7 -4,-9 z"/>
+    <path d="M40,28 q6,-6 12,-2 q-6,4 -12,2 z"/>
+  </g>
+  <g fill="#eef6f9" opacity=".75"><circle cx="42" cy="38" r="1.7"/><circle cx="56" cy="34" r="1.6"/><circle cx="70" cy="40" r="1.7"/><circle cx="62" cy="44" r="1.4"/><circle cx="48" cy="31" r="1.3"/></g>
+  <circle cx="20" cy="35" r="2.8" fill="#1c2c33"/><circle cx="19.2" cy="34.2" r="1" fill="#fff"/>
+  <path d="M10,40 q7,3 10,1" fill="none" stroke="#2c4149" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+function butterfly(a,id){
+  const t=a.tall||1, cy=36, hh=21*t;
+  return `${ground}
+  <path d="M82,${cy} L103,${cy-12} L98,${cy} L103,${cy+12} Z" fill="${a.ac}" opacity=".72"/>
+  <path d="M30,${cy-hh+3} C38,${cy-hh-8} 64,${cy-hh-7} 72,${cy-hh+3} C60,${cy-hh+7} 42,${cy-hh+7} 30,${cy-hh+3} Z" fill="${a.ac}" opacity=".5"/>
+  <path d="M30,${cy+hh-3} C38,${cy+hh+8} 64,${cy+hh+7} 72,${cy+hh-3} C60,${cy+hh-7} 42,${cy+hh-7} 30,${cy+hh-3} Z" fill="${a.ac}" opacity=".5"/>
+  <path d="M14,${cy} C17,${cy-9} 27,${cy-hh+4} 40,${cy-hh+3} C58,${cy-hh+2} 74,${cy-8} 82,${cy} C74,${cy+8} 58,${cy+hh-2} 40,${cy+hh-3} C27,${cy+hh-4} 17,${cy+9} 14,${cy} Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".6" stroke-width="1.2"/>
+  <g stroke="${a.ac}" stroke-opacity=".26" stroke-width="1.3" fill="none">
+    <path d="M32,${cy-hh*0.5} q13,6 30,2"/>
+    <path d="M28,${cy} q15,6 34,0"/>
+    <path d="M32,${cy+hh*0.5} q13,5 28,0"/>
+  </g>
+  <circle cx="29" cy="${cy-hh*0.16}" r="3.1" fill="#232a24"/><circle cx="28.1" cy="${cy-hh*0.16-0.8}" r="1.1" fill="#fff"/>
+  <path d="M14,${cy+1.5} q4,2 6.5,1" fill="none" stroke="#2f3a30" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round"/>`;
+}
+function barreleye(a,id){
+  return `${ground}
+  <path d="M14,40 C14,32 28,26 48,26 C68,26 82,31 88,38 C82,44 68,48 48,48 C28,48 14,46 14,40 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M88,38 L108,30 L104,38 L108,46 Z" fill="${a.ac}" opacity=".75"/>
+  <path d="M40,27 C40,16 66,16 68,28 C60,24 48,24 40,27 Z" fill="#cfe8d4" opacity=".75" stroke="${a.ac}" stroke-opacity=".4"/>
+  <circle cx="46" cy="28" r="5" fill="#2f5c3c"/><circle cx="58" cy="28" r="5" fill="#2f5c3c"/>
+  <circle cx="46" cy="28" r="2.2" fill="#1c3325"/><circle cx="58" cy="28" r="2.2" fill="#1c3325"/>
+  <circle cx="45" cy="27" r=".9" fill="#d9f0c8"/><circle cx="57" cy="27" r=".9" fill="#d9f0c8"/>
+  <path d="M14,42 q5,2 8,1" fill="none" stroke="#33493a" stroke-opacity=".55" stroke-width="1.3"/>`;
+}
+function sucker(a,id){
+  return `${ground}
+  <path d="M86,36 C96,32 106,30 110,26 C108,34 108,40 112,46 C104,42 96,40 86,38 Z" fill="${a.ac}" opacity=".85"/>
+  <path d="M10,38 C18,32 34,29 52,30 C70,31 82,34 88,38 C82,42 68,45 50,46 C32,46 18,43 10,38 Z" fill="url(#g${id})" stroke="${a.ac}" stroke-opacity=".55" stroke-width="1.1"/>
+  <path d="M50,30 L58,18 L64,31 Z" fill="${a.ac}" opacity=".8"/>
+  <path d="M26,30 C34,24 56,24 66,30 C58,33 34,33 26,30 Z" fill="${a.c2}" stroke="${a.ac}" stroke-opacity=".5"/>
+  <g stroke="${a.ac}" stroke-opacity=".35" stroke-width=".9" fill="none"><path d="M34,27 h24"/><path d="M36,30 h20"/></g>
+  <circle cx="20" cy="37" r="2.4" fill="#1d262b"/><circle cx="19.2" cy="36.2" r=".9" fill="#fff"/>
+  <path d="M10,38 q6,2 9,1" fill="none" stroke="#2c383e" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+const svgCache = new Map();
+function artFor(f,sfx){
+  const key = (f.cat||"fish")+"_"+f.n+(sfx||"");
+  if(!svgCache.has(key)) svgCache.set(key, svgFor(f,sfx));
+  return svgCache.get(key);
+}
+
+
+/* ================= 곤충 그림 ================= */
+const bEye = (x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1c1c16"/><circle cx="${x-r*0.32}" cy="${y-r*0.32}" r="${r*0.34}" fill="#fff"/>`;
+
+function bugButterfly(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  const pat = a.pat==="tiger"
+    ? `<g fill="${ac}" opacity=".42"><ellipse cx="33" cy="29" rx="4.2" ry="6.4" transform="rotate(-24 33 29)"/><ellipse cx="25" cy="37" rx="2.8" ry="4.4" transform="rotate(-10 25 37)"/><ellipse cx="87" cy="29" rx="4.2" ry="6.4" transform="rotate(24 87 29)"/><ellipse cx="95" cy="37" rx="2.8" ry="4.4" transform="rotate(10 95 37)"/></g>`
+    : a.pat==="eyes"
+    ? `<g fill="${ac}" opacity=".5"><circle cx="33" cy="28" r="4.4"/><circle cx="87" cy="28" r="4.4"/></g>`
+    : `<g fill="${c2}" opacity=".55"><circle cx="33" cy="29" r="3.2"/><circle cx="87" cy="29" r="3.2"/></g>`;
+  return `${ground}
+  <path d="M58,36 C44,17 24,13 17,25 C11,35 32,42 58,42 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45" stroke-width="1.1"/>
+  <path d="M58,41 C40,44 22,50 24,60 C27,69 46,58 58,45 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <path d="M62,36 C76,17 96,13 103,25 C109,35 88,42 62,42 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45" stroke-width="1.1"/>
+  <path d="M62,41 C80,44 98,50 96,60 C93,69 74,58 62,45 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  ${pat}
+  <ellipse cx="60" cy="41" rx="3" ry="12" fill="${ac}"/>
+  <circle cx="60" cy="27.5" r="3.4" fill="${ac}"/>
+  <path d="M58.5,25 C53,18 47,15 43,15 M61.5,25 C67,18 73,15 77,15" fill="none" stroke="${ac}" stroke-width="1.3" stroke-linecap="round"/>
+  <circle cx="43" cy="15" r="1.5" fill="${ac}"/><circle cx="77" cy="15" r="1.5" fill="${ac}"/>`;
+}
+
+function bugMoth(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac, k=a.big?1.08:1;
+  return `${ground}
+  <path d="M58,36 C40,20 20,18 16,28 C12,38 34,44 58,42 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M58,41 C38,46 20,52 24,61 C28,68 48,56 58,45 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".3"/>
+  <path d="M62,36 C80,20 100,18 104,28 C108,38 86,44 62,42 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M62,41 C82,46 100,52 96,61 C92,68 72,56 62,45 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".3"/>
+  <g fill="${ac}" opacity=".25"><circle cx="32" cy="30" r="3.2"/><circle cx="88" cy="30" r="3.2"/><circle cx="28" cy="50" r="2"/><circle cx="92" cy="50" r="2"/></g>
+  <ellipse cx="60" cy="41" rx="4" ry="12.5" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <circle cx="60" cy="27" r="4.4" fill="${ac}"/>
+  <path d="M57,24 C50,17 44,14 40,14 M63,24 C70,17 76,14 80,14" fill="none" stroke="${ac}" stroke-width="1.4"/>
+  <g stroke="${ac}" stroke-width="1" opacity=".75"><path d="M40,14 l-4,-3"/><path d="M40,14 l-2,-4"/><path d="M80,14 l4,-3"/><path d="M80,14 l2,-4"/></g>`;
+}
+
+function bugGrass(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M34,45 C40,31 58,27 72,33 C84,38 88,47 82,51 C74,56 52,55 42,51 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M72,33 C80,29 90,31 92,37 C86,37 80,37 74,39 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="85" cy="34" r="3" fill="#1e2416"/>
+  <path d="M91,31 C98,27 104,27 108,30 M91,34 C98,32 104,33 108,36" fill="none" stroke="${ac}" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M44,35 C36,27 32,25 28,27" fill="none" stroke="${ac}" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M44,51 C40,59 42,64 48,65" fill="none" stroke="${ac}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M56,53 C58,61 64,63 68,59" fill="none" stroke="${ac}" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60,49 C66,59 78,61 84,53" fill="none" stroke="${ac}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M38,43 C44,37 56,35 66,37" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.2"/>`;
+}
+
+function bugCricket(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="62" cy="42" rx="20" ry="12" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <ellipse cx="82" cy="38" rx="9" ry="7" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="88" cy="36" r="3" fill="#1e1e16"/>
+  <path d="M94,32 C102,26 110,26 114,30 M94,35 C102,33 110,34 114,37" fill="none" stroke="${ac}" stroke-width="1.2" stroke-linecap="round"/>
+  <g stroke="${ac}" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M50,52 C48,59 52,62 57,61"/><path d="M62,53 C62,60 66,62 70,59"/><path d="M74,51 C78,58 84,58 87,53"/>
+  </g>
+  <path d="M46,44 C54,38 66,37 76,40" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.2"/>`;
+}
+
+function bugMantis(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M52,54 C48,44 54,36 64,36 C74,36 80,43 79,51 C72,58 60,60 52,54 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M54,54 C46,58 40,62 36,64" fill="none" stroke="${c2}" stroke-width="7" stroke-linecap="round"/>
+  <path d="M76,40 C82,35 86,30 88,25" fill="none" stroke="${c1}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M88,25 C94,19 101,20 104,25 C99,29 92,29 88,25 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <circle cx="98" cy="23" r="2.4" fill="#1c2118"/><circle cx="90" cy="27" r="2.4" fill="#1c2118"/>
+  <path d="M90,24 C96,18 102,15 108,15" fill="none" stroke="${ac}" stroke-width="1.1"/>
+  <path d="M80,38 C74,34 68,34 64,38 C68,42 74,42 80,40 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <g stroke="${ac}" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M60,57 C58,63 62,66 67,64"/><path d="M72,57 C74,63 79,64 82,60"/>
+  </g>`;
+}
+
+function bugBee(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="34" cy="30" rx="12" ry="7" transform="rotate(-24 34 30)" fill="#ffffff" opacity=".55" stroke="${ac}" stroke-opacity=".25"/>
+  <ellipse cx="36" cy="38" rx="13" ry="7" transform="rotate(-8 36 38)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".25"/>
+  <ellipse cx="62" cy="44" rx="20" ry="13" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <g fill="${ac}" opacity=".85"><rect x="52" y="32" width="4" height="24" rx="2"/><rect x="63" y="31" width="4" height="26" rx="2"/><rect x="74" y="34" width="4" height="20" rx="2"/></g>
+  <circle cx="38" cy="40" r="9" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  ${bEye(35,38,3.2)}
+  <path d="M31,33 C26,27 22,25 18,25 M33,32 C30,26 27,23 24,21" fill="none" stroke="${ac}" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M82,44 l7,-2 l-7,6 z" fill="${ac}"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M52,55 l-4,7"/><path d="M62,57 l0,7"/><path d="M72,55 l4,7"/></g>`;
+}
+
+function bugCicada(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M46,30 C40,38 34,52 38,60 C44,64 52,54 56,42 Z" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".3"/>
+  <path d="M74,30 C80,38 86,52 82,60 C76,64 68,54 64,42 Z" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".3"/>
+  <ellipse cx="60" cy="44" rx="13" ry="17" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,30 C52,34 50,46 54,58 M60,30 C68,34 70,46 66,58" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.2"/>
+  <circle cx="60" cy="27" r="7" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="53" cy="27" r="3.4" fill="#232a20"/><circle cx="67" cy="27" r="3.4" fill="#232a20"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M50,50 l-8,8"/><path d="M70,50 l8,8"/><path d="M52,58 l-5,7"/><path d="M68,58 l5,7"/></g>`;
+}
+
+function bugShell(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M60,14 C50,16 44,26 46,34 C40,44 40,58 50,62 C58,64 66,60 70,52 C74,44 72,34 68,28 C70,20 66,14 60,14 Z" fill="${c1}" fill-opacity=".9" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,16 C56,26 56,40 60,60" fill="none" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M64,22 C66,32 66,46 62,56" fill="none" stroke="${ac}" stroke-opacity=".3"/>
+  <circle cx="52" cy="22" r="2.4" fill="${ac}" opacity=".7"/><circle cx="68" cy="22" r="2.4" fill="${ac}" opacity=".7"/>
+  <g stroke="${ac}" stroke-width="2.4" stroke-linecap="round" opacity=".6"><path d="M48,40 l-8,10"/><path d="M72,40 l8,10"/></g>`;
+}
+
+function bugDragonfly(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac, big=a.big?1.1:1;
+  return `${ground}
+  <ellipse cx="40" cy="28" rx="24" ry="6" transform="rotate(-14 40 28)" fill="#ffffff" opacity=".55" stroke="${ac}" stroke-opacity=".3"/>
+  <ellipse cx="40" cy="34" rx="24" ry="6" transform="rotate(6 40 34)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".3"/>
+  <ellipse cx="80" cy="28" rx="24" ry="6" transform="rotate(14 80 28)" fill="#ffffff" opacity=".55" stroke="${ac}" stroke-opacity=".3"/>
+  <ellipse cx="80" cy="34" rx="24" ry="6" transform="rotate(-6 80 34)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".3"/>
+  <circle cx="60" cy="32" r="8" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,40 C59,50 61,58 60,64" fill="none" stroke="${c1}" stroke-width="${7*big}" stroke-linecap="round"/>
+  <path d="M60,40 C59,50 61,58 60,64" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.4"/>
+  <circle cx="54" cy="28" r="5.4" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="66" cy="28" r="5.4" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="54" cy="28" r="2.4" fill="#1c2418"/><circle cx="66" cy="28" r="2.4" fill="#1c2418"/>`;
+}
+
+function bugDamsel(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="44" cy="32" rx="18" ry="4.6" transform="rotate(-8 44 32)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".3"/>
+  <ellipse cx="76" cy="32" rx="18" ry="4.6" transform="rotate(8 76 32)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".3"/>
+  <path d="M60,38 C59,48 61,56 60,64" fill="none" stroke="${c1}" stroke-width="4.4" stroke-linecap="round"/>
+  <circle cx="60" cy="34" r="6.4" fill="${c2}" stroke="${ac}" stroke-opacity=".45"/>
+  <circle cx="54" cy="30" r="4.4" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="66" cy="30" r="4.4" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="54" cy="30" r="1.8" fill="#1c1c16"/><circle cx="66" cy="30" r="1.8" fill="#1c1c16"/>`;
+}
+
+function bugFirefly(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <circle cx="72" cy="48" r="16" fill="${ac}" opacity=".16"/>
+  <circle cx="72" cy="48" r="9" fill="${ac}" opacity=".5"/>
+  <circle cx="72" cy="48" r="4.6" fill="#fff8b0"/>
+  <ellipse cx="56" cy="42" rx="14" ry="9" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="42" cy="38" r="6.6" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="40" cy="37" r="2.6" fill="#1a1a12"/>
+  <path d="M38,32 C34,27 30,25 27,25" fill="none" stroke="${ac}" stroke-width="1.2"/>
+  <path d="M48,34 C44,28 42,26 38,25" fill="none" stroke="${ac}" stroke-width="1"/>
+  <g stroke="${ac}" stroke-width="1.5" stroke-linecap="round"><path d="M52,50 l-4,6"/><path d="M62,50 l2,7"/></g>`;
+}
+
+function bugMole(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="62" cy="42" rx="22" ry="12" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <ellipse cx="86" cy="40" rx="9" ry="7" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="91" cy="38" r="2.6" fill="#1c1c14"/>
+  <path d="M44,36 C34,30 28,32 26,38 C32,40 38,40 44,40 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M44,44 C36,48 30,52 28,58 C36,56 42,52 46,48 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".3"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M60,53 l-3,7"/><path d="M70,53 l1,7"/><path d="M78,51 l4,7"/></g>
+  <path d="M52,36 C60,32 72,32 80,35" fill="none" stroke="${ac}" stroke-opacity=".3" stroke-width="1.2"/>`;
+}
+
+function bugStrider(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M6,56 C40,52 80,52 114,56" fill="none" stroke="#7fb8dd" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M60,44 C56,40 48,40 44,44 C48,48 56,48 60,46 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M64,44 C72,42 84,42 90,45 C84,48 72,48 64,46 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="44" cy="43" r="3.4" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <g stroke="${ac}" stroke-width="1.5" stroke-linecap="round" fill="none">
+    <path d="M52,46 C44,50 34,54 26,56"/><path d="M56,47 C52,52 50,54 48,56"/>
+    <path d="M70,46 C80,50 90,54 98,56"/><path d="M66,47 C70,52 72,54 74,56"/>
+  </g>`;
+}
+
+function bugDive(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="60" cy="42" rx="24" ry="15" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,28 C56,36 56,48 60,56" fill="none" stroke="${ac}" stroke-opacity=".4" stroke-width="1.2"/>
+  <ellipse cx="40" cy="38" rx="7" ry="9" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <g stroke="${ac}" stroke-width="1.8" stroke-linecap="round"><path d="M44,55 C34,58 30,63 32,66"/><path d="M56,56 C50,61 50,65 54,66"/><path d="M74,56 C82,59 86,63 84,66"/><path d="M84,54 C90,58 94,62 92,66"/></g>`;
+}
+
+function bugWaterbug(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M24,44 C34,34 86,34 96,44 C86,54 34,54 24,44 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <circle cx="88" cy="42" r="5" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="90" cy="41" r="1.8" fill="#1c1c14"/>
+  <path d="M28,40 C18,36 12,38 10,44 C16,46 22,46 28,44 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M28,48 C20,52 16,56 16,60 C22,58 26,54 30,50 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".3"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M56,53 l-4,7"/><path d="M70,53 l2,7"/></g>`;
+}
+
+function bugStink(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M60,14 C72,14 82,22 84,34 C86,46 74,58 60,58 C46,58 34,46 36,34 C38,22 48,14 60,14 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M60,30 C66,30 72,34 72,42 C72,52 66,58 60,58 C54,58 48,52 48,42 C48,34 54,30 60,30 Z" fill="${c2}" opacity=".7"/>
+  <path d="M44,20 C50,16 70,16 76,20" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.2"/>
+  ${a.mask?`<circle cx="60" cy="26" r="7" fill="${c2}" opacity=".8"/><circle cx="56" cy="25" r="1.6" fill="${ac}"/><circle cx="64" cy="25" r="1.6" fill="${ac}"/>`:""}
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M46,54 l-6,8"/><path d="M60,58 l0,8"/><path d="M74,54 l6,8"/></g>
+  <path d="M52,16 C50,10 46,7 42,6 M68,16 C70,10 74,7 78,6" fill="none" stroke="${ac}" stroke-width="1.1"/>`;
+}
+
+function bugLadybug(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="60" cy="42" rx="25" ry="19" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M60,24 C58,34 58,50 60,61" fill="none" stroke="${ac}" stroke-opacity=".5" stroke-width="1.4"/>
+  <g fill="${ac}" opacity=".75"><circle cx="46" cy="36" r="4"/><circle cx="46" cy="50" r="3.4"/><circle cx="74" cy="36" r="4"/><circle cx="74" cy="50" r="3.4"/><circle cx="60" cy="55" r="2.4"/></g>
+  <path d="M44,26 C50,20 70,20 76,26 C70,30 50,30 44,26 Z" fill="${ac}"/>
+  <circle cx="52" cy="24" r="2.2" fill="#fff" opacity=".9"/><circle cx="68" cy="24" r="2.2" fill="#fff" opacity=".9"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M42,52 l-7,8"/><path d="M78,52 l7,8"/><path d="M50,58 l-3,7"/><path d="M70,58 l3,7"/></g>`;
+}
+
+function bugGround(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="60" cy="42" rx="25" ry="14" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,28 C56,36 56,48 60,56" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.1"/>
+  <ellipse cx="38" cy="38" rx="8" ry="9" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M32,34 C26,30 22,30 18,32 M32,40 C26,40 22,42 18,45" fill="none" stroke="${ac}" stroke-width="1.4" stroke-linecap="round"/>
+  <g stroke="${ac}" stroke-width="1.8" stroke-linecap="round"><path d="M46,54 l-6,9"/><path d="M58,56 l-2,9"/><path d="M70,55 l4,9"/><path d="M80,52 l7,8"/></g>`;
+}
+
+function bugJewel(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="60" cy="42" rx="24" ry="13" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M40,32 C50,36 66,36 80,31" fill="none" stroke="${c2}" stroke-width="2.4" opacity=".8"/>
+  <path d="M40,52 C50,48 66,48 80,53" fill="none" stroke="${c2}" stroke-width="1.6" opacity=".6"/>
+  <ellipse cx="36" cy="38" rx="7" ry="8" fill="${c2}" opacity=".55" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="33" cy="37" r="2" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M46,54 l-5,9"/><path d="M60,55 l0,9"/><path d="M74,53 l6,9"/></g>`;
+}
+
+function bugLonghorn(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  const spots = a.spots?`<g fill="${c2}" opacity=".8"><circle cx="52" cy="36" r="2.2"/><circle cx="62" cy="33" r="2"/><circle cx="70" cy="37" r="2"/><circle cx="58" cy="46" r="2"/><circle cx="68" cy="46" r="1.8"/></g>`:"";
+  return `${ground}
+  <ellipse cx="62" cy="42" rx="22" ry="11" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M62,31 C58,38 58,48 62,53" fill="none" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="42" cy="38" r="7" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  ${spots}
+  <path d="M38,32 C30,22 20,14 8,8 M40,32 C34,20 26,12 16,6" fill="none" stroke="${ac}" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="8" cy="8" r="2" fill="${ac}"/><circle cx="16" cy="6" r="2" fill="${ac}"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M50,52 l-4,9"/><path d="M62,53 l0,9"/><path d="M74,52 l4,9"/></g>`;
+}
+
+function bugWeevil(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="64" cy="42" rx="21" ry="14" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <ellipse cx="42" cy="38" rx="8" ry="8" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <path d="M36,36 C26,34 20,35 14,38" fill="none" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="44" cy="35" r="2.2" fill="#1a1a12"/>
+  <path d="M46,30 C42,24 36,22 32,22" fill="none" stroke="${ac}" stroke-width="1.2"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M52,54 l-4,9"/><path d="M64,55 l0,9"/><path d="M76,53 l5,9"/></g>`;
+}
+
+function bugScarab(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  const stripes = a.stripes?`<g fill="${c2}" opacity=".8"><rect x="52" y="30" width="3" height="24" rx="1.5"/><rect x="64" y="30" width="3" height="24" rx="1.5"/></g>`:"";
+  const sheen = a.jewel?`<path d="M42,32 C54,28 70,28 80,33" fill="none" stroke="${c2}" stroke-width="3" opacity=".7"/>`:"";
+  return `${ground}
+  <ellipse cx="60" cy="43" rx="24" ry="17" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,26 C56,34 56,52 60,60" fill="none" stroke="${ac}" stroke-opacity=".4" stroke-width="1.3"/>
+  <path d="M44,28 C52,24 68,24 76,28" fill="none" stroke="${ac}" stroke-opacity=".3" stroke-width="1.2"/>
+  ${stripes}${sheen}
+  <circle cx="48" cy="25" r="3" fill="${ac}"/><circle cx="72" cy="25" r="3" fill="${ac}"/>
+  <g stroke="${ac}" stroke-width="1.7" stroke-linecap="round"><path d="M42,54 l-7,9"/><path d="M54,57 l-4,9"/><path d="M66,57 l3,9"/><path d="M78,54 l7,9"/></g>`;
+}
+
+function bugStag(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac, big=a.big?1.08:1;
+  const teeth = a.saw?`<g stroke="${ac}" stroke-width="1.4">${[0,1,2].map(i=>`<path d="M${52-i*3},${20+i*2} l-3,-1"/>`).join("")}${[0,1,2].map(i=>`<path d="M${68+i*3},${20+i*2} l3,-1"/>`).join("")}</g>`:"";
+  return `${ground}
+  <ellipse cx="60" cy="46" rx="22" ry="15" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,32 C56,40 56,54 60,61" fill="none" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="60" cy="33" r="7" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <path d="M54,28 C48,20 44,14 40,10 C38,18 40,24 44,30" fill="none" stroke="${ac}" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M66,28 C72,20 76,14 80,10 C82,18 80,24 76,30" fill="none" stroke="${ac}" stroke-width="3.4" stroke-linecap="round"/>
+  ${teeth}
+  <circle cx="54" cy="31" r="2" fill="#1a1408"/><circle cx="66" cy="31" r="2" fill="#1a1408"/>
+  <g stroke="${ac}" stroke-width="1.8" stroke-linecap="round"><path d="M44,58 l-7,8"/><path d="M56,60 l-2,8"/><path d="M68,60 l2,8"/><path d="M78,58 l7,8"/></g>`;
+}
+
+function bugRhino(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac, big=a.big?1.08:1;
+  return `${ground}
+  <ellipse cx="60" cy="46" rx="23" ry="16" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M60,31 C56,40 56,54 60,61" fill="none" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="60" cy="32" r="7.5" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <path d="M60,26 C60,18 64,12 70,8 C68,16 66,22 64,28 Z" fill="${ac}" opacity="${a.yellow?0.9:0.85}"/>
+  ${a.yellow?`<path d="M62,26 C63,20 66,15 70,11" fill="none" stroke="#f2d24a" stroke-width="1.4"/>`:""}
+  <circle cx="54" cy="31" r="2" fill="#1a1408"/><circle cx="66" cy="31" r="2" fill="#1a1408"/>
+  <g stroke="${ac}" stroke-width="1.8" stroke-linecap="round"><path d="M44,58 l-7,8"/><path d="M56,61 l-2,8"/><path d="M68,61 l2,8"/><path d="M78,58 l7,8"/></g>`;
+}
+
+function bugStick(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M18,58 C34,50 56,36 74,20" fill="none" stroke="${c1}" stroke-width="8" stroke-linecap="round"/>
+  <path d="M18,58 C34,50 56,36 74,20" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.2"/>
+  <circle cx="76" cy="18" r="6" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="80" cy="16" r="1.6" fill="#1a1a12"/>
+  <path d="M78,12 C84,6 90,4 96,5 M80,12 C86,9 92,8 98,10" fill="none" stroke="${ac}" stroke-width="1.2" stroke-linecap="round"/>
+  <g stroke="${ac}" stroke-width="1.7" stroke-linecap="round">
+    <path d="M40,45 l-6,12"/><path d="M52,38 l-4,13"/><path d="M62,31 l-2,12"/><path d="M44,48 l10,8"/><path d="M56,40 l10,7"/>
+  </g>`;
+}
+
+function bugLeaf(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M28,54 C28,34 44,18 66,14 C88,18 96,34 96,54 C76,60 48,60 28,54 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M30,55 C46,42 64,34 86,30" fill="none" stroke="${c2}" stroke-width="1.8" opacity=".8"/>
+  <g stroke="${c2}" stroke-width="1" opacity=".6"><path d="M46,44 l6,-10"/><path d="M58,38 l5,-9"/><path d="M70,34 l4,-8"/><path d="M54,48 l7,8"/><path d="M66,42 l6,9"/></g>
+  <circle cx="84" cy="24" r="2" fill="#1a1a12"/>
+  <path d="M86,26 C92,22 98,22 102,25" fill="none" stroke="${ac}" stroke-width="1.2" stroke-linecap="round"/>`;
+}
+
+function bugBag(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M78,52 C70,34 54,26 34,30 C30,38 34,50 44,56 C56,62 70,60 78,52 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <g stroke="${ac}" stroke-width="1.4" stroke-linecap="round" opacity=".6"><path d="M42,32 l-6,-8"/><path d="M52,30 l-2,-9"/><path d="M62,32 l4,-8"/><path d="M48,54 l-6,6"/></g>
+  <circle cx="76" cy="54" r="4" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="78" cy="53" r="1.4" fill="#1a1a12"/>`;
+}
+
+function bugAnt(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="42" cy="46" rx="14" ry="11" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="62" cy="44" r="6" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="78" cy="42" r="8" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="82" cy="40" r="1.8" fill="#1a1a12"/>
+  <path d="M84,34 C90,28 96,26 102,26 M84,32 C88,26 92,23 98,22" fill="none" stroke="${ac}" stroke-width="1.3" stroke-linecap="round"/>
+  <g stroke="${ac}" stroke-width="1.5" stroke-linecap="round"><path d="M36,54 l-8,7"/><path d="M44,56 l-4,8"/><path d="M56,50 l-2,9"/><path d="M64,50 l4,9"/><path d="M74,50 l8,8"/></g>`;
+}
+
+function bugHermit(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M64,20 C82,20 92,32 90,48 C88,60 76,64 64,60 C54,56 50,44 54,34 C56,26 60,22 64,20 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M66,24 C80,26 86,38 82,50 C78,58 68,60 62,56" fill="none" stroke="${c2}" stroke-width="2" opacity=".7"/>
+  <path d="M56,56 C48,58 42,56 38,50" fill="none" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="40" cy="48" r="4.4" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="44" cy="46" r="4.4" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="38" cy="47" r="1.6" fill="#1a1a12"/><circle cx="46" cy="45" r="1.6" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="2" stroke-linecap="round"><path d="M48,58 l-8,6"/><path d="M60,60 l-2,7"/><path d="M72,62 l4,5"/></g>`;
+}
+
+function bugPill(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M34,48 C34,34 46,26 62,26 C78,26 90,34 90,48 C90,58 76,62 62,62 C46,62 34,58 34,48 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <g stroke="${ac}" stroke-opacity=".35" stroke-width="1.4" fill="none"><path d="M46,28 v32"/><path d="M56,26 v36"/><path d="M66,26 v36"/><path d="M76,28 v32"/></g>
+  <circle cx="36" cy="44" r="2" fill="#1a1a12"/>
+  <path d="M32,40 C26,36 22,34 18,34 M32,46 C26,46 22,48 18,50" fill="none" stroke="${ac}" stroke-width="1.4" stroke-linecap="round"/>
+  <g stroke="${ac}" stroke-width="1.6"><path d="M46,60 l-2,6"/><path d="M58,62 l0,6"/><path d="M70,60 l2,6"/><path d="M80,56 l4,6"/></g>`;
+}
+
+function bugFly(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="52" cy="32" rx="18" ry="8" transform="rotate(-16 52 32)" fill="#ffffff" opacity=".55" stroke="${ac}" stroke-opacity=".25"/>
+  <ellipse cx="76" cy="30" rx="16" ry="7" transform="rotate(16 76 30)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".25"/>
+  <ellipse cx="60" cy="44" rx="22" ry="14" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <circle cx="40" cy="36" r="10" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="40" cy="36" r="6.4" fill="#b8422e" opacity=".9"/>
+  <circle cx="38" cy="34" r="2" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M52,56 l-4,8"/><path d="M64,57 l0,8"/><path d="M76,54 l5,8"/></g>`;
+}
+
+function bugMosquito(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="46" cy="32" rx="16" ry="6" transform="rotate(-14 46 32)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".25"/>
+  <ellipse cx="70" cy="32" rx="16" ry="6" transform="rotate(14 70 32)" fill="#ffffff" opacity=".5" stroke="${ac}" stroke-opacity=".25"/>
+  <ellipse cx="62" cy="42" rx="10" ry="5" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M54,42 C48,44 44,48 42,52" fill="none" stroke="${c1}" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="72" cy="38" r="4" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M74,35 L96,22" stroke="${ac}" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="72" cy="37" r="1.4" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="1.2" stroke-linecap="round"><path d="M58,44 C56,54 52,60 46,64"/><path d="M64,44 C66,54 70,60 74,64"/><path d="M60,44 C60,54 58,60 56,64"/></g>`;
+}
+
+function bugFlea(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <ellipse cx="62" cy="44" rx="16" ry="11" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M62,34 C60,40 60,49 62,54" fill="none" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="50" cy="40" r="5" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="48" cy="39" r="1.4" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="2" stroke-linecap="round"><path d="M52,54 C44,58 38,62 34,64"/><path d="M62,54 C58,60 56,63 54,65"/><path d="M74,52 C80,56 84,60 86,64"/></g>`;
+}
+
+function bugSnail(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M24,58 C32,52 48,50 62,52 C72,53 78,56 82,60 C70,63 36,63 24,58 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="58" cy="40" r="20" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M58,40 C58,32 66,30 69,36 C72,42 66,48 60,48 C52,48 48,40 52,34 C56,28 66,28 72,34" fill="none" stroke="${c2}" stroke-width="2.2" opacity=".75"/>
+  <circle cx="34" cy="54" r="6" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <path d="M32,49 C28,42 26,36 27,30 M36,49 C36,42 37,36 38,31" fill="none" stroke="${ac}" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="27" cy="29" r="1.6" fill="#1a1a12"/><circle cx="38" cy="30" r="1.6" fill="#1a1a12"/>`;
+}
+
+function bugCentipede(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  let legs="", segs="";
+  for(let i=0;i<7;i++){
+    const x=24+i*8, y=42+Math.sin(i*0.8)*4;
+    legs+=`<path d="M${x},${y+4} C${x-3},${y+10} ${x-1},${y+14} ${x+2},${y+16}"/>`;
+    segs+=`<circle cx="${x}" cy="${y}" r="6.2" fill="${c1}" stroke="${ac}" stroke-opacity=".35"/>`;
+  }
+  return `${ground}${segs}
+  <g stroke="${ac}" stroke-width="1.5" stroke-linecap="round" fill="none">${legs}</g>
+  <circle cx="86" cy="40" r="7" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="89" cy="38" r="1.6" fill="#1a1a12"/>
+  <path d="M92,36 C98,32 104,31 108,33 M92,40 C98,40 104,42 108,45" fill="none" stroke="${ac}" stroke-width="1.3" stroke-linecap="round"/>`;
+}
+
+function bugSpider(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac, hair=a.kind==="tarantula";
+  let legs="";
+  [-1,1].forEach(s=>{
+    [0,1,2,3].forEach(i=>{
+      const y=36+i*4, x=60+s*(8+i*3);
+      legs+=`<path d="M${x},${y} C${x+s*10},${y-4+i*2} ${x+s*16},${y+2} ${x+s*20},${y+8}"/>`;
+    });
+  });
+  const fuzz = hair?`<g stroke="${ac}" stroke-opacity=".35" stroke-width="1">${[[48,44],[52,50],[68,44],[72,50],[58,56],[64,56]].map(([x,y])=>`<path d="M${x},${y} l-3,-4"/><path d="M${x},${y} l3,-4"/>`).join("")}</g>`:"";
+  return `${ground}${fuzz}
+  <g stroke="${ac}" stroke-width="2" stroke-linecap="round" fill="none">${legs}</g>
+  <ellipse cx="60" cy="46" rx="17" ry="14" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <circle cx="60" cy="32" r="9" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="56" cy="31" r="2" fill="#1a1a12"/><circle cx="64" cy="31" r="2" fill="#1a1a12"/>
+  <circle cx="60" cy="49" r="4" fill="${ac}" opacity=".35"/>`;
+}
+
+function bugScorpion(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M30,40 C22,34 16,34 12,38 C14,44 20,46 26,44" fill="none" stroke="${c1}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M30,48 C22,54 16,54 12,50 C14,44 20,42 26,44" fill="none" stroke="${c1}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M52,48 C46,42 44,36 46,28 C48,20 56,16 64,20 C70,24 72,32 68,40" fill="none" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M68,40 l8,-4 l-2,10 z" fill="${ac}"/>
+  <ellipse cx="48" cy="52" rx="18" ry="10" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <circle cx="36" cy="50" r="3" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M42,60 l-4,6"/><path d="M52,62 l0,6"/><path d="M62,60 l4,6"/></g>`;
+}
+
+/* ================= 해산물 그림 ================= */
+function seaWeed(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <g stroke="${c1}" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M40,64 C30,50 44,40 34,26 C28,16 34,10 40,8"/>
+    <path d="M60,64 C54,52 68,44 58,30 C52,20 58,14 62,12"/>
+    <path d="M80,64 C72,52 86,44 76,32 C70,22 76,16 82,14"/>
+  </g>
+  <g stroke="${c2}" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7">
+    <path d="M38,58 C32,50 42,44 36,34"/><path d="M60,58 C56,50 66,44 60,34"/><path d="M80,58 C74,50 84,44 78,36"/>
+  </g>`;
+}
+function seaGrapes(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  const balls=[[46,40],[60,36],[74,40],[52,52],[66,52],[60,60],[40,50],[80,50]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="8" fill="${c1}" stroke="${ac}" stroke-opacity=".35"/><circle cx="${x-2}" cy="${y-2}" r="2.6" fill="${c2}" opacity=".7"/>`).join("");
+  return `${ground}<path d="M60,30 C60,22 58,16 54,12" fill="none" stroke="${ac}" stroke-width="3" stroke-linecap="round"/>${balls}`;
+}
+function seaCucumber(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M22,46 C26,34 46,28 62,30 C80,32 94,38 96,46 C94,54 78,58 60,58 C42,58 24,54 22,46 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <g fill="${c2}" opacity=".7"><circle cx="40" cy="40" r="2.4"/><circle cx="52" cy="36" r="2"/><circle cx="66" cy="36" r="2.4"/><circle cx="80" cy="40" r="2"/><circle cx="48" cy="48" r="2"/><circle cx="62" cy="48" r="2.4"/><circle cx="76" cy="48" r="2"/></g>
+  <path d="M26,40 C22,36 20,32 20,28 M30,38 C28,32 28,28 30,24" fill="none" stroke="${ac}" stroke-width="1.6" stroke-linecap="round"/>`;
+}
+function seaSpiral(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M60,12 C78,12 92,26 92,42 C92,56 80,66 62,66 C46,66 36,56 36,44 C36,32 46,24 58,24 C68,24 76,30 76,40 C76,48 70,54 62,54" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M76,40 C76,48 70,54 62,54" fill="none" stroke="${c2}" stroke-width="2" opacity=".7"/>
+  <path d="M60,12 C70,16 78,24 82,34" fill="none" stroke="${c2}" stroke-width="2" opacity=".6"/>`;
+}
+function seaStar(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M60,10 L70,32 L94,34 L76,50 L82,70 L60,58 L38,70 L44,50 L26,34 L50,32 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <g fill="${c2}" opacity=".8"><circle cx="60" cy="30" r="3"/><circle cx="46" cy="42" r="2.4"/><circle cx="74" cy="42" r="2.4"/><circle cx="54" cy="54" r="2.2"/><circle cx="66" cy="54" r="2.2"/><circle cx="60" cy="44" r="2"/></g>`;
+}
+function seaUrchin(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  const spikes = Array.from({length:22},(_,i)=>{const ar=i/22*Math.PI*2, x=60+Math.cos(ar)*30, y=40+Math.sin(ar)*30, x2=60+Math.cos(ar)*22, y2=40+Math.sin(ar)*22; return `<path d="M${x2.toFixed(1)},${y2.toFixed(1)} L${x.toFixed(1)},${y.toFixed(1)}" stroke="${ac}" stroke-width="2.2" stroke-linecap="round"/>`;}).join("");
+  return `${ground}${spikes}<circle cx="60" cy="40" r="21" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/><circle cx="52" cy="34" r="3" fill="${c2}" opacity=".6"/><circle cx="66" cy="42" r="2.4" fill="${c2}" opacity=".5"/>`;
+}
+function seaPencil(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  const spikes = Array.from({length:16},(_,i)=>{const ar=i/16*Math.PI*2, x=60+Math.cos(ar)*32, y=40+Math.sin(ar)*32; return `<path d="M60,40 L${x.toFixed(1)},${y.toFixed(1)}" stroke="${ac}" stroke-width="6" stroke-linecap="round"/>`;}).join("");
+  return `${ground}${spikes}<circle cx="60" cy="40" r="20" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/><circle cx="60" cy="40" r="8" fill="${c2}" opacity=".5"/>`;
+}
+function seaAnemone(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  let t="";
+  for(let i=0;i<9;i++){
+    const x=26+i*8.5;
+    t+=`<path d="M${x},52 C${x-6},42 ${x+4},34 ${x},24" fill="none" stroke="${c1}" stroke-width="3.4" stroke-linecap="round"/><circle cx="${x}" cy="23" r="3" fill="${c2}"/>`;
+  }
+  return `${ground}<path d="M24,64 C30,52 90,52 96,64 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>${t}`;
+}
+function seaJelly(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M30,44 C30,24 90,24 90,44 C90,50 30,50 30,44 Z" fill="${c1}" fill-opacity=".85" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M38,32 C46,26 74,26 82,32" fill="none" stroke="${c2}" stroke-width="2.2" opacity=".8"/>
+  <g stroke="${c1}" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85">
+    <path d="M40,48 C36,54 40,58 36,64"/><path d="M50,49 C46,56 50,60 46,66"/><path d="M60,49 C58,56 62,60 58,66"/><path d="M70,49 C68,56 72,60 68,66"/><path d="M80,48 C78,54 82,58 78,64"/>
+  </g>`;
+}
+function seaSlug(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M26,54 C26,42 40,36 60,38 C80,40 94,46 92,56 C82,62 40,62 26,54 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M40,38 C36,30 38,26 44,26 M50,38 C48,30 52,26 58,27" fill="none" stroke="${c1}" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="44" cy="25" r="2.6" fill="${c2}"/><circle cx="58" cy="26" r="2.6" fill="${c2}"/>
+  <path d="M70,38 C70,30 78,26 86,28 C82,34 78,38 74,40 Z" fill="${c2}" opacity=".8"/>
+  <g fill="${ac}" opacity=".3"><circle cx="50" cy="48" r="2"/><circle cx="64" cy="50" r="2"/><circle cx="78" cy="48" r="1.8"/></g>`;
+}
+function seaBivalve(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M28,46 C34,30 86,30 92,46 C86,58 34,58 28,46 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M32,42 C48,36 72,36 88,42" fill="none" stroke="${ac}" stroke-opacity=".3" stroke-width="1.3"/>
+  <circle cx="60" cy="46" r="8" fill="${c2}" stroke="${ac}" stroke-opacity=".3"/>
+  <circle cx="58" cy="44" r="3" fill="#ffffff"/>
+  <g stroke="${ac}" stroke-opacity=".25" stroke-width="1"><path d="M40,38 l4,14"/><path d="M52,34 l3,18"/><path d="M68,34 l-3,18"/><path d="M80,38 l-4,14"/></g>`;
+}
+function seaMussel(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M60,12 C74,20 84,38 78,56 C74,64 66,66 60,64 C54,66 46,64 42,56 C36,38 46,20 60,12 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <g stroke="${c2}" stroke-opacity=".55" stroke-width="1.6"><path d="M60,16 C52,30 46,46 48,62"/><path d="M60,16 C68,30 74,46 72,62"/><path d="M60,16 C58,32 58,48 60,63"/></g>`;
+}
+function seaOyster(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M26,48 C30,32 44,26 60,26 C78,26 92,34 94,48 C88,60 34,60 26,48 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M34,44 C48,38 72,38 86,44" fill="none" stroke="${c2}" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M30,52 C46,46 74,46 90,52" fill="none" stroke="${c2}" stroke-opacity=".35" stroke-width="1.6"/>`;
+}
+function seaScallop(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M60,58 C40,58 26,46 26,36 C26,28 42,26 60,30 C78,26 94,28 94,36 C94,46 80,58 60,58 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <g stroke="${ac}" stroke-opacity=".25" stroke-width="1.2"><path d="M60,32 L40,54"/><path d="M60,32 L50,56"/><path d="M60,32 L60,58"/><path d="M60,32 L70,56"/><path d="M60,32 L80,54"/></g>
+  <path d="M50,58 l4,6 l6,-4 l6,4 l4,-6" fill="${c2}" stroke="${ac}" stroke-opacity=".3"/>`;
+}
+function seaAbalone(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M30,60 C22,42 34,24 54,20 C76,16 94,30 92,48 C90,60 70,66 52,64 C42,63 34,63 30,60 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <g fill="${c2}" stroke="${ac}" stroke-opacity=".35">${[[40,50],[46,56],[54,60],[64,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4"/>`).join("")}</g>
+  <path d="M40,34 C52,26 72,28 82,40" fill="none" stroke="${c2}" stroke-opacity=".45" stroke-width="2"/>`;
+}
+function seaGiantClam(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M14,52 C20,34 36,26 60,26 C84,26 100,34 106,52 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M14,52 C22,60 44,63 60,63 C76,63 98,60 106,52 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <path d="M14,52 q7,-6 14,0 q7,-6 14,0 q7,-6 14,0 q7,-6 14,0 q7,-6 14,0 q7,-6 14,0" fill="none" stroke="${ac}" stroke-opacity=".45" stroke-width="2"/>
+  <g stroke="${ac}" stroke-opacity=".22" stroke-width="1.2"><path d="M28,50 L32,32"/><path d="M42,53 L46,28"/><path d="M56,54 L58,26"/><path d="M70,53 L72,28"/><path d="M86,50 L88,33"/></g>`;
+}
+function seaNautilus(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M66,14 C84,18 94,34 90,50 C86,64 70,70 56,64 C42,58 38,44 44,34 C50,24 60,22 68,26 C74,30 76,38 72,44 C68,50 60,50 58,44" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <g stroke="${c2}" stroke-opacity=".7" stroke-width="2"><path d="M68,20 C84,26 88,42 82,54"/><path d="M62,22 C74,30 76,44 70,54"/><path d="M58,28 C66,34 66,44 62,50"/></g>`;
+}
+function seaOctopus(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  let legs="";
+  for(let i=0;i<5;i++){
+    const x=34+i*13;
+    legs+=`<path d="M${x},52 C${x-8},60 ${x+6},64 ${x-2},68" fill="none" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  return `${ground}
+  <path d="M60,14 C76,14 86,26 86,40 C86,50 76,56 60,56 C44,56 34,50 34,40 C34,26 44,14 60,14 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  ${legs}
+  <circle cx="50" cy="36" r="4" fill="#fff" opacity=".9"/><circle cx="70" cy="36" r="4" fill="#fff" opacity=".9"/>
+  <circle cx="50" cy="36" r="1.8" fill="#1a1a12"/><circle cx="70" cy="36" r="1.8" fill="#1a1a12"/>
+  <g fill="${ac}" opacity=".2"><circle cx="60" cy="24" r="2.4"/><circle cx="48" cy="46" r="2"/><circle cx="72" cy="46" r="2"/></g>`;
+}
+function seaShrimp(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M34,56 C34,40 46,28 62,26 C76,24 86,30 88,38 C80,36 74,40 70,46 C64,54 52,58 40,58" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M62,26 C72,26 82,32 84,40" fill="none" stroke="${c2}" stroke-width="2" opacity=".7"/>
+  <path d="M34,54 C24,54 18,58 16,64 C26,62 34,60 40,58 Z" fill="${c2}" stroke="${ac}" stroke-opacity=".35"/>
+  <circle cx="86" cy="36" r="2.4" fill="#1a1a12"/>
+  <path d="M88,32 C98,26 108,24 114,26 M87,35 C98,32 108,32 114,35" fill="none" stroke="${ac}" stroke-width="1.3" stroke-linecap="round"/>
+  <g stroke="${ac}" stroke-width="1.4" stroke-linecap="round"><path d="M48,52 l-6,8"/><path d="M58,50 l-2,10"/><path d="M68,46 l4,10"/></g>`;
+}
+function seaCrab(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac, big=a.big?1.1:1;
+  return `${ground}
+  <g stroke="${ac}" stroke-width="2.4" stroke-linecap="round" opacity=".85">
+    <path d="M42,52 l-14,8"/><path d="M46,58 l-10,10"/><path d="M56,60 l-4,10"/>
+    <path d="M78,52 l14,8"/><path d="M74,58 l10,10"/><path d="M64,60 l4,10"/>
+  </g>
+  <ellipse cx="60" cy="44" rx="${22*big}" ry="15" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M48,34 C54,30 66,30 72,34" fill="none" stroke="${ac}" stroke-opacity=".3" stroke-width="1.3"/>
+  <g fill="${c1}" stroke="${ac}" stroke-opacity=".5">
+    <path d="M40,38 C30,30 24,30 22,34 C26,42 34,44 40,42 Z"/>
+    <path d="M80,38 C90,30 96,30 98,34 C94,42 86,44 80,42 Z"/>
+  </g>
+  <circle cx="46" cy="30" r="3" fill="#1a1a12"/><circle cx="74" cy="30" r="3" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="1.5"><path d="M46,30 l-2,-6"/><path d="M74,30 l2,-6"/></g>`;
+}
+function seaLobster(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <g fill="${c1}" stroke="${ac}" stroke-opacity=".5"><path d="M32,34 C22,28 16,30 14,36 C20,42 28,42 34,38 Z"/><path d="M88,34 C98,28 104,30 106,36 C100,42 92,42 86,38 Z"/></g>
+  <path d="M36,42 C40,32 58,28 74,32 C86,35 90,42 86,48 C76,54 50,54 40,50 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".45"/>
+  <path d="M74,32 C84,36 88,42 84,46" fill="none" stroke="${c2}" stroke-width="2" opacity=".7"/>
+  <path d="M40,46 C32,48 26,52 22,56" fill="none" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>
+  <path d="M86,36 C96,30 106,28 112,30 M86,40 C96,38 106,38 112,40" fill="none" stroke="${ac}" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="34" cy="40" r="2.4" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="1.8" stroke-linecap="round"><path d="M50,52 l-4,8"/><path d="M62,53 l0,8"/><path d="M74,52 l4,8"/></g>`;
+}
+function seaBasket(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M42,64 C34,52 38,36 50,24 C54,20 66,20 70,24 C82,36 86,52 78,64 Z" fill="${c1}" fill-opacity=".85" stroke="${ac}" stroke-opacity=".45"/>
+  <g stroke="${c2}" stroke-opacity=".7" stroke-width="1.3" fill="none">
+    <path d="M44,56 C54,50 66,50 76,56"/><path d="M42,48 C54,42 66,42 78,48"/><path d="M44,40 C54,36 66,36 76,40"/><path d="M48,32 C56,30 64,30 72,32"/>
+    <path d="M50,26 C48,38 48,52 52,64"/><path d="M60,22 C60,36 60,52 60,64"/><path d="M70,26 C72,38 72,52 68,64"/>
+  </g>`;
+}
+function seaPig(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M24,52 C24,36 40,26 62,28 C82,30 94,40 92,52 C88,60 70,64 52,62 C36,60 26,58 24,52 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <g fill="${c2}" opacity=".85">${[[40,36],[52,32],[64,32],[76,36],[44,46],[58,44],[72,46],[36,48],[84,48]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>
+  <g stroke="${c2}" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M40,60 l-3,6"/><path d="M56,62 l0,6"/><path d="M72,60 l3,6"/></g>
+  <circle cx="28" cy="44" r="2" fill="#1a1a12"/>`;
+}
+function seaSquid(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac, glow=a.ac==="#f2e07a";
+  if(glow) return `${ground}<circle cx="60" cy="40" r="30" fill="${ac}" opacity=".14"/>
+  <path d="M60,10 C76,20 82,32 80,44 L40,44 C38,32 44,20 60,10 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M60,10 Q46,4 42,12 Q52,16 60,12 Z" fill="${c2}" opacity=".8"/><path d="M60,10 Q74,4 78,12 Q68,16 60,12 Z" fill="${c2}" opacity=".8"/>
+  <g fill="${ac}" opacity=".7">${[[52,26],[60,32],[68,26],[56,38],[66,38]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4"/>`).join("")}</g>
+  <g stroke="${c1}" stroke-width="3" stroke-linecap="round" fill="none"><path d="M48,46 C42,54 46,60 42,66"/><path d="M56,47 C52,56 56,60 54,66"/><path d="M64,47 C68,56 64,60 66,66"/><path d="M72,46 C78,54 74,60 78,66"/></g>
+  <circle cx="52" cy="32" r="3.4" fill="#fff"/><circle cx="68" cy="32" r="3.4" fill="#fff"/><circle cx="52" cy="32" r="1.4" fill="#1a1a12"/><circle cx="68" cy="32" r="1.4" fill="#1a1a12"/>`;
+  return `${ground}
+  <path d="M60,10 C76,20 82,32 80,44 L40,44 C38,32 44,20 60,10 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M60,10 Q46,4 42,12 Q52,16 60,12 Z" fill="${c2}" opacity=".7"/><path d="M60,10 Q74,4 78,12 Q68,16 60,12 Z" fill="${c2}" opacity=".7"/>
+  <path d="M44,28 C56,24 68,24 76,28" fill="none" stroke="${ac}" stroke-opacity=".25" stroke-width="1.2"/>
+  <g stroke="${c1}" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M48,46 C42,54 46,60 42,66"/><path d="M56,47 C52,56 56,60 54,66"/><path d="M64,47 C68,56 64,60 66,66"/><path d="M72,46 C78,54 74,60 78,66"/></g>
+  <circle cx="52" cy="32" r="4" fill="#fff" opacity=".95"/><circle cx="68" cy="32" r="4" fill="#fff" opacity=".95"/>
+  <circle cx="52" cy="32" r="1.8" fill="#1a1a12"/><circle cx="68" cy="32" r="1.8" fill="#1a1a12"/>`;
+}
+function seaHorseshoe(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M34,56 C28,44 34,32 46,28 C56,24 66,26 74,30 C86,36 92,46 86,54 C78,62 44,64 34,56 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".5"/>
+  <path d="M46,30 C44,38 44,50 48,58" fill="none" stroke="${ac}" stroke-opacity=".35" stroke-width="1.4"/>
+  <path d="M86,32 C94,26 100,20 104,12" fill="none" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M104,12 l4,-3 l-2,8 z" fill="${ac}"/>
+  <circle cx="40" cy="44" r="2" fill="#1a1a12"/>
+  <g stroke="${ac}" stroke-width="1.6" stroke-linecap="round"><path d="M44,58 l-4,6"/><path d="M56,62 l-2,6"/><path d="M70,62 l2,6"/><path d="M82,58 l4,6"/></g>`;
+}
+function seaSpider(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  let legs="";
+  for(let i=0;i<4;i++){
+    legs+=`<path d="M52,40 C${40-i*4},${30+i*4} ${20+i*4},${28+i*6} ${12+i*3},${44+i*4}" fill="none" stroke="${ac}" stroke-width="1.8" stroke-linecap="round"/>`;
+    legs+=`<path d="M68,40 C${80+i*4},${30+i*4} ${100-i*4},${28+i*6} ${108-i*3},${44+i*4}" fill="none" stroke="${ac}" stroke-width="1.8" stroke-linecap="round"/>`;
+  }
+  return `${ground}${legs}
+  <ellipse cx="60" cy="42" rx="9" ry="7" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="60" cy="32" r="6" fill="${c2}" stroke="${ac}" stroke-opacity=".4"/>
+  <circle cx="57" cy="31" r="1.4" fill="#1a1a12"/><circle cx="63" cy="31" r="1.4" fill="#1a1a12"/>`;
+}
+function seaFlatworm(a,id){
+  const c1=a.c1,c2=a.c2,ac=a.ac;
+  return `${ground}
+  <path d="M16,50 C24,34 44,36 52,42 C60,48 72,50 84,42 C94,36 102,38 104,44 C96,52 84,54 74,50 C64,46 56,44 48,48 C38,52 24,56 16,50 Z" fill="${c1}" stroke="${ac}" stroke-opacity=".4"/>
+  <path d="M24,46 C36,42 46,44 56,48" fill="none" stroke="${c2}" stroke-opacity=".6" stroke-width="1.6"/>
+  <circle cx="22" cy="45" r="1.6" fill="#1a1a12"/>`;
+}
+
+const BUGART = {bfly:bugButterfly, butterfly:bugButterfly, moth:bugMoth, grass:bugGrass, cricket:bugCricket, mantis:bugMantis,
+  bee:bugBee, cicada:bugCicada, shell:bugShell, dragonfly:bugDragonfly, damselfly:bugDamsel,
+  firefly:bugFirefly, mole:bugMole, strider:bugStrider, dive:bugDive, waterbug:bugWaterbug,
+  stink:bugStink, ladybug:bugLadybug, groundbeetle:bugGround, jewel:bugJewel, longhorn:bugLonghorn,
+  weevil:bugWeevil, scarab:bugScarab, stag:bugStag, rhino:bugRhino, stick:bugStick, leaf:bugLeaf,
+  bagworm:bugBag, ant:bugAnt, hermit:bugHermit, pill:bugPill, fly:bugFly, mosquito:bugMosquito,
+  flea:bugFlea, snail:bugSnail, centipede:bugCentipede, spider:bugSpider, tarantula:bugSpider,
+  scorpion:bugScorpion};
+
+const SEAART = {sqd:seaSquid, crab2:seaCrab, weed:seaWeed, grapes:seaGrapes, cucumber:seaCucumber, spiral:seaSpiral, star:seaStar,
+  urchin:seaUrchin, pencil:seaPencil, anemone:seaAnemone, jelly:seaJelly, slug:seaSlug,
+  bivalve:seaBivalve, mussel:seaMussel, oyster:seaOyster, scallop:seaScallop, abalone:seaAbalone,
+  giantclam:seaGiantClam, nautilus:seaNautilus, octopus:seaOctopus, shrimp:seaShrimp, crab:seaCrab,
+  lobster:seaLobster, basket:seaBasket, seapig:seaPig, squid:seaSquid, horseshoe:seaHorseshoe,
+  seaspider:seaSpider, flatworm:seaFlatworm};
+
+"use strict";
+const DATA = {"fish":[{"cat":"fish","n":1,"name":"납줄개","price":900,"months":[1,2,3,4,5,11,12],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"극소","art":{"kind":"fish","h":16,"tail":"fork","dorsal":"small","c1":"#a9c8dc","c2":"#eaf4fa","ac":"#6f93ad"}},{"cat":"fish","n":2,"name":"피라미","price":200,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"09:00~16:00","ranges":[[9,16]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"극소","art":{"kind":"fish","h":16,"tail":"fork","dorsal":"small","pat":"band","c1":"#7fa8c9","c2":"#dcecf6","ac":"#3f6f96"}},{"cat":"fish","n":3,"name":"붕어","price":160,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"fish","h":22,"tail":"round","dorsal":"small","c1":"#9c7b52","c2":"#e3cfae","ac":"#6f5334"}},{"cat":"fish","n":4,"name":"황어","price":240,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"중","art":{"kind":"fish","h":17,"tail":"fork","dorsal":"small","c1":"#b9c9cf","c2":"#f0f6f8","ac":"#7d929c"}},{"cat":"fish","n":5,"name":"잉어","price":300,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"대","art":{"kind":"fish","h":24,"tail":"round","dorsal":"small","pat":"spots","c1":"#c98a4b","c2":"#f6dcb4","ac":"#8a5626"}},{"cat":"fish","n":6,"name":"비단잉어","price":4000,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"대","art":{"kind":"fish","h":24,"tail":"round","dorsal":"small","pat":"blotch","c1":"#fdf7ef","c2":"#ffffff","ac":"#e0574a"}},{"cat":"fish","n":7,"name":"금붕어","price":1300,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"극소","art":{"kind":"fancy","c1":"#f0872f","c2":"#ffd9a3","ac":"#c95d12"}},{"cat":"fish","n":8,"name":"툭눈금붕어","price":1300,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"09:00~16:00","ranges":[[9,16]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"극소","art":{"kind":"fancy","c1":"#3a3a42","c2":"#8d8d9a","ac":"#141418","bigeye":true}},{"cat":"fish","n":9,"name":"난주","price":4500,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"09:00~16:00","ranges":[[9,16]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"소","art":{"kind":"fancy","c1":"#f2a04a","c2":"#fff1d6","ac":"#cf6f22"}},{"cat":"fish","n":10,"name":"송사리","price":300,"months":[4,5,6,7,8],"time":"24시간","ranges":[[0,24]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"극소","art":{"kind":"fish","h":14,"tail":"fan","dorsal":"small","c1":"#b9d3cd","c2":"#eef7f3","ac":"#7d9a93"}},{"cat":"fish","n":11,"name":"가재","price":200,"months":[4,5,6,7,8],"time":"24시간","ranges":[[0,24]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"소","art":{"kind":"crab","c1":"#c8533f","c2":"#f0a08d","ac":"#8c2f22"}},{"cat":"fish","n":12,"name":"자라","price":3750,"months":[8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"대","art":{"kind":"turtle","c1":"#7d9464","c2":"#cfe0b8","ac":"#4d6238"}},{"cat":"fish","n":13,"name":"늑대거북","price":5000,"months":[4,5,6,7,8,9,10],"time":"21:00~04:00","ranges":[[21,4]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"대","art":{"kind":"turtle","c1":"#55584c","c2":"#a8ab98","ac":"#2c2e26"}},{"cat":"fish","n":14,"name":"올챙이","price":100,"months":[3,4,5,6,7],"time":"24시간","ranges":[[0,24]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"극소","art":{"kind":"tadpole","c1":"#4b4f45","c2":"#8f9585","ac":"#23261f"}},{"cat":"fish","n":15,"name":"개구리","price":120,"months":[5,6,7,8],"time":"24시간","ranges":[[0,24]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"소","art":{"kind":"frog","c1":"#7fb44b","c2":"#d7edb6","ac":"#4a7a24"}},{"cat":"fish","n":16,"name":"동사리","price":400,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"fish","h":15,"tail":"round","dorsal":"small","c1":"#8b7a5a","c2":"#ded0b4","ac":"#5d4f36"}},{"cat":"fish","n":17,"name":"미꾸라지","price":400,"months":[3,4,5],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"cat","small":true,"c1":"#8c7a58","c2":"#ded2b6","ac":"#54462e"}},{"cat":"fish","n":18,"name":"메기","price":800,"months":[5,6,7,8,9,10],"time":"16:00~09:00","ranges":[[16,9]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"대","art":{"kind":"cat","small":false,"c1":"#6f7378","c2":"#c6ccd2","ac":"#3f4348"}},{"cat":"fish","n":19,"name":"가물치","price":5500,"months":[6,7,8],"time":"09:00~16:00","ranges":[[9,16]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"대","art":{"kind":"snake","c1":"#4a5340","c2":"#9aa78c","ac":"#2a3123"}},{"cat":"fish","n":20,"name":"블루길","price":180,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"09:00~16:00","ranges":[[9,16]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"fish","h":18,"tail":"fan","dorsal":"spiny","c1":"#5d86a8","c2":"#c9dced","ac":"#2f5677"}},{"cat":"fish","n":21,"name":"옐로우퍼치","price":300,"months":[1,2,3,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"중","art":{"kind":"fish","h":18,"tail":"fork","dorsal":"spiny","pat":"stripes","c1":"#d9b64a","c2":"#f7eab8","ac":"#8d6c14"}},{"cat":"fish","n":22,"name":"큰입배스","price":400,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"대","art":{"kind":"fish","h":22,"tail":"fan","dorsal":"spiny","c1":"#6d8a52","c2":"#d3e0b8","ac":"#3e5b2a"}},{"cat":"fish","n":23,"name":"틸라피아","price":800,"months":[6,7,8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"중","art":{"kind":"fish","h":24,"tail":"fan","dorsal":"spiny","pat":"stripes","c1":"#8a9098","c2":"#dfe3e8","ac":"#545a62"}},{"cat":"fish","n":24,"name":"강꼬치고기","price":1800,"months":[9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"특대","art":{"kind":"fish","h":15,"tail":"fork","dorsal":"small","c1":"#6b7f57","c2":"#cfdcbc","ac":"#3a4a2c","snout":true}},{"cat":"fish","n":25,"name":"빙어","price":400,"months":[1,2,12],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"fish","h":13,"tail":"fork","dorsal":"small","c1":"#c8d8e2","c2":"#f7fbfd","ac":"#8ba7b8"}},{"cat":"fish","n":26,"name":"은어","price":900,"months":[7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"중","art":{"kind":"fish","h":16,"tail":"fork","dorsal":"small","c1":"#a8bcc0","c2":"#eef6f6","ac":"#6f8d92"}},{"cat":"fish","n":27,"name":"산천어","price":1000,"months":[3,4,5,6,9,10,11],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강","클리프 탑"],"locLabel":"강 (클리프 탑)","rain":false,"shadow":"중","art":{"kind":"fish","h":18,"tail":"fork","dorsal":"small","pat":"spots","c1":"#7e99a8","c2":"#e8f1f6","ac":"#d06a6a"}},{"cat":"fish","n":28,"name":"열목어","price":3800,"months":[3,4,5,6,9,10,11],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강","클리프 탑"],"locLabel":"강 (클리프 탑)","rain":false,"shadow":"중","art":{"kind":"fish","h":18,"tail":"fork","dorsal":"small","pat":"spots","c1":"#8a5a5a","c2":"#e8cfcf","ac":"#5c3232"}},{"cat":"fish","n":29,"name":"금송어","price":15000,"months":[3,4,5,9,10,11],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강","클리프 탑"],"locLabel":"강 (클리프 탑)","rain":false,"shadow":"중","art":{"kind":"fish","h":18,"tail":"fork","dorsal":"small","pat":"spots","c1":"#e0a93a","c2":"#fbe9b4","ac":"#a5761a"}},{"cat":"fish","n":30,"name":"일본연어","price":15000,"months":[1,2,3,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강","클리프 탑"],"locLabel":"강 (클리프 탑)","rain":false,"shadow":"특대","art":{"kind":"fish","h":20,"tail":"fork","dorsal":"small","pat":"spots","c1":"#a9b6c0","c2":"#eef3f7","ac":"#6d7c88"}},{"cat":"fish","n":31,"name":"연어","price":700,"months":[9],"time":"24시간","ranges":[[0,24]],"loc":["강 입구"],"locLabel":"강 입구","rain":false,"shadow":"대","art":{"kind":"fish","h":20,"tail":"fork","dorsal":"small","pat":"spots","c1":"#c98a86","c2":"#f6dcd8","ac":"#94534f"}},{"cat":"fish","n":32,"name":"왕연어","price":1800,"months":[9],"time":"24시간","ranges":[[0,24]],"loc":["강 입구"],"locLabel":"강 입구","rain":false,"shadow":"특대","art":{"kind":"fish","h":22,"tail":"fork","dorsal":"small","pat":"spots","c1":"#b8877a","c2":"#f2ded4","ac":"#7d5045"}},{"cat":"fish","n":33,"name":"참게","price":2000,"months":[9,10,11],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"crab","c1":"#d9823e","c2":"#f6c596","ac":"#9c5217","wide":true}},{"cat":"fish","n":34,"name":"구피","price":1300,"months":[1,4,5,6,7,8,9,10,11,12],"time":"09:00~16:00","ranges":[[9,16]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"극소","art":{"kind":"fish","h":14,"tail":"fan","dorsal":"small","pat":"blotch","c1":"#63b3c9","c2":"#e6f6f9","ac":"#e8783c"}},{"cat":"fish","n":35,"name":"닥터피시","price":1500,"months":[5,6,7,8,9],"time":"09:00~16:00","ranges":[[9,16]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"극소","art":{"kind":"fish","h":16,"tail":"fan","dorsal":"small","pat":"band","c1":"#cfd9d4","c2":"#f7fbf8","ac":"#7f8f88"}},{"cat":"fish","n":36,"name":"천사어","price":3000,"months":[5,6,7,8,9,10],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"butterfly","c1":"#cfd6c9","c2":"#f4f7ef","ac":"#3d4136","tall":1.0}},{"cat":"fish","n":37,"name":"베타","price":2500,"months":[5,6,7,8,9,10],"time":"09:00~16:00","ranges":[[9,16]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"butterfly","c1":"#6b5fc4","c2":"#e7b3c8","ac":"#c3417a","tall":1.15}},{"cat":"fish","n":38,"name":"네온테트라","price":500,"months":[4,5,6,7,8,9,10,11],"time":"09:00~16:00","ranges":[[9,16]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"극소","art":{"kind":"fish","h":13,"tail":"fork","dorsal":"small","pat":"neon","c1":"#8fb8d0","c2":"#e9f4f9","ac":"#e14f4f"}},{"cat":"fish","n":39,"name":"레인보우피시","price":800,"months":[5,6,7,8,9,10],"time":"09:00~16:00","ranges":[[9,16]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"극소","art":{"kind":"fish","h":15,"tail":"fork","dorsal":"small","pat":"rainbow","c1":"#a8cfc0","c2":"#f0f8f2","ac":"#e0a13a"}},{"cat":"fish","n":40,"name":"피라니아","price":2500,"months":[6,7,8,9],"time":"09:00~16:00, 21:00~04:00","ranges":[[9,16],[21,4]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"소","art":{"kind":"fish","h":20,"tail":"fork","dorsal":"small","c1":"#9d5148","c2":"#e8c6bd","ac":"#5f2721"}},{"cat":"fish","n":41,"name":"아로와나","price":10000,"months":[6,7,8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"대","art":{"kind":"arowana","c1":"#b7c6c3","c2":"#f2f7f5","ac":"#7d8f8c"}},{"cat":"fish","n":42,"name":"황금연어","price":15000,"months":[6,7,8,9],"time":"04:00~21:00","ranges":[[4,21]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"특대","art":{"kind":"fish","h":22,"tail":"fork","dorsal":"small","pat":"spots","c1":"#e8b93c","c2":"#fbeec0","ac":"#a97f12"}},{"cat":"fish","n":43,"name":"가아","price":6000,"months":[6,7,8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["연못"],"locLabel":"연못","rain":false,"shadow":"특대","art":{"kind":"gar","c1":"#6e7a58","c2":"#d5ddc2","ac":"#3b452c"}},{"cat":"fish","n":44,"name":"피라루쿠","price":10000,"months":[6,7,8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["강"],"locLabel":"강","rain":true,"shadow":"초대형","art":{"kind":"arapaima","c1":"#5f6f63","c2":"#c9d6cb","ac":"#33403a"}},{"cat":"fish","n":45,"name":"엔드리케리","price":4000,"months":[6,7,8,9],"time":"21:00~04:00","ranges":[[21,4]],"loc":["강"],"locLabel":"강","rain":false,"shadow":"대","art":{"kind":"eel","c1":"#7a6f52","c2":"#d8cfb2","ac":"#453d29"}},{"cat":"fish","n":46,"name":"철갑상어","price":10000,"months":[1,2,3,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["강 입구"],"locLabel":"강 입구","rain":true,"shadow":"초대형","art":{"kind":"sturgeon","c1":"#8a8f7e","c2":"#d9ddcd","ac":"#4f5446"}},{"cat":"fish","n":47,"name":"클리오네","price":1000,"months":[1,2,3,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"극소","art":{"kind":"clione","c1":"#f2f7fb","c2":"#ffffff","ac":"#e3a8c2"}},{"cat":"fish","n":48,"name":"해마","price":1100,"months":[4,5,6,7,8,9,10,11],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"극소","art":{"kind":"seahorse","c1":"#e0b64a","c2":"#f8e6b0","ac":"#a87c18"}},{"cat":"fish","n":49,"name":"흰동가리","price":650,"months":[4,5,6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"극소","art":{"kind":"fish","h":16,"tail":"fan","dorsal":"small","pat":"clown","c1":"#f39237","c2":"#ffe9cd","ac":"#ffffff"}},{"cat":"fish","n":50,"name":"블루탱","price":1000,"months":[4,5,6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"소","art":{"kind":"butterfly","c1":"#3b7fd4","c2":"#9ec8f2","ac":"#12386e","tall":0.95}},{"cat":"fish","n":51,"name":"나비고기","price":1000,"months":[4,5,6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"소","art":{"kind":"butterfly","c1":"#f0d24b","c2":"#fdf1b8","ac":"#31302a","tall":0.95}},{"cat":"fish","n":52,"name":"나폴레옹피시","price":10000,"months":[7,8],"time":"04:00~21:00","ranges":[[4,21]],"loc":["바다"],"locLabel":"바다","rain":true,"shadow":"초대형","art":{"kind":"fish","h":28,"tail":"fan","dorsal":"small","c1":"#4f7f6a","c2":"#bcd9c8","ac":"#26513f"}},{"cat":"fish","n":53,"name":"쏨뱅이","price":500,"months":[4,5,6,7,8,9,10,11],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"중","art":{"kind":"fish","h":22,"tail":"fan","dorsal":"spiny","c1":"#b8503f","c2":"#f0c2b6","ac":"#6f2418"}},{"cat":"fish","n":54,"name":"복어","price":5000,"months":[1,2,11,12],"time":"21:00~05:00","ranges":[[21,5]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"중","art":{"kind":"puffer","c1":"#c8b06a","c2":"#f4e6b8","ac":"#8a7430"}},{"cat":"fish","n":55,"name":"가시복","price":250,"months":[7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"중","art":{"kind":"spiky","c1":"#7f9c8a","c2":"#d8e8dc","ac":"#42594b"}},{"cat":"fish","n":56,"name":"멸치","price":200,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"04:00~21:00","ranges":[[4,21]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"소","art":{"kind":"fish","h":12,"tail":"fork","dorsal":"small","c1":"#b9cbd4","c2":"#eff7fa","ac":"#7e97a4"}},{"cat":"fish","n":57,"name":"전갱이","price":150,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"소","art":{"kind":"fish","h":16,"tail":"fork","dorsal":"small","pat":"band","c1":"#8fa8b8","c2":"#e8f2f7","ac":"#4e6b7d"}},{"cat":"fish","n":58,"name":"돌돔","price":5000,"months":[5,6,7,8,9,10,11],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"중","art":{"kind":"fish","h":24,"tail":"fan","dorsal":"spiny","pat":"stripes","c1":"#b8b49a","c2":"#efeddf","ac":"#5c5a44"}},{"cat":"fish","n":59,"name":"농어","price":400,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"특대","art":{"kind":"fish","h":22,"tail":"fork","dorsal":"spiny","c1":"#7d90a0","c2":"#e0e9ef","ac":"#44596a"}},{"cat":"fish","n":60,"name":"도미","price":3000,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"대","art":{"kind":"fish","h":24,"tail":"fork","dorsal":"spiny","c1":"#d06a63","c2":"#f6cfc9","ac":"#8f3029"}},{"cat":"fish","n":61,"name":"가자미","price":300,"months":[1,2,3,4,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"중","art":{"kind":"flounder","c1":"#a08e6a","c2":"#e2d7b8","ac":"#60523a"}},{"cat":"fish","n":62,"name":"넙치","price":800,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"특대","art":{"kind":"flounder","c1":"#8a7a58","c2":"#d8ccaa","ac":"#4f452c"}},{"cat":"fish","n":63,"name":"오징어","price":500,"months":[1,2,3,4,5,6,7,8,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"중","art":{"kind":"squid","c1":"#e0c7b4","c2":"#f8ece0","ac":"#b0785c"}},{"cat":"fish","n":64,"name":"곰치","price":2000,"months":[8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"가늘고 김","art":{"kind":"eel","c1":"#5f6b4f","c2":"#c6d1b2","ac":"#333d28"}},{"cat":"fish","n":65,"name":"리본장어","price":600,"months":[6,7,8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"가늘고 김","art":{"kind":"eel","c1":"#3f6fa8","c2":"#a8c6e6","ac":"#e0d44a"}},{"cat":"fish","n":66,"name":"다랑어","price":7000,"months":[1,2,3,4,11,12],"time":"24시간","ranges":[[0,24]],"loc":["부두"],"locLabel":"부두 (바다와 강 사이)","rain":true,"shadow":"초대형","art":{"kind":"tuna","c1":"#3c5c7f","c2":"#a8c3db","ac":"#1d3450"}},{"cat":"fish","n":67,"name":"청새치","price":10000,"months":[1,2,3,4,7,8,9,11,12],"time":"24시간","ranges":[[0,24]],"loc":["부두"],"locLabel":"부두 (바다와 강 사이)","rain":true,"shadow":"초대형","art":{"kind":"bill","c1":"#355d8a","c2":"#9dbfdd","ac":"#17324e"}},{"cat":"fish","n":68,"name":"무명갈전갱이","price":4500,"months":[5,6,7,8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["부두"],"locLabel":"부두 (바다와 강 사이)","rain":false,"shadow":"특대","art":{"kind":"fish","h":24,"tail":"fork","dorsal":"small","c1":"#8fa8b6","c2":"#e7f0f4","ac":"#4a6674"}},{"cat":"fish","n":69,"name":"만새기","price":6000,"months":[5,6,7,8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["부두"],"locLabel":"부두 (바다와 강 사이)","rain":true,"shadow":"특대","art":{"kind":"fish","h":26,"tail":"fork","dorsal":"long","c1":"#3f9a8a","c2":"#f2d768","ac":"#1f6a5e"}},{"cat":"fish","n":70,"name":"개복치","price":4000,"months":[7,8,9],"time":"04:00~21:00","ranges":[[4,21]],"loc":["바다"],"locLabel":"바다","rain":true,"shadow":"특대 (등지느러미)","art":{"kind":"sun","c1":"#8f9aa2","c2":"#dde4e8","ac":"#5a656d"}},{"cat":"fish","n":71,"name":"가오리","price":3000,"months":[8,9,10,11],"time":"04:00~21:00","ranges":[[4,21]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"특대","art":{"kind":"ray","c1":"#7a7266","c2":"#d6cfc2","ac":"#47423a"}},{"cat":"fish","n":72,"name":"톱상어","price":12000,"months":[6,7,8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"특대 (등지느러미)","art":{"kind":"saw","c1":"#8a8f8a","c2":"#dfe3df","ac":"#4c504c"}},{"cat":"fish","n":73,"name":"귀상어","price":8000,"months":[6,7,8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다","rain":true,"shadow":"특대 (등지느러미)","art":{"kind":"hammer","c1":"#7e8d99","c2":"#d8e0e6","ac":"#46535d"}},{"cat":"fish","n":74,"name":"상어","price":15000,"months":[6,7,8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다","rain":true,"shadow":"특대 (등지느러미)","art":{"kind":"shark","c1":"#6e7f8c","c2":"#d3dde4","ac":"#3a4852"}},{"cat":"fish","n":75,"name":"고래상어","price":13000,"months":[6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":true,"shadow":"특대 (등지느러미)","art":{"kind":"whaleshark","c1":"#4a6f8a","c2":"#cfe0ea","ac":"#f0f6f8"}},{"cat":"fish","n":76,"name":"빨판상어","price":1500,"months":[6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"특대 (등지느러미)","art":{"kind":"sucker","c1":"#6f7a74","c2":"#d2dad4","ac":"#3f4843"}},{"cat":"fish","n":77,"name":"초롱아귀","price":2500,"months":[1,2,3,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"대","art":{"kind":"angler","c1":"#4a3f4f","c2":"#9a8aa0","ac":"#f2d75c"}},{"cat":"fish","n":78,"name":"산갈치","price":9000,"months":[1,2,3,4,5,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":true,"shadow":"초대형","art":{"kind":"oarfish","c1":"#c6d2da","c2":"#f4f8fa","ac":"#d6554f"}},{"cat":"fish","n":79,"name":"데메니기스","price":15000,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"21:00~04:00","ranges":[[21,4]],"loc":["바다"],"locLabel":"바다","rain":false,"shadow":"소","art":{"kind":"barreleye","c1":"#5f8a6a","c2":"#b8d8bd","ac":"#2f4a36"}},{"cat":"fish","n":80,"name":"실러캔스","price":15000,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다","rain":true,"shadow":"초대형","art":{"kind":"coelacanth","c1":"#3f5a72","c2":"#9fb6c8","ac":"#dfe9ef"}}],"bug":[{"cat":"bug","n":1,"name":"배추흰나비","price":160,"months":[1,2,3,4,5,6,9,10,11,12],"time":"04:00~19:00","ranges":[[4,19]],"loc":["공중"],"locLabel":"공중","rain":false,"art":{"kind":"bfly","c1":"#f6f2e2","c2":"#ffffff","ac":"#4a4a3e"}},{"cat":"bug","n":2,"name":"노랑나비","price":160,"months":[3,4,5,6,9,10],"time":"04:00~19:00","ranges":[[4,19]],"loc":["공중"],"locLabel":"공중","rain":false,"art":{"kind":"bfly","c1":"#f0cf4a","c2":"#fdf1b4","ac":"#6a5a1e"}},{"cat":"bug","n":3,"name":"호랑나비","price":240,"months":[3,4,5,6,7,8,9],"time":"04:00~19:00","ranges":[[4,19]],"loc":["공중"],"locLabel":"공중","rain":false,"art":{"kind":"bfly","c1":"#efc12f","c2":"#4a3a1a","ac":"#2b2210","pat":"tiger"}},{"cat":"bug","n":4,"name":"제비나비","price":2500,"months":[3,4,5,6],"time":"04:00~19:00","ranges":[[4,19]],"loc":["꽃"],"locLabel":"파랑·보라·검정 꽃","rain":false,"art":{"kind":"bfly","c1":"#2c313c","c2":"#5f7392","ac":"#141821","pat":"eyes"}},{"cat":"bug","n":5,"name":"청띠제비나비","price":300,"months":[4,5,6,7,8],"time":"04:00~19:00","ranges":[[4,19]],"loc":["공중"],"locLabel":"공중","rain":false,"art":{"kind":"bfly","c1":"#2b3a39","c2":"#4fc7ae","ac":"#15201f","pat":"eyes"}},{"cat":"bug","n":6,"name":"왕얼룩나비","price":1000,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"08:00~19:00","ranges":[[8,19]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bfly","c1":"#efe4c4","c2":"#7a5b32","ac":"#3d2d16","pat":"tiger"}},{"cat":"bug","n":7,"name":"왕오색나비","price":3000,"months":[5,6,7,8],"time":"04:00~19:00","ranges":[[4,19]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bfly","c1":"#6a4a8e","c2":"#d8a8cf","ac":"#372250","pat":"eyes"}},{"cat":"bug","n":8,"name":"왕나비","price":140,"months":[9,10,11],"time":"04:00~17:00","ranges":[[4,17]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bfly","c1":"#e8863a","c2":"#2e2318","ac":"#221a10","pat":"tiger"}},{"cat":"bug","n":9,"name":"몰포나비","price":4000,"months":[1,2,3,6,7,8,9],"time":"17:00~08:00","ranges":[[17,8]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bfly","c1":"#2f5ecd","c2":"#8fb5f4","ac":"#14255b","pat":"eyes"}},{"cat":"bug","n":10,"name":"아그리아스나비","price":3000,"months":[4,5,6,7,8,9],"time":"08:00~17:00","ranges":[[8,17]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bfly","c1":"#6e598a","c2":"#c8b7df","ac":"#2e2440","pat":"eyes"}},{"cat":"bug","n":11,"name":"붉은목도리비단나비","price":2500,"months":[1,2,4,5,6,7,8,9,12],"time":"08:00~17:00","ranges":[[8,17]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bfly","c1":"#c7442e","c2":"#f4c89f","ac":"#6a1c11"}},{"cat":"bug","n":12,"name":"알렉산드라비단제비나비","price":4000,"months":[5,6,7,8,9],"time":"08:00~16:00","ranges":[[8,16]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bfly","c1":"#1e392e","c2":"#7ed5a7","ac":"#0e1e17","pat":"eyes"}},{"cat":"bug","n":13,"name":"나방","price":130,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"19:00~04:00","ranges":[[19,4]],"loc":["기타"],"locLabel":"불빛 주변","rain":false,"art":{"kind":"moth","c1":"#b7a786","c2":"#e7dbc3","ac":"#6e5e41"}},{"cat":"bug","n":14,"name":"아틀라스나방","price":3000,"months":[4,5,6,7,8,9],"time":"19:00~04:00","ranges":[[19,4]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"moth","c1":"#ae7a4a","c2":"#e7c89f","ac":"#5b3920","big":true}},{"cat":"bug","n":15,"name":"마다가스카르비단제비나방","price":2500,"months":[4,5,6,7,8,9],"time":"08:00~16:00","ranges":[[8,16]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"moth","c1":"#c7d869","c2":"#eff7c7","ac":"#5e6a21"}},{"cat":"bug","n":16,"name":"방아깨비","price":200,"months":[4,5,6,7,8,9,10,11],"time":"08:00~19:00","ranges":[[8,19]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"grass","c1":"#7eaf49","c2":"#cee59f","ac":"#3e6921"}},{"cat":"bug","n":17,"name":"섬풀무치","price":600,"months":[8,9,10,11],"time":"08:00~19:00","ranges":[[8,19]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"grass","c1":"#a7824e","c2":"#dfc89f","ac":"#5b4121"}},{"cat":"bug","n":18,"name":"메뚜기","price":400,"months":[8,9,10,11],"time":"08:00~19:00","ranges":[[8,19]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"grass","c1":"#8d9e49","c2":"#d3dda6","ac":"#4d5720"}},{"cat":"bug","n":19,"name":"여치","price":160,"months":[7,8,9],"time":"08:00~17:00","ranges":[[8,17]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"cricket","c1":"#6e9949","c2":"#c6dfa0","ac":"#3a5f1f"}},{"cat":"bug","n":20,"name":"귀뚜라미","price":130,"months":[9,10,11],"time":"17:00~08:00","ranges":[[17,8]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"cricket","c1":"#494138","c2":"#948b7a","ac":"#282219"}},{"cat":"bug","n":21,"name":"방울벌레","price":430,"months":[9,10],"time":"17:00~08:00","ranges":[[17,8]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"cricket","c1":"#c8bf9f","c2":"#efe9d4","ac":"#7a7150"}},{"cat":"bug","n":22,"name":"사마귀","price":430,"months":[3,4,5,6,7,8,9,10,11],"time":"08:00~17:00","ranges":[[8,17]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"mantis","c1":"#6eaf49","c2":"#cbe6a2","ac":"#39651e"}},{"cat":"bug","n":23,"name":"연꽃사마귀","price":2400,"months":[3,4,5,6,7,8,9,10,11],"time":"08:00~17:00","ranges":[[8,17]],"loc":["꽃"],"locLabel":"흰 꽃","rain":false,"art":{"kind":"mantis","c1":"#eaf0d8","c2":"#ffffff","ac":"#8fa06a"}},{"cat":"bug","n":24,"name":"꿀벌","price":200,"months":[3,4,5,6,7],"time":"08:00~17:00","ranges":[[8,17]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"bee","c1":"#f1c139","c2":"#3a2f18","ac":"#2b2210"}},{"cat":"bug","n":25,"name":"벌","price":2500,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무 흔들기","rain":false,"art":{"kind":"bee","c1":"#dfa029","c2":"#2a2418","ac":"#1e1a10","sting":true}},{"cat":"bug","n":26,"name":"유지매미","price":250,"months":[7,8],"time":"08:00~17:00","ranges":[[8,17]],"loc":["침엽수"],"locLabel":"침엽수","rain":false,"art":{"kind":"cicada","c1":"#5e8969","c2":"#bcd9c4","ac":"#2f523c"}},{"cat":"bug","n":27,"name":"참매미","price":300,"months":[7,8],"time":"08:00~17:00","ranges":[[8,17]],"loc":["침엽수"],"locLabel":"침엽수","rain":false,"art":{"kind":"cicada","c1":"#3a3a3a","c2":"#8f8f8f","ac":"#1e1e1e"}},{"cat":"bug","n":28,"name":"곰매미","price":500,"months":[7,8],"time":"08:00~17:00","ranges":[[8,17]],"loc":["침엽수"],"locLabel":"침엽수","rain":false,"art":{"kind":"cicada","c1":"#89694a","c2":"#d4bb9c","ac":"#4b3520"}},{"cat":"bug","n":29,"name":"애매미","price":400,"months":[8,9],"time":"08:00~17:00","ranges":[[8,17]],"loc":["침엽수"],"locLabel":"침엽수","rain":false,"art":{"kind":"cicada","c1":"#498a8a","c2":"#b8dcdc","ac":"#245050"}},{"cat":"bug","n":30,"name":"쓰르라미","price":550,"months":[7,8],"time":"04:00~08:00, 16:00~19:00","ranges":[[4,8],[16,19]],"loc":["침엽수"],"locLabel":"침엽수","rain":false,"art":{"kind":"cicada","c1":"#8a8a80","c2":"#cfcfc4","ac":"#4c4c45"}},{"cat":"bug","n":31,"name":"매미 허물","price":10,"months":[7,8],"time":"24시간","ranges":[[0,24]],"loc":["침엽수"],"locLabel":"침엽수","rain":false,"art":{"kind":"shell","c1":"#b89a6a","c2":"#e3d2b2","ac":"#6a5532"}},{"cat":"bug","n":32,"name":"고추잠자리","price":180,"months":[9,10],"time":"08:00~19:00","ranges":[[8,19]],"loc":["물가·강"],"locLabel":"물가","rain":false,"art":{"kind":"dragonfly","c1":"#cf5939","c2":"#f0a88e","ac":"#7a2a14"}},{"cat":"bug","n":33,"name":"왕잠자리","price":230,"months":[4,5,6,7,8,9,10],"time":"08:00~17:00","ranges":[[8,17]],"loc":["물가·강"],"locLabel":"물가","rain":false,"art":{"kind":"dragonfly","c1":"#396aa7","c2":"#a8c6e4","ac":"#1b3a5f"}},{"cat":"bug","n":34,"name":"장수잠자리","price":4500,"months":[5,6,7,8,9,10],"time":"08:00~17:00","ranges":[[8,17]],"loc":["물가·강"],"locLabel":"물가","rain":false,"art":{"kind":"dragonfly","c1":"#49895a","c2":"#b2d8b8","ac":"#245135","big":true}},{"cat":"bug","n":35,"name":"실잠자리","price":500,"months":[1,2,11,12],"time":"24시간","ranges":[[0,24]],"loc":["물가·강"],"locLabel":"물가","rain":false,"art":{"kind":"damselfly","c1":"#499ac0","c2":"#b4dcef","ac":"#1f5570"}},{"cat":"bug","n":36,"name":"반디","price":300,"months":[6],"time":"19:00~04:00","ranges":[[19,4]],"loc":["물가·강"],"locLabel":"물가","rain":false,"art":{"kind":"firefly","c1":"#3a3a2a","c2":"#6f6f4a","ac":"#f2e06a"}},{"cat":"bug","n":37,"name":"땅강아지","price":500,"months":[1,2,3,11,12],"time":"24시간","ranges":[[0,24]],"loc":["땅"],"locLabel":"땅 (소리 나는 곳)","rain":false,"art":{"kind":"mole","c1":"#89694a","c2":"#cdb593","ac":"#4a3219"}},{"cat":"bug","n":38,"name":"소금쟁이","price":130,"months":[5,6,7,8,9],"time":"08:00~19:00","ranges":[[8,19]],"loc":["물가·강"],"locLabel":"강","rain":false,"art":{"kind":"strider","c1":"#59594a","c2":"#c0c0ae","ac":"#2e2e24"}},{"cat":"bug","n":39,"name":"물방개","price":800,"months":[5,6,7,8,9],"time":"08:00~19:00","ranges":[[8,19]],"loc":["물가·강"],"locLabel":"강","rain":false,"art":{"kind":"dive","c1":"#2e3a29","c2":"#7c8f6a","ac":"#151d12"}},{"cat":"bug","n":40,"name":"물장군","price":2000,"months":[4,5,6,7,8,9],"time":"19:00~08:00","ranges":[[19,8]],"loc":["물가·강"],"locLabel":"강","rain":false,"art":{"kind":"waterbug","c1":"#69694a","c2":"#c2c2a2","ac":"#33331f"}},{"cat":"bug","n":41,"name":"노린재","price":120,"months":[3,4,5,6,7,8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"stink","c1":"#798a4a","c2":"#c8d6a0","ac":"#3d4a1e"}},{"cat":"bug","n":42,"name":"인면노린재","price":1000,"months":[3,4,5,6,7,8,9,10],"time":"19:00~08:00","ranges":[[19,8]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"stink","c1":"#c7b799","c2":"#efe6d2","ac":"#5e4d33","mask":true}},{"cat":"bug","n":43,"name":"무당벌레","price":200,"months":[3,4,5,6,10],"time":"08:00~17:00","ranges":[[8,17]],"loc":["꽃"],"locLabel":"꽃","rain":false,"art":{"kind":"ladybug","c1":"#cf402e","c2":"#f0a08e","ac":"#231a10"}},{"cat":"bug","n":44,"name":"길앞잡이","price":1500,"months":[2,3,4,5,6,7,8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"groundbeetle","c1":"#395a2e","c2":"#8fb87a","ac":"#182b12"}},{"cat":"bug","n":45,"name":"비단벌레","price":2400,"months":[4,5,6,7,8],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무 밑동","rain":false,"art":{"kind":"jewel","c1":"#2e7a5a","c2":"#e8c85a","ac":"#12392a"}},{"cat":"bug","n":46,"name":"바이올린벌레","price":450,"months":[5,6,9,10,11],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무 밑동","rain":false,"art":{"kind":"groundbeetle","c1":"#6a4a2a","c2":"#c0a07a","ac":"#33210f"}},{"cat":"bug","n":47,"name":"알락하늘소","price":350,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무 밑동","rain":false,"art":{"kind":"longhorn","c1":"#3a3a3a","c2":"#8f8f8f","ac":"#1d1d1d","spots":true}},{"cat":"bug","n":48,"name":"루리하늘소","price":3000,"months":[5,6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무 밑동","rain":false,"art":{"kind":"longhorn","c1":"#2f4a3a","c2":"#7fa08a","ac":"#14251b"}},{"cat":"bug","n":49,"name":"유포루스바구미","price":800,"months":[7,8],"time":"24시간","ranges":[[0,24]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"weevil","c1":"#6a4a8a","c2":"#b89ad0","ac":"#33204a"}},{"cat":"bug","n":50,"name":"쇠똥구리","price":3000,"months":[1,12],"time":"24시간","ranges":[[0,24]],"loc":["땅"],"locLabel":"눈덩이 주변","rain":false,"art":{"kind":"scarab","c1":"#4a3a2a","c2":"#a08a6a","ac":"#221a10"}},{"cat":"bug","n":51,"name":"보라금풍뎅이","price":300,"months":[7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"scarab","c1":"#6a4aa0","c2":"#c0a0e0","ac":"#2f1f50"}},{"cat":"bug","n":52,"name":"보석풍뎅이","price":10000,"months":[7,8],"time":"23:00~20:00","ranges":[[23,20]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"scarab","c1":"#2f8a7a","c2":"#8fd8c8","ac":"#123f36","jewel":true}},{"cat":"bug","n":53,"name":"풍이","price":200,"months":[6,7,8],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"scarab","c1":"#4a7a3a","c2":"#a8d09a","ac":"#1f3a16"}},{"cat":"bug","n":54,"name":"골리앗왕꽃무지","price":8000,"months":[6,7,8,9],"time":"17:00~08:00","ranges":[[17,8]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"scarab","c1":"#3a2f1a","c2":"#efe9d8","ac":"#1a1408","stripes":true,"big":true}},{"cat":"bug","n":55,"name":"톱사슴벌레","price":2000,"months":[7,8],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"stag","c1":"#3a2a1a","c2":"#8a6a4a","ac":"#1a1208","saw":true}},{"cat":"bug","n":56,"name":"사슴벌레","price":1000,"months":[7,8],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"stag","c1":"#4a3020","c2":"#9a7550","ac":"#241608"}},{"cat":"bug","n":57,"name":"왕사슴벌레","price":10000,"months":[7,8],"time":"23:00~08:00","ranges":[[23,8]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"stag","c1":"#2a1a10","c2":"#7a5a3a","ac":"#100a06","big":true}},{"cat":"bug","n":58,"name":"뮤엘러리사슴벌레","price":6000,"months":[6,7,8,9],"time":"19:00~08:00","ranges":[[19,8]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"stag","c1":"#5a4020","c2":"#a88a60","ac":"#2b1c0c"}},{"cat":"bug","n":59,"name":"엘라푸스가위사슴벌레","price":8000,"months":[7,8],"time":"17:00~08:00","ranges":[[17,8]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"stag","c1":"#4a2a20","c2":"#9a7060","ac":"#22120c"}},{"cat":"bug","n":60,"name":"황금사슴벌레","price":12000,"months":[7,8],"time":"17:00~08:00","ranges":[[17,8]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"stag","c1":"#d0a02a","c2":"#f6e09a","ac":"#7a5a08","big":true}},{"cat":"bug","n":61,"name":"기라파톱사슴벌레","price":12000,"months":[7,8],"time":"17:00~08:00","ranges":[[17,8]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"stag","c1":"#2a2a2a","c2":"#8a8a8a","ac":"#121212","saw":true,"big":true}},{"cat":"bug","n":62,"name":"장수풍뎅이","price":1350,"months":[7,8],"time":"17:00~08:00","ranges":[[17,8]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"rhino","c1":"#3a2a18","c2":"#8a7050","ac":"#1a1208"}},{"cat":"bug","n":63,"name":"코카서스장수풍뎅이","price":8000,"months":[7,8],"time":"17:00~08:00","ranges":[[17,8]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"rhino","c1":"#2a2a2a","c2":"#8a8a8a","ac":"#121212","big":true}},{"cat":"bug","n":64,"name":"코끼리장수풍뎅이","price":8000,"months":[7,8],"time":"17:00~08:00","ranges":[[17,8]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"rhino","c1":"#4a3a28","c2":"#a08a70","ac":"#221a10"}},{"cat":"bug","n":65,"name":"헤라클레스장수풍뎅이","price":12000,"months":[7,8],"time":"17:00~08:00","ranges":[[17,8]],"loc":["야자수"],"locLabel":"야자수","rain":false,"art":{"kind":"rhino","c1":"#1a1a1a","c2":"#7a7a7a","ac":"#0a0a0a","big":true,"yellow":true}},{"cat":"bug","n":66,"name":"긴수염대벌레","price":600,"months":[6,7,8,9,10,11],"time":"04:00~08:00, 17:00~19:00","ranges":[[4,8],[17,19]],"loc":["나무"],"locLabel":"나무","rain":false,"art":{"kind":"stick","c1":"#8a7a4a","c2":"#c8bc94","ac":"#4a3f20"}},{"cat":"bug","n":67,"name":"잎사귀벌레","price":600,"months":[7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무 밑","rain":false,"art":{"kind":"leaf","c1":"#4a8a3a","c2":"#a8d09a","ac":"#1f3a16"}},{"cat":"bug","n":68,"name":"도롱이벌레","price":600,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["나무"],"locLabel":"나무 흔들기","rain":false,"art":{"kind":"bagworm","c1":"#a08a5a","c2":"#d8c8a0","ac":"#5a4a24"}},{"cat":"bug","n":69,"name":"개미","price":80,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["기타"],"locLabel":"썩은 무","rain":false,"art":{"kind":"ant","c1":"#3a2a20","c2":"#8a6a50","ac":"#1a120c"}},{"cat":"bug","n":70,"name":"소라게","price":1000,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"19:00~08:00","ranges":[[19,8]],"loc":["기타"],"locLabel":"해안선 (위장)","rain":false,"art":{"kind":"hermit","c1":"#c87a4a","c2":"#f0c0a0","ac":"#6a3a18"}},{"cat":"bug","n":71,"name":"갯강구","price":200,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바위"],"locLabel":"해변 바위","rain":false,"art":{"kind":"pill","c1":"#6a6a6a","c2":"#b0b0b0","ac":"#333333"}},{"cat":"bug","n":72,"name":"파리","price":60,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["기타"],"locLabel":"쓰레기 주변","rain":false,"art":{"kind":"fly","c1":"#2a2a2a","c2":"#6f6f6f","ac":"#111111"}},{"cat":"bug","n":73,"name":"모기","price":130,"months":[6,7,8,9],"time":"17:00~04:00","ranges":[[17,4]],"loc":["공중"],"locLabel":"공중","rain":false,"art":{"kind":"mosquito","c1":"#4a4a4a","c2":"#9a9a9a","ac":"#222222"}},{"cat":"bug","n":74,"name":"벼룩","price":70,"months":[4,5,6,7,8,9,10,11],"time":"24시간","ranges":[[0,24]],"loc":["기타"],"locLabel":"주민","rain":false,"art":{"kind":"flea","c1":"#2a2018","c2":"#6a5040","ac":"#120c08"}},{"cat":"bug","n":75,"name":"달팽이","price":250,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바위","비"],"locLabel":"바위·낮은 묘목 (비)","rain":true,"art":{"kind":"snail","c1":"#c0a878","c2":"#e8d8b8","ac":"#6a5532"}},{"cat":"bug","n":76,"name":"공벌레","price":250,"months":[1,2,3,4,5,6,9,10,11,12],"time":"23:00~16:00","ranges":[[23,16]],"loc":["바위"],"locLabel":"바위 치기","rain":false,"art":{"kind":"pill","c1":"#5a5a5a","c2":"#a8a8a8","ac":"#2a2a2a"}},{"cat":"bug","n":77,"name":"지네","price":300,"months":[1,2,3,4,5,6,11,12],"time":"16:00~23:00","ranges":[[16,23]],"loc":["바위"],"locLabel":"바위 치기","rain":false,"art":{"kind":"centipede","c1":"#b06a2a","c2":"#e0a868","ac":"#5a300c"}},{"cat":"bug","n":78,"name":"거미","price":600,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"19:00~08:00","ranges":[[19,8]],"loc":["나무"],"locLabel":"나무 흔들기","rain":false,"art":{"kind":"spider","c1":"#3a3028","c2":"#8a7a68","ac":"#1a1510"}},{"cat":"bug","n":79,"name":"타란툴라","price":8000,"months":[1,2,3,4,12],"time":"19:00~04:00","ranges":[[19,4]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"tarantula","c1":"#6a4a2a","c2":"#a88458","ac":"#33210f"}},{"cat":"bug","n":80,"name":"전갈","price":8000,"months":[5,6,7,8,9,10],"time":"19:00~04:00","ranges":[[19,4]],"loc":["땅"],"locLabel":"땅","rain":false,"art":{"kind":"scorpion","c1":"#c8b060","c2":"#efe4b0","ac":"#6a5a1a"}}],"sea":[{"cat":"sea","n":1,"name":"미역","price":600,"months":[1,2,3,4,5,6,7,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"대","speed":"정지","art":{"kind":"weed","c1":"#5a9a4a","c2":"#a8d09a","ac":"#2f5a24"}},{"cat":"sea","n":2,"name":"바다포도","price":900,"months":[6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"정지","art":{"kind":"grapes","c1":"#c8b06a","c2":"#eee0b0","ac":"#6a5a20"}},{"cat":"sea","n":3,"name":"해삼","price":500,"months":[1,2,3,4,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"매우 느림","art":{"kind":"cucumber","c1":"#8a7a5a","c2":"#c8bc9c","ac":"#4a3f28"}},{"cat":"sea","n":4,"name":"수랑","price":1000,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"느림","art":{"kind":"spiral","c1":"#d8c0a0","c2":"#f6ead8","ac":"#7a6448"}},{"cat":"sea","n":5,"name":"불가사리","price":500,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"매우 느림","art":{"kind":"star","c1":"#e07a3a","c2":"#f8c8a0","ac":"#8a3f14"}},{"cat":"sea","n":6,"name":"성게","price":1700,"months":[5,6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"느림","art":{"kind":"urchin","c1":"#4a3a5a","c2":"#8a7a9a","ac":"#221a2a"}},{"cat":"sea","n":7,"name":"연필성게","price":2000,"months":[5,6,7,8,9],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"보통","art":{"kind":"pencil","c1":"#e8e0c8","c2":"#fffdf4","ac":"#8a8068"}},{"cat":"sea","n":8,"name":"말미잘","price":500,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"대","speed":"정지","art":{"kind":"anemone","c1":"#d07a9a","c2":"#f6c0d0","ac":"#7a2f4a"}},{"cat":"sea","n":9,"name":"보름달물해파리","price":600,"months":[7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"매우 느림","art":{"kind":"jelly","c1":"#cfe8f0","c2":"#ffffff","ac":"#7aa8b8"}},{"cat":"sea","n":10,"name":"갯민숭달팽이","price":600,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"극소","speed":"매우 느림","art":{"kind":"slug","c1":"#e0a0b8","c2":"#f8d8e4","ac":"#8a4a62"}},{"cat":"sea","n":11,"name":"진주조개","price":2800,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"보통","art":{"kind":"bivalve","c1":"#c8b8a8","c2":"#f4ece0","ac":"#6a5a4a"}},{"cat":"sea","n":12,"name":"지중해담치","price":1500,"months":[6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"느림","art":{"kind":"mussel","c1":"#3a4a5a","c2":"#8a9aaa","ac":"#16202a"}},{"cat":"sea","n":13,"name":"굴","price":1100,"months":[1,2,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"느림","art":{"kind":"oyster","c1":"#a8a090","c2":"#e0d8c8","ac":"#5a5244"}},{"cat":"sea","n":14,"name":"가리비","price":1200,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"느림","art":{"kind":"scallop","c1":"#e0b878","c2":"#fae8c0","ac":"#8a6a28"}},{"cat":"sea","n":15,"name":"소라","price":1000,"months":[3,4,5,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"느림","art":{"kind":"spiral","c1":"#8a7a5a","c2":"#c8bc9c","ac":"#463c22"}},{"cat":"sea","n":16,"name":"전복","price":2000,"months":[1,6,7,8,9,10,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"보통","art":{"kind":"abalone","c1":"#7a8a6a","c2":"#c8d8b8","ac":"#3a4a2e"}},{"cat":"sea","n":17,"name":"대왕거거","price":15000,"months":[5,6,7,8,9],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"특대","speed":"매우 빠름","art":{"kind":"giantclam","c1":"#8a9ac0","c2":"#e0e8f6","ac":"#3f4a6a"}},{"cat":"sea","n":18,"name":"앵무조개","price":1800,"months":[3,4,5,6,9,10,11],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"보통","art":{"kind":"nautilus","c1":"#e8d8c0","c2":"#fff6e8","ac":"#8a6a3a"}},{"cat":"sea","n":19,"name":"문어","price":1200,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"느림","art":{"kind":"octopus","c1":"#c86a5a","c2":"#f2b8a8","ac":"#6a2a1e"}},{"cat":"sea","n":20,"name":"갯가재","price":2500,"months":[1,2,3,4,5,6,7,8,9,10,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"보통","art":{"kind":"shrimp","c1":"#7ac09a","c2":"#d8f0e0","ac":"#2f6a4a"}},{"cat":"sea","n":21,"name":"보리새우","price":3000,"months":[9,10,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"보통","art":{"kind":"shrimp","c1":"#c88a6a","c2":"#f2d0bc","ac":"#6a3f28"}},{"cat":"sea","n":22,"name":"붉은대게","price":3000,"months":[1,2,3,4,5,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"crab2","c1":"#c04a3a","c2":"#f0a898","ac":"#6a1a10"}},{"cat":"sea","n":23,"name":"눈꽃게","price":6000,"months":[1,2,3,4,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"대","speed":"빠름","art":{"kind":"crab2","c1":"#e8e0d8","c2":"#ffffff","ac":"#8a8078"}},{"cat":"sea","n":24,"name":"던지니스크랩","price":1900,"months":[1,2,3,4,5,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"보통","art":{"kind":"crab2","c1":"#a06a4a","c2":"#e0b898","ac":"#4a2a14"}},{"cat":"sea","n":25,"name":"북쪽분홍새우","price":1400,"months":[1,2,3,4,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"느림","art":{"kind":"shrimp","c1":"#e0a0a0","c2":"#fad8d8","ac":"#8a4040"}},{"cat":"sea","n":26,"name":"흰동가리새우","price":1200,"months":[1,2,3,4,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"shrimp","c1":"#e07a3a","c2":"#ffffff","ac":"#8a3a08"}},{"cat":"sea","n":27,"name":"대게","price":6000,"months":[1,2,3,4,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"대","speed":"빠름","art":{"kind":"crab2","c1":"#c86a4a","c2":"#f0b89a","ac":"#6a2a14"}},{"cat":"sea","n":28,"name":"왕게","price":8000,"months":[1,2,3,4,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"대","speed":"매우 빠름","art":{"kind":"crab2","c1":"#b04a3a","c2":"#e89a80","ac":"#5a1a10"}},{"cat":"sea","n":29,"name":"해로동혈","price":5000,"months":[1,2,3],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"빠름","art":{"kind":"basket","c1":"#e8e0c8","c2":"#fffdf2","ac":"#8a8068"}},{"cat":"sea","n":30,"name":"바다거미","price":3000,"months":[3,4,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"seaspider","c1":"#8a7a6a","c2":"#c8bca8","ac":"#40382c"}},{"cat":"sea","n":31,"name":"바다돼지","price":10000,"months":[1,2,11,12],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"소","speed":"매우 빠름","art":{"kind":"seapig","c1":"#e0a0a0","c2":"#fad0d0","ac":"#8a4a4a"}},{"cat":"sea","n":32,"name":"오징어","price":500,"months":[1,2,3,4,5,6,7,8,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"sqd","c1":"#e0c8b0","c2":"#f8ece0","ac":"#8a6a4a"}},{"cat":"sea","n":33,"name":"무늬오징어","price":1200,"months":[1,2,3,4,5,6,7,8,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"sqd","c1":"#c8a08a","c2":"#efe0d4","ac":"#7a4a30"}},{"cat":"sea","n":34,"name":"반딧불오징어","price":1400,"months":[3,4,5,6],"time":"21:00~04:00","ranges":[[21,4]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"극소","speed":"느림","art":{"kind":"sqd","c1":"#4a6a8a","c2":"#a8c8e0","ac":"#f2e07a"}},{"cat":"sea","n":35,"name":"흡혈오징어","price":10000,"months":[5,6,7,8],"time":"16:00~09:00","ranges":[[16,9]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"매우 빠름","art":{"kind":"sqd","c1":"#8a3a4a","c2":"#d08a9a","ac":"#2a0c14"}},{"cat":"sea","n":36,"name":"대왕오징어","price":3000,"months":[1,2,3,4,5,8,9,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"sqd","c1":"#c86a6a","c2":"#f0b0b0","ac":"#6a1a1a"}},{"cat":"sea","n":37,"name":"장수오징어","price":1200,"months":[5,6,7,8,9,10],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"sqd","c1":"#d8b8a0","c2":"#f8e8d8","ac":"#7a5a40"}},{"cat":"sea","n":38,"name":"스파이더랩스터","price":3000,"months":[3,4,9,10,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"lobster","c1":"#c04a3a","c2":"#f0a090","ac":"#6a1a10"}},{"cat":"sea","n":39,"name":"투구게","price":2500,"months":[7,8,9],"time":"21:00~04:00","ranges":[[21,4]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"중","speed":"보통","art":{"kind":"horseshoe","c1":"#6a5a3a","c2":"#b0a080","ac":"#2f2410"}},{"cat":"sea","n":40,"name":"해삼멸치","price":1500,"months":[1,2,3,4,11,12],"time":"24시간","ranges":[[0,24]],"loc":["바다"],"locLabel":"바다 (잠수)","rain":false,"shadow":"","speed":"","art":{"kind":"cucumber","c1":"#8a8a6a","c2":"#c8c8a8","ac":"#4a4a2a"}}]};
+const CATS = [
+  {key:"fish", emoji:"🐟", name:"물고기", total:80, unit:"물고기"},
+  {key:"bug",  emoji:"🦋", name:"곤충",   total:80, unit:"곤충"},
+  {key:"sea",  emoji:"🐚", name:"해산물", total:40, unit:"해산물"}
+];
+const KEYS = {
+  fish:{c:"acnh.fish.caught.v1", d:"acnh.fish.donated.v1"},
+  bug:{c:"acnh.bugs.caught.v1",  d:"acnh.bugs.donated.v1"},
+  sea:{c:"acnh.sea.caught.v1",   d:"acnh.sea.donated.v1"}
+};
+const TOTAL = CATS.reduce((n,c)=>n+c.total,0);
+
+function load(k, max){
+  try{
+    const v = JSON.parse(localStorage.getItem(k) || "[]");
+    return new Set((Array.isArray(v)?v:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=max));
+  }catch(e){ return new Set(); }
+}
+function save(k,set){
+  try{ localStorage.setItem(k, JSON.stringify([...set].sort((a,b)=>a-b))); }catch(e){}
+}
+const caught = {fish:load(KEYS.fish.c,80), bug:load(KEYS.bug.c,80), sea:load(KEYS.sea.c,40)};
+const donated = {fish:load(KEYS.fish.d,80), bug:load(KEYS.bug.d,80), sea:load(KEYS.sea.d,40)};
+let hemi = "north";
+try{ hemi = localStorage.getItem("acnh.fish.hemi.v1")==="south" ? "south" : "north"; }catch(e){}
+
+let cat = "fish";
+let monthSel = 0;
+let locSel = "all";
+let q = "";
+let sort = "no";
+let nowMode = false;
+let rainMode = false;
+
+const $ = (s,el)=> (el||document).querySelector(s);
+const $$ = (s,el)=> [...(el||document).querySelectorAll(s)];
+const pad2 = n => String(n).padStart(2,"0");
+const won = n => n.toLocaleString("ko-KR");
+const now = new Date();
+const realMonth = now.getMonth()+1;
+const realHour = now.getHours();
+const refMonth = () => monthSel || realMonth;
+const shift = (m,by)=> ((m-1+by+24*12)%12)+1;
+const northMonthOf = m => hemi==="north" ? m : shift(m,-6);
+const dispMonths = f => hemi==="north" ? f.months : f.months.map(m=>shift(m,6));
+const avail = (f,m)=> f.months.includes(northMonthOf(m));
+const timeOK = (f,h)=> f.ranges.some(([a,b])=> a<b ? (h>=a && h<b) : (h>=a || h<b));
+const inNow = f => avail(f, refMonth()) && timeOK(f, realHour) && (!f.rain || rainMode);
+const catData = ()=> DATA[cat];
+const catMeta = ()=> CATS.find(c=>c.key===cat);
+
+function monthRangesText(months){
+  const ms = [...new Set(months)].sort((a,b)=>a-b);
+  if(ms.length===12) return "연중";
+  if(!ms.length) return "-";
+  const groups=[]; let s=ms[0], p=ms[0];
+  for(let i=1;i<ms.length;i++){
+    if(ms[i]===(p%12)+1){ p=ms[i]; continue; }
+    groups.push([s,p]); s=p=ms[i];
+  }
+  groups.push([s,p]);
+  return groups.map(([a,b])=> a===b ? a+"월" : a+"~"+b+"월").join(", ");
+}
+
+/* ---------- 카드 ---------- */
+const grid = $("#grid"), emptyBox = $("#empty");
+function locClass(f){
+  if(f.cat==="sea") return "sea";
+  return f.loc.includes("바다") ? "sea" : f.loc.includes("부두") ? "pier" : "";
+}
+function chipsFor(f){
+  const out = [];
+  if(f.cat==="sea"){
+    out.push(`<span class="ltag sea">그림자 ${f.shadow || "?"}</span>`);
+    if(f.speed) out.push(`<span class="ltag spd">${f.speed}</span>`);
+  } else {
+    out.push(`<span class="ltag ${locClass(f)}">${f.locLabel}</span>`);
+    if(f.cat==="fish" && f.rain) out.push(`<span class="ltag rain">🌧️ 비</span>`);
+  }
+  return out.join("");
+}
+function cardHTML(f){
+  const gold = f.price >= 10000;
+  return `<article class="card" data-cat="${f.cat}" data-n="${f.n}" role="button" tabindex="0" aria-label="${f.name} 상세">
+    <div class="chead"><span class="no">#${pad2(f.n)}</span>${f.rain && f.cat!=="sea" ? '<span class="rbadge">🌧️</span>' : ""}</div>
+    <div class="art">${artFor(f)}<span class="stamp c">✓</span><span class="stamp d">🦉</span></div>
+    <div class="cname">${f.name}</div>
+    <div class="cprice${gold?" gold":""}">${won(f.price)}<span class="bell">벨</span>${gold?'<span class="gtag">고가</span>':""}</div>
+    <div class="cmeta">${chipsFor(f)}</div>
+    <div class="tm">${f.time}</div>
+    <div class="cacts">
+      <button type="button" data-act="c" aria-pressed="false">잡음</button>
+      <button type="button" data-act="d" aria-pressed="false">기증</button>
+    </div>
+  </article>`;
+}
+function paintCard(el,f){
+  const c = caught[f.cat].has(f.n), d = donated[f.cat].has(f.n);
+  el.classList.toggle("caught",c); el.classList.toggle("donated",d);
+  const bc = $('[data-act="c"]',el), bd = $('[data-act="d"]',el);
+  bc.classList.toggle("on",c); bc.setAttribute("aria-pressed",c?"true":"false");
+  bd.classList.toggle("on",d); bd.setAttribute("aria-pressed",d?"true":"false");
+  bc.textContent = c ? "✓ 잡음" : "잡음";
+  bd.textContent = d ? "✓ 기증" : "기증";
+}
+function sortList(arr){
+  const a = [...arr];
+  if(sort==="price") a.sort((x,y)=> y.price-x.price || x.n-y.n);
+  else if(sort==="name") a.sort((x,y)=> x.name.localeCompare(y.name,"ko"));
+  else a.sort((x,y)=> x.n-y.n);
+  return a;
+}
+function matchFilter(f){
+  if(nowMode && !inNow(f)) return false;
+  if(locSel==="don") return !donated[f.cat].has(f.n);
+  if(locSel==="rain") return !!f.rain;
+  if(locSel==="all") return true;
+  if(f.cat==="sea" && ["정지","매우 느림","느림","보통","빠름","매우 빠름"].includes(locSel)) return f.speed===locSel;
+  return f.loc.includes(locSel);
+}
+function visible(){
+  return sortList(catData().filter(f=> matchFilter(f) && (!q || matchName(f.name,q))));
+}
+function render(){
+  const list = visible();
+  grid.innerHTML = list.map(cardHTML).join("");
+  $$(".card",grid).forEach(el=>{
+    const f = DATA[el.dataset.cat][+el.dataset.n-1];
+    paintCard(el,f);
+  });
+  $("#resultN").innerHTML = `<b>${list.length}</b>종`;
+  if(!list.length){
+    emptyBox.hidden = false;
+    emptyBox.innerHTML = `<b>🫧</b>조건에 맞는 ${catMeta().unit}가 없어요.<div style="margin-top:6px">이번 달·이 시간에는 나오지 않아요. 월을 바꾸거나 필터를 풀어 보세요.</div><button type="button" id="resetAll">필터 모두 풀기</button>`;
+    $("#resetAll",emptyBox).onclick = resetFilters;
+  } else emptyBox.hidden = true;
+  updateProgress(); updFades();
+}
+function updateProgress(){
+  const cAll = CATS.reduce((s,c)=>s+caught[c.key].size,0);
+  const dAll = CATS.reduce((s,c)=>s+donated[c.key].size,0);
+  $("#caughtN").textContent = cAll;
+  $("#donatedN").textContent = dAll;
+  $("#caughtBar").style.width = (cAll/TOTAL*100)+"%";
+  $("#donatedBar").style.width = (dAll/TOTAL*100)+"%";
+  $$(".cattab").forEach(b=>{
+    const k = b.dataset.cat;
+    const cc = $(".cc",b);
+    if(cc) cc.textContent = `잡음 ${caught[k].size} / ${DATA[k].length}`;
+  });
+}
+function updateHero(){
+  $("#heroMonth").textContent = refMonth()+"월";
+  $("#heroHour").textContent = hourText(realHour);
+  $("#heroHemi").textContent = hemi==="north" ? "북반구" : "남반구";
+  $("#heroN").textContent = catData().filter(inNow).length;
+  $("#heroUnit").textContent = catMeta().unit;
+  $("#nowBtn").textContent = nowMode ? "전체 보기" : "모아 보기";
+  $("#nowBtn").classList.toggle("on", nowMode);
+  $$(".mchip").forEach(b=> b.classList.toggle("on", (+b.dataset.month)===monthSel));
+  $("#rainToggle").style.display = cat==="fish" ? "" : "none";
+}
+function hourText(h){
+  const ap = h<12 ? "오전" : "오후";
+  const hh = h%12===0 ? 12 : h%12;
+  return `${ap} ${hh}시`;
+}
+function matchName(name,query){
+  const Q = query.replace(/\s+/g,"").toLowerCase();
+  if(!Q) return true;
+  const nm = name.replace(/\s+/g,"").toLowerCase();
+  if(nm.includes(Q)) return true;
+  if(/^[ㄱ-ㅎ]+$/.test(Q)) return cho(nm).includes(Q);
+  return false;
+}
+const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+function cho(s){
+  return [...s].map(ch=>{
+    const c = ch.charCodeAt(0);
+    if(c>=0xAC00 && c<=0xD7A3) return CHO[Math.floor((c-0xAC00)/588)];
+    return ch;
+  }).join("");
+}
+
+/* ---------- 필터 칩 ---------- */
+const FISH_CHIPS = [
+  ["all","전체"],["강","강"],["연못","연못"],["강 입구","강 입구"],["클리프 탑","클리프 탑"],
+  ["바다","바다"],["부두","부두(바다와 강 사이)"],["rain","🌧️ 비 오는 날 전용"],["don","🦉 미기증만"]
+];
+const BUG_CHIPS = [
+  ["all","전체"],["공중","공중"],["꽃","꽃"],["나무","나무"],["야자수","야자수"],["침엽수","침엽수"],
+  ["땅","땅"],["물가·강","물가·강"],["바위","바위"],["기타","기타"],["don","🦉 미기증만"]
+];
+const SEA_CHIPS = [
+  ["all","전체"],["정지","🫧 정지"],["매우 느림","매우 느림"],["느림","느림"],["보통","보통"],
+  ["빠름","빠름"],["매우 빠름","⚡ 매우 빠름"],["don","🦉 미기증만"]
+];
+function renderChips(){
+  const list = cat==="fish" ? FISH_CHIPS : cat==="bug" ? BUG_CHIPS : SEA_CHIPS;
+  const box = $("#locChips");
+  box.innerHTML = list.map(([k,t])=>{
+    const cls = "chip" + (k==="rain"?" rain":"") + (k==="don"?" don":"") + (k===locSel?" on":"");
+    return `<button type="button" class="${cls}" data-loc="${k}">${t}</button>`;
+  }).join("");
+}
+function setCat(next){
+  if(next===cat) return;
+  cat = next;
+  locSel = "all"; q = ""; $("#q").value=""; $("#qclear").hidden = true;
+  nowMode = false; monthSel = 0;
+  $$(".cattab").forEach(b=>b.classList.toggle("on", b.dataset.cat===cat));
+  renderChips();
+  refreshShell();
+}
+
+/* ---------- 저장/토글 ---------- */
+function setCaught(f,on){
+  const s = caught[f.cat];
+  on ? s.add(f.n) : (s.delete(f.n), donated[f.cat].delete(f.n));
+  save(KEYS[f.cat].c, s); save(KEYS[f.cat].d, donated[f.cat]);
+}
+function setDonated(f,on){
+  const d = donated[f.cat];
+  on ? (d.add(f.n), caught[f.cat].add(f.n)) : d.delete(f.n);
+  save(KEYS[f.cat].c, caught[f.cat]); save(KEYS[f.cat].d, d);
+}
+function afterToggle(f){
+  updateProgress();
+  if(locSel==="don") render();
+  else {
+    const el = $(`.card[data-cat="${f.cat}"][data-n="${f.n}"]`);
+    if(el) paintCard(el,f);
+  }
+  const sheet = $("#modal").hidden ? null : $("#sheet");
+  if(sheet && +sheet.dataset.n === f.n && sheet.dataset.cat === f.cat) paintSheet(f);
+}
+
+/* ---------- 이벤트 ---------- */
+$("#catTabs").addEventListener("click",e=>{
+  const b = e.target.closest(".cattab");
+  if(b) setCat(b.dataset.cat);
+});
+grid.addEventListener("click",e=>{
+  const card = e.target.closest(".card");
+  if(!card) return;
+  const f = DATA[card.dataset.cat][+card.dataset.n-1];
+  const act = e.target.closest("button[data-act]");
+  if(act){
+    e.stopPropagation();
+    const on = act.dataset.act==="c" ? !caught[f.cat].has(f.n) : !donated[f.cat].has(f.n);
+    if(act.dataset.act==="c") setCaught(f,on); else setDonated(f,on);
+    afterToggle(f);
+    return;
+  }
+  openSheet(f);
+});
+grid.addEventListener("keydown",e=>{
+  if(e.key==="Enter" || e.key===" "){
+    const card = e.target.closest(".card");
+    if(card){ e.preventDefault(); openSheet(DATA[card.dataset.cat][+card.dataset.n-1]); }
+  }
+});
+$("#hemiSeg").addEventListener("click",e=>{
+  const b = e.target.closest("button[data-hemi]");
+  if(!b) return;
+  hemi = b.dataset.hemi;
+  try{ localStorage.setItem("acnh.fish.hemi.v1",hemi); }catch(err){}
+  $$("#hemiSeg button").forEach(x=>x.classList.toggle("on",x.dataset.hemi===hemi));
+  updateHero(); render();
+});
+$("#monthBar").addEventListener("click",e=>{
+  const b = e.target.closest(".mchip");
+  if(!b) return;
+  const m = +b.dataset.month;
+  if(m===0){ monthSel = 0; nowMode = false; }
+  else { monthSel = m; nowMode = true; }
+  refreshShell();
+});
+$("#locChips").addEventListener("click",e=>{
+  const b = e.target.closest(".chip");
+  if(!b) return;
+  locSel = b.dataset.loc;
+  $$("#locChips .chip").forEach(x=>x.classList.toggle("on",x.dataset.loc===locSel));
+  render();
+});
+$("#sort").addEventListener("change",e=>{ sort = e.target.value; render(); });
+let qTimer;
+$("#q").addEventListener("input",e=>{
+  const v = e.target.value;
+  $("#qclear").hidden = !v;
+  clearTimeout(qTimer);
+  qTimer = setTimeout(()=>{ q = v.trim(); render(); },110);
+});
+$("#qclear").addEventListener("click",()=>{
+  $("#q").value=""; q=""; $("#qclear").hidden=true; render(); $("#q").focus();
+});
+$("#nowBtn").addEventListener("click",()=>{
+  if(nowMode){ nowMode=false; monthSel=0; } else nowMode=true;
+  refreshShell();
+});
+function paintRain(){
+  const b = $("#rainToggle");
+  b.classList.toggle("on", rainMode);
+  b.setAttribute("aria-pressed", rainMode?"true":"false");
+  b.textContent = rainMode ? "🌧️ 비 오는 날 포함 ✓" : "🌧️ 비 오는 날 포함";
+}
+$("#rainToggle").addEventListener("click",()=>{
+  rainMode = !rainMode; paintRain(); updateHero(); if(nowMode) render();
+});
+$("#tipsBtn").addEventListener("click",openTips);
+$("#refresh").addEventListener("click",()=>{
+  const base = location.href.split("#")[0].split("?")[0];
+  location.replace(base + "?v=" + Date.now());
+});
+function resetFilters(){
+  locSel="all"; q=""; $("#q").value=""; $("#qclear").hidden=true;
+  monthSel=0; nowMode=false; rainMode=false; $("#sort").value="no"; sort="no";
+  paintRain(); renderChips(); refreshShell();
+}
+function refreshShell(){ updateHero(); render(); }
+function updFades(){
+  ["#locChips","#monthBar"].forEach(sel=>{
+    const el=$(sel); if(!el) return;
+    const more = el.scrollWidth - el.clientWidth - el.scrollLeft > 4;
+    el.classList.toggle("fade", more);
+  });
+}
+
+/* ---------- 상세 모달 ---------- */
+const modal = $("#modal"), sheet = $("#sheet");
+function openSheet(f){
+  modal.hidden = false;
+  document.body.classList.add("lock");
+  sheet.dataset.n = f.n; sheet.dataset.cat = f.cat;
+  sheet.innerHTML = sheetHTML(f);
+  sheet.scrollTop = 0;
+}
+function closeSheet(){
+  modal.hidden = true;
+  document.body.classList.remove("lock");
+  sheet.dataset.n = ""; sheet.dataset.cat = "";
+}
+function priceLabel(f){
+  if(f.cat==="fish") return "저스틴 (1.5배)";
+  if(f.cat==="bug") return "레온 (1.5배)";
+  return "";
+}
+function sheetHTML(f){
+  const gold = f.price>=10000;
+  const dm = dispMonths(f), cur = refMonth();
+  const cells = Array.from({length:12},(_,i)=>{
+    const m=i+1, act=dm.includes(m), isCur=m===cur;
+    return `<div class="cell${act?" act":""}${isCur?" cur":""}"><span class="mn">${m}</span><span class="mt">월</span></div>`;
+  }).join("");
+  const segs = [];
+  f.ranges.forEach(([a,b])=>{ if(a<b) segs.push([a,b]); else { segs.push([a,24]); segs.push([0,b]); } });
+  const tl = segs.map(([a,b])=>`<span class="s" style="left:${a/24*100}%;width:${(b-a)/24*100}%"></span>`).join("")
+    + [6,12,18].map(h=>`<span class="mk" style="left:${h/24*100}%"></span>`).join("")
+    + `<span class="nw" style="left:${realHour/24*100}%" title="지금"></span>`;
+  const north = monthRangesText(f.months), south = monthRangesText(f.months.map(m=>shift(m,6)));
+  const info = f.cat==="sea"
+    ? `<div><span>그림자 크기</span><b>${f.shadow || "정보 없음"}</b></div><div><span>움직임</span><b>${f.speed || "정보 없음"}</b></div>`
+    : `<div><span>장소</span><b>${f.locLabel}</b></div><div><span>${f.cat==="fish"?"그림자 크기":"출현 시간"}</span><b>${f.cat==="fish"?(f.shadow||"-"):f.time}</b></div>`;
+  const priceBlock = f.cat==="sea"
+    ? `<section class="price2 one"><div><span>너굴상점 판매</span><b>${won(f.price)}벨</b></div></section>
+       <p class="small">해산물은 너굴상점에서만 팔 수 있어요</p>`
+    : `<section class="price2"><div><span>너굴상점 판매</span><b>${won(f.price)}벨</b></div>
+       <div class="cj"><span>${priceLabel(f)}</span><b>${won(Math.round(f.price*1.5))}벨</b></div></section>
+       <p class="small">${f.cat==="fish"?"저스틴":"레온"}은 1.5배 가격에 사줘요 · 가격은 너굴상점 판매가 기준</p>`;
+  return `<div class="sheet-head">
+    <button type="button" class="close" aria-label="닫기">✕</button>
+    <div class="sheet-art">${artFor(f,"m")}</div>
+    <div class="sheet-title"><span class="no">#${pad2(f.n)} · ${catMetaFor(f.cat).name}</span><h2 id="sheetName">${f.name}</h2></div>
+    <div class="sheet-badges">
+      <span class="sbd${gold?" gold":""}">${won(f.price)}벨</span>
+      <span class="sbd${f.cat==="sea"?" sea":""}">${f.locLabel}</span>
+      ${f.cat==="sea" ? `<span class="sbd">그림자 ${f.shadow||"?"}</span><span class="sbd">${f.speed||"?"}</span>` : f.cat==="fish" ? `<span class="sbd">그림자 ${f.shadow||"-"}</span>` : `<span class="sbd gold">레온 1.5배</span>`}
+      ${f.rain?'<span class="sbd rain">🌧️ 비 오는 날</span>':""}
+    </div>
+  </div>
+  <div class="sheet-body">
+    <section class="blk calwrap">
+      <h4>출현 달력 <small>${hemi==="north"?"북반구":"남반구"} 기준</small></h4>
+      <div class="cal">${cells}</div>
+      <p class="note">북반구 ${north} · 남반구 ${south}${f.rain?" · 비 오는 날에만 출현":""}<br><span style="color:#b0892a">노란 테두리 = 이번 달(${cur}월)</span></p>
+    </section>
+    <section class="blk">
+      <h4>출현 시간</h4>
+      <div class="tl">${tl}</div>
+      <div class="tllab"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>24시</span></div>
+      <p class="tltext">${f.time}${timeOK(f,realHour)&&avail(f,realMonth)?' <span style="color:#2f9e6f;font-size:11px">· 지금 가능</span>':""}<span style="color:#c06a3a;font-size:10px;font-weight:700"> · 주황선 = 지금 ${hourText(realHour)}</span></p>
+    </section>
+    <section class="info2">${info}</section>
+    <div style="height:8px"></div>
+    ${priceBlock}
+    <div style="height:10px"></div>
+    <div class="modal-acts">
+      <button type="button" data-act="c">잡음</button>
+      <button type="button" data-act="d">🦉 기증</button>
+    </div>
+  </div>`;
+}
+function catMetaFor(k){ return CATS.find(c=>c.key===k); }
+function paintSheet(f){
+  $$(".modal-acts button",sheet).forEach(b=>{
+    const isC = b.dataset.act==="c";
+    const on = isC ? caught[f.cat].has(f.n) : donated[f.cat].has(f.n);
+    b.classList.toggle("on",on);
+    b.textContent = isC ? (on?"✓ 잡음 완료":"잡음") : (on?"✓ 기증 완료":"🦉 기증");
+  });
+}
+sheet.addEventListener("click",e=>{
+  const f = DATA[sheet.dataset.cat] && DATA[sheet.dataset.cat][+sheet.dataset.n-1];
+  if(e.target.closest(".close")){ closeSheet(); return; }
+  const b = e.target.closest(".modal-acts button[data-act]");
+  if(!b || !f) return;
+  const on = b.dataset.act==="c" ? !caught[f.cat].has(f.n) : !donated[f.cat].has(f.n);
+  if(b.dataset.act==="c") setCaught(f,on); else setDonated(f,on);
+  paintSheet(f); afterToggle(f);
+});
+modal.addEventListener("click",e=>{ if(e.target===modal) closeSheet(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !modal.hidden) closeSheet(); });
+
+/* ---------- 팁 ---------- */
+function tipRows(groups){
+  return groups.map(([p,names])=>`<div class="tiprow"><span class="moneybadge">${won(p)}벨</span><span class="names">${names}</span></div>`).join("");
+}
+function openTips(){
+  let title, badges, body;
+  if(cat==="fish"){
+    const g = [15000,13000,12000,10000].map(p=>[p, DATA.fish.filter(f=>f.price===p).map(f=>f.name).join(", ")]);
+    title = "💡 물고기 고가·월별 팁"; badges = "<span class=\"sbd\">물고기 80종</span>";
+    body = `<div class="tipblk"><h5>💰 고가 물고기 우선순위</h5>${tipRows(g)}</div>
+    <div class="tipblk"><h5>🗓️ 월별 핵심 정리</h5>
+      <div class="season"><b>봄 3~5월</b><span>금송어, 열목어, 미꾸라지, 산천어가 핵심. 클리프 탑 강에서 16시 이후 노리기.</span></div>
+      <div class="season"><b>여름 6~8월</b><span>아로와나, 황금연어, 가아, 피라루쿠, 상어류가 대거 등장하는 최고 수익 시즌.</span></div>
+      <div class="season"><b>가을 9~11월</b><span>연어·왕연어는 9월 한 달, 철갑상어는 9월부터, 초롱아귀는 11월부터.</span></div>
+      <div class="season"><b>겨울 12~2월</b><span>일본연어, 복어, 산갈치, 다랑어, 데메니기스가 핵심.</span></div></div>
+    <div class="tipblk"><h5>🌧️ 비 오는 날 전용 12종</h5><p>${DATA.fish.filter(f=>f.rain).map(f=>f.name).join(", ")}</p>
+      <p style="margin-top:6px;color:#8a7a4a">비 오는 날에만 나타나요. 비 오는 날엔 희귀 어종 확률이 올라가요.</p></div>
+    <div class="tipblk"><h5>🫧 그림자 크기 팁</h5><p><b>극소·소</b> 잉어·금붕어·송사리류 · <b>중</b> 황어·틸라피아·복어류 · <b>대</b> 잉어·메기·도미류 · <b>특대</b> 농어·넙치·가오리 · <b>특대+등지느러미</b> 상어류 · <b>초대형</b> 다랑어·철갑상어·실러캔스 · <b>가늘고 김</b> 곰치·리본장어</p></div>`;
+  } else if(cat==="bug"){
+    const g = [12000,10000,8000].map(p=>[p, DATA.bug.filter(f=>f.price===p).map(f=>f.name).join(", ")]);
+    title = "💡 곤충 고가·잡기 팁"; badges = "<span class=\"sbd\">곤충 80종</span><span class=\"sbd gold\">레온 1.5배</span>";
+    body = `<div class="tipblk"><h5>💰 고가 곤충 우선순위</h5>${tipRows(g)}</div>
+    <div class="tipblk"><h5>📅 시즌 핵심</h5>
+      <div class="season"><b>여름 7~8월</b><span>황금사슴벌레·기라파톱사슴벌레·헤라클레스장수풍뎅이가 17시 이후 야자수에. 보석풍뎅이·왕사슴벌레는 23시 이후 나무.</span></div>
+      <div class="season"><b>봄~가을</b><span>나비류는 꽃밭, 잠자리는 물가, 사슴벌레·장수풍뎅이는 나무·야자수에서.</span></div>
+      <div class="season"><b>겨울</b><span>타란툴라(12~4월 땅), 쇠똥구리(12~1월 눈덩이), 공벌레·지네(바위 치기).</span></div></div>
+    <div class="tipblk"><h5>🥅 잡기 꿀팁</h5>
+      <p>잠자리채 A버튼을 <b>길게 눌러 천천히</b> 접근하면 놓칠 확률이 줄어요.<br>
+      타란툴라·전갈은 <b>위협 자세</b>를 취하면 멈췄다가, 풀면 다시 다가가세요.<br>
+      땅강아지는 <b>울음소리가 나는 곳</b>을 삽으로 파면 나와요.<br>
+      벌·거미·타란툴라는 나무를 흔들다 나오니 주의!</p></div>
+    <div class="tipblk"><h5>💸 레온 방문</h5><p>레온이 섬에 놀러 온 날에는 곤충을 <b>1.5배</b> 가격에 사줘요. 잡아 둔 곤충은 그날 파는 게 이득!</p></div>`;
+  } else {
+    const g = [[15000,"대왕거거 (5~9월 24시간)"],[10000,"바다돼지 (11~2월 16~09시) · 흡혈오징어 (5~8월 16~09시)"],[8000,"왕게 (11~4월 24시간)"],[6000,"눈꽃게 · 대게 (11~4월 24시간)"],[5000,"해로동혈 (1~3월 24시간)"]];
+    title = "💡 해산물 고가·잠수 팁"; badges = "<span class=\"sbd\">해산물 40종</span>";
+    body = `<div class="tipblk"><h5>💰 고가 해산물</h5>${tipRows(g)}</div>
+    <div class="tipblk"><h5>🤿 잠수 꿀팁</h5>
+      <p>해산물은 <b>날씨 영향이 없어요</b>. 그림자 위로 헤엄치면 잡을 수 있어요.<br>
+      <b>빠른 그림자</b>는 도망가니 위에서 천천히 따라가다, 멈췄을 때 잠수하세요.<br>
+      해산물은 <b>너굴상점 판매가</b> 기준이라 저스틴·레온처럼 1.5배로 사주는 NPC가 없어요.</p></div>
+    <div class="tipblk"><h5>🫧 그림자·움직임</h5>
+      <p><b>정지</b> 미역·바다포도·말미잘·따개비 · <b>매우 느림</b> 해삼·불가사리·보름달물해파리 · <b>느림</b> 성게·소라·가리비·진주조개 · <b>보통</b> 연필성게·전복·문어·갯가재 · <b>빠름</b> 대게·눈꽃게·해로동혈 · <b>매우 빠름</b> 대왕거거·바다돼지·흡혈오징어·왕게</p></div>
+    <div class="tipblk"><h5>📌 참고</h5><p>이 표는 쪼이데일리 블로그의 해산물 40종 표를 기준으로 했어요. 일부 이름·가격은 공식 도감과 다를 수 있어요.</p></div>`;
+  }
+  modal.hidden = false;
+  document.body.classList.add("lock");
+  sheet.dataset.n = ""; sheet.dataset.cat = "";
+  sheet.innerHTML = `<div class="sheet-head">
+    <button type="button" class="close" aria-label="닫기">✕</button>
+    <div class="sheet-title" style="padding-top:4px"><h2 id="sheetName">${title}</h2></div>
+    <div class="sheet-badges">${badges}<span class="sbd">북반구 기준</span></div>
+  </div><div class="sheet-body">${body}<p class="small">참고: 쪼이데일리 블로그 「모동숲 총정리」</p></div>`;
+  sheet.scrollTop = 0;
+}
+
+/* ---------- 시작 ---------- */
+(function init(){
+  $$("#hemiSeg button").forEach(x=>x.classList.toggle("on",x.dataset.hemi===hemi));
+  paintRain();
+  const mb = $("#monthBar");
+  for(let m=1;m<=12;m++){
+    const b = document.createElement("button");
+    b.className="mchip"; b.dataset.month=m; b.textContent=m+"월";
+    mb.appendChild(b);
+  }
+  renderChips();
+  refreshShell();
+  ["#locChips","#monthBar"].forEach(sel=>$(sel).addEventListener("scroll",updFades,{passive:true}));
+  window.addEventListener("resize",updFades);
+})();
+
+</script>
+</body>
+</html>
