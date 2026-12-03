@@ -64,7 +64,8 @@
   .lvl .best{font-size:clamp(9px,1.5vw,11px); color:#c58b00; font-weight:900; min-height:11px;}
   .lvl.on{border-color:var(--blue); background:linear-gradient(180deg,#eef5ff,#fff); box-shadow:0 4px 0 #b9d3ff;}
   .lvl.on::after{content:""; position:absolute; top:6px; right:8px; width:8px; height:8px; border-radius:50%; background:var(--blue);}
-  .topics{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .topics{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip{flex:1 1 calc(33.333% - 6px);}
   .chip{
     border:3px solid #eef4ff; background:#fff; border-radius:16px; padding:9px 4px;
     font-family:inherit; font-size:clamp(11px,1.9vw,15px); font-weight:900; color:var(--ink);
@@ -172,6 +173,11 @@
   .opt.done{cursor:default;}
   body.hidePics .opt .emoji{display:none;}
   body.hidePics .opt .word{font-size:clamp(16px,3.1vw,30px);}
+  /* 보기 카드 : 그림 + 영어 단어 + 한국어 뜻 */
+  .opt .ko{font-size:clamp(9px,1.7vw,13px); font-weight:800; color:var(--ink2); line-height:1.1; margin-top:-3px;}
+  /* 행동 문제는 그림이 뜻을 거의 다 알려 주므로 '그림 가리기'에서도 그림을 남긴다 */
+  body.hidePics .opt.act .emoji{display:block;}
+  body.hidePics .opt.act .word{font-size:clamp(13px,2.5vw,24px);}
   .feedback{
     border-radius:18px; padding:10px 14px; text-align:center; font-weight:900;
     display:flex; flex-direction:column; gap:2px; align-items:center; animation:pop .35s ease;
@@ -256,8 +262,11 @@
     .lvl{padding:14px 6px 12px;}
     .chip{padding:14px 8px;}
   }
+  @media (min-width:761px){
+    .chip{flex:1 1 calc(25% - 8px);}
+  }
   @media (min-width:1000px){
-    .topics{grid-template-columns:repeat(6,1fr);}
+    .chip{flex:1 1 calc(13% - 8px);}
   }
   @media (max-height:560px){
     .app{gap:6px; padding-top:8px;}
@@ -317,6 +326,7 @@
         <button class="chip" data-topic="object"><span class="ce">🚗</span>탈것·사물</button>
         <button class="chip" data-topic="nature"><span class="ce">🌈</span>색깔·자연</button>
         <button class="chip" data-topic="body"><span class="ce">👕</span>몸·옷</button>
+        <button class="chip" data-topic="action"><span class="ce">🏃</span>행동</button>
       </div>
     </div>
 
@@ -387,144 +397,168 @@
 
 <script>
 /* =========================================================
-   해율이 영어 수수께끼 퀴즈 — 3지선다 · 3레벨 · 87문제
+   해율이 영어 수수께끼 퀴즈 — 3지선다 · 3레벨 · 93문제 (명사 + 행동)
    ========================================================= */
 const PER_ROUND = 10;
 
 /* ---------- 단어 사전 (그림 + 영어 단어) ---------- */
 const ITEMS = {
-  /* food */
-  apple:{en:"Apple",emoji:"🍎",ko:"사과"},
-  grape:{en:"Grape",emoji:"🍇",ko:"포도"},
-  strawberry:{en:"Strawberry",emoji:"🍓",ko:"딸기"},
-  banana:{en:"Banana",emoji:"🍌",ko:"바나나"},
-  watermelon:{en:"Watermelon",emoji:"🍉",ko:"수박"},
-  orange:{en:"Orange",emoji:"🍊",ko:"오렌지"},
-  lemon:{en:"Lemon",emoji:"🍋",ko:"레몬"},
-  tomato:{en:"Tomato",emoji:"🍅",ko:"토마토"},
-  carrot:{en:"Carrot",emoji:"🥕",ko:"당근"},
-  corn:{en:"Corn",emoji:"🌽",ko:"옥수수"},
-  milk:{en:"Milk",emoji:"🥛",ko:"우유"},
-  egg:{en:"Egg",emoji:"🥚",ko:"달걀"},
-  bread:{en:"Bread",emoji:"🍞",ko:"빵"},
-  pizza:{en:"Pizza",emoji:"🍕",ko:"피자"},
-  icecream:{en:"Ice cream",emoji:"🍦",ko:"아이스크림"},
-  cake:{en:"Cake",emoji:"🍰",ko:"케이크"},
-  cookie:{en:"Cookie",emoji:"🍪",ko:"쿠키"},
-  cheese:{en:"Cheese",emoji:"🧀",ko:"치즈"},
-  rice:{en:"Rice",emoji:"🍚",ko:"밥"},
-  noodles:{en:"Noodles",emoji:"🍜",ko:"국수"},
-  juice:{en:"Juice",emoji:"🧃",ko:"주스"},
-  water:{en:"Water",emoji:"💧",ko:"물"},
   /* animal */
-  cat:{en:"Cat",emoji:"🐱",ko:"고양이"},
-  dog:{en:"Dog",emoji:"🐶",ko:"강아지"},
-  cow:{en:"Cow",emoji:"🐮",ko:"소"},
-  pig:{en:"Pig",emoji:"🐷",ko:"돼지"},
-  sheep:{en:"Sheep",emoji:"🐑",ko:"양"},
-  horse:{en:"Horse",emoji:"🐴",ko:"말"},
-  duck:{en:"Duck",emoji:"🦆",ko:"오리"},
-  bird:{en:"Bird",emoji:"🐦",ko:"새"},
-  fish:{en:"Fish",emoji:"🐟",ko:"물고기"},
-  rabbit:{en:"Rabbit",emoji:"🐰",ko:"토끼"},
+  penguin:{en:"Penguin",emoji:"🐧",ko:"펭귄"},
+  crocodile:{en:"Crocodile",emoji:"🐊",ko:"악어"},
+  giraffe:{en:"Giraffe",emoji:"🦒",ko:"기린"},
   elephant:{en:"Elephant",emoji:"🐘",ko:"코끼리"},
-  lion:{en:"Lion",emoji:"🦁",ko:"사자"},
-  tiger:{en:"Tiger",emoji:"🐯",ko:"호랑이"},
+  ladybug:{en:"Ladybug",emoji:"🐞",ko:"무당벌레"},
+  panda:{en:"Panda",emoji:"🐼",ko:"판다"},
+  hedgehog:{en:"Hedgehog",emoji:"🦔",ko:"고슴도치"},
+  squirrel:{en:"Squirrel",emoji:"🐿️",ko:"다람쥐"},
+  flamingo:{en:"Flamingo",emoji:"🦩",ko:"홍학"},
+  octopus:{en:"Octopus",emoji:"🐙",ko:"문어"},
+  kangaroo:{en:"Kangaroo",emoji:"🦘",ko:"캥거루"},
+  camel:{en:"Camel",emoji:"🐫",ko:"낙타"},
+  parrot:{en:"Parrot",emoji:"🦜",ko:"앵무새"},
+  chameleon:{en:"Chameleon",emoji:"🦎",ko:"카멜레온"},
+  sloth:{en:"Sloth",emoji:"🦥",ko:"나무늘보"},
+  seal:{en:"Seal",emoji:"🦭",ko:"물개"},
+  eagle:{en:"Eagle",emoji:"🦅",ko:"독수리"},
+  zebra:{en:"Zebra",emoji:"🦓",ko:"얼룩말"},
+  rhino:{en:"Rhino",emoji:"🦏",ko:"코뿔소"},
+  hippo:{en:"Hippo",emoji:"🦛",ko:"하마"},
+  owl:{en:"Owl",emoji:"🦉",ko:"부엉이"},
+  koala:{en:"Koala",emoji:"🐨",ko:"코알라"},
   monkey:{en:"Monkey",emoji:"🐵",ko:"원숭이"},
-  bear:{en:"Bear",emoji:"🐻",ko:"곰"},
-  frog:{en:"Frog",emoji:"🐸",ko:"개구리"},
-  bee:{en:"Bee",emoji:"🐝",ko:"벌"},
-  ant:{en:"Ant",emoji:"🐜",ko:"개미"},
+  rabbit:{en:"Rabbit",emoji:"🐰",ko:"토끼"},
+  tiger:{en:"Tiger",emoji:"🐯",ko:"호랑이"},
+  shark:{en:"Shark",emoji:"🦈",ko:"상어"},
   turtle:{en:"Turtle",emoji:"🐢",ko:"거북이"},
   snail:{en:"Snail",emoji:"🐌",ko:"달팽이"},
-  penguin:{en:"Penguin",emoji:"🐧",ko:"펭귄"},
-  giraffe:{en:"Giraffe",emoji:"🦒",ko:"기린"},
-  owl:{en:"Owl",emoji:"🦉",ko:"부엉이"},
-  spider:{en:"Spider",emoji:"🕷️",ko:"거미"},
-  butterfly:{en:"Butterfly",emoji:"🦋",ko:"나비"},
-  mouse:{en:"Mouse",emoji:"🐭",ko:"쥐"},
-  panda:{en:"Panda",emoji:"🐼",ko:"판다"},
-  koala:{en:"Koala",emoji:"🐨",ko:"코알라"},
-  dolphin:{en:"Dolphin",emoji:"🐬",ko:"돌고래"},
-  whale:{en:"Whale",emoji:"🐳",ko:"고래"},
-  crocodile:{en:"Crocodile",emoji:"🐊",ko:"악어"},
-  shark:{en:"Shark",emoji:"🦈",ko:"상어"},
-  /* object / vehicle */
-  car:{en:"Car",emoji:"🚗",ko:"자동차"},
-  bus:{en:"Bus",emoji:"🚌",ko:"버스"},
-  bike:{en:"Bike",emoji:"🚲",ko:"자전거"},
-  train:{en:"Train",emoji:"🚂",ko:"기차"},
-  airplane:{en:"Airplane",emoji:"✈️",ko:"비행기"},
-  boat:{en:"Boat",emoji:"⛵",ko:"배"},
-  firetruck:{en:"Fire truck",emoji:"🚒",ko:"소방차"},
-  policecar:{en:"Police car",emoji:"🚓",ko:"경찰차"},
-  rocket:{en:"Rocket",emoji:"🚀",ko:"로켓"},
-  ball:{en:"Ball",emoji:"⚽",ko:"공"},
-  book:{en:"Book",emoji:"📕",ko:"책"},
-  pencil:{en:"Pencil",emoji:"✏️",ko:"연필"},
+  jellyfish:{en:"Jellyfish",emoji:"🪼",ko:"해파리"},
+  otter:{en:"Otter",emoji:"🦦",ko:"수달"},
+  peacock:{en:"Peacock",emoji:"🦚",ko:"공작새"},
+  /* food */
+  pineapple:{en:"Pineapple",emoji:"🍍",ko:"파인애플"},
+  broccoli:{en:"Broccoli",emoji:"🥦",ko:"브로콜리"},
+  watermelon:{en:"Watermelon",emoji:"🍉",ko:"수박"},
+  noodles:{en:"Noodles",emoji:"🍜",ko:"국수"},
+  popcorn:{en:"Popcorn",emoji:"🍿",ko:"팝콘"},
+  mushroom:{en:"Mushroom",emoji:"🍄",ko:"버섯"},
+  dumpling:{en:"Dumpling",emoji:"🥟",ko:"만두"},
+  honey:{en:"Honey",emoji:"🍯",ko:"꿀"},
+  coconut:{en:"Coconut",emoji:"🥥",ko:"코코넛"},
+  avocado:{en:"Avocado",emoji:"🥑",ko:"아보카도"},
+  sushi:{en:"Sushi",emoji:"🍣",ko:"초밥"},
+  chili:{en:"Chili",emoji:"🌶️",ko:"고추"},
+  tomato:{en:"Tomato",emoji:"🍅",ko:"토마토"},
+  lemon:{en:"Lemon",emoji:"🍋",ko:"레몬"},
+  corn:{en:"Corn",emoji:"🌽",ko:"옥수수"},
+  bread:{en:"Bread",emoji:"🍞",ko:"빵"},
+  candy:{en:"Candy",emoji:"🍬",ko:"사탕"},
+  cheese:{en:"Cheese",emoji:"🧀",ko:"치즈"},
+  egg:{en:"Egg",emoji:"🥚",ko:"달걀"},
+  cake:{en:"Cake",emoji:"🍰",ko:"케이크"},
+  cookie:{en:"Cookie",emoji:"🍪",ko:"쿠키"},
+  /* object */
   umbrella:{en:"Umbrella",emoji:"☂️",ko:"우산"},
-  cup:{en:"Cup",emoji:"☕",ko:"컵"},
-  spoon:{en:"Spoon",emoji:"🥄",ko:"숟가락"},
-  key:{en:"Key",emoji:"🔑",ko:"열쇠"},
-  watch:{en:"Watch",emoji:"⌚",ko:"손목시계"},
+  bicycle:{en:"Bicycle",emoji:"🚲",ko:"자전거"},
+  helicopter:{en:"Helicopter",emoji:"🚁",ko:"헬리콥터"},
+  ambulance:{en:"Ambulance",emoji:"🚑",ko:"구급차"},
   clock:{en:"Clock",emoji:"⏰",ko:"시계"},
-  bed:{en:"Bed",emoji:"🛏️",ko:"침대"},
-  chair:{en:"Chair",emoji:"🪑",ko:"의자"},
-  sofa:{en:"Sofa",emoji:"🛋️",ko:"소파"},
-  refrigerator:{en:"Refrigerator",emoji:"🧊",ko:"냉장고"},
-  toothbrush:{en:"Toothbrush",emoji:"🪥",ko:"칫솔"},
-  soap:{en:"Soap",emoji:"🧼",ko:"비누"},
   scissors:{en:"Scissors",emoji:"✂️",ko:"가위"},
-  teddybear:{en:"Teddy bear",emoji:"🧸",ko:"곰인형"},
-  balloon:{en:"Balloon",emoji:"🎈",ko:"풍선"},
+  telescope:{en:"Telescope",emoji:"🔭",ko:"망원경"},
+  microscope:{en:"Microscope",emoji:"🔬",ko:"현미경"},
+  thermometer:{en:"Thermometer",emoji:"🌡️",ko:"온도계"},
+  magnet:{en:"Magnet",emoji:"🧲",ko:"자석"},
+  ladder:{en:"Ladder",emoji:"🪜",ko:"사다리"},
+  compass:{en:"Compass",emoji:"🧭",ko:"나침반"},
+  anchor:{en:"Anchor",emoji:"⚓",ko:"닻"},
+  trophy:{en:"Trophy",emoji:"🏆",ko:"트로피"},
+  suitcase:{en:"Suitcase",emoji:"🧳",ko:"여행가방"},
   kite:{en:"Kite",emoji:"🪁",ko:"연"},
-  tv:{en:"TV",emoji:"📺",ko:"텔레비전"},
-  phone:{en:"Phone",emoji:"📱",ko:"전화기"},
-  bag:{en:"Bag",emoji:"🎒",ko:"가방"},
-  coin:{en:"Coin",emoji:"🪙",ko:"동전"},
-  /* nature / color */
-  sun:{en:"Sun",emoji:"☀️",ko:"해"},
-  moon:{en:"Moon",emoji:"🌙",ko:"달"},
-  star:{en:"Star",emoji:"⭐",ko:"별"},
-  cloud:{en:"Cloud",emoji:"☁️",ko:"구름"},
-  rain:{en:"Rain",emoji:"🌧️",ko:"비"},
-  snow:{en:"Snow",emoji:"❄️",ko:"눈"},
-  rainbow:{en:"Rainbow",emoji:"🌈",ko:"무지개"},
-  tree:{en:"Tree",emoji:"🌳",ko:"나무"},
-  flower:{en:"Flower",emoji:"🌸",ko:"꽃"},
-  grass:{en:"Grass",emoji:"🌿",ko:"풀"},
+  balloon:{en:"Balloon",emoji:"🎈",ko:"풍선"},
+  rocket:{en:"Rocket",emoji:"🚀",ko:"로켓"},
+  firetruck:{en:"Fire truck",emoji:"🚒",ko:"소방차"},
+  hammer:{en:"Hammer",emoji:"🔨",ko:"망치"},
+  key:{en:"Key",emoji:"🔑",ko:"열쇠"},
+  backpack:{en:"Backpack",emoji:"🎒",ko:"책가방"},
+  calendar:{en:"Calendar",emoji:"📅",ko:"달력"},
+  toothbrush:{en:"Toothbrush",emoji:"🪥",ko:"칫솔"},
+  stethoscope:{en:"Stethoscope",emoji:"🩺",ko:"청진기"},
+  flashlight:{en:"Flashlight",emoji:"🔦",ko:"손전등"},
+  /* nature */
   mountain:{en:"Mountain",emoji:"⛰️",ko:"산"},
-  fire:{en:"Fire",emoji:"🔥",ko:"불"},
-  red:{en:"Red",emoji:"🔴",ko:"빨강"},
-  blue:{en:"Blue",emoji:"🔵",ko:"파랑"},
-  yellow:{en:"Yellow",emoji:"🟡",ko:"노랑"},
-  green:{en:"Green",emoji:"🟢",ko:"초록"},
-  black:{en:"Black",emoji:"⚫",ko:"검정"},
-  orangecol:{en:"Orange",emoji:"🟠",ko:"주황"},
+  rainbow:{en:"Rainbow",emoji:"🌈",ko:"무지개"},
+  sun:{en:"Sun",emoji:"☀️",ko:"해"},
+  volcano:{en:"Volcano",emoji:"🌋",ko:"화산"},
+  lightning:{en:"Lightning",emoji:"⚡",ko:"번개"},
+  desert:{en:"Desert",emoji:"🏜️",ko:"사막"},
+  island:{en:"Island",emoji:"🏝️",ko:"섬"},
+  cloud:{en:"Cloud",emoji:"☁️",ko:"구름"},
+  star:{en:"Star",emoji:"⭐",ko:"별"},
+  moon:{en:"Moon",emoji:"🌙",ko:"달"},
+  /* food */
+  cactus:{en:"Cactus",emoji:"🌵",ko:"선인장"},
   /* body / clothes */
-  eye:{en:"Eye",emoji:"👁️",ko:"눈"},
-  ear:{en:"Ear",emoji:"👂",ko:"귀"},
-  nose:{en:"Nose",emoji:"👃",ko:"코"},
-  mouth:{en:"Mouth",emoji:"👄",ko:"입"},
-  hat:{en:"Hat",emoji:"🧢",ko:"모자"},
-  shirt:{en:"Shirt",emoji:"👕",ko:"셔츠"},
-  pants:{en:"Pants",emoji:"👖",ko:"바지"},
-  shoes:{en:"Shoes",emoji:"👟",ko:"신발"},
   gloves:{en:"Gloves",emoji:"🧤",ko:"장갑"},
   socks:{en:"Socks",emoji:"🧦",ko:"양말"},
+  boots:{en:"Boots",emoji:"🥾",ko:"부츠"},
   sunglasses:{en:"Sunglasses",emoji:"🕶️",ko:"선글라스"},
-  scarf:{en:"Scarf",emoji:"🧣",ko:"목도리"}
+  tooth:{en:"Tooth",emoji:"🦷",ko:"이"},
+  brain:{en:"Brain",emoji:"🧠",ko:"뇌"},
+  crown:{en:"Crown",emoji:"👑",ko:"왕관"},
+  nose:{en:"Nose",emoji:"👃",ko:"코"},
+  tongue:{en:"Tongue",emoji:"👅",ko:"혀"},
+  skeleton:{en:"Skeleton",emoji:"💀",ko:"해골"},
+  heart:{en:"Heart",emoji:"🫀",ko:"심장"},
+  helmet:{en:"Helmet",emoji:"⛑️",ko:"헬멧"},
+  /* action (동사) */
+  run:{en:"Run",emoji:"🏃",ko:"달리다"},
+  walk:{en:"Walk",emoji:"🚶",ko:"걷다"},
+  swim:{en:"Swim",emoji:"🏊",ko:"수영하다"},
+  sleep:{en:"Sleep",emoji:"😴",ko:"자다"},
+  eat:{en:"Eat",emoji:"🍽️",ko:"먹다"},
+  drink:{en:"Drink",emoji:"🥤",ko:"마시다"},
+  read:{en:"Read",emoji:"📖",ko:"읽다"},
+  sing:{en:"Sing",emoji:"🎤",ko:"노래하다"},
+  write:{en:"Write",emoji:"✍️",ko:"쓰다"},
+  draw:{en:"Draw",emoji:"🎨",ko:"그리다"},
+  dance:{en:"Dance",emoji:"💃",ko:"춤추다"},
+  clap:{en:"Clap",emoji:"👏",ko:"박수 치다"},
+  laugh:{en:"Laugh",emoji:"😂",ko:"웃다"},
+  cry:{en:"Cry",emoji:"😭",ko:"울다"},
+  cook:{en:"Cook",emoji:"🍳",ko:"요리하다"},
+  ride:{en:"Ride",emoji:"🚴",ko:"타다"},
+  hug:{en:"Hug",emoji:"🤗",ko:"안다"},
+  wash:{en:"Wash",emoji:"🚿",ko:"씻다"},
+  climb:{en:"Climb",emoji:"🧗",ko:"오르다"},
+  dive:{en:"Dive",emoji:"🤿",ko:"잠수하다"},
+  stretch:{en:"Stretch",emoji:"🧘",ko:"스트레칭하다"},
+  whisper:{en:"Whisper",emoji:"🤫",ko:"속삭이다"},
+  yawn:{en:"Yawn",emoji:"🥱",ko:"하품하다"},
+  sneeze:{en:"Sneeze",emoji:"🤧",ko:"재채기하다"},
+  paint:{en:"Paint",emoji:"🖌️",ko:"칠하다"},
+  juggle:{en:"Juggle",emoji:"🤹",ko:"저글링하다"},
+  skate:{en:"Skate",emoji:"⛸️",ko:"스케이트 타다"},
+  surf:{en:"Surf",emoji:"🏄",ko:"서핑하다"},
+  camp:{en:"Camp",emoji:"🏕️",ko:"캠핑하다"},
+  recycle:{en:"Recycle",emoji:"♻️",ko:"재활용하다"},
+  celebrate:{en:"Celebrate",emoji:"🎉",ko:"축하하다"},
+  explore:{en:"Explore",emoji:"🗺️",ko:"탐험하다"},
+  wave:{en:"Wave",emoji:"👋",ko:"손 흔들다"},
+  think:{en:"Think",emoji:"🤔",ko:"생각하다"},
 };
 
 /* 문장 만들 때 복수형 처리 */
-const PLURAL = new Set(["shoes","gloves","socks","sunglasses","scissors","pants","noodles"]);
-/* 관사 없이 쓰는 낱말 (셀 수 없는 것·색깔) — "It's a water" 대신 "It's water" */
-const NO_ARTICLE = new Set(["milk","water","rice","bread","cheese","juice","snow","rain","grass","soap","fire","corn","icecream","red","blue","yellow","green","black","orangecol"]);
+const PLURAL = new Set(["boots","gloves","noodles","scissors","socks","sunglasses"]);
+/* 관사 없이 쓰는 낱말 (셀 수 없는 것) — "It's a honey" 대신 "It's honey" */
+const NO_ARTICLE = new Set(["bread","cheese","honey","lightning","popcorn"]);
 /* the 를 붙이는 낱말 */
 const THE_NOUN = new Set(["sun","moon"]);
+/* 행동(동사) 낱말 — "It's a run" 대신 "You can run!" */
+const VERB = new Set(["camp","celebrate","clap","climb","cook","cry","dance","dive","draw","drink","eat","explore","hug","juggle","laugh","paint","read","recycle","ride","run","sing","skate","sleep","sneeze","stretch","surf","swim","think","walk","wash","wave","whisper","write","yawn"]);
 function praiseFor(key){
   const en = ITEMS[key].en;
   const low = en.toLowerCase();
+  if(VERB.has(key)) return "Great job! You can " + low + "!";
   if(PLURAL.has(key)) return "Great job! They are " + low + "!";
   if(NO_ARTICLE.has(key)) return "Great job! It's " + low + "!";
   if(THE_NOUN.has(key)) return "Great job! It's the " + low + "!";
@@ -533,103 +567,105 @@ function praiseFor(key){
 
 /* ---------- 문제 은행 : [레벨, 주제, 영어 질문, 정답키, [보기3], 한국어 힌트] ---------- */
 const QUESTIONS = [
-  /* ============ Lv.1 기초 (28) ============ */
-  [1,"food","It is red and round. You can eat it. What is it?","apple",["apple","grape","strawberry"],"빨갛고 동그란 과일이에요"],
-  [1,"food","It is yellow and long. Monkeys love it. What is it?","banana",["banana","carrot","corn"],"노랗고 길쭉한 과일이에요"],
-  [1,"food","It is white. You drink it. What is it?","milk",["milk","juice","water"],"하얗고 마시는 거예요"],
-  [1,"food","It is long and orange. Rabbits love it. What is it?","carrot",["carrot","tomato","banana"],"길쭉하고 주황색이에요"],
-  [1,"food","It is cold and sweet. It melts. What is it?","icecream",["icecream","bread","egg"],"차갑고 달콤해서 녹아요"],
-  [1,"food","It is sweet. We eat it on your birthday. What is it?","cake",["cake","pizza","rice"],"생일날 먹는 달콤한 거예요"],
-  [1,"food","It is small and red. It is sweet. What is it?","strawberry",["strawberry","grape","lemon"],"작고 빨갛고 달아요"],
-  [1,"food","It is round and orange. It is a fruit. What is it?","orange",["orange","apple","lemon"],"동그랗고 주황색 과일이에요"],
-  [1,"animal","I say meow. I have soft fur. Who am I?","cat",["cat","dog","cow"],"야옹 하고 울어요"],
-  [1,"animal","I say woof. I like to run with you. Who am I?","dog",["dog","bird","fish"],"멍멍 하고 울어요"],
-  [1,"animal","I am big and gray. I have a long nose. Who am I?","elephant",["elephant","lion","rabbit"],"크고 회색이고 코가 길어요"],
-  [1,"animal","I have long ears. I hop, hop, hop. Who am I?","rabbit",["rabbit","turtle","duck"],"귀가 길고 깡충깡충 뛰어요"],
-  [1,"animal","I swim in the water. I have a tail. Who am I?","fish",["fish","bird","cat"],"물에서 헤엄쳐요"],
-  [1,"animal","I say oink. I am pink and round. Who am I?","pig",["pig","cow","sheep"],"꿀꿀 하고 울어요"],
-  [1,"animal","I say moo. I give you milk. Who am I?","cow",["cow","dog","duck"],"음매 하고 울고 우유를 줘요"],
-  [1,"animal","I fly in the sky. I have two wings. Who am I?","bird",["bird","fish","turtle"],"하늘을 날아요"],
-  [1,"animal","I say ribbit. I jump and I like water. Who am I?","frog",["frog","bee","ant"],"개굴개굴 하고 울어요"],
-  [1,"object","It has four wheels. You ride in it. What is it?","car",["car","boat","airplane"],"바퀴가 네 개예요"],
-  [1,"object","It has many pages. You read it. What is it?","book",["book","pencil","ball"],"책장을 넘기며 읽어요"],
-  [1,"object","It is round. You can kick it. What is it?","ball",["ball","book","cup"],"동글동글 발로 차요"],
-  [1,"object","I hold water. You drink from me. What am I?","cup",["cup","spoon","book"],"물을 담아 마셔요"],
-  [1,"object","It runs on tracks. It is very long. What is it?","train",["train","bus","bike"],"기찻길 위로 달려요"],
-  [1,"nature","I am the color of grass. What color am I?","green",["green","red","blue"],"풀의 색깔이에요"],
-  [1,"nature","I am big and hot. I am in the sky in the day. What am I?","sun",["sun","moon","star"],"낮에 하늘에서 빛나요"],
-  [1,"nature","I am the color of the sky in the day. What color am I?","blue",["blue","yellow","black"],"맑은 하늘의 색이에요"],
-  [1,"nature","I am round and yellow. I come out at night. What am I?","moon",["moon","sun","cloud"],"밤에 둥글게 떠요"],
-  [1,"body","You wear them on your feet. What are they?","shoes",["shoes","hat","gloves"],"발에 신는 거예요"],
-  [1,"body","You wear it on your head. What is it?","hat",["hat","shoes","socks"],"머리에 쓰는 거예요"],
-  [1,"body","It is on your face. You smell with it. What is it?","nose",["nose","eye","ear"],"냄새를 맡아요"],
-  [1,"body","I am on your head. I help you hear. What am I?","ear",["ear","eye","nose"],"소리를 들어요"],
 
-  /* ============ Lv.2 보통 (31) ============ */
-  [2,"food","I am big and green outside. I am red inside. I am very sweet. What am I?","watermelon",["watermelon","apple","tomato"],"밖은 초록, 속은 빨강이에요"],
-  [2,"food","I am small and round. I come in a bunch. I am purple or green. What am I?","grape",["grape","strawberry","lemon"],"송이째 달려 있어요"],
-  [2,"food","I am white or brown. I am in a shell. Birds lay me. What am I?","egg",["egg","bread","cheese"],"껍질 안에 노른자가 있어요"],
-  [2,"food","I am soft and brown. You put butter on me. What am I?","bread",["bread","cookie","cake"],"버터를 발라 먹어요"],
-  [2,"food","I am round and flat. I have cheese on top. You eat me by the slice. What am I?","pizza",["pizza","cake","cookie"],"동그랗게 잘라 먹어요"],
-  [2,"food","I am small and round. I have chocolate chips inside. What am I?","cookie",["cookie","bread","egg"],"초콜릿 칩이 콕콕 박혀 있어요"],
-  [2,"food","I am yellow. I am very sour. I am a fruit. What am I?","lemon",["lemon","banana","orange"],"아주 신맛이 나요"],
-  [2,"food","I have no color. You drink me every day. Fish live in me. What am I?","water",["water","milk","juice"],"색이 없고 물고기가 살아요"],
-  [2,"animal","I am big and strong. I have long hair around my head. I say roar. Who am I?","lion",["lion","tiger","bear"],"머리 둘레에 갈기가 있어요"],
-  [2,"animal","I am slow. I have a hard shell on my back. Who am I?","turtle",["turtle","rabbit","frog"],"등에 단단한 집이 있어요"],
-  [2,"animal","I am small and yellow and black. I fly from flower to flower. I make honey. Who am I?","bee",["bee","ant","butterfly"],"꽃에서 꿀을 모아요"],
-  [2,"animal","I like bananas. I climb trees. I have a long tail. Who am I?","monkey",["monkey","giraffe","elephant"],"나무를 잘 타요"],
-  [2,"animal","I am black and white. I cannot fly, but I swim well. I live where it is very cold. Who am I?","penguin",["penguin","owl","duck"],"아주 추운 곳에 살아요"],
-  [2,"animal","I am very tall. I have a long neck. I eat leaves from tall trees. Who am I?","giraffe",["giraffe","elephant","horse"],"목이 아주 길어요"],
-  [2,"animal","I am white and soft. My hair is wool. I say baa. Who am I?","sheep",["sheep","cow","pig"],"털로 옷을 만들어요"],
-  [2,"animal","I am a bird, but I sleep in the day. I have big eyes. I say hoo at night. Who am I?","owl",["owl","penguin","bee"],"밤에 눈이 커져요"],
-  [2,"animal","I am big. I run fast. People ride on my back. Who am I?","horse",["horse","cow","sheep"],"사람이 타고 달려요"],
-  [2,"animal","I have eight legs. I make a web. Who am I?","spider",["spider","bee","ant"],"거미줄을 쳐요"],
-  [2,"object","I have two wheels. You push my pedals. What am I?","bike",["bike","car","train"],"페달을 밟아요"],
-  [2,"object","I have wings and I fly in the sky. I carry many people. What am I?","airplane",["airplane","boat","bus"],"하늘을 나는 탈것이에요"],
-  [2,"object","I have a face but no eyes. I have two hands. I tell you the time. What am I?","clock",["clock","phone","tv"],"얼굴과 바늘이 있어요"],
-  [2,"object","I am long and thin. You write with me. I am made of wood. What am I?","pencil",["pencil","spoon","ball"],"나무로 만들었어요"],
-  [2,"object","I am round and I can fly up. You blow air into me. I pop! What am I?","balloon",["balloon","ball","kite"],"바람을 넣으면 커져요"],
-  [2,"object","I fly in the sky but I am not a bird. I have a long tail and a string. What am I?","kite",["kite","balloon","airplane"],"긴 꼬리가 달려 있어요"],
-  [2,"nature","You see me after the rain. I have many colors. What am I?","rainbow",["rainbow","cloud","sun"],"비가 그친 뒤에 보여요"],
-  [2,"nature","I am tall. I have leaves and branches. Birds make homes in me. What am I?","tree",["tree","flower","grass"],"새들이 둥지를 틀어요"],
-  [2,"nature","I am white and cold. I fall from the sky in winter. What am I?","snow",["snow","rain","cloud"],"겨울에 하늘에서 내려요"],
-  [2,"nature","I am the color of a carrot. What color am I?","orangecol",["orangecol","red","yellow"],"당근 색깔이에요"],
-  [2,"body","I am small and round. I help you see. What am I?","eye",["eye","ear","nose"],"보는 데 쓰는 거예요"],
-  [2,"body","You wear us on your hands when it is cold. What are we?","gloves",["gloves","socks","shoes"],"손에 끼는 거예요"],
-  [2,"body","You wear us on your feet, inside your shoes. What are we?","socks",["socks","gloves","hat"],"신발 안에 신어요"],
-  [2,"body","I am on your face. You eat and talk with me. What am I?","mouth",["mouth","ear","eye"],"먹고 말할 때 써요"],
-  [2,"body","I cover your body. I have sleeves. You wear me to school. What am I?","shirt",["shirt","shoes","hat"],"소매가 달려 있어요"],
+  /* ============ Lv.1 ============ */
+  [1,"animal","I cannot fly, but I swim very well. I walk on ice in a black and white coat. Who am I?","penguin",["penguin","owl","parrot"],"얼음 위를 뒤뚱뒤뚱 걸어요"],
+  [1,"animal","I have a long green body and a big mouth full of sharp teeth. I live in the river. Who am I?","crocodile",["crocodile","shark","turtle"],"강에 사는 초록색 파충류예요"],
+  [1,"animal","I have a very long neck. I eat leaves from the top of tall trees. Who am I?","giraffe",["giraffe","camel","kangaroo"],"목이 아주 길어요"],
+  [1,"animal","I am very big and gray. I have a long nose called a trunk. Who am I?","elephant",["elephant","rhino","koala"],"긴 코로 물을 마셔요"],
+  [1,"animal","I am small and round. I am red with black spots and I have little wings. Who am I?","ladybug",["ladybug","tiger","peacock"],"빨간 날개에 검은 점이 있어요"],
+  [1,"animal","I am black and white. I eat bamboo in the forest all day. Who am I?","panda",["panda","koala","zebra"],"대나무를 먹어요"],
+  [1,"food","I am yellow and spiky outside, sweet and juicy inside. I wear a green crown. What am I?","pineapple",["pineapple","corn","lemon"],"겉이 노랗고 까칠까칠해요"],
+  [1,"food","I am green and look like a little tree. Rabbits and children eat me. What am I?","broccoli",["broccoli","mushroom","cactus"],"나무처럼 생긴 초록 채소예요"],
+  [1,"food","I am big and round. I am green outside and red inside with black seeds. What am I?","watermelon",["watermelon","tomato","lemon"],"여름에 먹는 시원한 과일이에요"],
+  [1,"food","I am long and soft. You eat me with chopsticks in hot soup. What am I?","noodles",["noodles","bread","dumpling"],"젓가락으로 먹어요"],
+  [1,"food","I am white and light. I pop when you heat me. People eat me at the movies. What am I?","popcorn",["popcorn","candy","cheese"],"영화관에서 먹어요"],
+  [1,"object","You open me when it rains. I have a handle and I keep you dry. What am I?","umbrella",["umbrella","kite","balloon"],"비 올 때 펼쳐요"],
+  [1,"object","I have two wheels and two pedals. You ride me to school. What am I?","bicycle",["bicycle","helicopter","rocket"],"페달을 밟아요"],
+  [1,"object","I fly in the sky. I have big spinning blades on top and I can land on a roof. What am I?","helicopter",["helicopter","rocket","kite"],"머리 위 날개가 빙글빙글 돌아요"],
+  [1,"object","I am white with a red cross. I make a loud siren and take sick people to the hospital. What am I?","ambulance",["ambulance","firetruck","bicycle"],"아픈 사람을 병원에 데려가요"],
+  [1,"object","I have a round face and two hands. I hang on the wall and tell you the time. What am I?","clock",["clock","compass","trophy"],"몇 시인지 알려 줘요"],
+  [1,"object","I have two sharp blades and two handles. I cut paper, not hair. What am I?","scissors",["scissors","hammer","ladder"],"종이를 잘라요"],
+  [1,"nature","I am very tall and made of rock. People climb me to see the view. What am I?","mountain",["mountain","volcano","island"],"높이 올라가요"],
+  [1,"nature","I have many colors. You can see me in the sky after the rain. What am I?","rainbow",["rainbow","lightning","cloud"],"비가 그친 뒤 하늘에 떠요"],
+  [1,"nature","I am a big ball of fire in the sky. I give light and heat in the day. What am I?","sun",["sun","moon","star"],"낮에 하늘에서 빛나요"],
+  [1,"body","You wear us on your hands when it is cold. We have five fingers. What are we?","gloves",["gloves","socks","boots"],"손에 끼는 거예요"],
+  [1,"body","You wear us on your feet, inside your shoes. We come in pairs. What are we?","socks",["socks","gloves","boots"],"신발 안에 신어요"],
+  [1,"action","You move your legs very fast. You do this in a race. What do you do?","run",["run","walk","swim"],"운동장에서 빨리 달려요"],
+  [1,"action","You move on your feet, but not fast. You do this to school every morning. What do you do?","walk",["walk","run","dance"],"천천히 발을 내디뎌요"],
+  [1,"action","You move your arms and legs in the water. What do you do?","swim",["swim","dive","skate"],"물속에서 팔과 다리를 움직여요"],
+  [1,"action","You close your eyes and rest in bed at night. What do you do?","sleep",["sleep","cry","think"],"밤에 베개를 베고 해요"],
+  [1,"action","You put food in your mouth and chew it. What do you do?","eat",["eat","drink","cook"],"맛있게 냠냠해요"],
+  [1,"action","You put water or juice in your mouth and swallow it. What do you do?","drink",["drink","eat","wash"],"꿀꺽꿀꺽 마셔요"],
+  [1,"action","You look at words in a book and understand the story. What do you do?","read",["read","write","draw"],"책장을 넘기며 해요"],
+  [1,"action","You use your voice to make music with a song. What do you do?","sing",["sing","dance","clap"],"라라라 노래해요"],
 
-  /* ============ Lv.3 도전 (28) ============ */
-  [3,"food","I am red and round like an apple, but people put me in a salad. What am I?","tomato",["tomato","apple","strawberry"],"과일 같지만 샐러드에 들어가요"],
-  [3,"food","I am yellow. I am made from milk. Mice love me. What am I?","cheese",["cheese","egg","bread"],"우유로 만들어요"],
-  [3,"food","I am a drink. I am made from fruit. I am sweet. What am I?","juice",["juice","milk","water"],"과일로 만든 음료예요"],
-  [3,"food","I am white and small. I come in a bowl. People in Asia eat me every day. What am I?","rice",["rice","bread","corn"],"밥그릇에 담겨 있어요"],
-  [3,"food","I am long and soft. You eat me with chopsticks. I am in hot soup. What am I?","noodles",["noodles","rice","bread"],"젓가락으로 먹어요"],
-  [3,"animal","I was a caterpillar before. Now I have pretty wings and I fly. What am I?","butterfly",["butterfly","bee","bird"],"애벌레에서 변해요"],
-  [3,"animal","I am black and white. I eat bamboo. I live in China. Who am I?","panda",["panda","penguin","koala"],"대나무를 먹어요"],
-  [3,"animal","I live in the sea but I am not a fish. I am smart, and I love to jump and play. Who am I?","dolphin",["dolphin","fish","shark"],"물고기가 아니고 아주 똑똑해요"],
-  [3,"animal","I am very small. I work with many friends. I carry food home. Who am I?","ant",["ant","bee","spider"],"줄지어 다녀요"],
-  [3,"animal","I am small and gray. I have a long tail. I like cheese. Who am I?","mouse",["mouse","cat","rabbit"],"치즈를 좋아해요"],
-  [3,"animal","I live in the water. I have many sharp teeth. I am green and long. Who am I?","crocodile",["crocodile","fish","frog"],"이가 아주 날카로워요"],
-  [3,"object","You use me when it rains outside. I keep you dry. What am I?","umbrella",["umbrella","hat","bag"],"비 올 때 쓰면 젖지 않아요"],
-  [3,"object","I am small. I open a door. I am made of metal. What am I?","key",["key","spoon","coin"],"문을 여는 작은 물건이에요"],
-  [3,"object","I am small and you wear me on your wrist. I tell the time. What am I?","watch",["watch","clock","phone"],"손목에 차는 거예요"],
-  [3,"object","You use me every night in your bedroom. I have a pillow. You sleep on me. What am I?","bed",["bed","chair","sofa"],"베개가 있어요"],
-  [3,"object","I am cold inside. I keep your food fresh. What am I?","refrigerator",["refrigerator","tv","clock"],"음식이 상하지 않게 해요"],
-  [3,"object","You use me every morning and every night. I am wet and I have small hairs. What am I?","toothbrush",["toothbrush","soap","spoon"],"이를 닦을 때 써요"],
-  [3,"object","I am small and slippery. I make bubbles with water. You wash your hands with me. What am I?","soap",["soap","cup","spoon"],"거품이 나요"],
-  [3,"object","I am red and I have a loud siren. I come when there is a fire. What am I?","firetruck",["firetruck","policecar","bus"],"불이 났을 때 달려와요"],
-  [3,"object","I am very long and fast. I fly to space. What am I?","rocket",["rocket","airplane","kite"],"우주로 날아가요"],
-  [3,"object","I have two blades. I cut paper. What am I?","scissors",["scissors","pencil","spoon"],"종이를 자를 때 써요"],
-  [3,"object","I am soft and you hug me at night. I am not a real animal. What am I?","teddybear",["teddybear","dog","ball"],"진짜 동물이 아니에요"],
-  [3,"nature","I am small and bright. You see me in the sky at night. What am I?","star",["star","moon","sun"],"밤하늘에 반짝여요"],
-  [3,"nature","I fall from the cloud. I make you wet. I help plants grow. What am I?","rain",["rain","snow","cloud"],"식물이 자라는 걸 도와요"],
-  [3,"nature","I am very tall and made of rock. People climb me. What am I?","mountain",["mountain","tree","cloud"],"사람들이 올라가요"],
-  [3,"nature","I am hot and bright and orange. You must not touch me. What am I?","fire",["fire","sun","water"],"만지면 뜨거워요"],
-  [3,"body","You wear me on your face when the sun is bright. I make things dark. What am I?","sunglasses",["sunglasses","hat","gloves"],"눈을 햇살에서 지켜 줘요"],
-  [3,"body","You wear me around your neck when it is cold. What am I?","scarf",["scarf","socks","hat"],"목에 두르는 거예요"],
-  [3,"body","I cover your legs. You wear me with a shirt. What am I?","pants",["pants","gloves","scarf"],"다리에 입어요"]
+  /* ============ Lv.2 ============ */
+  [2,"animal","I am small and round. I have sharp spines on my back. I roll into a ball when I am scared. Who am I?","hedgehog",["hedgehog","squirrel","snail"],"등에 가시가 돋았어요"],
+  [2,"animal","I live in a tree. I have a big fluffy tail and I hide nuts for winter. Who am I?","squirrel",["squirrel","otter","monkey"],"도토리를 숨겨 두어요"],
+  [2,"animal","I am a tall pink bird. I stand on one leg in the water. Who am I?","flamingo",["flamingo","peacock","camel"],"분홍색 다리가 아주 길어요"],
+  [2,"animal","I live in the sea. I have eight arms and I can change my color. Who am I?","octopus",["octopus","jellyfish","shark"],"다리가 여덟 개예요"],
+  [2,"animal","I carry my baby in a pocket on my tummy. I hop on big back legs. Who am I?","kangaroo",["kangaroo","rabbit","camel"],"배에 아기 주머니가 있어요"],
+  [2,"animal","I live in the hot desert. I have a hump and I can walk many days without water. Who am I?","camel",["camel","zebra","rhino"],"사막에서 등에 혹이 있어요"],
+  [2,"animal","I am a colorful bird with a curved beak. I can copy what people say. Who am I?","parrot",["parrot","peacock","owl"],"사람 말을 따라 해요"],
+  [2,"food","I have a round cap and a stem. I grow in the forest and I am not a plant. What am I?","mushroom",["mushroom","broccoli","dumpling"],"숲에서 자라요"],
+  [2,"food","I am round and soft. I have meat or vegetables inside. People eat me on Lunar New Year. What am I?","dumpling",["dumpling","sushi","cake"],"설날에 먹는 음식이에요"],
+  [2,"food","I am golden and sweet and sticky. Bees make me. What am I?","honey",["honey","cheese","popcorn"],"벌이 만들어요"],
+  [2,"food","I am brown and hard outside. I have white flesh and sweet water inside. I grow on a tall tree. What am I?","coconut",["coconut","avocado","egg"],"속에 달콤한 물이 들어 있어요"],
+  [2,"object","You look through me to see the moon and the stars. What am I?","telescope",["telescope","microscope","flashlight"],"밤하늘을 크게 보여 줘요"],
+  [2,"object","You use me to look at very small things like cells. What am I?","microscope",["microscope","telescope","thermometer"],"아주 작은 것을 크게 보여 줘요"],
+  [2,"object","You put me in your mouth when you are sick. I show your temperature. What am I?","thermometer",["thermometer","stethoscope","toothbrush"],"몸이 뜨거운지 알려 줘요"],
+  [2,"object","I pull metal things to me. I stick to the fridge. What am I?","magnet",["magnet","compass","key"],"쇠를 끌어당겨요"],
+  [2,"object","I have many steps. You climb me to reach a high place. What am I?","ladder",["ladder","anchor","hammer"],"한 칸씩 올라가요"],
+  [2,"nature","I am a mountain, but hot fire and smoke come out of my top. What am I?","volcano",["volcano","desert","island"],"꼭대기에서 불이 나와요"],
+  [2,"nature","I am very bright. I flash across the sky in a storm and I make a loud sound. What am I?","lightning",["lightning","rainbow","star"],"번쩍하고 하늘을 갈라요"],
+  [2,"body","You wear us on your feet when it rains or snows. We go up your legs. What are we?","boots",["boots","socks","gloves"],"발목 위까지 올라와요"],
+  [2,"body","You wear me on your face in bright sun. I make the world darker. What am I?","sunglasses",["sunglasses","umbrella","crown"],"눈을 햇빛에서 지켜 줘요"],
+  [2,"body","I am white and hard. I help you bite and chew. You brush me every morning and night. What am I?","tooth",["tooth","tongue","nose"],"하루에 두 번 닦아요"],
+  [2,"action","You use a pencil to make words on paper. What do you do?","write",["write","draw","read"],"연필로 글자를 적어요"],
+  [2,"action","You use a pencil or crayon to make a picture. What do you do?","draw",["draw","paint","write"],"공책에 그림을 그려요"],
+  [2,"action","You move your body and your feet to music. What do you do?","dance",["dance","sing","clap"],"음악에 맞춰 몸을 움직여요"],
+  [2,"action","You hit your hands together to make a sound. What do you do?","clap",["clap","wave","dance"],"짝짝 소리를 내요"],
+  [2,"action","You make a ha-ha sound when something is funny. What do you do?","laugh",["laugh","cry","sing"],"재미있으면 하하 웃어요"],
+  [2,"action","Tears come out of your eyes when you are sad. What do you do?","cry",["cry","laugh","sleep"],"눈물이 나와요"],
+  [2,"action","You make food with a pan and fire in the kitchen. What do you do?","cook",["cook","eat","wash"],"냄비에 국을 끓여요"],
+  [2,"action","You sit on a horse or a bike and move along. What do you do?","ride",["ride","swim","climb"],"말이나 자전거 위에 앉아요"],
+  [2,"action","You put your arms around someone you love. What do you do?","hug",["hug","wave","clap"],"꼬옥 안아 줘요"],
+  [2,"action","You use water and soap to make something clean. What do you do?","wash",["wash","drink","swim"],"비누로 거품을 내요"],
+
+  /* ============ Lv.3 ============ */
+  [3,"animal","I am a lizard. I can change my color to hide in the leaves. Who am I?","chameleon",["chameleon","crocodile","hedgehog"],"몸 색깔이 변해요"],
+  [3,"animal","I move very slowly. I hang upside down in the trees and sleep a lot. Who am I?","sloth",["sloth","koala","monkey"],"아주 느릿느릿 움직여요"],
+  [3,"animal","I have flippers and long whiskers. I clap my flippers and balance a ball on my nose. Who am I?","seal",["seal","penguin","otter"],"수족관에서 공을 받아요"],
+  [3,"animal","I have very sharp eyes and a hooked beak. I fly high and catch fish with my claws. Who am I?","eagle",["eagle","owl","peacock"],"하늘의 왕이라고 불려요"],
+  [3,"animal","I look like a horse, but I have black and white stripes all over. Who am I?","zebra",["zebra","tiger","panda"],"온몸에 줄무늬가 있어요"],
+  [3,"animal","I am big and gray. I have a sharp horn on my nose. Who am I?","rhino",["rhino","hippo","elephant"],"코 위에 뿔이 있어요"],
+  [3,"food","I am green outside and yellow-green inside with one big seed. I am creamy and I go on toast. What am I?","avocado",["avocado","coconut","broccoli"],"속에 큰 씨가 하나 있어요"],
+  [3,"food","I am rice with raw fish on top. People eat me in Japan with soy sauce. What am I?","sushi",["sushi","dumpling","cake"],"일본에서 먹는 음식이에요"],
+  [3,"food","I am small and red or green. I am very hot and spicy. What am I?","chili",["chili","tomato","cookie"],"아주 매워요"],
+  [3,"object","I have a needle that always points north. Hikers use me when they are lost. What am I?","compass",["compass","clock","magnet"],"바늘이 늘 북쪽을 가리켜요"],
+  [3,"object","I am heavy and made of metal. A ship drops me into the sea to stop. What am I?","anchor",["anchor","hammer","ladder"],"배를 멈춰 세워요"],
+  [3,"object","You get me when you win a game or a race. I am gold and shiny. What am I?","trophy",["trophy","crown","calendar"],"상을 받으면 들어 올려요"],
+  [3,"object","You pack your clothes in me when you travel. I have a handle and wheels. What am I?","suitcase",["suitcase","backpack","calendar"],"여행 갈 때 끌고 다녀요"],
+  [3,"nature","I am a very dry place. I have lots of sand and very little rain. What am I?","desert",["desert","island","volcano"],"모래가 끝없이 펼쳐져요"],
+  [3,"nature","I am land with water all around me. You need a boat to visit me. What am I?","island",["island","desert","mountain"],"사방이 바다로 둘러싸였어요"],
+  [3,"body","A king or a queen wears me on the head. I am gold and have jewels. What am I?","crown",["crown","helmet","gloves"],"왕이 머리에 써요"],
+  [3,"body","I am soft and pink inside your head. I help you think, learn and remember. What am I?","brain",["brain","heart","skeleton"],"머리 안에서 생각해요"],
+  [3,"body","I am all the bones inside your body. Without me you cannot stand. What am I?","skeleton",["skeleton","brain","tooth"],"온몸의 뼈를 말해요"],
+  [3,"action","You use your hands and feet to go up a tree or a wall. What do you do?","climb",["climb","dive","skate"],"나무 위로 올라가요"],
+  [3,"action","You jump into the water with your head first. What do you do?","dive",["dive","swim","surf"],"머리부터 물속으로 들어가요"],
+  [3,"action","You put your arms up high and bend your body before you run. What do you do?","stretch",["stretch","sneeze","whisper"],"운동 전에 몸을 쭉 펴요"],
+  [3,"action","You speak very quietly into someone's ear so others cannot hear. What do you do?","whisper",["whisper","laugh","sing"],"아주 작은 목소리로 말해요"],
+  [3,"action","You open your mouth wide and breathe in when you are sleepy. What do you do?","yawn",["yawn","sneeze","whisper"],"입을 크게 벌리고 하암 해요"],
+  [3,"action","Air suddenly shoots out of your nose and you say achoo. What do you do?","sneeze",["sneeze","yawn","cry"],"에취! 하고 나와요"],
+  [3,"action","You use a brush and colored paint to make a picture. What do you do?","paint",["paint","draw","wash"],"붓에 물감을 묻혀요"],
+  [3,"action","You throw three balls in the air and catch them one by one. What do you do?","juggle",["juggle","clap","climb"],"공 세 개를 번갈아 던져요"],
+  [3,"action","You move on ice with sharp blades on your boots. What do you do?","skate",["skate","surf","ride"],"얼음 위를 미끄러져요"],
+  [3,"action","You stand on a board and ride on big waves in the sea. What do you do?","surf",["surf","swim","dive"],"파도 위에 올라타요"],
+  [3,"action","You sleep in a tent outside and cook over a fire. What do you do?","camp",["camp","cook","explore"],"텐트에서 하룻밤 자요"],
+  [3,"action","You sort paper, cans and bottles so they can be used again. What do you do?","recycle",["recycle","wash","cook"],"쓰레기를 나눠 버려요"],
+  [3,"action","You sing, dance and eat cake for a happy day like a birthday. What do you do?","celebrate",["celebrate","cry","sleep"],"생일 파티를 열어요"],
+  [3,"action","You go to a new place to find out what is there. What do you do?","explore",["explore","camp","yawn"],"새로운 곳을 찾아가요"],
 ];
 
 /* ---------- 문제별 음성 파일 이름 (quiz-audio/q01.mp3 … q92.mp3) ----------
@@ -638,8 +674,8 @@ const QCLIP = new Map();
 QUESTIONS.forEach((q, i)=>{ QCLIP.set(q, "q" + String(i + 1).padStart(2, "0")); });
 const LV_SPOKEN = {0:"All levels", 1:"Level 1", 2:"Level 2", 3:"Level 3"};
 
-const TOPIC_LABEL = {all:"전체", food:"음식·과일", animal:"동물", object:"탈것·사물", nature:"색깔·자연", body:"몸·옷"};
-const TOPIC_EMOJI = {all:"🎲", food:"🍎", animal:"🐶", object:"🚗", nature:"🌈", body:"👕"};
+const TOPIC_LABEL = {all:"전체", food:"음식·과일", animal:"동물", object:"탈것·사물", nature:"색깔·자연", body:"몸·옷", action:"행동"};
+const TOPIC_EMOJI = {all:"🎲", food:"🍎", animal:"🐶", object:"🚗", nature:"🌈", body:"👕", action:"🏃"};
 const LV_META = {0:{emoji:"🎲",name:"전체"},1:{emoji:"🌱",name:"Lv.1 기초"},2:{emoji:"🌿",name:"Lv.2 보통"},3:{emoji:"🌳",name:"Lv.3 도전"}};
 
 /* ---------- 저장 ---------- */
@@ -684,7 +720,7 @@ if(ttsOK){
 
 /* ---------- MP3 재생 엔진 ---------- */
 const AUDIO_BASE = "quiz-audio/";
-const AUDIO_VER = "1";                 /* 음성을 다시 만들면 이 값을 올린다(캐시 무효화) */
+const AUDIO_VER = "2";                 /* 음성을 다시 만들면 이 값을 올린다(캐시 무효화) */
 const audioEl = document.createElement("audio");
 audioEl.preload = "auto";
 audioEl.playsInline = true;
@@ -907,11 +943,42 @@ function shuffle(a){
   for(let i=arr.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [arr[i],arr[j]] = [arr[j],arr[i]]; }
   return arr;
 }
+/* 같은 레벨끼리 순서를 섞어 난이도가 자연스럽게 올라가게 한다 */
+function mixLevels(list){
+  const out = [];
+  [1,2,3].forEach(l=>{
+    const seg = list.filter(q=>q[0]===l);
+    if(seg.length) out.push.apply(out, shuffle(seg));
+  });
+  return out;
+}
+/* 명사 문제 사이에 행동 문제를 고르게 끼워 넣는다.
+   → 첫 문제는 명사, 행동 문제끼리 이웃하지 않게 '중간중간' 나온다. */
+function insertActions(nouns, acts){
+  if(!nouns.length) return acts.slice();
+  if(!acts.length) return nouns.slice();
+  const n = nouns.length, k = acts.length;
+  const gaps = [];
+  for(let i=1;i<=k;i++){
+    let g = Math.round(i * n / (k + 1));
+    g = Math.max(1, Math.min(n - 1, g));
+    while(gaps.indexOf(g) !== -1 && g < n - 1) g++;
+    while(gaps.indexOf(g) !== -1 && g > 1) g--;
+    if(gaps.indexOf(g) === -1) gaps.push(g);
+  }
+  gaps.sort((a,b)=>b-a);
+  const out = nouns.slice();
+  let ai = acts.length - 1;
+  gaps.forEach(g=>{
+    if(ai < 0) return;
+    out.splice(g + 1, 0, acts[ai--]);
+  });
+  while(ai >= 0) out.push(acts[ai--]);   /* 자리가 모자라면 뒤에 붙인다 */
+  return out;
+}
 function buildQueue(){
   const lv = state.level, tp = state.topic;
-  const byLevelTopic = (l,t) => QUESTIONS.filter(q => q[0]===l && q[1]===t);
-  const byLevel = l => QUESTIONS.filter(q => q[0]===l);
-  const byTopic = t => QUESTIONS.filter(q => q[1]===t);
+  const isAct = q => q[1] === "action";
   const used = new Set();
   const take = (pool, n) => {
     const out = [];
@@ -922,23 +989,48 @@ function buildQueue(){
     }
     return out;
   };
+  const poolLevel = l => QUESTIONS.filter(q => q[0] === l);
+  const poolTopic = t => QUESTIONS.filter(q => q[1] === t);
+  const poolLT = (l,t) => QUESTIONS.filter(q => q[0] === l && q[1] === t);
+
   let picked = [];
-  if(lv === 0){
-    /* 전체: 쉬운 것부터 Lv.1 4 · Lv.2 3 · Lv.3 3 으로 자연스럽게 올라가게 */
-    const plan = {1:4, 2:3, 3:3};
-    [1,2,3].forEach(l=>{
-      const first = (tp === "all") ? byLevel(l) : byLevelTopic(l, tp);
-      picked = picked.concat(take(first, plan[l]));
-    });
-    if(picked.length < PER_ROUND) picked = picked.concat(take(tp==="all" ? QUESTIONS : byTopic(tp), PER_ROUND - picked.length));
+
+  /* ① 행동만 골라 풀기 */
+  if(tp === "action"){
+    picked = take(lv === 0 ? poolTopic("action") : poolLT(lv, "action"), PER_ROUND);
+    if(picked.length < PER_ROUND) picked = picked.concat(take(poolTopic("action"), PER_ROUND - picked.length));
+    if(picked.length < PER_ROUND) picked = picked.concat(take(lv === 0 ? QUESTIONS : poolLevel(lv), PER_ROUND - picked.length));
     if(picked.length < PER_ROUND) picked = picked.concat(take(QUESTIONS, PER_ROUND - picked.length));
-    picked.sort((a,b)=>a[0]-b[0]);
-  } else {
-    picked = take(tp === "all" ? byLevel(lv) : byLevelTopic(lv, tp), PER_ROUND);
-    if(picked.length < PER_ROUND) picked = picked.concat(take(byLevel(lv), PER_ROUND - picked.length));
-    if(picked.length < PER_ROUND) picked = picked.concat(take(tp==="all" ? QUESTIONS : byTopic(tp), PER_ROUND - picked.length));
-    if(picked.length < PER_ROUND) picked = picked.concat(take(QUESTIONS, PER_ROUND - picked.length));
+    return picked.slice(0, PER_ROUND);
   }
+
+  /* ② 한 주제(음식·동물·사물·자연·몸)만 골라 풀기 */
+  if(tp !== "all"){
+    picked = take(lv === 0 ? poolTopic(tp) : poolLT(lv, tp), PER_ROUND);
+    if(picked.length < PER_ROUND) picked = picked.concat(take(poolTopic(tp), PER_ROUND - picked.length));
+    if(picked.length < PER_ROUND) picked = picked.concat(take(lv === 0 ? QUESTIONS : poolLevel(lv), PER_ROUND - picked.length));
+    if(picked.length < PER_ROUND) picked = picked.concat(take(QUESTIONS, PER_ROUND - picked.length));
+    return picked.slice(0, PER_ROUND);
+  }
+
+  /* ③ 전체 : 명사 + 행동을 매 판 3~4문제씩 섞는다 */
+  const actN = 3 + (Math.random() < 0.5 ? 0 : 1);
+  let acts = take(lv === 0 ? poolTopic("action") : poolLT(lv, "action"), actN);
+  if(acts.length < actN) acts = acts.concat(take(poolTopic("action"), actN - acts.length));
+  const nounN = PER_ROUND - acts.length;
+  let nouns = [];
+  if(lv === 0){
+    /* 쉬운 것부터 Lv.1 4 · Lv.2 3 · Lv.3 3 비율 */
+    const plan = {1:4, 2:3, 3:3}, sum = 10;
+    [1,2,3].forEach(l=>{
+      nouns = nouns.concat(take(poolLevel(l).filter(q=>!isAct(q)), Math.round(nounN * plan[l] / sum)));
+    });
+  } else {
+    nouns = take(poolLevel(lv).filter(q=>!isAct(q)), nounN);
+  }
+  if(nouns.length < nounN) nouns = nouns.concat(take(QUESTIONS.filter(q=>!isAct(q)), nounN - nouns.length));
+
+  picked = insertActions(mixLevels(nouns), mixLevels(acts));
   return picked.slice(0, PER_ROUND);
 }
 
@@ -983,13 +1075,17 @@ function renderQuestion(){
 
   const box = $("qOptions");
   box.innerHTML = "";
+  const isAct = (topic === "action");
   shuffle(opts).forEach(key=>{
     const item = ITEMS[key];
     const btn = document.createElement("button");
-    btn.className = "opt";
+    btn.className = "opt" + (isAct ? " act" : "");
     btn.dataset.key = key;
-    btn.innerHTML = '<span class="emoji">' + item.emoji + '</span><span class="word" lang="en"></span>';
+    btn.innerHTML = '<span class="emoji">' + item.emoji + '</span>'
+                  + '<span class="word" lang="en"></span>'
+                  + '<span class="ko"></span>';
     btn.querySelector(".word").textContent = item.en;
+    btn.querySelector(".ko").textContent = item.ko;
     btn.addEventListener("click", ()=>choose(btn, key, ans));
     box.appendChild(btn);
   });
