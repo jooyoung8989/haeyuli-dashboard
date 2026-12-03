@@ -10303,20 +10303,24 @@ function revokeEng(id){
 function refreshDash(){
   var d = readDash();
   dashStars = d.st; dashLedger = d.led;
-  el.dashStarNum.textContent = d.st.total;
+  if (el.dashStarNum) el.dashStarNum.textContent = d.st.total;
   var done = !!d.led[dailyKey()];
-  el.finishBtn.classList.toggle("done", done);
-  el.finishLabel.textContent = done ? "✅ 오늘 영어 완료!" : "🎉 오늘 영어 완료";
-  el.finishPts.textContent = "";
+  if (el.finishBtn) {
+    el.finishBtn.classList.toggle("done", done);
+    if (el.finishLabel) el.finishLabel.textContent = done ? "✅ 오늘 영어 완료!" : "🎉 오늘 영어 완료";
+    if (el.finishPts) el.finishPts.textContent = "";
+  }
   renderWords();
   updateDashLink();
 }
 function popDashStars(){
+  if (!el.dashStarNum) return;
   el.dashStarNum.parentNode.classList.remove("pop");
   void el.dashStarNum.parentNode.offsetWidth;
   el.dashStarNum.parentNode.classList.add("pop");
 }
 function updateDashLink(){
+  if (!el.dashLink) return;
   var raw = state.settings.dashUrl || "./index.html";
   var u;
   try { u = new URL(raw, location.href); } catch(e){ u = new URL("./index.html", location.href); }
@@ -10740,6 +10744,7 @@ function wordArtSVG(en){
 }
 
 function renderWords(){
+  if (!el.wwGrid) return;                 /* 단어카드 화면이 없는 새 보드에서는 그릴 곳이 없다 */
   var total = state.words.length;
   var learned = 0;
   el.wwGrid.innerHTML = state.words.map(function(wd, i){
@@ -10799,16 +10804,17 @@ function topInterest(){ return rankedInterests()[0] || null; }
 function renderInterest(){
   var rank = rankedInterests();
   var top = rank[0];
+  if (!el.icTop || !el.icDesc) return;    /* 관심사 카드가 없는 새 보드 */
   el.icTop.textContent = top ? (top.it.emoji + " " + top.it.name) : "기록 중";
   if (top) {
     el.icDesc.textContent = "요즘 '" + top.it.name + "' 이야기를 " + top.score + "번이나 했어! 이어서 이야기해 볼까?";
   } else {
     el.icDesc.textContent = "대화를 하면 해율이가 좋아하는 걸 기억해 둘게!";
   }
-  el.icChips.innerHTML = rank.slice(0,3).map(function(x){
+  if (el.icChips) el.icChips.innerHTML = rank.slice(0,3).map(function(x){
     return '<span class="ic-chip">' + x.it.emoji + " " + esc(x.it.name) + " <b>" + x.score + "</b></span>";
   }).join("");
-  $("interestCard").classList.toggle("on", cur.type === "interest");
+  var ic = $("interestCard"); if (ic) ic.classList.toggle("on", cur.type === "interest");
 }
 
 /* =========================================================
@@ -11145,7 +11151,7 @@ function saveSentence(en, ko){
   noteAtt("talk");
 }
 function learnedToday(){ return state.learned.filter(function(l){ return l.date === TODAY; }); }
-function renderLearnCount(){ el.learnNum.textContent = learnedToday().length; }
+function renderLearnCount(){ if (el.learnNum) el.learnNum.textContent = learnedToday().length; }
 function renderLearnList(){
   var today = learnedToday();
   el.learnList.innerHTML = today.length ? today.map(function(l){
@@ -11389,13 +11395,14 @@ function enhanceWithAI(text){
 function openModal(id){ var m = $(id); if (m) m.hidden = false; }
 function closeModal(id){ var m = $(id); if (m) m.hidden = true; }
 function updateEngineInfo(){
-  var provider = el.aiProvider.value;
+  var provider = el.aiProvider ? el.aiProvider.value : "none";
+  if (!el.engineInfo) return;
   if (provider === "none") {
     el.engineInfo.innerHTML = "지금은 <b>내장 선생님</b>이 대화해요 · 코칭 패턴 <b>" + PATTERN_COUNT + "개</b> · 인터넷 없이도 100% 동작해요.";
   } else {
     el.engineInfo.innerHTML = (provider === "gemini" ? "Gemini" : "OpenAI") + "를 연결하면 한국어 설명은 물론, **영어로 말해도 AI가 반응하고 꼬리질문으로 대화를 이어 가요**. 연결이 안 되면 내장 선생님이 대신해요.";
   }
-  el.aiModel.placeholder = provider === "gemini" ? GEMINI_DEFAULT : (provider === "openai" ? "gpt-4o-mini" : "기본 모델을 써도 좋아요");
+  if (el.aiModel) el.aiModel.placeholder = provider === "gemini" ? GEMINI_DEFAULT : (provider === "openai" ? "gpt-4o-mini" : "기본 모델을 써도 좋아요");
 }
 function openSettings(){
   try {
@@ -11408,25 +11415,30 @@ function openSettings(){
   openModal("settingsModal");
 }
 function saveSettings(){
-  var provider = el.aiProvider.value;
-  var key = el.aiKey.value.trim();
+  var provider = el.aiProvider ? el.aiProvider.value : state.ai.provider;
+  var key = el.aiKey ? el.aiKey.value.trim() : state.ai.key;
   if (provider !== "none" && !key) {
     toast("API 키를 넣어 주세요. 내장 선생님만 쓸 때는 '내장 선생님만 쓰기'를 골라 주세요.");
-    el.aiKey.focus();
+    if (el.aiKey) el.aiKey.focus();
     return;
   }
-  var model = el.aiModel.value.trim();
+  var model = el.aiModel ? el.aiModel.value.trim() : state.ai.model;
   if (/^gemini-2\.0-flash/i.test(model)) model = GEMINI_DEFAULT;   // 종료된 구모델은 자동 대체
   state.ai = { provider:provider, key:(provider === "none" ? "" : key), model:model };
-  state.settings.dashUrl = el.dashUrl.value.trim() || "./index.html";
+  state.settings.dashUrl = (el.dashUrl ? el.dashUrl.value.trim() : state.settings.dashUrl) || "./index.html";
   save(); updateDashLink(); closeModal("settingsModal");
   updateEngineInfo();
   toast(provider === "none" ? "내장 선생님으로 대화할게요!" : "AI 선생님을 연결했어요! 🤖");
 }
 function resetTalk(){
   closeModal("settingsModal");
-  clearCoach();
-  startTalk(cur.type, cur.id, { silent:false });
+  try {
+    clearCoach();
+    startTalk(cur.type, cur.id, { silent:false });
+  } catch(e){                       /* 대화 화면이 없는 새 보드 — 설정 창만 닫는다 */
+    toast("이 보드에서는 대화 화면을 쓰지 않아요");
+    return;
+  }
   toast("대화를 처음부터 다시 시작해요!");
 }
 function openWords(){
@@ -11618,20 +11630,27 @@ function restoreOrStart(){
   }
 }
 function init(){
-  /* 🃏 단어카드·게임으로 개편되며 선생님 대화 화면이 사라졌다 — 옛 화면 요소가 없으면 건너뛴다 */
-  if (!document.getElementById("bubbleEn")) return;
-  renderLevels();
-  el.autoRead.classList.toggle("on", state.autoRead);
-  el.autoRead.setAttribute("aria-checked", state.autoRead ? "true" : "false");
-  el.bubbleKo.classList.toggle("hide", !state.koView);
-  el.btnKo.classList.toggle("on", state.koView);
-  el.btnKo.setAttribute("aria-pressed", state.koView ? "true" : "false");
+  /* 🃏 단어카드·게임으로 개편되며 선생님 대화 화면이 사라졌다 — 옛 화면 요소(#bubbleEn)가 없어도
+     ⚙️ 설정(가족 코드)·오늘 배운 문장·별 연동 바인딩은 반드시 붙여야 한다(설정 창이 안 열리던 원인) */
+  var hasTalk = !!document.getElementById("bubbleEn");
+  if (hasTalk) {
+    renderLevels();
+    if (el.autoRead) {
+      el.autoRead.classList.toggle("on", state.autoRead);
+      el.autoRead.setAttribute("aria-checked", state.autoRead ? "true" : "false");
+    }
+    if (el.bubbleKo) el.bubbleKo.classList.toggle("hide", !state.koView);
+    if (el.btnKo) {
+      el.btnKo.classList.toggle("on", state.koView);
+      el.btnKo.setAttribute("aria-pressed", state.koView ? "true" : "false");
+    }
+  }
   renderWords();
   renderInterest();
   refreshDash();
   renderLearnCount();
   bind();
-  restoreOrStart();
+  if (hasTalk) restoreOrStart();
   renderLearnCount();
 }
 
