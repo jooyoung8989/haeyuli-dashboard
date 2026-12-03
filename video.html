@@ -455,14 +455,15 @@ var PRESETS = [
       high:[0.004,0.014,0.010], highAmt:0.35,
       green:0.26, blue:0.000, vig:0.02, grainMul:0.55, mono:0, clarity:0.08,
       greenHue:0.010, red:0.03 } },
-  /* 필름 리치 — 단단한 블랙·선명한 대비, 같은 뉴트럴 베이스에 원색만 살림 */
+  /* 1 · 필름 리치 — 단단한 블랙·선명한 대비, 같은 뉴트럴 베이스에 원색만 살림
+     (12/3 재보정 — 과한 앰버·대비를 눌러 맑은 피부·모래·연두 톤, 노랑~주황만 선택적으로 감색) */
   { id:"frich", name:"필름 리치", p:{
-      exposure:-0.065, contrast:0.62, sat:1.07, fade:0.012, roll:0.24,
-      warmth:-0.035, tint:0.002,
-      shadow:[0.002,0.006,0.014], shadowAmt:0.18,
-      high:[0.008,0.010,0.004], highAmt:0.20,
-      green:0.30, blue:-0.020, vig:0.05, grainMul:0.40, mono:0, clarity:0.24,
-      greenHue:0.006, red:0.10 } },
+      exposure:-0.010, contrast:0.48, sat:1.04, fade:0.026, roll:0.16,
+      warmth:-0.060, tint:-0.010,
+      shadow:[0.004,0.010,0.024], shadowAmt:0.14,
+      high:[-0.008,0.014,0.002], highAmt:0.30,
+      green:0.12, blue:-0.020, vig:0.015, grainMul:0.40, mono:0, clarity:0.10,
+      greenHue:0.010, red:0.05, amber:0.36, amberHue:0.008 } },
   { id:"cine", name:"시네마 브이로그", p:{
       exposure:0.020, contrast:0.57, sat:0.96, fade:0.040, roll:0.55,
       warmth:0.045, tint:0.006,
@@ -585,6 +586,8 @@ var FS_SRC = [
 "uniform float uMono;",
 "uniform float uGreenHue;",
 "uniform float uRed;",
+"uniform float uAmber;",
+"uniform float uAmberHue;",
 
 "vec3 rgb2hsv(vec3 c){",
 "  vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0);",
@@ -671,9 +674,13 @@ var FS_SRC = [
 "    float rW = max(1.0 - smoothstep(0.0, 0.075, h), smoothstep(0.94, 1.0, h));",
 "    float redS = uRed * rW;",
 "    if (redS > 0.00001) hsv.y = min(hsv.y * (1.0 + redS), 1.0);",
+"    float aW = smoothstep(0.012, 0.055, h) - smoothstep(0.135, 0.195, h);",
+"    hsv.y *= 1.0 - uAmber * aW;",
+"    hsv.y = max(hsv.y, 0.0);",
 "    hsv.x -= 0.018 * gW;",
 "    hsv.x += uGreenHue * gW;",
 "    hsv.x -= 0.013 * bW;",
+"    hsv.x += uAmberHue * aW;",
 "    col = hsv2rgb(hsv);",
 "    float lb = luma(col);",
 "    col = mix(vec3(lb), col, uSat);",
@@ -767,7 +774,7 @@ function GLRenderer(canvas, preserve){
   var u = {};
   ["uTex","uCover","uPx","uMirror","uStrength","uBand","uExposure","uContrast","uSat","uFade","uRoll",
    "uWarmth","uTint","uShadowTint","uShadowAmt","uHighTint","uHighAmt","uFloor","uGreen","uBlue",
-   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uWB","uWBT"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
+   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uAmber","uAmberHue","uWB","uWBT"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
   this.u = u;
   gl.uniform1i(u.uTex, 0);
   gl.clearColor(0,0,0,1);
@@ -820,6 +827,8 @@ GLRenderer.prototype.render = function(src, P, o){
   gl.uniform1f(u.uMono, P.mono);
   gl.uniform1f(u.uGreenHue, P.greenHue || 0);
   gl.uniform1f(u.uRed, P.red || 0);
+  gl.uniform1f(u.uAmber, P.amber || 0);
+  gl.uniform1f(u.uAmberHue, P.amberHue || 0);
 
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 };
