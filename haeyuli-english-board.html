@@ -629,6 +629,116 @@ body.talking .tsvg .head-g{animation-duration:1.6s;}
 .confetti{position:fixed;z-index:80;font-size:2.2vh;pointer-events:none;animation:conf .9s ease-out forwards;}
 @keyframes conf{0%{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(var(--rot))}}
 
+/* ================= 🖨️ 기탄 새 문제 PDF 뽑기 ================= */
+.gp-bar{flex:0 0 auto;display:flex;align-items:center;gap:.6vh;padding:0 1.2vh .5vh;}
+.gp-open{
+  flex:0 0 auto;height:4vh;padding:0 1.5vh;border-radius:999px;
+  background:linear-gradient(135deg,#fff5dc,#ffdf9c);color:#7a4b00;
+  font-size:1.18vh;font-weight:900;white-space:nowrap;letter-spacing:-.01em;
+  box-shadow:inset 0 0 0 .18vh #efcf8c, 0 .35vh .9vh rgba(214,164,50,.18);
+}
+.gp-open:active{transform:scale(.97);}
+.gp-note{font-size:.95vh;font-weight:800;color:#a8bccb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@media (max-width:960px){
+  .gp-open{height:3.1rem;font-size:.92rem;padding:0 1.1rem;}
+  .gp-note{display:none;}
+}
+
+/* 모달 */
+.gp-sheetm{width:min(96vh,96vw);}
+.gp-body{gap:.9vh;}
+.gp-tools{flex:0 0 auto;display:flex;align-items:center;gap:.6vh;flex-wrap:wrap;}
+.gp-lvl{display:flex;align-items:center;gap:.45vh;font-size:1.1vh;font-weight:900;color:#5f8098;}
+.gp-lvl select{
+  height:3.6vh;max-width:22vh;border-radius:.9vh;border:.2vh solid #dcebf6;background:#fbfdff;
+  padding:0 .8vh;font-size:1.1vh;font-weight:900;color:#26455c;outline:none;
+}
+.gp-dice{
+  height:3.6vh;padding:0 1.1vh;border-radius:999px;background:#fff;color:#21526d;
+  font-size:1.1vh;font-weight:900;white-space:nowrap;box-shadow:inset 0 0 0 .18vh #dbeaf6;
+}
+.gp-dice:active{transform:scale(.97);}
+.gp-chk{flex:0 0 auto;display:flex;align-items:center;gap:.4vh;margin-left:auto;font-size:1.08vh;font-weight:900;color:#5f8098;white-space:nowrap;}
+@media (max-width:620px){
+  .gp-chk{margin-left:0;}
+  .gp-lvl select{max-width:60vw;}
+  .gp-hint{font-size:.95rem;}
+}
+.gp-chk input{width:2.1vh;height:2.1vh;margin:0;accent-color:#3d90c9;}
+.gp-day{flex:0 0 auto;width:100%;font-size:1vh;font-weight:900;color:#a0b6c7;}
+.gp-prev{
+  flex:0 0 auto;position:relative;overflow:hidden;border-radius:1vh;
+  background:#eaf2f8;box-shadow:inset 0 0 0 .2vh #d6e6f1;padding:1vh;
+  display:flex;justify-content:center;align-items:flex-start;
+}
+.gp-fit{position:relative;overflow:hidden;box-shadow:0 .35vh 1.1vh rgba(20,50,75,.18);border-radius:.2vh;background:#fff;}
+.gp-scaler{width:210mm;transform-origin:top left;}
+.gp-hint{margin:0;font-size:1.02vh;font-weight:800;color:#8ea4b6;line-height:1.55;}
+.gp-hint b{color:#3e7fa2;}
+
+/* A4 견본 — 화면 미리보기와 인쇄가 같은 마크업을 쓴다 */
+.gp-sheet{
+  width:210mm;min-height:297mm;box-sizing:border-box;background:#fff;color:#123c58;
+  padding:11mm 13mm 8mm;display:flex;flex-direction:column;
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+}
+.gp-sh-head{flex:0 0 auto;display:flex;align-items:flex-end;gap:4mm;border-bottom:.7mm solid #1b4b6b;padding-bottom:2mm;}
+.gp-sh-t{margin:0;font-size:21pt;font-weight:900;letter-spacing:-.6pt;color:#123c58;line-height:1.1;}
+.gp-sh-s{margin:0 0 .8mm auto;font-size:9.5pt;font-weight:800;color:#5a7d95;white-space:nowrap;}
+.gp-sh-s b{color:#c1553a;}
+.gp-sh-meta{flex:0 0 auto;display:flex;align-items:flex-end;gap:7mm;margin:3.6mm 0 1.6mm;font-size:10.5pt;font-weight:800;color:#2c5673;}
+.gp-sh-name,.gp-sh-score{white-space:nowrap;}
+.gp-sh-score{margin-left:auto;}
+.gp-sh-name i,.gp-sh-score i{display:inline-block;border-bottom:.4mm solid #a6c2d4;vertical-align:bottom;}
+.gp-sh-name i{width:30mm;}
+.gp-sh-score i{width:12mm;}
+.gp-grid{
+  flex:1 1 auto;min-height:0;display:grid;
+  grid-template-columns:1fr 1fr;grid-template-rows:repeat(10,minmax(0,1fr));
+  grid-auto-flow:column;column-gap:9mm;row-gap:0;
+}
+.gp-item{display:flex;align-items:center;justify-content:center;gap:2.5mm;min-width:0;min-height:0;padding:0 .5mm;border-bottom:.25mm dashed #dbe7ef;}
+.gp-grid > .gp-item:nth-child(10n){border-bottom:0;}
+.gp-no{flex:0 0 auto;width:6mm;font-size:10pt;font-weight:900;color:#8aa6ba;text-align:right;font-variant-numeric:tabular-nums;}
+.gp-eq{flex:0 0 auto;font-size:18pt;font-weight:900;color:#123c58;white-space:nowrap;letter-spacing:.2pt;font-variant-numeric:tabular-nums;}
+.gp-eq em{font-style:normal;color:#c9631a;}
+.gp-blank{
+  flex:0 0 auto;width:23mm;height:9.5mm;box-sizing:border-box;
+  border:.4mm solid #a9c6d9;border-radius:1.8mm;background:#fcfdff;
+}
+.gp-item.h .gp-blank{margin-left:3mm;}
+.gp-vcalc{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;width:26mm;}
+.gp-va,.gp-vb{font-size:15.5pt;font-weight:900;color:#123c58;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.gp-vb{color:#123c58;}
+.gp-vline{display:block;width:100%;height:0;border-top:.5mm solid #123c58;margin:.7mm 0 0;}
+.gp-item.v .gp-blank{width:26mm;margin-left:1.5mm;}
+.gp-key{flex:0 0 auto;margin-top:1.8mm;padding-top:1.2mm;border-top:.3mm dashed #c3d8e6;}
+.gp-key-h{font-size:7pt;font-weight:900;color:#93aabc;margin-bottom:.6mm;}
+.gp-key-h span{font-weight:800;color:#b6c6d2;}
+.gp-key-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.5mm 1.5mm;transform:rotate(180deg);}
+.gp-ki{font-size:7pt;font-weight:700;color:#9db2c2;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.gp-ki b{font-weight:900;color:#bccbd6;margin-right:.5mm;font-size:6pt;}
+.gp-sh-foot{flex:0 0 auto;margin:1.6mm 0 0;font-size:6.5pt;font-weight:800;color:#b3c4d0;letter-spacing:.2pt;}
+
+#gitanPrintRoot{display:none;}
+
+/* 인쇄 — 견본만 A4 세로 한 장으로 */
+@media print{
+  @page{size:A4 portrait;margin:0;}
+  html.gp-ready,html.gp-ready body{height:auto !important;overflow:visible !important;background:#fff !important;}
+  html.gp-ready body::before,html.gp-ready body::after{display:none !important;}
+  html.gp-ready body > *{display:none !important;}
+  html.gp-ready body > #gitanPrintRoot{
+    display:block !important;position:static !important;width:210mm;margin:0;padding:0;
+    background:#fff !important;
+  }
+  html.gp-ready #gitanPrintRoot .gp-sheet{
+    width:210mm;height:296mm;min-height:0;padding:10mm 12mm 7mm;
+    box-shadow:none !important;border-radius:0;break-inside:avoid;page-break-inside:avoid;overflow:hidden;
+  }
+  html.gp-ready #gitanPrintRoot .gp-grid{grid-template-rows:repeat(10,minmax(0,1fr));}
+}
+
 /* ================= responsive ================= */
 @media (max-width:1120px){
   .brand span{display:none;}
@@ -7964,6 +8074,10 @@ body.mob .sg-rbtn{font-size:2.5vw;padding:1.3vw 2.2vw;}
     <section class="view mathview" id="viewMath" data-view="math" hidden>
       <div class="panel math-calc" data-secblock="calc">
         <div class="panel-h"><b>➕ 기탄 연산 드릴</b><span class="ph-no2" id="calcProg">0 / 10</span></div>
+        <div class="gp-bar">
+          <button class="gp-open" id="gitanPdfOpen" type="button">🖨️ 기탄 새 문제 PDF 뽑기</button>
+          <span class="gp-note" id="gitanPdfNote">날짜로 매일 새 20문제 · A4 한 장</span>
+        </div>
         <div class="gd-wrap" id="gitanDrill"></div>
       </div>
       <div class="math-think">
@@ -8895,6 +9009,30 @@ body.mob .sg-rbtn{font-size:2.5vw;padding:1.3vw 2.2vw;}
     <div class="sheet-foot">
       <span class="hintline" id="learnTotal" style="margin-right:auto">오늘 0개 · 지금까지 0개</span>
       <button class="btn ghost" type="button" data-close="learnModal">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 🖨️ 기탄 새 문제 PDF 뽑기 ================= -->
+<div class="modal gpmodal" id="gitanPdfModal" hidden>
+  <div class="sheet gp-sheetm" role="dialog" aria-modal="true" aria-labelledby="gpTitle">
+    <div class="sheet-head">
+      <h3 id="gpTitle">🖨️ 기탄 새 문제 PDF 뽑기</h3>
+      <button class="close" type="button" data-gp-close aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body gp-body">
+      <div class="gp-tools">
+        <label class="gp-lvl"><span>단계</span><select id="gpLevel" aria-label="기탄 단계 고르기"></select></label>
+        <button class="gp-dice" type="button" id="gpDice">🎲 다른 문제 새로 만들기</button>
+        <label class="gp-chk"><input type="checkbox" id="gpKey" checked> 정답 함께 인쇄</label>
+        <span class="gp-day" id="gpDay"></span>
+      </div>
+      <div class="gp-prev" id="gitanPdfPreview"><div class="gp-fit" id="gitanPdfFit"><div class="gp-scaler" id="gitanPdfScaler"></div></div></div>
+      <p class="gp-hint">🖨️ <b>인쇄 / PDF 저장</b>을 누르면 <b>A4 세로 1장</b>으로 딱 맞게 나와요. 아이패드는 인쇄 화면을 <b>손가락으로 크게 벌리면</b> PDF로 저장할 수 있어요.</p>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn primary" type="button" id="gpPrint">🖨️ 인쇄 / PDF 저장</button>
+      <button class="btn ghost" type="button" data-gp-close>닫기</button>
     </div>
   </div>
 </div>
@@ -17143,6 +17281,8 @@ var COUNT_LEVELS = [
   { k:2, tag:"레벨 2", sub:"100~200", help:"100부터 200까지 세어요" }
 ];
 var MSET = { calc:"D1", count:1, at:0 };
+/* 🖨️ PDF 뽑기가 같은 단계 설정을 읽어 갈 수 있게 열어 둔다 */
+try { window.SB_MSET = { levels: CALC_LEVELS, get: function(){ return { calc: MSET.calc, count: MSET.count }; } }; } catch(e){}
 function calcById(k){
   for (var i = 0; i < CALC_LEVELS.length; i++) if (CALC_LEVELS[i].k === k) return CALC_LEVELS[i];
   return CALC_LEVELS[0];
@@ -41447,6 +41587,251 @@ setTimeout(function(){ try { paint(); } catch(e){} }, 800);
 
   var v0 = view();
   if (v0 && !v0.hidden) show();
+})();
+</script>
+
+<!-- 🖨️ 기탄 문제 인쇄 전용 (화면에서는 숨김 · @media print 에서만 보임) -->
+<div id="gitanPrintRoot" aria-hidden="true"></div>
+<script>
+/* ================= 🖨️ 기탄 새 문제 PDF 뽑기 (날짜 시드 · A4 한 장) ================= */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function readJSON(k, fb){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e){ return fb; } }
+function writeJSON(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function isoOf(d){ return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+var DAYS = ["일","월","화","수","목","금","토"];
+var STORE = "haeyuli.gitanpdf.v1";
+var N = 20;                                  /* 한 장에 20문제 (2열 × 10줄) */
+
+/* 기탄 단계 — 보드 수학의 CALC_LEVELS 를 그대로 쓴다(SB_MSET) */
+var FALLBACK_LEVELS = [
+  { k:"D1", tag:"D-1", sub:"+5, +6" },      { k:"D2", tag:"D-2", sub:"+7, +8" },
+  { k:"D3", tag:"D-3", sub:"+9, +10" },     { k:"D4", tag:"D-4", sub:"+5~10 종합" },
+  { k:"D5", tag:"D-5", sub:"큰 수 덧셈" },   { k:"E1", tag:"E-1", sub:"-1~-3" },
+  { k:"E2", tag:"E-2", sub:"-4~-10" },      { k:"E3", tag:"E-3", sub:"16까지 빼기" },
+  { k:"E4", tag:"E-4", sub:"25까지 빼기" },  { k:"E5", tag:"E-5", sub:"덧뺄셈 종합" },
+  { k:"F1", tag:"F-1", sub:"합 99 세로셈" }, { k:"F2", tag:"F-2", sub:"두 자리 덧셈" }
+];
+function levels(){
+  try { if (window.SB_MSET && window.SB_MSET.levels && window.SB_MSET.levels.length) return window.SB_MSET.levels; } catch(e){}
+  return FALLBACK_LEVELS;
+}
+function levelByKey(k){
+  var L = levels(), i;
+  for (i = 0; i < L.length; i++) if (L[i].k === k) return L[i];
+  return L[0];
+}
+function curLevel(){
+  try {
+    if (window.SB_MSET && window.SB_MSET.get){
+      var g = window.SB_MSET.get();
+      if (g && g.calc) return levelByKey(g.calc).k;
+    }
+  } catch(e){}
+  var m = readJSON("haeyuli.mathset.v1", null);
+  if (m && m.calc) return levelByKey(m.calc).k;
+  return "D1";
+}
+
+/* 날짜+세트 번호 → 같은 날은 같은 문제, 🎲을 누르면 다른 문제 */
+function hash32(s){
+  var h = 2166136261, i;
+  for (i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; }
+  return h >>> 0;
+}
+function mulberry(a){
+  a = a >>> 0;
+  return function(){
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* 기탄 드릴(gitanQ)과 같은 범위 — 보드에서 고른 단계 그대로 */
+function qFor(R, k){
+  var a = 10, b = 5, op = "+";
+  function ri(x, y){ return x + Math.floor(R() * (y - x + 1)); }
+  if (k === "D1"){ b = ri(5, 6); a = ri(10, 99 - b); }
+  else if (k === "D2"){ b = ri(7, 8); a = ri(11, 99 - b); }
+  else if (k === "D3"){ b = ri(9, 10); a = ri(12, 99 - b); }
+  else if (k === "D4"){ b = ri(5, 10); a = ri(10, 99 - b); }
+  else if (k === "D5"){ a = ri(45, 88); b = ri(10, 99 - a); }
+  else if (k === "E1"){ a = ri(11, 99); b = ri(1, 3); op = "-"; }
+  else if (k === "E2"){ a = ri(12, 99); b = ri(4, 10); op = "-"; }
+  else if (k === "E3"){ a = ri(11, 16); b = ri(1, Math.min(9, a - 1)); op = "-"; }
+  else if (k === "E4"){ a = ri(17, 25); b = ri(4, 9); op = "-"; }
+  else if (k === "E5"){
+    if (R() < 0.5){ b = ri(5, 10); a = ri(10, 99 - b); }
+    else { a = ri(12, 99); b = ri(4, 10); op = "-"; }
+  }
+  else if (k === "F1"){ a = ri(21, 78); b = ri(12, 99 - a); }
+  else { a = ri(25, 79); b = ri(21, 79); }
+  return { a:a, b:b, op:op, ans:(op === "+" ? a + b : a - b) };
+}
+function genSheet(levelKey, dateISO, variant){
+  var R = mulberry(hash32("gitan|" + dateISO + "|" + variant + "|" + levelKey));
+  var items = [], seen = {}, guard = 0, q, key, i;
+  while (items.length < N && guard++ < 900){
+    q = qFor(R, levelKey);
+    key = q.a + q.op + q.b;
+    if (seen[key]) continue;
+    seen[key] = 1;
+    items.push(q);
+  }
+  /* 세로셈 위주 + 가로셈 섞기 (F단계는 원래 세로셈) */
+  for (i = 0; i < items.length; i++){
+    items[i].v = (levelKey === "F1" || levelKey === "F2") ? true : (i % 4 !== 3);
+  }
+  return items;
+}
+
+function itemHTML(q, i){
+  var no = '<span class="gp-no">' + (i + 1) + '</span>';
+  if (q.v){
+    return '<div class="gp-item v">' + no + '<div class="gp-vcalc">'
+      + '<span class="gp-va">' + q.a + '</span>'
+      + '<span class="gp-vb">' + q.op + ' ' + q.b + '</span>'
+      + '<i class="gp-vline"></i>'
+      + '<span class="gp-blank"></span>'
+      + '</div></div>';
+  }
+  return '<div class="gp-item h">' + no
+    + '<span class="gp-eq">' + q.a + ' <em>' + q.op + '</em> ' + q.b + ' =</span>'
+    + '<span class="gp-blank"></span></div>';
+}
+function keyHTML(items){
+  var h = '<div class="gp-key"><div class="gp-key-h">정답 <span>(종이를 뒤집어 확인해요)</span></div><div class="gp-key-grid">', i;
+  for (i = 0; i < items.length; i++){
+    h += '<span class="gp-ki"><b>' + (i + 1) + '</b>' + items[i].ans + '</span>';
+  }
+  return h + '</div></div>';
+}
+function sheetHTML(lv, dateISO, items, showKey){
+  var d = new Date(dateISO + "T00:00:00");
+  var head = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + DAYS[d.getDay()] + ")";
+  var h = '<div class="gp-sheet">';
+  h += '<div class="gp-sh-head"><h1 class="gp-sh-t">기탄 수학 오늘의 연습</h1>'
+     + '<p class="gp-sh-s">기탄수학 <b>' + esc(lv.tag) + '</b> · ' + esc(lv.sub) + '</p></div>';
+  h += '<div class="gp-sh-meta"><span>' + head + '</span>'
+     + '<span class="gp-sh-name">이름 <i></i></span>'
+     + '<span class="gp-sh-score">맞은 개수 <i></i> / ' + items.length + '</span></div>';
+  h += '<div class="gp-grid">';
+  for (var i = 0; i < items.length; i++) h += itemHTML(items[i], i);
+  h += '</div>';
+  if (showKey) h += keyHTML(items);
+  h += '<p class="gp-sh-foot">기탄수학 ' + esc(lv.tag) + ' · ' + esc(dateISO) + ' · 하루 한 장</p>';
+  h += '</div>';
+  return h;
+}
+
+/* ---------------- 상태 · 미리보기 ---------------- */
+var GP = { date:"", variant:0, level:"D1", key:true, open:false };
+
+function fit(){
+  var box = $("gitanPdfPreview"), sc = $("gitanPdfScaler");
+  if (!box || !sc) return;
+  var cs;
+  try { cs = window.getComputedStyle(box); } catch(e){ return; }
+  var pt = parseFloat(cs.paddingTop || "0") || 0, pb = parseFloat(cs.paddingBottom || "0") || 0;
+  var pl = parseFloat(cs.paddingLeft || "0") || 0, pr = parseFloat(cs.paddingRight || "0") || 0;
+  var avail = box.clientWidth - pl - pr;
+  if (avail < 60) return;
+  var availH = Math.max(240, (window.innerHeight || 800) * 0.62);
+  var s = Math.min(1, avail / 793.7, availH / 1123);
+  if (s < 0.12) s = 0.12;
+  sc.style.transform = "scale(" + s + ")";
+  var h = sc.offsetHeight || 1123;
+  var fitEl = $("gitanPdfFit");
+  if (fitEl){
+    fitEl.style.width = Math.round(793.7 * s) + "px";
+    fitEl.style.height = Math.round(h * s) + "px";
+  }
+  box.style.height = Math.max(120, Math.round(h * s + pt + pb)) + "px";
+}
+function render(){
+  var lv = levelByKey(GP.level);
+  var items = genSheet(lv.k, GP.date, GP.variant);
+  var html = sheetHTML(lv, GP.date, items, GP.key);
+  var sc = $("gitanPdfScaler"); if (sc) sc.innerHTML = html;
+  var pr = $("gitanPrintRoot"); if (pr) pr.innerHTML = html;
+  var d = $("gpDay");
+  if (d) d.textContent = GP.date + " · " + (GP.variant + 1) + "번째 세트 · " + items.length + "문제";
+  try { document.documentElement.classList.add("gp-ready"); } catch(e){}
+  fit();
+}
+function save(){
+  writeJSON(STORE, { date:GP.date, variant:GP.variant, level:GP.level, key:GP.key, at:Date.now() });
+}
+function buildSelect(){
+  var sel = $("gpLevel"), L = levels(), h = "", i;
+  if (!sel) return;
+  for (i = 0; i < L.length; i++){
+    h += '<option value="' + esc(L[i].k) + '">' + esc(L[i].tag) + ' · ' + esc(L[i].sub) + '</option>';
+  }
+  sel.innerHTML = h;
+}
+function openModal(){
+  var m = $("gitanPdfModal");
+  if (!m) return;
+  var today = isoOf(new Date());
+  var saved = readJSON(STORE, null) || {};
+  GP.date = today;
+  GP.variant = (saved.date === today && typeof saved.variant === "number") ? Math.max(0, saved.variant | 0) : 0;
+  GP.key = (typeof saved.key === "boolean") ? saved.key : true;
+  GP.level = curLevel();
+  buildSelect();
+  var sel = $("gpLevel"); if (sel) sel.value = GP.level;
+  var ck = $("gpKey"); if (ck) ck.checked = GP.key;
+  m.hidden = false;
+  GP.open = true;
+  render();
+  setTimeout(fit, 60);
+  save();
+}
+function closeModal(){
+  var m = $("gitanPdfModal");
+  if (m) m.hidden = true;
+  GP.open = false;
+}
+function doPrint(){
+  try {
+    render();
+    if (window.SB && SB.toast) { /* 안내는 인쇄 창이 대신한다 */ }
+    setTimeout(function(){ try { window.print(); } catch(e){} }, 60);
+  } catch(e){
+    try { if (window.SB && SB.toast) SB.toast("인쇄 창을 열 수 없어요"); } catch(e2){}
+  }
+}
+
+function bind(){
+  var b = $("gitanPdfOpen");
+  if (b) b.addEventListener("click", openModal);
+  var dice = $("gpDice");
+  if (dice) dice.addEventListener("click", function(){ GP.variant++; render(); save(); });
+  var pr = $("gpPrint");
+  if (pr) pr.addEventListener("click", doPrint);
+  var ck = $("gpKey");
+  if (ck) ck.addEventListener("change", function(){ GP.key = !!ck.checked; render(); save(); });
+  var sel = $("gpLevel");
+  if (sel) sel.addEventListener("change", function(){ GP.level = sel.value; render(); save(); });
+  var closes = document.querySelectorAll("[data-gp-close]"), i;
+  for (i = 0; i < closes.length; i++) closes[i].addEventListener("click", closeModal);
+  var m = $("gitanPdfModal");
+  if (m) m.addEventListener("click", function(e){ if (e.target === m) closeModal(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && GP.open) closeModal(); });
+  window.addEventListener("resize", function(){ if (GP.open) fit(); });
+  window.addEventListener("orientationchange", function(){ setTimeout(fit, 240); });
+  window.addEventListener("beforeprint", function(){ try { if (GP.date) render(); } catch(e){} });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);
+else bind();
+try { window.SB_GITAN_PDF = { open: openModal, gen: genSheet, levels: levels }; } catch(e){}
 })();
 </script>
 </body>
