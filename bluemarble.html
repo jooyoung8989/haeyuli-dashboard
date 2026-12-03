@@ -138,36 +138,50 @@
     box-shadow:0 10px 26px rgba(24,80,140,.18), 0 0 0 3px #fff, 0 0 0 6px #d9ecff;
     flex:0 0 auto;
   }
+  /* 칸: 위→아래 [여백/색띠] · [가운데: 이모지·이름·(건물+가격)] · [말 줄] 로 나눠 절대 겹치지 않게 한다 */
   .cell{
-    position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    position:relative; display:flex; flex-direction:column; align-items:center;
     overflow:hidden; border-radius:7px; background:#fff; border:1px solid #e2eefb;
-    padding:calc(var(--cell)*0.1) 1px calc(var(--cell)*0.3); line-height:1.05;
+    padding:calc(var(--cell)*0.1 + 1.5px) 2px 0; line-height:1.15;
   }
-  .cell.side-t{ padding-top:calc(var(--cell)*0.06); padding-bottom:calc(var(--cell)*0.3); }
-  .cell.side-l, .cell.side-r{ padding-bottom:calc(var(--cell)*0.3); }
-  .cell .band{ position:absolute; left:0; right:0; height:calc(var(--cell)*0.11); }
+  /* 아래쪽 줄: 색띠가 위쪽(보드 안쪽) → 말 줄은 맨 아래 */
+  /* 위쪽 줄: 색띠가 아래쪽(보드 안쪽) → 말 줄을 위로 올려 색띠와 겹치지 않게 */
+  .cell.side-t{ flex-direction:column-reverse; padding:0 2px calc(var(--cell)*0.1 + 1.5px); }
+  .cell.side-l{ padding:calc(var(--cell)*0.05) calc(var(--cell)*0.16) 0 1px; }
+  .cell.side-r{ padding:calc(var(--cell)*0.05) 1px 0 calc(var(--cell)*0.16); }
+  .cell .band{ position:absolute; left:0; right:0; height:calc(var(--cell)*0.1); }
   .cell.side-b .band{ top:0; }
   .cell.side-t .band{ bottom:0; }
-  .cell.side-l .band{ right:0; width:calc(var(--cell)*0.11); height:auto; top:0; bottom:0; left:auto; }
-  .cell.side-r .band{ left:0; width:calc(var(--cell)*0.11); height:auto; top:0; bottom:0; }
-  .cell .ic{ font-size:max(12px, calc(var(--cell)*0.25)); line-height:1; }
-  .cell .nm{ font-size:max(8.5px, calc(var(--cell)*0.16)); font-weight:900; letter-spacing:-.4px; white-space:nowrap; overflow:hidden; max-width:100%; }
-  .cell.l4 .nm{ font-size:max(8px, calc(var(--cell)*0.128)); }
-  .cell.l5 .nm{ font-size:max(7.5px, calc(var(--cell)*0.112)); }
-  .cell .pr{ font-size:max(7.5px, calc(var(--cell)*0.13)); font-weight:800; color:#7b93aa; }
-  .cell .lv{ font-size:calc(var(--cell)*0.15); line-height:1; height:calc(var(--cell)*0.17); }
+  .cell.side-l .band{ right:0; width:calc(var(--cell)*0.1); height:auto; top:0; bottom:0; left:auto; }
+  .cell.side-r .band{ left:0; width:calc(var(--cell)*0.1); height:auto; top:0; bottom:0; }
+
+  .cell .mid{
+    flex:1 1 auto; min-height:0; width:100%; position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:calc(var(--cell)*0.012);
+  }
+  .cell .ic{ font-size:clamp(8px, calc(var(--cell)*0.185), 22px); line-height:1.2; flex:0 0 auto; }
+  .cell .nm{
+    font-size:max(8px, calc(var(--cell)*0.155)); font-weight:900; letter-spacing:-.4px;
+    line-height:1.15; white-space:nowrap; max-width:100%; overflow:hidden; flex:0 0 auto;
+  }
+  .cell.l4 .nm{ font-size:max(7.2px, calc(var(--cell)*0.128)); letter-spacing:-.55px; }
+  .cell.l5 .nm{ font-size:max(6.8px, calc(var(--cell)*0.112)); letter-spacing:-.65px; }
+  .cell .pb{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:calc(var(--cell)*0.04); line-height:1; }
+  .cell .pr{ font-size:max(7px, calc(var(--cell)*0.125)); font-weight:800; color:#7b93aa; line-height:1; }
+  .cell .lv{ font-size:max(7px, calc(var(--cell)*0.145)); line-height:1; }
+  .cell .lv:empty{ display:none; }
   .cell.owned{ border-color:#bcd6f2; }
   .cell.owned .nm{ color:#173a5c; }
   .cell.fest::after{
-    content:"🎉"; position:absolute; top:0; right:1px; font-size:calc(var(--cell)*0.17); line-height:1;
+    content:"🎉"; position:absolute; top:2px; right:3px; font-size:calc(var(--cell)*0.15); line-height:1;
   }
   .cell.corner{
     background:linear-gradient(150deg,#fff4d6,#ffe2b8); border:1px solid #ffd79a;
   }
-  .cell.corner{ padding:calc(var(--cell)*0.05) 1px calc(var(--cell)*0.27); justify-content:center; }
-  .cell.corner .ic{ font-size:max(14px, calc(var(--cell)*0.24)); }
-  .cell.corner .nm{ font-size:max(8.5px, calc(var(--cell)*0.15)); color:#9a5c00; }
-  .cell.corner .pr{ font-size:max(7px, calc(var(--cell)*0.1)); color:#b5762a; max-width:98%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cell.corner .ic{ font-size:clamp(8px, calc(var(--cell)*0.2), 24px); }
+  .cell.corner .nm{ font-size:max(8px, calc(var(--cell)*0.15)); color:#9a5c00; }
+  .cell.corner .pr{ font-size:max(7px, calc(var(--cell)*0.11)); color:#b5762a; }
   .cell.c-goal.corner{ background:linear-gradient(150deg,#d8f8e2,#a9edc2); border-color:#86dda5; }
   .cell.c-goal .nm{ color:#0f7a44; }
   .cell.c-goal .pr{ color:#2c9663; }
@@ -178,12 +192,18 @@
   .cell.c-trip .nm{ color:#5533a8; }
   .cell.c-trip .pr{ color:#7a5fc4; }
 
-  .toks{ position:absolute; left:0; right:0; bottom:0; display:flex; flex-wrap:wrap; gap:1px; justify-content:center; pointer-events:none; }
+  /* 말 줄: 칸 안에서 자기 자리를 늘 차지한다(말이 없어도 비워 둠) → 도시 이름을 가리지 않음 */
+  .toks{
+    flex:0 0 auto; height:calc(var(--cell)*0.2); width:100%;
+    display:flex; flex-wrap:nowrap; align-items:center; justify-content:center;
+    gap:1px; overflow:hidden; pointer-events:none;
+  }
   .tk{
-    width:calc(var(--cell) * var(--tk, 0.28)); height:calc(var(--cell) * var(--tk, 0.28)); border-radius:50%;
-    display:grid; place-items:center; font-size:max(9px, calc(var(--cell) * var(--tk, 0.28) * 0.62)); line-height:1;
+    flex:0 0 auto;
+    width:calc(var(--cell) * var(--tk, 0.185)); height:calc(var(--cell) * var(--tk, 0.185)); border-radius:50%;
+    display:grid; place-items:center; font-size:max(5.5px, calc(var(--cell) * var(--tk, 0.185) * 0.8)); line-height:1;
     background:#fff; box-shadow:0 1px 3px rgba(20,60,110,.25);
-    border:2px solid var(--c); margin-bottom:1px;
+    border:1px solid var(--c);
     animation:tkIn .18s ease-out;
   }
   @keyframes tkIn{ from{ transform:scale(.4); opacity:.2 } to{ transform:scale(1); opacity:1 } }
@@ -357,7 +377,6 @@
     .modes{ gap:8px; }
     .modeBtn{ padding:10px; }
     .modeBtn b{ font-size:15px; }
-    .cell .pr{ font-size:calc(var(--cell)*0.125); }
   }
   @media (max-height:430px){
     .topbar{ padding-top:4px; padding-bottom:2px; }
@@ -686,20 +705,18 @@ function buildBoard(){
     el.dataset.i = i;
 
     if(c.t === 'corner'){
-      el.innerHTML = `<span class="ic">${c.ic}</span><span class="nm">${c.n}</span>` +
-        (c.corner === 'goal' ? `<span class="pr">+${SALARY}</span>` :
-         c.corner === 'island' ? `<span class="pr">3턴 쉼</span>` :
-         c.corner === 'fest' ? `<span class="pr">통행료×2</span>` : `<span class="pr">어디든</span>`);
+      el.innerHTML = `<span class="mid"><span class="ic">${c.ic}</span><span class="nm">${c.n}</span>` +
+        `<span class="pb"><span class="pr">` +
+        (c.corner === 'goal' ? `+${SALARY}` :
+         c.corner === 'island' ? `3턴 쉼` :
+         c.corner === 'fest' ? `통행료×2` : `어디든`) + `</span></span></span>`;
     } else if(c.t === 'key'){
-      el.innerHTML = `<span class="ic">🗝️</span><span class="nm">황금열쇠</span>`;
+      el.innerHTML = `<span class="mid"><span class="ic">🗝️</span><span class="nm">황금열쇠</span></span>`;
     } else {
       el.innerHTML = `<span class="band" style="background:${GROUP_COLOR[c.g]}"></span>` +
-        `<span class="ic">${c.ic}</span><span class="nm">${c.n}</span>` +
-        `<span class="pr">${c.p}</span>`;
+        `<span class="mid"><span class="ic">${c.ic}</span><span class="nm">${c.n}</span>` +
+        `<span class="pb"><span class="lv"></span><span class="pr">${c.p}</span></span></span>`;
     }
-    const lv = document.createElement('span');
-    lv.className = 'lv';
-    el.appendChild(lv);
     const toks = document.createElement('span');
     toks.className = 'toks';
     el.appendChild(toks);
@@ -756,22 +773,23 @@ function setPips(die, v){
 function render(){
   if(!S || !cellEls.length) return;
 
+  let lvChanged = false;
   for(let i = 0; i < N; i++){
     const el = cellEls[i], c = CELLS[i], o = S.own[i];
     const lvEl = el.querySelector('.lv');
     const toksEl = el.querySelector('.toks');
     const ow = ownerOf(i);
+    const lvWant = (ow && c.t !== 'key' && c.t !== 'corner' && o.lv > 0) ? LV_ICON[o.lv] : '';
+    if(lvEl && lvEl.textContent !== lvWant){ lvEl.textContent = lvWant; lvChanged = true; }
 
     if(ow && c.t !== 'key' && c.t !== 'corner'){
       el.classList.add('owned');
       el.style.background = rgba(ow.color, 0.16);
       el.style.borderColor = rgba(ow.color, 0.55);
-      if(lvEl) lvEl.textContent = o.lv > 0 ? LV_ICON[o.lv] : '';
     } else {
       el.classList.remove('owned');
       el.style.background = '';
       el.style.borderColor = '';
-      if(lvEl) lvEl.textContent = '';
     }
     el.classList.toggle('fest', !!o.fest && !!ow);
 
@@ -779,9 +797,11 @@ function render(){
     if(toksEl){
       toksEl.innerHTML = here.map(p =>
         `<span class="tk" style="--c:${p.color}">${p.token}</span>`).join('');
-      el.style.setProperty('--tk', here.length >= 3 ? 0.24 : 0.28);
+      const n = here.length;
+      el.style.setProperty('--tk', n >= 4 ? 0.155 : n === 3 ? 0.17 : 0.185);
     }
   }
+  if(lvChanged) fitNames();
 
   // 차례 표시
   const p = cur();
@@ -1461,6 +1481,62 @@ async function useEscape(){
 }
 
 /* ---------------- 레이아웃 ---------------- */
+/* 칸 안에 모든 것이 들어가게 맞춘다:
+   긴 이름(라스베가스·싱가포르)은 폭에 맞춰 글자를 줄이고,
+   세로가 모자라면 이모지 → 가격 → 이름 순으로 살짝 줄인다. */
+function fitNames(){
+  if(!cellEls.length) return;
+  for(const el of cellEls){
+    const mid = el.querySelector('.mid');
+    const nm = el.querySelector('.nm');
+    if(!mid || !nm) continue;
+    const ic = el.querySelector('.ic'), pr = el.querySelector('.pr'), lv = el.querySelector('.lv');
+    nm.style.fontSize = '';
+    if(ic) ic.style.fontSize = '';
+    if(pr) pr.style.fontSize = '';
+    if(lv) lv.style.fontSize = '';
+    if(nm.clientWidth < 4 || mid.clientWidth < 4) continue;
+
+    // 1) 이름이 칸 폭을 넘으면 줄인다
+    let fs = parseFloat(getComputedStyle(nm).fontSize) || 10;
+    let guard = 0;
+    while(nm.scrollWidth > nm.clientWidth + 0.5 && fs > 5.5 && guard++ < 80){
+      fs = Math.round((fs - 0.4) * 10) / 10;
+      nm.style.fontSize = fs + 'px';
+    }
+
+    // 2) 세로가 넘치면 이모지부터 줄인다
+    const over = () => mid.scrollHeight > mid.clientHeight + 0.5;
+    if(over() && ic){
+      let f = parseFloat(getComputedStyle(ic).fontSize) || 10;
+      guard = 0;
+      while(over() && f > 6 && guard++ < 40){
+        f = Math.round((f - 0.4) * 10) / 10;
+        ic.style.fontSize = f + 'px';
+      }
+    }
+    // 3) 그래도 넘치면 가격(·건물) 한 단계씩
+    if(over() && pr){
+      let f = parseFloat(getComputedStyle(pr).fontSize) || 8;
+      guard = 0;
+      while(over() && f > 5.5 && guard++ < 20){
+        f = Math.round((f - 0.3) * 10) / 10;
+        pr.style.fontSize = f + 'px';
+        if(lv) lv.style.fontSize = (f * 1.15).toFixed(1) + 'px';
+      }
+    }
+    // 4) 마지막으로 이름을 한 단계씩
+    if(over()){
+      let f = parseFloat(getComputedStyle(nm).fontSize) || 8;
+      guard = 0;
+      while(over() && f > 5 && guard++ < 30){
+        f = Math.round((f - 0.3) * 10) / 10;
+        nm.style.fontSize = f + 'px';
+      }
+    }
+  }
+}
+
 function syncLayout(){
   if(!S) return;
   stageEl = stageEl || $('#stage');
@@ -1492,6 +1568,7 @@ function syncLayout(){
   board.style.width = size + 'px';
   board.style.height = size + 'px';
   board.style.setProperty('--cell', (size / 8) + 'px');
+  fitNames();
 }
 
 /* ---------------- 설정 화면 ---------------- */
