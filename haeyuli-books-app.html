@@ -7514,9 +7514,20 @@ body.mob .searchview>#bkPickWrap{overflow:visible;flex:0 0 auto;}
     <!-- ================= 📖 그림 동화책 (AR 0.1부터) ================= -->
     
     <!-- ================= 📘 나우 아임 리딩 · 🌳 ORT (영어 읽기 책장) ================= -->
-    <!-- ================= 🔍 통합 검색 · 오늘 3권 · 챌린지 ================= -->
+    <!-- ================= 🔍 통합 검색 · 오늘 3권 · 챌린지 · 독서 목표 ================= -->
     <section class="view searchview" id="viewSearch" data-view="bsearch" hidden>
       <div id="bkPickWrap" class="bkpc"></div>
+      <!-- 💮 2026-12-04 — 📕 전집 안에 있던 50·100권 목표 도장판을 이쪽(빈 공간)으로 옮겼다.
+           도장판 본체는 STK 모듈이 #rbStampWrap 에 그린다. -->
+      <div class="bs-goal" id="bsGoalBox">
+        <div class="bs-goal-tabs" role="tablist" aria-label="독서 목표 도장판">
+          <span class="bs-goal-h">📕 독서 목표</span>
+          <button class="bs-goal-tab on" type="button" data-stkk="50" role="tab" aria-pressed="true">🎯 50권 목표<b id="stkTabN50"></b></button>
+          <button class="bs-goal-tab" type="button" data-stkk="100" role="tab" aria-pressed="false">🏆 100권 목표<b id="stkTabN100"></b></button>
+          <span class="bs-goal-stat" id="bsGoalStat" aria-live="polite">총 누적 <b id="bsGoalAll">0</b>권 · 이번 달 <b id="bsGoalMonth">0</b>권</span>
+        </div>
+        <div id="rbStampWrap" class="stk-view" aria-label="책 도장판 — 50권 목표 · 100권 목표"></div>
+      </div>
     </section>
 
     <!-- ================= 🦉 ORT ================= -->
@@ -25786,7 +25797,7 @@ function quizFor(book){
 }
 
 /* ---------- 5. 화면 만들기 ---------- */
-var MODE = "stamp50";        /* stamp50 | stamp100 | tree | shelf | act | korbook */
+var MODE = "shelf";           /* tree | shelf | act | korbook | engbook | samguk | froebel | readfolio | sh:<key> */
 var ACTIVE = null;           /* 독후활동 중인 책 key */
 var CHIP = "";               /* 시리즈 필터 */
 var SHOWN = 120;             /* 한 번에 그리는 책 수(전체 보기 성능) */
@@ -25912,9 +25923,7 @@ function buildTabs(){
   box.className = "rb-tabs"; box.id = "rbTabs";
   box.setAttribute("role", "tablist");
   box.innerHTML =
-    '<button class="rb-tab on" type="button" data-rbtab="stamp50" role="tab" aria-pressed="true">🎯 50권 목표<span class="rb-tab-n" id="stkTabN50"></span></button>' +
-    '<button class="rb-tab" type="button" data-rbtab="stamp100" role="tab" aria-pressed="false">🏆 100권 목표<span class="rb-tab-n" id="stkTabN100"></span></button>' +
-    '<button class="rb-tab" type="button" data-rbtab="shelf" role="tab" aria-pressed="false">📚 우리 집 빨간펜 책장<span class="rb-tab-n" id="rbTabN"></span></button>' +
+    '<button class="rb-tab on" type="button" data-rbtab="shelf" role="tab" aria-pressed="true">📚 우리 집 빨간펜 책장<span class="rb-tab-n" id="rbTabN"></span></button>' +
     '<button class="rb-tab" type="button" data-rbtab="engbook" role="tab" aria-pressed="false">📖 영어책 읽어주기</button>' +
     '<button class="rb-tab" type="button" data-rbtab="korbook" role="tab" aria-pressed="false">📕 한글책 읽어주기</button>' +
     '<button class="rb-tab" type="button" data-rbtab="samguk" role="tab" aria-pressed="false">⚔️ 삼국지<span class="rb-tab-n" id="sgTabN"></span></button>' +
@@ -26037,12 +26046,7 @@ function buildBookView(){
   var act = document.createElement("div");
   act.className = "rb-act rb-hide"; act.id = "rbActWrap";
   view.appendChild(act);
-  /* 💮 50권·100권 목표 책 도장판 — '나의 책나무'를 대신한다 */
-  var stw = document.createElement("div");
-  stw.className = "rb-act rb-hide stk-view"; stw.id = "rbStampWrap";
-  stw.setAttribute("aria-label", "책 도장판 — 50권 목표 · 100권 목표");
-  view.appendChild(stw);
-  try { if (window.STK) STK.mount(stw); } catch(e){}
+  /* 💮 50권·100권 목표 책 도장판은 2026-12-04 🔍 통합 검색 탭(#bsGoalBox)으로 옮겼다 */
   /* 📕 한글책 읽어주기 — 영어책 읽어주기와 같은 2단 영상관 */
   var kwrap = document.createElement("div");
   kwrap.className = "rb-act rb-hide kb-act"; kwrap.id = "rbKorWrap";
@@ -26208,22 +26212,17 @@ function buildHome(){
 
 function applyMode(){
   var treeOn = (MODE === "tree");
-  var stOn = (MODE === "stamp50" || MODE === "stamp100");
   var view = $("viewBook"); if (!view) return;
   var tree = $("rbTreeBody");
   if (tree) tree.classList.toggle("rb-hide", !treeOn);
   var panels = view.querySelectorAll(".bk-panel");
   for (var i = 0; i < panels.length; i++) panels[i].classList.toggle("rb-hide", !treeOn);
   var dash = $("bkDash");
-  /* 연속 독서 배너·1주일 그래프 — 도장판 탭에서도 함께 보여 준다 (좁은 화면은 CSS로 숨김) */
   if (dash){
-    dash.classList.toggle("rb-hide", MODE !== "tree" && !stOn);
-    dash.classList.toggle("stk-dash", !!stOn);
+    dash.classList.toggle("rb-hide", MODE !== "tree");
+    dash.classList.remove("stk-dash");
   }
-  /* 💮 50·100권 목표 도장판 */
-  var stw = $("rbStampWrap");
-  if (stw) stw.classList.toggle("rb-hide", !stOn);
-  if (stOn && window.STK){ try { STK.show(MODE === "stamp100" ? 100 : 50); } catch(e){} }
+  /* 💮 50·100권 목표 도장판은 2026-12-04 🔍 통합 검색 탭으로 옮겨 여기서 다루지 않는다 */
   var sw = $("rbShelfWrap"), aw = $("rbActWrap");
   if (sw) sw.classList.toggle("rb-hide", MODE !== "shelf");
   if (aw) aw.classList.toggle("rb-hide", MODE !== "act");
@@ -26278,7 +26277,7 @@ function enShelfDetach(){
   var aw = $("rbShActWrap"), book = $("viewBook");
   if (aw && book && aw.parentNode !== book) book.appendChild(aw);
   EN_SH.k = "";
-  if (MODE === "sh:nir" || MODE === "sh:ort" || MODE === "shact") MODE = "stamp50";
+  if (MODE === "sh:nir" || MODE === "sh:ort" || MODE === "shact") MODE = "shelf";
   try { applyMode(); } catch(e){}
 }
 function enShelfMount(sec){
@@ -28275,8 +28274,8 @@ document.addEventListener("click", function(e){
   var tab = el.closest("[data-rbtab]");
   if (tab){
     var m = tab.getAttribute("data-rbtab");
-    MODE = (m === "stamp50" || m === "stamp100" || m === "shelf" || m === "korbook" || m === "engbook" || m === "samguk" || m === "froebel" || m === "readfolio") ? m :
-      ((m && m.indexOf("sh:") === 0) ? m : "stamp50");
+    MODE = (m === "shelf" || m === "korbook" || m === "engbook" || m === "samguk" || m === "froebel" || m === "readfolio") ? m :
+      ((m && m.indexOf("sh:") === 0) ? m : "shelf");
     applyMode();
     if (MODE === "shelf") paintShelves();
     if (MODE === "korbook" && SB.videoHub && SB.videoHub.renderKB) SB.videoHub.renderKB();
@@ -33720,25 +33719,43 @@ function bookSnack(id){
 }
 
 /* ---------------- ③ 이번 달 책 챌린지 ---------------- */
-function monthKeys(){
-  var ym = today().slice(0,7), seen = {}, out = [], d, k, b;
+/* 기간별로 같은 책은 한 번만 센다 — today | week | month | all */
+function periodKeys(kind){
+  var td = today(), ym = td.slice(0,7), ws = (function(){
+    var d = new Date(td + "T00:00:00");
+    if (!isFinite(d.getTime())) d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return dkey(d);
+  })();
+  function hit(dt){
+    dt = String(dt || "");
+    if (!dt) return false;
+    if (kind === "all") return true;
+    if (kind === "today") return dt === td;
+    if (kind === "week") return dt >= ws && dt <= td;
+    return dt.slice(0,7) === ym;               /* month */
+  }
+  var seen = {}, out = [], d, k, b;
   var log = rj(LOGK, null) || {}, days = (log && log.days) || {};
   for (d in days){
-    if (String(d).slice(0,7) !== ym) continue;
+    if (!hit(d)) continue;
     b = days[d] || {};
     for (k in b){ if (!b[k] || seen[k]) continue; seen[k] = 1; out.push(k); }
   }
   var tree = rj(TREEK, []); if (!Array.isArray(tree)) tree = [];
   for (var i = 0; i < tree.length; i++){
     var t = tree[i]; if (!t || !t.date) continue;
-    if (String(t.date).slice(0,7) !== ym) continue;
+    if (!hit(t.date)) continue;
     if (t.lk && seen[t.lk]) continue;          /* 책장에서 온 책 — 장부에 이미 있으면 두 번 세지 않는다 */
     var tk = "bk:" + (t.id || t.title || i);
     if (seen[tk]) continue; seen[tk] = 1; out.push(tk);
   }
   return out;
 }
+function monthKeys(){ return periodKeys("month"); }
 function monthCount(){ try { return monthKeys().length; } catch(e){ return 0; } }
+/* 총 누적 — 날짜 제한 없이 같은 규칙으로 센다 */
+function totalCount(){ try { return periodKeys("all").length; } catch(e){ return 0; } }
 function awardChal(){
   var n = monthCount(), ym = today().slice(0,7), got = 0, hit = 0;
   for (var i = 0; i < MILE.length; i++){
@@ -33880,9 +33897,10 @@ function chalHTML(){
     + '</div>';
 }
 function renderAll(){
-  var w = $("bkPickWrap"); if (!w) return;
-  w.innerHTML = pickHTML() + chalHTML();
+  var w = $("bkPickWrap");
+  if (w) w.innerHTML = pickHTML() + chalHTML();
   updateHome();
+  try { if (window.BSGOALSTAT) window.BSGOALSTAT(); } catch(e){}
 }
 function updateHome(){
   var el = $("bkpcHomeN"); if (!el) return;
@@ -34024,6 +34042,15 @@ window.SB.bookPick26 = {
   pick: function(fresh){ return fresh ? drawPick() : pickToday(false); },
   refresh: renderAll,
   monthCount: monthCount,
+  totalCount: totalCount,
+  totals: function(){
+    var m = 0, a = 0, td = 0, w = 0;
+    try { m = periodKeys("month").length; } catch(e){}
+    try { a = periodKeys("all").length; } catch(e){}
+    try { td = periodKeys("today").length; } catch(e){}
+    try { w = periodKeys("week").length; } catch(e){}
+    return { month:m, all:a, today:td, week:w };
+  },
   snack: function(){ return snackState(); },
   index: index,
   isRead: isRead
@@ -34412,6 +34439,43 @@ setTimeout(repaint, 1600);
 }
 </style>
 
+<style id="bsGoalCss1204">
+/* =====================================================================
+   💮 2026-12-04 — 🔍 통합 검색 아래로 옮긴 독서 목표 도장판(#bsGoalBox)
+   · 아이패드 가로처럼 높이가 고정되는 화면에서도 탭 전체가 스크롤된다.
+   · 검색어를 넣어 결과(bs-on)를 볼 때는 도장판을 접어 결과를 가리지 않는다.
+   ===================================================================== */
+#viewSearch.searchview{overflow-y:auto;overscroll-behavior-y:contain;}
+#viewSearch.searchview>.bs-wrap{position:sticky;top:0;z-index:9;}
+#viewSearch.searchview>#bkPickWrap{flex:0 0 auto;overflow:visible;}
+#viewSearch.searchview.bs-on{overflow:hidden;}
+#viewSearch.searchview.bs-on>#bsGoalBox{display:none !important;}
+#bsGoalBox{order:0;flex:0 0 auto;min-width:0;display:flex;flex-direction:column;gap:.55vh;
+  background:rgba(255,255,255,.96);border-radius:var(--r);box-shadow:var(--shadow-sm);
+  padding:.75vh .95vh .85vh;}
+.bs-goal-tabs{display:flex;align-items:center;gap:.45vh;flex-wrap:wrap;min-width:0;}
+.bs-goal-h{font-size:1.4vh;font-weight:900;color:#22303f;letter-spacing:-.02em;margin-right:.2vh;white-space:nowrap;}
+.bs-goal-tab{border:0;cursor:pointer;border-radius:99px;padding:.42vh 1.05vh;font:inherit;font-size:1.06vh;font-weight:900;
+  color:#5f7f93;background:#fff;box-shadow:inset 0 0 0 .16vh #dfeaf2;display:inline-flex;align-items:center;gap:.35vh;
+  white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.bs-goal-tab.on{background:linear-gradient(135deg,#fff3dc,#ffe4bd);color:#8a5a12;box-shadow:inset 0 0 0 .2vh #f0b74a;}
+.bs-goal-tab b{font-size:.95vh;font-weight:900;color:inherit;opacity:.78;}
+.bs-goal-tab b:empty{display:none;}
+.bs-goal-stat{margin-left:auto;font-size:1.06vh;font-weight:900;color:#557a93;white-space:nowrap;letter-spacing:-.02em;}
+.bs-goal-stat b{font-size:1.3vh;font-weight:900;color:#e5453f;font-variant-numeric:tabular-nums;margin:0 .1vh;}
+#bsGoalBox>#rbStampWrap{display:flex;flex-direction:column;gap:.7vh;min-width:0;}
+@media (max-width:900px){
+  #bsGoalBox{padding:.6rem .7rem .7rem;border-radius:.9rem;gap:.45rem;}
+  .bs-goal-h{font-size:1rem;}
+  .bs-goal-tab{font-size:.82rem;padding:.35rem .8rem;}
+  .bs-goal-tab b{font-size:.74rem;}
+  .bs-goal-stat{width:100%;margin-left:0;font-size:.8rem;}
+  .bs-goal-stat b{font-size:.95rem;}
+}
+@media (max-width:400px){ .bs-goal-h{display:none;} }
+@media print{ #bsGoalBox{display:none !important;} }
+</style>
+
 <script id="stkBoardJs">/* =====================================================================
    💮 50권·100권 목표 — 책 도장판 (2026-12-04)
    · 기존 '나의 책나무' 자리를 대신한다. 해율이가 빈 칸을 누르면
@@ -34570,6 +34634,7 @@ function refresh(){
     set("stkTabN50", c50 ? String(c50) : "");
     set("stkTabN100", c100 ? String(c100) : "");
   } catch(e){}
+  try { if (window.BSGOALSTAT) window.BSGOALSTAT(); } catch(e){}
 }
 
 function show(k){
@@ -34901,6 +34966,73 @@ SB.stamp = window.STK;
 
 [0, 160, 480, 1100, 2200].forEach(function(ms){
   setTimeout(function(){ try { init(); } catch(e){} }, ms);
+});
+})();
+</script>
+
+<script id="bsGoalJs">
+/* =====================================================================
+   💮 2026-12-04 — 🔍 통합 검색 아래 독서 목표 도장판의 🎯 50권 / 🏆 100권 전환
+   · 도장 기록 키(haeyuli.stamp.board50.v1·board100.v1)는 그대로 쓴다.
+   · 마지막으로 보던 목표만 이 기기에 기억한다(haeyuli.stamp.goalView.v1).
+   ===================================================================== */
+(function(){
+"use strict";
+var KEY = "haeyuli.stamp.goalView.v1";
+function $(id){ return document.getElementById(id); }
+function savedK(){ try { return localStorage.getItem(KEY) === "100" ? 100 : 50; } catch(e){ return 50; } }
+function paintTabs(k){
+  var t = document.querySelectorAll("#bsGoalBox .bs-goal-tab"), i, on;
+  for (i = 0; i < t.length; i++){
+    on = String(t[i].getAttribute("data-stkk")) === String(k);
+    t[i].classList.toggle("on", on);
+    t[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function show(k){
+  k = (Number(k) === 100) ? 100 : 50;
+  paintTabs(k);
+  try { if (window.STK) STK.show(k); } catch(e){}
+  try { localStorage.setItem(KEY, String(k)); } catch(e){}
+}
+/* 📚 총 누적·이번 달 권수 — 독서 장부(study.readlog.v1)와 책나무를 같은 규칙으로 센다 */
+function stat(){
+  var t = { all:0, month:0 };
+  try {
+    var bp = window.SB && SB.bookPick26;
+    if (bp && bp.totals) t = bp.totals();
+  } catch(e){}
+  function put(id, v){ var n = $(id); if (n) n.textContent = String(v); }
+  put("bsGoalAll", t.all);
+  put("bsGoalMonth", t.month);
+  /* 도장판 머리의 오늘·이번 주·이번 달 칩도 챌린지와 같은 장부로 맞춘다 */
+  if (t.today != null) put("stkTodayChip", "오늘 " + t.today + "권");
+  if (t.week != null) put("stkWeekChip", "이번 주 " + t.week + "권");
+  put("stkMonthChip", "이번 달 " + t.month + "권");
+}
+window.BSGOALSTAT = function(){ try { stat(); } catch(e){} };
+function sync(){
+  var box = $("bsGoalBox"); if (!box) return;
+  if (!box.__bg){
+    box.__bg = 1;
+    box.addEventListener("click", function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest("[data-stkk]") : null;
+      if (!b) return;
+      e.preventDefault();
+      show(parseInt(b.getAttribute("data-stkk"), 10));
+    });
+  }
+  stat();
+  var k = savedK(), grid = $("stkGrid"), cur = -1;
+  try { cur = window.STK ? STK.state().k : -1; } catch(e){ cur = -1; }
+  if (!grid || !grid.children.length || cur !== k) show(k);
+  else paintTabs(k);
+}
+[0, 250, 700, 1500, 2600, 4000].forEach(function(ms){
+  setTimeout(function(){ try { sync(); } catch(e){} }, ms);
+});
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) setTimeout(function(){ try { sync(); } catch(e){} }, 60);
 });
 })();
 </script>
