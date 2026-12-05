@@ -1541,13 +1541,13 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
             </div>
             <button type="button" class="mom-stage" id="momStage" aria-label="가족 사진 보기·올리기">
               <img id="momImg" alt="가족 사진" hidden>
-              <span class="mom-hint" id="momHint">＋ 를 눌러 가족 사진을 한 장 올려 보세요</span>
+              <span class="mom-hint" id="momHint">＋ 를 눌러 가족 사진을 올려 보세요<br><small>여러 장 한꺼번에 골라도 돼요</small></span>
             </button>
             <div class="mom-foot">
               <span id="momCap">아직 사진이 없어요</span>
               <button type="button" id="momDel" aria-label="이 사진 지우기" style="display:none">✕</button>
             </div>
-            <input type="file" id="momFile" accept="image/*" hidden>
+            <input type="file" id="momFile" accept="image/*" multiple hidden>
           </div>
           <div class="dbox dday" id="ddayCard">
         <div class="dday-hd"><span>📌 다가오는 날</span><button class="dday-plus" id="ddayAdd" type="button" aria-label="다가오는 날 추가">＋</button></div>
@@ -8652,6 +8652,7 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFAEA 46%,#FFF3D8 100%);}
 .mom-stage img{width:100%;height:100%;object-fit:cover;display:block;}
 .mom-stage img[hidden]{display:none;}
 .mom-hint{font-size:1.15vh;font-weight:800;color:#B0A48C;text-align:center;line-height:1.4;padding:0 1.1vh;}
+.mom-hint small{display:block;margin-top:.35em;font-size:.9em;font-weight:700;color:#C6BAA1;}
 .mom-foot{flex:0 0 auto;display:flex;align-items:center;gap:.3vh;min-width:0;}
 .mom-foot span{flex:1 1 auto;min-width:0;font-size:1.06vh;line-height:1.25;font-weight:800;color:#8B7A55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .mom-foot button{flex:0 0 auto;width:2.9vh;height:2.9vh;border-radius:50%;background:#F7F2E6;color:#B9AB8C;font-size:.95vh;font-weight:900;line-height:1;}
@@ -9060,20 +9061,60 @@ function draw(im, maxSide, q){
   } catch(e){ return ""; }
 }
 
-function addPhoto(src){
-  if (!src) { toast("사진을 읽지 못했어요 · 다른 사진으로 해 보세요"); return; }
+function addPhoto(src, quiet){
+  if (!src) { if (!quiet) toast("사진을 읽지 못했어요 · 다른 사진으로 해 보세요"); return false; }
   var live = liveMom();
   if (live.length >= MOM_MAX) {
     /* 오래된 사진부터 정리한다 */
     var oldest = live[0];
     oldest.del = 1; oldest.src = "";
+    momQEvicted++;
   }
   mom.items.push({ id:"m" + Date.now() + Math.random().toString(36).slice(2, 5), at: Date.now(), cap:"", src: src, del: 0 });
   momCur = liveMom().length - 1;
   saveMom();
   renderMom();
-  toast("📸 사진을 올렸어요" + (famCode() ? "" : " · 가족 코드를 연결하면 다른 기기에도 보여요"));
-  syncMoments();
+  if (!quiet) {
+    toast("📸 사진을 올렸어요" + (famCode() ? "" : " · 가족 코드를 연결하면 다른 기기에도 보여요"));
+    syncMoments();
+  }
+  return true;
+}
+
+/* 여러 장을 한꺼번에 고르면 한 장씩 차례로 압축해 담는다 */
+var momQueue = [], momQBusy = false, momQDrained = 0, momQFail = 0, momQEvicted = 0;
+function queuePhotos(files){
+  if (!files || !files.length) return;
+  for (var i = 0; i < files.length; i++) momQueue.push(files[i]);
+  if (momQBusy) return;                       /* 이미 처리 중이면 줄 끝에 붙는다 */
+  momQBusy = true; momQDrained = 0; momQFail = 0; momQEvicted = 0;
+  if (momQueue.length > 1) toast("📸 사진 " + momQueue.length + "장을 올리는 중…");
+  drainPhotoQueue();
+}
+function momSyncRetry(left){
+  /* 다른 동기화가 돌고 있으면 끝날 때까지 몇 번 다시 시도한다 */
+  if (momBusy && left > 0) { setTimeout(function(){ momSyncRetry(left - 1); }, 900); return; }
+  if (!momBusy) syncMoments();
+}
+function drainPhotoQueue(){
+  var f = momQueue.shift();
+  if (!f) {
+    momQBusy = false;
+    var noCode = famCode() ? "" : " · 가족 코드를 연결하면 다른 기기에도 보여요";
+    var trimmed = momQEvicted ? " · 오래된 사진 " + momQEvicted + "장은 정리했어요" : "";
+    if (momQDrained && momQFail) toast("📸 사진 " + momQDrained + "장을 올렸어요 · " + momQFail + "장은 읽지 못했어요" + trimmed + noCode);
+    else if (momQDrained === 1) toast("📸 사진을 올렸어요" + trimmed + noCode);
+    else if (momQDrained > 1) toast("📸 사진 " + momQDrained + "장을 올렸어요" + trimmed + noCode);
+    else toast("사진을 읽지 못했어요 · 다른 사진으로 해 보세요");
+    saveMom();
+    renderMom();
+    if (momQDrained) momSyncRetry(6);
+    return;
+  }
+  compressPhoto(f, function(src){
+    if (addPhoto(src, true)) momQDrained++; else momQFail++;
+    setTimeout(drainPhotoQueue, 40);
+  });
 }
 function delPhoto(){
   var list = liveMom();
@@ -9194,10 +9235,10 @@ function toast(msg){
     else if (file) file.click();
   });
   if (file) file.addEventListener("change", function(){
-    var f = file.files && file.files[0];
-    file.value = "";
-    if (!f) return;
-    compressPhoto(f, addPhoto);
+    var picked = Array.from(file.files || []);   /* 여러 장 선택 지원 */
+    file.value = "";                              /* 같은 사진을 다시 골라도 뜨게 */
+    if (!picked.length) return;
+    queuePhotos(picked);
   });
   var prev = $("momPrev"), next = $("momNext"), del = $("momDel");
   if (prev) prev.addEventListener("click", function(){
