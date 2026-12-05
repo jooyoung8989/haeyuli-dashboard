@@ -1529,8 +1529,7 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
           </div>
         </div>
 
-        <div class="dg-row2">
-          <div class="momcard" id="momCard">
+        <div class="momcard" id="momCard">
             <div class="mom-hd">
               <span class="mom-t">📸 추억 한 장</span>
               <div class="mom-tools">
@@ -1540,7 +1539,7 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
               </div>
             </div>
             <button type="button" class="mom-stage" id="momStage" aria-label="가족 사진 보기·올리기">
-              <img id="momImg" alt="가족 사진" hidden>
+              <img id="momImg" alt="가족 사진" decoding="async" hidden>
               <span class="mom-hint" id="momHint">＋ 를 눌러 가족 사진을 올려 보세요<br><small>여러 장 한꺼번에 골라도 돼요</small></span>
             </button>
             <div class="mom-foot">
@@ -1560,7 +1559,6 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
           </div>
         </form>
       </div>
-        </div>
 
         <div class="dbox dprep" id="prepCard">
         <div class="prep-head">
@@ -8539,8 +8537,19 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFAEA 46%,#FFF3D8 100%);}
 .dash-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:1.2vh;}
 .dg-col{min-width:0;min-height:0;display:grid;gap:1.05vh;}
 .dg-left{grid-template-rows:minmax(0,1fr) auto;}
-.dg-right{grid-template-rows:minmax(0,1.04fr) minmax(0,.95fr) minmax(0,.82fr);}
-.dg-row2{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.05vh;}
+/* 오른쪽 열: 가족 할 일(위) / [추억 한 장 = 왼쪽에서 아래까지 길게 | 다가오는 날 = 오른쪽 위] / [준비물 = 오른쪽 아래 슬림] */
+.dg-right{
+  grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
+  grid-template-rows:minmax(0,.8fr) minmax(0,1fr) clamp(104px,13.6vh,122px);
+  grid-template-areas:
+    "fam  fam"
+    "mom  dday"
+    "mom  prep";
+}
+.dg-right>.famcard{grid-area:fam;}
+.dg-right>#momCard{grid-area:mom;}
+.dg-right>#ddayCard{grid-area:dday;}
+.dg-right>#prepCard{grid-area:prep;height:100%;}
 
 /* ---- 왼쪽 아래 3칸 ---- */
 .dock3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.05vh;height:25.2vh;}
@@ -8646,10 +8655,12 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFAEA 46%,#FFF3D8 100%);}
 .mom-tools button{width:3.2vh;height:3.2vh;border-radius:50%;background:#FFF6DC;color:#8A6200;font-size:1.3vh;font-weight:900;
   display:grid;place-items:center;box-shadow:inset 0 0 0 .16vh #EFDCAE;line-height:1;}
 .mom-tools button:active{transform:scale(.94);}
-.mom-stage{flex:1 1 auto;min-height:0;position:relative;border-radius:1.2vh;overflow:hidden;
+.mom-stage{flex:1 1 auto;min-height:14vh;position:relative;border-radius:1.2vh;overflow:hidden;
   background:linear-gradient(160deg,#FFFDF7,#FFF3D6);box-shadow:inset 0 0 0 .18vh #F0E6D0;
   display:grid;place-items:center;padding:0;}
-.mom-stage img{width:100%;height:100%;object-fit:cover;display:block;}
+/* 사진은 절대 잘리지 않게 — 칸 안에 비율 그대로 다 들어오고, 남는 자리는 크림색 여백 */
+.mom-stage img{position:absolute;top:.55vh;left:.55vh;width:calc(100% - 1.1vh);height:calc(100% - 1.1vh);
+  object-fit:contain;object-position:center;display:block;}
 .mom-stage img[hidden]{display:none;}
 .mom-hint{font-size:1.15vh;font-weight:800;color:#B0A48C;text-align:center;line-height:1.4;padding:0 1.1vh;}
 .mom-hint small{display:block;margin-top:.35em;font-size:.9em;font-weight:700;color:#C6BAA1;}
@@ -8683,6 +8694,24 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFAEA 46%,#FFF3D8 100%);}
 #pane-home .prep-row .pchk{width:2.6vh;height:2.6vh;border-radius:.8vh;font-size:1.5vh;}
 #pane-home .prep-row .ptxt{font-size:1.55vh;}
 #pane-home .prep-row .pdate{font-size:.95vh;}
+/* 슬림 준비물: 오른쪽 아래 좁은 칸에 맞춰 한 줄 높이만 보이고 나머지는 스크롤 */
+#pane-home #prepCard .prep-list{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));grid-auto-rows:minmax(4vh,auto);gap:.35vh;}
+#pane-home #prepCard .prep-row{padding:.15vh .45vh;border-radius:.8vh;}
+#pane-home #prepCard .prep-row .ptxt{font-size:1.45vh;line-height:1.2;-webkit-line-clamp:1;}
+#pane-home #prepCard .prep-row .pchk{width:2.5vh;height:2.5vh;border-radius:.75vh;font-size:1.3vh;}
+#pane-home #prepCard .prep-row .pbody{padding-right:1.9vh;}
+#pane-home #prepCard .prep-row .pdel{width:2vh;height:2vh;font-size:.85vh;top:.25vh;right:.3vh;}
+#pane-home #prepCard .prep-head{gap:.4vh;}
+#pane-home #prepCard .prep-link{display:none;}         /* 가족 할 일 카드 위에 같은 링크가 있어요 */
+#pane-home #prepCard .prep-memo span{display:none;}    /* 좁은 칸에서는 메모 라벨 생략 */
+#pane-home #prepCard .prep-memo input{font-size:1.05vh;}
+#pane-home #prepCard .prep-form input{font-size:1.05vh;}
+#pane-home #prepCard .prep-form button{font-size:1.05vh;padding:0 .7vh;}
+#pane-home #prepCard .prep-empty{font-size:1.1vh;line-height:1.3;padding:0 .3vh;}
+/* 사진이 없을 때: 길어진 칸 가운데 안내가 너무 작지 않게 */
+#pane-home .mom-hint{font-size:1.5vh;line-height:1.45;padding:0 2.2vh;}
+#pane-home #prepCard .prep-date{font-size:1.02vh;}
+#pane-home #prepCard .prep-count{font-size:1.02vh;padding:.15vh .6vh;}
 #pane-home .prep-form input,#pane-home .prep-memo input{min-height:3.3vh;font-size:1.15vh;}
 #pane-home .prep-form button{min-height:3.3vh;font-size:1.15vh;background:#F7C948;color:#5F4100;}
 #pane-home .prep-plus{width:3.1vh;height:3.1vh;font-size:1.4vh;}
@@ -8702,6 +8731,9 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFAEA 46%,#FFF3D8 100%);}
   #pane-home .weathercard{min-height:21vh;}
   .dash-grid{grid-template-columns:minmax(0,1fr);gap:1vh;min-height:0;}
   .dg-left,.dg-right{grid-template-rows:none;grid-auto-rows:auto;gap:1vh;}
+  .dg-right{grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"fam" "mom" "dday" "prep";}
+  .dg-right>#prepCard{height:auto;min-height:24vh;}
   #pane-home .hcal{min-height:0;}
   #pane-home .hcal-grid{grid-template-rows:none !important;grid-auto-rows:minmax(6.2vh,auto);}
   .dock3{grid-template-columns:minmax(0,1fr);height:auto;gap:.9vh;}
@@ -8731,16 +8763,19 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFAEA 46%,#FFF3D8 100%);}
   #pane-home .fam-add input{min-height:4.4vh;font-size:1.4vh;}
   #pane-home .fam-add button{width:4.4vh;min-height:4.4vh;font-size:1.4vh;}
   .fam-bar .fdl{font-size:1.8vh;}
-  .dg-row2{grid-template-columns:minmax(0,1fr);}
-  .momcard{min-height:24vh;}
+  .momcard{min-height:0;}
+  #pane-home .mom-stage{min-height:0;aspect-ratio:4 / 3;max-height:44vh;}
   .mom-t{font-size:1.8vh;}
   .mom-tools button{width:4.2vh;height:4.2vh;font-size:1.6vh;}
   .mom-foot span{font-size:1.2vh;}
   .mom-foot button{width:3.6vh;height:3.6vh;font-size:1.2vh;}
   #pane-home .dday{min-height:17vh;}
-  #pane-home .dprep{min-height:26vh;}
+  #pane-home .dprep{min-height:24vh;}
   #pane-home .prep-list{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .dg-right .dprep{min-height:26vh;}
+  #pane-home #prepCard .prep-list{grid-auto-rows:minmax(4.4vh,auto);}
+  #pane-home #prepCard .prep-link{display:flex;}
+  #pane-home #prepCard .prep-memo span{display:inline;}
+  #pane-home #prepCard .prep-row .ptxt{font-size:1.55vh;-webkit-line-clamp:2;}
 }
 @media (max-width:640px){
   .dock3{grid-template-columns:minmax(0,1fr);}
@@ -8748,7 +8783,7 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFAEA 46%,#FFF3D8 100%);}
   .dock-lb{font-size:1.45vh;}
   .dock-dt{font-size:1.2vh;}
   .dock-sh,.dock-sh2{font-size:1.15vh;}
-  .momcard{min-height:26vh;}
+  .momcard{min-height:28vh;}
   .mom-full img{max-width:96vw;max-height:78vh;}
 }
 @media (max-height:760px) and (min-width:961px){
