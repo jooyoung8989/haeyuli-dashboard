@@ -3350,14 +3350,16 @@ function drawWaterWave(t){
     for (var x = x0; x < x1; x++){
       if (tileAt(x, y) !== G_WATER) continue;
       var base = x * .72 + y * .53;
+      var jx = (hash2(x * 3, y * 7) - .5) * 7, jy = (hash2(x * 5, y * 3) - .5) * 8;
+      var wlen = 9 + hash2(x, y) * 7;
       /* 긴 물결선 */
       var ph = (t * .85 + base) % 2.4;
       var a = Math.sin(ph / 2.4 * Math.PI);
       ctx.strokeStyle = "rgba(255,255,255," + (0.26 + a * 0.4).toFixed(3) + ")";
       ctx.lineWidth = 1.7;
       ctx.beginPath();
-      ctx.moveTo(x * T + 3 + a * 5, y * T + 10.5);
-      ctx.quadraticCurveTo(x * T + 11 + a * 5, y * T + 7.6, x * T + 19 + a * 5, y * T + 10.5);
+      ctx.moveTo(x * T + 4 + a * 5 + jx, y * T + 10.5 + jy);
+      ctx.quadraticCurveTo(x * T + 4 + wlen + a * 5 + jx, y * T + 7.2 + jy, x * T + 4 + wlen * 2 + a * 5 + jx, y * T + 10.5 + jy);
       ctx.stroke();
       /* 둘째 물결선 */
       var ph2 = (t * .62 + base + 1.3) % 3.1;
@@ -3365,8 +3367,8 @@ function drawWaterWave(t){
       ctx.strokeStyle = "rgba(255,255,255," + (0.08 + a2 * 0.2).toFixed(3) + ")";
       ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(x * T + 12 + a2 * 6, y * T + 22);
-      ctx.quadraticCurveTo(x * T + 19 + a2 * 6, y * T + 19.4, x * T + 26 + a2 * 6, y * T + 22);
+      ctx.moveTo(x * T + 13 + a2 * 6 - jx * .6, y * T + 22 - jy * .5);
+      ctx.quadraticCurveTo(x * T + 20 + a2 * 6 - jx * .6, y * T + 19.8 - jy * .5, x * T + 27 + a2 * 6 - jx * .6, y * T + 22 - jy * .5);
       ctx.stroke();
       /* 반짝이는 하이라이트 */
       var sp = Math.sin(t * 2.1 + base * 3.3);
@@ -3386,8 +3388,21 @@ function foamBand(c, cx, cy, ang, t, seed, strength){
   c.translate(cx, cy);
   c.rotate(ang);
   var wv = (Math.sin(t * 1.15 + seed * 2.3) + 1) / 2;
-  var push = (2.4 + wv * 6.4) * strength;
+  var push = (2 + wv * 6) * strength;
   c.lineCap = "round";
+  if (strength < .3){
+    /* 강둑 : 얇은 잔물결 한 줄만 */
+    c.strokeStyle = "rgba(255,255,255," + (0.14 + wv * 0.22).toFixed(3) + ")";
+    c.lineWidth = 1.2;
+    c.beginPath();
+    for (var q1 = -T / 2; q1 <= T / 2; q1 += 4){
+      var yq = push * .7 + Math.sin((q1 + seed * 5) * .34 + t * 1.9) * 1.2;
+      q1 === -T / 2 ? c.moveTo(q1, yq) : c.lineTo(q1, yq);
+    }
+    c.stroke();
+    c.restore();
+    return;
+  }
   c.strokeStyle = "rgba(255,255,255," + (0.5 + wv * 0.42).toFixed(3) + ")";
   c.lineWidth = 1.9 + wv * 1.8;
   c.beginPath();
@@ -3396,7 +3411,7 @@ function foamBand(c, cx, cy, ang, t, seed, strength){
     sx === -T / 2 ? c.moveTo(sx, yy) : c.lineTo(sx, yy);
   }
   c.stroke();
-  c.strokeStyle = "rgba(255,255,255,.38)";
+  c.strokeStyle = "rgba(255,255,255,.34)";
   c.lineWidth = 1.2;
   c.beginPath();
   for (var sx2 = -T / 2; sx2 <= T / 2; sx2 += 4){
@@ -3408,8 +3423,8 @@ function foamBand(c, cx, cy, ang, t, seed, strength){
   for (var b = 0; b < 3; b++){
     var bx = -T / 2 + 5 + b * (T / 3) + Math.sin(t * 1.7 + b * 2.1 + seed) * 2.4;
     var by = push * 1.32 + 1.8 + Math.cos(t * 2.3 + b + seed) * 1.5;
-    c.fillStyle = "rgba(255,255,255," + (0.35 + wv * 0.5).toFixed(3) + ")";
-    c.beginPath(); c.arc(bx, by, 1.3 + ((b + seed * 7) % 3) * .55, 0, 7); c.fill();
+    c.fillStyle = "rgba(255,255,255," + (0.3 + wv * 0.45).toFixed(3) + ")";
+    c.beginPath(); c.arc(bx, by, 1.2 + ((b + seed * 7) % 3) * .5, 0, 7); c.fill();
   }
   c.restore();
 }
@@ -3421,7 +3436,7 @@ function drawShore(t){
     for (var x = x0; x < x1; x++){
       var tl = tileAt(x, y);
       if (tl === G_WATER || tl === G_BRIDGE || tl === G_PIER) continue;
-      var strength = tl === G_SAND ? 1 : (tl === G_GRASS ? .42 : .5);
+      var strength = tl === G_SAND ? 1 : (tl === G_GRASS ? .18 : .22);
       var seed = hash2(x * 7 + 3, y * 11 + 5);
       var px = x * T, py = y * T;
       if (tileAt(x, y + 1) === G_WATER) foamBand(ctx, px + T / 2, py + T, 0, t, seed, strength);
