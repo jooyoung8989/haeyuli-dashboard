@@ -7524,6 +7524,7 @@ function openBook(statusOnly){
   popSound();
 }
 var bkStatusOnly = false;
+var bkGrantMsg = false;
 
 function bookBtn(label, kind, fn, block){
   var b = document.createElement("button");
@@ -7557,7 +7558,11 @@ function renderBook(){
       speakKo(say.textContent);
       return;
     }
-    say.textContent = "《" + m.t + "》 읽고 왔어? 다 읽었으면 나한테 어떤 내용이었는지 들려줘!";
+    var grant = bkGrantMsg;
+    bkGrantMsg = false;
+    say.textContent = grant
+      ? ("그럼 얼른 읽고 와! 나 오후 10시까지 여기 있을게. 다 읽고 오면 " + BOOK_REWARD + "벨 줄게!")
+      : ("《" + m.t + "》 읽고 왔어? 다 읽었으면 나한테 어떤 내용이었는지 들려줘!");
     paintBookCard(m);
     if (bkStatusOnly){
       body.appendChild(bookBtn("📚 책보에게 가서 말할래요", "primary", function(){ closeSheets(); }, true));
@@ -7597,11 +7602,9 @@ function acceptBookMission(off){
   S.book = { s:off.s, t:off.t, day:today(), at:Date.now() };
   S.bookOffer = null;
   bkTalkOn = false;
+  bkGrantMsg = true;
   saveState();
   paintBookHud();
-  var say = document.getElementById("bookSay");
-  say.textContent = "그럼 얼른 읽고 와! 나 오후 10시까지 여기 있을게. 다 읽고 오면 " + BOOK_REWARD + "벨 줄게!";
-  speakKo(say.textContent);
   renderBook();
 }
 function alreadyRead(off){
