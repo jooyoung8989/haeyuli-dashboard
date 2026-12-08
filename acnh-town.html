@@ -1230,26 +1230,31 @@ function drawFountain(c, t){
   c.fillStyle = "rgba(90,80,60,.16)"; c.beginPath(); c.ellipse(x, y - 25, 6, 2.4, 0, 0, 7); c.fill();
 
   /* ── 솟아오르는 물줄기 */
-  var hi = 20 + Math.sin(t * 2.6) * 3.4;
-  var jg = c.createLinearGradient(x, y - 29, x, y - 29 - hi);
-  jg.addColorStop(0, "rgba(226,250,255,.96)"); jg.addColorStop(.6, "rgba(255,255,255,.8)"); jg.addColorStop(1, "rgba(255,255,255,.4)");
+  var hi = 22 + Math.sin(t * 2.6) * 3;
+  var topY = y - 30 - hi;
+  var jg = c.createLinearGradient(x, y - 29, x, topY);
+  jg.addColorStop(0, "rgba(206,244,255,.92)");
+  jg.addColorStop(.5, "rgba(245,253,255,.78)");
+  jg.addColorStop(1, "rgba(255,255,255,.22)");
   c.fillStyle = jg;
   c.beginPath();
-  c.moveTo(x - 4.6, y - 27);
-  c.bezierCurveTo(x - 7, y - 33 - hi * .4, x - 3, y - 31 - hi * .8, x, y - 30 - hi);
-  c.bezierCurveTo(x + 3, y - 31 - hi * .8, x + 7, y - 33 - hi * .4, x + 4.6, y - 27);
+  c.moveTo(x - 3.4, y - 28);
+  c.quadraticCurveTo(x - 2.6, y - 28 - hi * .55, x, topY);
+  c.quadraticCurveTo(x + 2.6, y - 28 - hi * .55, x + 3.4, y - 28);
   c.closePath(); c.fill();
-  c.fillStyle = "rgba(255,255,255,.85)";
-  c.beginPath(); c.ellipse(x, y - 30 - hi + 1, 2.4, 2.4, 0, 0, 7); c.fill();
+  c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 1.1;
+  c.beginPath(); c.moveTo(x - .9, y - 28); c.quadraticCurveTo(x - 1.3, y - 28 - hi * .6, x, topY + 1.5); c.stroke();
+  c.fillStyle = "rgba(255,255,255,.92)";
+  c.beginPath(); c.ellipse(x, topY + 1.4, 2.1, 2.9, 0, 0, 7); c.fill();
 
   /* ── 물방울 파티클 */
-  for (var d3 = 0; d3 < 12; d3++){
-    var ph3 = (t * .8 + d3 / 12) % 1;
-    var ang3 = (d3 / 12) * Math.PI * 2;
-    var dx3 = Math.cos(ang3) * (3 + ph3 * 24);
-    var dy3 = (y - 31 - hi) + ph3 * ph3 * (hi + 16);
-    c.fillStyle = "rgba(255,255,255," + (0.85 * (1 - ph3 * .7)) + ")";
-    c.beginPath(); c.arc(x + dx3, dy3, 1.8 * (1 - ph3 * .5), 0, 7); c.fill();
+  for (var d3 = 0; d3 < 14; d3++){
+    var ph3 = (t * .8 + d3 / 14) % 1;
+    var ang3 = (d3 / 14) * Math.PI * 2;
+    var dx3 = Math.cos(ang3) * (2 + ph3 * 22);
+    var dy3 = topY + ph3 * ph3 * (hi + 18);
+    c.fillStyle = "rgba(255,255,255," + (0.9 * (1 - ph3 * .7)) + ")";
+    c.beginPath(); c.arc(x + dx3, dy3, 1.8 * (1 - ph3 * .55), 0, 7); c.fill();
   }
   /* 물보라 */
   for (var b3 = 0; b3 < 5; b3++){
@@ -2227,46 +2232,57 @@ function drawProp(c, p, t){
 function drawBike(c, x, y, s, t){
   s = s || 1;
   c.save(); c.translate(x, y); c.scale(s, s);
-  softShadow(c, 0, 1.5, 48, 14);
+  softShadow(c, 0, 1, 46, 13);
   var spin = (t || 0) * -5.4;
   function wheel(wx){
-    c.fillStyle = "rgba(40,40,46,.25)"; c.beginPath(); c.arc(wx, -12, 11.4, 0, 7); c.fill();
-    c.fillStyle = "#3a3a44"; c.beginPath(); c.arc(wx, -12, 10.4, 0, 7); c.fill();
-    c.fillStyle = "#2b2b33"; c.beginPath(); c.arc(wx, -12, 8.6, 0, 7); c.fill();
-    c.strokeStyle = "rgba(220,228,236,.5)"; c.lineWidth = 1.3;
-    for (var i = 0; i < 6; i++){
-      var a = spin + i * Math.PI / 3;
-      c.beginPath(); c.moveTo(wx + Math.cos(a) * 1.8, -12 + Math.sin(a) * 1.8);
-      c.lineTo(wx + Math.cos(a) * 8.4, -12 + Math.sin(a) * 8.4); c.stroke();
+    /* 타이어 */
+    c.fillStyle = "#33333c"; c.beginPath(); c.arc(wx, -9, 9.4, 0, 7); c.fill();
+    c.fillStyle = "#4a4a56"; c.beginPath(); c.arc(wx, -9, 7.8, 0, 7); c.fill();
+    c.fillStyle = "#e8edf3"; c.beginPath(); c.arc(wx, -9, 6.4, 0, 7); c.fill();
+    /* 스포크 */
+    c.strokeStyle = "rgba(150,160,172,.9)"; c.lineWidth = 1;
+    for (var i = 0; i < 5; i++){
+      var a = spin + i * Math.PI * 2 / 5;
+      c.beginPath(); c.moveTo(wx, -9); c.lineTo(wx + Math.cos(a) * 6.2, -9 + Math.sin(a) * 6.2); c.stroke();
     }
-    c.fillStyle = "#cfd6dd"; c.beginPath(); c.arc(wx, -12, 2.4, 0, 7); c.fill();
-    c.fillStyle = "rgba(255,255,255,.65)"; c.beginPath(); c.arc(wx - .8, -12.8, 1, 0, 7); c.fill();
-    /* 바퀴 하이라이트 */
-    c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 1.6;
-    c.beginPath(); c.arc(wx, -12, 10, Math.PI * 1.15, Math.PI * 1.55); c.stroke();
+    /* 허브 */
+    c.fillStyle = "#c3cbd4"; c.beginPath(); c.arc(wx, -9, 2, 0, 7); c.fill();
+    c.fillStyle = "rgba(255,255,255,.85)"; c.beginPath(); c.arc(wx - .7, -9.7, .9, 0, 7); c.fill();
+    /* 타이어 하이라이트 */
+    c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1.4;
+    c.beginPath(); c.arc(wx, -9, 8.8, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
   }
-  wheel(-13); wheel(13);
+  wheel(-12.5); wheel(12.5);
 
-  /* 프레임 */
-  c.strokeStyle = "#e2574c"; c.lineWidth = 3.4; c.lineJoin = "round"; c.lineCap = "round";
-  c.beginPath(); c.moveTo(-13, -12); c.lineTo(-2, -22); c.lineTo(9, -22); c.lineTo(13, -12); c.stroke();
-  c.beginPath(); c.moveTo(-2, -22); c.lineTo(3, -12); c.lineTo(-13, -12); c.stroke();
-  c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 1.2;
-  c.beginPath(); c.moveTo(-12, -13.2); c.lineTo(-2.4, -21.4); c.stroke();
-  c.beginPath(); c.moveTo(9.4, -21); c.lineTo(12.4, -13); c.stroke();
-  /* 안장 · 핸들 · 바구니 */
-  c.strokeStyle = "#4a4a52"; c.lineWidth = 3;
-  c.beginPath(); c.moveTo(9, -22); c.lineTo(11, -30); c.stroke();
-  c.beginPath(); c.moveTo(4, -31); c.lineTo(17, -29); c.stroke();
-  c.fillStyle = "#3e3e46"; rr(c, -9, -27.4, 13, 4.6, 2.2); c.fill();
-  c.fillStyle = "rgba(255,255,255,.25)"; rr(c, -8, -27, 10, 1.4, 1); c.fill();
-  c.strokeStyle = "#c9a16a"; c.lineWidth = 1.4;
-  c.beginPath(); c.moveTo(-8.4, -22.6); c.lineTo(-11.4, -18); c.stroke();
-  c.fillStyle = "#e0c48f"; rr(c, -14.4, -22.6, 8.4, 7.2, 2); c.fill();
-  c.strokeStyle = "rgba(160,120,70,.6)"; c.lineWidth = 1; rr(c, -14.4, -22.6, 8.4, 7.2, 2); c.stroke();
-  /* 헤드라이트 */
-  c.fillStyle = "#ffe9a8"; c.beginPath(); c.arc(17, -28, 2.8, 0, 7); c.fill();
-  c.fillStyle = "rgba(255,240,170,.4)"; c.beginPath(); c.arc(17, -28, 5.6, 0, 7); c.fill();
+  /* 프레임 — 빨간 다이아몬드 */
+  c.strokeStyle = "#e2574c"; c.lineWidth = 2.8; c.lineJoin = "round"; c.lineCap = "round";
+  c.beginPath();
+  c.moveTo(-12.5, -9);      /* 뒤 바퀴축 */
+  c.lineTo(-1, -9);         /* 크랭크 */
+  c.lineTo(6, -21);         /* 시트 위 */
+  c.lineTo(-5, -21);        /* 안장 앞 */
+  c.closePath(); c.stroke();
+  c.beginPath(); c.moveTo(-1, -9); c.lineTo(9, -19); c.lineTo(12.5, -9); c.stroke();
+  c.beginPath(); c.moveTo(6, -21); c.lineTo(10, -22); c.stroke();
+  c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(-11.4, -9.8); c.lineTo(-1.4, -9.8); c.stroke();
+
+  /* 안장 · 핸들 · 페달 */
+  c.fillStyle = "#3e3e46"; rr(c, -7, -24.6, 9, 3.6, 1.8); c.fill();
+  c.strokeStyle = "#4a4a52"; c.lineWidth = 2.2;
+  c.beginPath(); c.moveTo(9, -19); c.lineTo(11, -23.4); c.stroke();
+  c.beginPath(); c.moveTo(7.4, -24.4); c.lineTo(14.4, -23); c.stroke();
+  c.fillStyle = "#2f2f38"; c.beginPath(); c.arc(-1, -9, 2.4, 0, 7); c.fill();
+  c.strokeStyle = "#9aa3ad"; c.lineWidth = 1.6;
+  var pa = (t || 0) * 4;
+  c.beginPath(); c.moveTo(-1, -9); c.lineTo(-1 + Math.cos(pa) * 4, -9 + Math.sin(pa) * 2.4); c.stroke();
+
+  /* 바구니 · 헤드라이트 */
+  c.fillStyle = "#e6cb96"; rr(c, 13, -19.6, 7.6, 6.2, 1.8); c.fill();
+  c.strokeStyle = "rgba(160,120,70,.6)"; c.lineWidth = .9;
+  rr(c, 13, -19.6, 7.6, 6.2, 1.8); c.stroke();
+  c.fillStyle = "rgba(255,246,190,.55)"; c.beginPath(); c.arc(12.4, -20.4, 3.8, 0, 7); c.fill();
+  c.fillStyle = "#fff3b0"; c.beginPath(); c.arc(12.4, -20.4, 2, 0, 7); c.fill();
   c.restore();
 }
 function drawCar(c, x, y, s, col, t){
