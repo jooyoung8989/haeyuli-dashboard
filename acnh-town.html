@@ -2685,27 +2685,32 @@ function render(){
   ctx.scale(cam.s, cam.s);
   ctx.translate(-cam.x, -cam.y);
 
-  ctx.drawImage(terr, 0, 0, WW, WH);
+  /* 보이는 부분만 잘라 그린다 (넓은 섬에서도 가볍게) */
+  var vw = cv.clientWidth / cam.s, vh = cv.clientHeight / cam.s;
+  var sx0 = Math.max(0, cam.x - 8), sy0 = Math.max(0, cam.y - 8);
+  var sx1 = Math.min(WW, cam.x + vw + 8), sy1 = Math.min(WH, cam.y + vh + 8);
+  if (sx1 > sx0 && sy1 > sy0)
+    ctx.drawImage(terr, sx0 * 2, sy0 * 2, (sx1 - sx0) * 2, (sy1 - sy0) * 2, sx0, sy0, sx1 - sx0, sy1 - sy0);
   drawWaterWave(TIME);
 
   for (var i = 0; i < GROUND.length; i++) drawGroundItem(ctx, GROUND[i], TIME);
   for (var di = 0; di < DROPS.length; di++) if (DROPS[di].h <= 0) drawDrop(ctx, DROPS[di]);
 
   var list = [];
-  BUILD.forEach(function(b){ list.push({ y:(b.y + b.h) * T, f:function(){ drawHouse(ctx, b); } }); });
-  TREES.forEach(function(o){ list.push({ y:o.y * T, f:function(){
+  BUILD.forEach(function(b){ list.push({ x:b.x * T + b.w * T / 2, y:(b.y + b.h) * T, f:function(){ drawHouse(ctx, b); } }); });
+  TREES.forEach(function(o){ list.push({ x:o.x * T, y:o.y * T, f:function(){
     drawTree(ctx, o, TIME);
     if (nearTarget && nearTarget.kind === "tree" && nearTarget.tree === o) drawTreeMark(o.x * T, o.y * T, TIME);
   } }); });
-  PALMS.forEach(function(o){ list.push({ y:o.y * T, f:function(){ drawPalm(ctx, o, TIME); } }); });
-  ROCKS.forEach(function(o){ list.push({ y:o.y * T, f:function(){ drawRock(ctx, o); } }); });
-  PROPS.forEach(function(pr){ list.push({ y:pr.y * T, f:function(){ drawProp(ctx, pr, TIME); } }); });
-  list.push({ y:(FOUNTAIN.y + .5) * T + 16, f:function(){ drawFountain(ctx, TIME); } });
-  list.push({ y:SPOT_STUDY.y * T + 4, f:function(){ drawStudySpot(ctx, TIME, !!(nearTarget && nearTarget.kind === "study")); } });
-  list.push({ y:SHOPKEEP.y, f:function(){ drawCreature(ctx, "raccoon", SHOPKEEP.x, SHOPKEEP.y, SHOPKEEP.dir, 0, 1); } });
+  PALMS.forEach(function(o){ list.push({ x:o.x * T, y:o.y * T, f:function(){ drawPalm(ctx, o, TIME); } }); });
+  ROCKS.forEach(function(o){ list.push({ x:o.x * T, y:o.y * T, f:function(){ drawRock(ctx, o); } }); });
+  PROPS.forEach(function(pr){ list.push({ x:pr.x * T, y:pr.y * T, f:function(){ drawProp(ctx, pr, TIME); } }); });
+  list.push({ x:(FOUNTAIN.x + .5) * T, y:(FOUNTAIN.y + .5) * T + 16, f:function(){ drawFountain(ctx, TIME); } });
+  list.push({ x:SPOT_STUDY.x * T, y:SPOT_STUDY.y * T + 4, f:function(){ drawStudySpot(ctx, TIME, !!(nearTarget && nearTarget.kind === "study")); } });
+  list.push({ x:SHOPKEEP.x, y:SHOPKEEP.y, f:function(){ drawCreature(ctx, "raccoon", SHOPKEEP.x, SHOPKEEP.y, SHOPKEEP.dir, 0, 1); } });
   GROUND_VEH.forEach(function(g){
     if (S.vehGot[g.id]) return;
-    list.push({ y:g.y, f:function(){
+    list.push({ x:g.x, y:g.y, f:function(){
       if (g.id === "bike") drawBike(ctx, g.x, g.y, 1, TIME); else drawCar(ctx, g.x, g.y, 0.95);
       if (nearTarget && nearTarget.kind === "veh" && nearTarget.veh === g){
         ctx.fillStyle = "rgba(255,255,255,.9)";
@@ -2717,16 +2722,19 @@ function render(){
     } });
   });
   NPCS.forEach(function(n){
-    list.push({ y:n.y, f:function(){
+    list.push({ x:n.x, y:n.y, f:function(){
       drawCreature(ctx, n.kind, n.x, n.y, n.dir, n.ph, 1);
       if (nearTarget && nearTarget.kind === "npc" && nearTarget.npc === n) drawSpeechBubble(n.x, n.y, TIME);
     } });
   });
-  list.push({ y:P.y, f:function(){
+  list.push({ x:P.x, y:P.y, f:function(){
     if (vehMode === "bike") drawBike(ctx, P.x, P.y + 2, 1, TIME);
     else if (vehMode === "car") drawCar(ctx, P.x, P.y + 5, 0.95);
     drawCreature(ctx, "boy", P.x, P.y - (vehMode === "car" ? 7 : (vehMode === "bike" ? 4 : 0)), P.dir, P.ph, 1);
   } });
+  list = list.filter(function(o){
+    return o.x > sx0 - 90 && o.x < sx1 + 90 && o.y > sy0 - 160 && o.y < sy1 + 90;
+  });
   list.sort(function(a, b){ return a.y - b.y; });
   for (var k = 0; k < list.length; k++) list[k].f();
 
