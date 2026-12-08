@@ -6333,7 +6333,13 @@ function renderRoomTray(){
   list.forEach(function(th){
     var b = document.createElement("button");
     b.className = "trayit th" + (th.id === cur ? " on" : "");
-    b.innerHTML = '<span class="sw" style="background:' + th.bg + '"></span><span class="n">' + esc(th.ko) + '</span>';
+    var sw = document.createElement("span");
+    sw.className = "sw";
+    sw.style.background = th.bg;
+    var nm = document.createElement("span");
+    nm.className = "n";
+    nm.textContent = th.ko;
+    b.appendChild(sw); b.appendChild(nm);
     b.addEventListener("click", function(){
       var rr2 = roomData();
       if (ROOM.tab === "wall") rr2.wall = th.id; else rr2.floor = th.id;
