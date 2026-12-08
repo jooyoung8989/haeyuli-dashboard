@@ -639,11 +639,20 @@ function drawIcon(c, id, x, y, s){
       c.beginPath(); c.moveTo(11, 30); c.quadraticCurveTo(20, 20, 31, 9); c.stroke();
       break;
     case "shell":
-      c.fillStyle = "#ffd9c0";
-      c.beginPath(); c.moveTo(20, 34); c.arc(20, 20, 15, Math.PI * .18, Math.PI * .82, false); c.closePath(); c.fill();
-      c.strokeStyle = "#e8a887"; c.lineWidth = 1.5;
-      for (var q = -2; q <= 2; q++){ c.beginPath(); c.moveTo(20, 33); c.lineTo(20 + q * 6.5, 8); c.stroke(); }
-      c.fillStyle = "#f7b6a0"; c.beginPath(); c.arc(20, 34, 4, Math.PI, 0); c.fill();
+      c.fillStyle = "#ffdcc6";
+      c.beginPath();
+      c.moveTo(20, 35);
+      c.bezierCurveTo(5, 32, 3, 18, 8, 10);
+      c.bezierCurveTo(12, 3, 28, 3, 32, 10);
+      c.bezierCurveTo(37, 18, 35, 32, 20, 35);
+      c.closePath(); c.fill();
+      c.strokeStyle = "#e8a887"; c.lineWidth = 1.4;
+      [[9, 13], [14, 6], [20, 3.5], [26, 6], [31, 13]].forEach(function(p){
+        c.beginPath(); c.moveTo(20, 33); c.quadraticCurveTo(20 + (p[0] - 20) * .5, 24, p[0], p[1]); c.stroke();
+      });
+      c.strokeStyle = "rgba(200,140,110,.5)"; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(6, 22); c.quadraticCurveTo(20, 30, 34, 22); c.stroke();
+      c.fillStyle = "#f7b6a0"; c.beginPath(); c.ellipse(20, 35, 5, 3, 0, 0, 7); c.fill();
       break;
     case "star":
       c.fillStyle = "#ffcf3f"; starPath(c, 20, 21, 15, 6.6, 5); c.fill();
