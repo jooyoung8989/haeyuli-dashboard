@@ -11379,7 +11379,30 @@ function v9ChestDraw(x, y){
   }
 }
 
+function v9Fence(x, y){
+  /* 해율이네 집 앞 하얀 삐죽 울타리 */
+  var i;
+  ctx.fillStyle = "rgba(40,60,30,.2)";
+  ctx.beginPath(); ctx.ellipse(x, y + 2, 96, 9, 0, 0, 7); ctx.fill();
+  for (i = -3; i <= 3; i++){
+    if (i === 0) continue;
+    var fx = x + i * 26;
+    ctx.fillStyle = "#fffaf0";
+    rr(ctx, fx - 4, y - 26, 8, 28, 3); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(fx - 4, y - 26); ctx.lineTo(fx, y - 33); ctx.lineTo(fx + 4, y - 26); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(150,130,95,.45)"; ctx.lineWidth = 1;
+    rr(ctx, fx - 4, y - 26, 8, 28, 3); ctx.stroke();
+  }
+  ctx.fillStyle = "#fffaf0";
+  rr(ctx, x - 86, y - 12, 172, 7, 3); ctx.fill();
+  rr(ctx, x - 86, y - 2, 172, 6, 3); ctx.fill();
+  ctx.strokeStyle = "rgba(150,130,95,.45)"; ctx.lineWidth = 1;
+  rr(ctx, x - 86, y - 12, 172, 7, 3); ctx.stroke();
+}
 function v9Render(list){
+  /* 해율이네 집 마당 울타리 */
+  list.push({ x:5.0 * T, y:12.4 * T, f:function(){ v9Fence(5.0 * T, 12.4 * T); } });
   /* 선착장 팻말 */
   list.push({ x:V9_DOCK_SIGN.x * T, y:V9_DOCK_SIGN.y * T, f:function(){
     v9Sign(V9_DOCK_SIGN.x * T, V9_DOCK_SIGN.y * T, "⛵ 선착장", "돗단배 타는 곳", "#7fb8d6");
@@ -11485,7 +11508,7 @@ function v9Boot(){
     else if (p.t === "zone" && p.label === "해변") p.y = 37.6;
   });
   /* 풍선 아저씨는 나무에 가리지 않는 광장 안으로 */
-  VENDORS.forEach(function(v){ if (v.id === "balloon"){ v.x = 9.8; v.y = 13.2; } });
+  VENDORS.forEach(function(v){ if (v.id === "balloon"){ v.x = 14.6; v.y = 10.4; } });
   /* 꽥꽥이는 새 모래사장을 산책 */
   RES.forEach(function(r){
     if (r.id === "quack" && r.route) r.route = r.route.map(function(pt){ return [pt[0], 39.2]; });
