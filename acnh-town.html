@@ -576,27 +576,30 @@ a{color:inherit}
   .hero7{height:106px}
   .hero7 img.hchar7{height:98px;bottom:4px}
   .hero7 .prog7{height:9px;width:34%}
+  .hero7 .bellpot7{font-size:calc(var(--fs)*.68);padding:3px 8px}
+  .hero7 .bellwin7{top:36px;font-size:calc(var(--fs)*.92);padding:5px 12px}
   .qopt.qbig{min-height:58px;font-size:calc(var(--fs)*.94);padding:11px 9px}
   .qopt.qbig .onum{width:26px;height:26px;font-size:calc(var(--fs)*.76)}
   .qopts.grid2{gap:8px}
 }
 
 /* ---------- 퀴즈 벨 보상 (눈에 확 띄게) ---------- */
-.hero7 .bellpot7{position:absolute;left:10px;top:9px;display:inline-flex;align-items:center;gap:4px;
+.hero7 .bellpot7{position:absolute;left:10px;top:9px;display:inline-block;
   padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.94);
-  font-size:calc(var(--fs)*.74);font-weight:900;color:#8f6613;
+  font-size:calc(var(--fs)*.74);font-weight:900;color:#8f6613;line-height:1.25;white-space:nowrap;
   box-shadow:0 1px 3px rgba(40,80,60,.14),inset 0 0 0 1.5px #ffe6a8}
 .hero7 .bellpot7 b{color:#e08b00;font-weight:900}
-.hero7 .bellwin7{position:absolute;left:50%;top:26px;transform:translateX(-50%);
-  padding:7px 18px;border-radius:99px;font-size:calc(var(--fs)*1.12);font-weight:900;color:#7a4c00;
-  background:linear-gradient(#fff6cc,#ffd166);box-shadow:0 5px 0 #e0a53f,0 8px 16px rgba(120,80,0,.2);
+/* 캐릭터 얼굴을 가리지 않게 왼쪽 위 칩 아래에서 톡 떠오른다 */
+.hero7 .bellwin7{position:absolute;left:10px;top:40px;
+  padding:6px 15px;border-radius:99px;font-size:calc(var(--fs)*1.0);font-weight:900;color:#7a4c00;
+  background:linear-gradient(#fff6cc,#ffd166);box-shadow:0 4px 0 #e0a53f,0 8px 16px rgba(120,80,0,.2);
   animation:bellPop7 1.15s ease-out both;pointer-events:none;white-space:nowrap}
 .hero7 .bellwin7[hidden]{display:none}
-@keyframes bellPop7{0%{transform:translateX(-50%) translateY(16px) scale(.55);opacity:0}
-  20%{transform:translateX(-50%) translateY(0) scale(1.14);opacity:1}
-  38%{transform:translateX(-50%) scale(1)}
+@keyframes bellPop7{0%{transform:translateY(14px) scale(.55);opacity:0}
+  20%{transform:translateY(0) scale(1.14);opacity:1}
+  38%{transform:scale(1)}
   78%{opacity:1}
-  100%{transform:translateX(-50%) translateY(-18px) scale(.95);opacity:0}}
+  100%{transform:translateY(-14px) scale(.95);opacity:0}}
 .bellend7{margin-top:10px;border-radius:20px;padding:12px 14px;text-align:center;
   background:linear-gradient(#fffdf2,#fff3c9);box-shadow:inset 0 0 0 2px #ffe0a0}
 .bellend7[hidden]{display:none}
@@ -7188,7 +7191,7 @@ function paintFun(){
   if (endBox){ endBox.hidden = true; endBox.innerHTML = ""; }
 
   var feed = document.getElementById("funFeed");
-  feed.textContent = ""; feed.className = "qfeed";
+  feed.textContent = ""; feed.className = "qfeed"; feed.hidden = false;
   var why = document.getElementById("funWhy");
   why.textContent = ""; why.hidden = true;
   document.getElementById("funNext").hidden = true;
@@ -7280,17 +7283,27 @@ function finishFun(){
   funPotPaint();
   var feed = document.getElementById("funFeed");
   feed.className = "qfeed " + (ok >= 2 ? "ok" : "no");
-  feed.innerHTML = ok === total
-    ? "🎉 " + total + "문제 모두 정답! 대단해!"
-    : (total + "문제 중 " + ok + "개 정답! " + (bonus ? "칭찬해!" : "한 번 더 도전해 볼까?"));
+  feed.textContent = "";
+  feed.hidden = true;
+  /* 결과 화면 — 지난 문제 그림·본문·설명은 치우고 결과 카드만 */
+  var figEnd = document.getElementById("funFig");
+  if (figEnd){ figEnd.hidden = true; figEnd.innerHTML = ""; }
+  var qEnd = document.getElementById("funQ");
+  if (qEnd) qEnd.innerHTML = "";
+  var whyEnd = document.getElementById("funWhy");
+  if (whyEnd){ whyEnd.hidden = true; whyEnd.textContent = ""; }
+  var introEnd = document.getElementById("funIntro");
+  if (introEnd) introEnd.textContent = "해율아, 수고했어! 이번 판에 받은 벨은 여기 있어!";
   /* 이번 판에 받은 벨을 크게 */
   var endBox = document.getElementById("funEnd");
   if (endBox){
     endBox.hidden = false;
     endBox.innerHTML = '<b>🪙 +' + got + '벨!</b><span>' +
-      funKindName(FUN.kind) + " " + total + "문제 · 정답 " + ok + "개" +
+      (ok === total ? "🎉 " + total + "문제 모두 정답! 대단해!" : total + "문제 중 " + ok + "개 정답!") +
       (bonus ? " (문제 " + (FUN.got - bonus) + "벨 + 보너스 " + bonus + "벨)" : "") +
       "</span>";
+    var optsBox = document.getElementById("funOpts");
+    if (optsBox && endBox.parentNode) endBox.parentNode.insertBefore(endBox, optsBox);
   }
   if (got > 0){
     coinSound();
