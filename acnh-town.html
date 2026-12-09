@@ -3555,17 +3555,24 @@ if (spk && spk.addEventListener) spk.addEventListener("voiceschanged", function(
 });
 
 /* ==========================================================================
-   v6 : 원어민 성우 MP3 (edge-tts 로 미리 만든 Microsoft Neural Voice)
+   v6.1 : 원어민 성우 MP3 (edge-tts 로 미리 만든 Microsoft Neural Voice)
    - 영어는 먼저 MP3 를 재생하고, 없거나 실패할 때만 기존 TTS 로 넘어간다.
+   - 철칙 : MP3 와 TTS 는 절대 동시에 재생되지 않는다.
+       · TTS 를 시작하기 전에 반드시 a6hard() 로 MP3 재생·로드를 끊는다.
+       · MP3 가 늦게 로드돼도(느린 와이파이) TTS 가 켜진 뒤에 따라 재생되지 않는다.
    - 아이패드 사파리 잠금 해제 : 첫 손가락 접촉에서 무음 재생으로 열어 둔다.
+       · 그 뒤에 바로 시작된 진짜 MP3 는 절대 pause() 하지 않는다.
    ========================================================================== */
 var AUDIO_BASE = "https://jooyoung8989.github.io/wfe-bookshelf/acnh-audio/";
 var A6 = null;            /* 전역 단일 Audio */
-var A6BAD = {};           /* 없는 파일 기억 (다시 시도하지 않는다) */
+var A6BAD = {};           /* 없는 파일 기억 (voice/키) — 다시 시도하지 않는다 */
 var A6TOK = 0;            /* 재생 토큰 */
 var A6GUARD = 0;
 var A6LAST = "";          /* 마지막으로 요청한 URL (검증용) */
 var A6LOG = [];           /* 최근 재생 기록 (검증용) */
+var A6PLAYS = 0;          /* MP3 재생이 실제로 시작된 횟수 (검증용) */
+var A6OVER = 0;           /* MP3·TTS 가 겹친 횟수 — 항상 0 이어야 한다 (검증용) */
+var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=";
 
 function a6key(text){
   var t = String(text)
@@ -3581,23 +3588,41 @@ function a6key(text){
   }
   return h.toString(36);
 }
+function a6url(voice, text){
+  return AUDIO_BASE + (voice || "jenny") + "/" + a6key(text) + ".mp3";
+}
 function a6el(){
   if (A6) return A6;
   A6 = new Audio();
   A6.preload = "auto";
   A6.setAttribute("playsinline", "");
+  A6.volume = 1;
   return A6;
 }
 function a6stop(){
+  /* 잠깐 멈춤 — 곧바로 같은 Audio 에 새 대사를 물릴 때 쓴다 */
   if (A6){
     try { A6.pause(); } catch (e) {}
     try { A6.currentTime = 0; } catch (e) {}
   }
 }
+function a6hard(){
+  /* MP3 를 완전히 끊는다 — 이 뒤로는 어떤 경우에도 MP3 소리가 나지 않는다 */
+  clearTimeout(A6GUARD); A6GUARD = 0;
+  if (!A6) return;
+  A6._unlockOn = 0;
+  A6.onplaying = null; A6.oncanplay = null; A6.onended = null; A6.onerror = null;
+  try { A6.pause(); } catch (e) {}
+  try { A6.currentTime = 0; } catch (e) {}
+  try { A6.removeAttribute("src"); } catch (e) {}
+  try { A6.load(); } catch (e) {}
+}
 
 /* --- 문장을 구두점에서 끊어 자연스럽게 말한다 (TTS 대비) --- */
 var sayQueue = [], sayCb = null, sayGuard = 0, sayGapT = 0;
 var sayRate = .93, sayPitch = 1.04, sayLang = "en-US", sayVoice = "jenny";
+var SAY_ON = 0;           /* TTS 가 실제로 말하는 중인가 (겹침 감지용) */
+
 function splitSpeech(t){
   t = String(t).replace(/\s+/g, " ").trim();
   if (!t) return [];
@@ -3611,14 +3636,17 @@ function splitSpeech(t){
 }
 function sayStop(){
   clearTimeout(sayGuard); clearTimeout(sayGapT); clearTimeout(A6GUARD);
-  sayQueue = []; sayCb = null;
+  sayQueue = []; sayCb = null; SAY_ON = 0;
   A6TOK++;
   a6stop();
   try { if (spk) spk.cancel(); } catch (e) {}
 }
 
-/* 기계음 TTS — MP3 가 없을 때만 */
+/* 기계음 TTS — MP3 가 없을 때만. 시작 전에 MP3 를 반드시 끊는다 */
 function speakTTS(text, rate, opt, tok){
+  if (tok != null && tok !== A6TOK) return;
+  a6hard();                                   /* ← MP3 와 겹치지 않게 확실히 차단 */
+  sayQueue = []; SAY_ON = 0;
   if (!spk){ if (opt && opt.onend) setTimeout(opt.onend, 40); return; }
   sayQueue = splitSpeech(text);
   sayCb = (opt && opt.onend) || null;
@@ -3631,10 +3659,13 @@ function speakTTS(text, rate, opt, tok){
 function sayStep(tok){
   if (tok != null && tok !== A6TOK) return;
   if (!sayQueue.length){
+    SAY_ON = 0;
     var cb = sayCb; sayCb = null;
     if (cb) setTimeout(cb, 80);
     return;
   }
+  /* 이중 재생 방지 : TTS 직전에 MP3 가 살아 있으면 끊는다 */
+  if (A6 && !A6.paused && A6.currentTime > 0) a6hard();
   var chunk = sayQueue.shift();
   var u = new SpeechSynthesisUtterance(chunk);
   u.lang = sayLang; u.rate = sayRate; u.pitch = sayPitch; u.volume = 1;
@@ -3643,16 +3674,18 @@ function sayStep(tok){
   function next(){
     if (done) return;
     done = true;
+    SAY_ON = 0;
     clearTimeout(sayGuard);
     setTimeout(function(){ sayStep(tok); }, sayQueue.length ? 110 : 0);
   }
-  u.onend = next; u.onerror = next;
+  u.onend = next; u.onerror = next; u.onstart = function(){ SAY_ON = 1; };
+  SAY_ON = 1;
   try { spk.speak(u); } catch (e) { next(); return; }
   var est = 800 + chunk.length * 88 + chunk.split(" ").length * 40;
   sayGuard = setTimeout(next, Math.min(11000, est));
 }
 
-/* 원어민 MP3 재생 → 실패하면 TTS */
+/* 원어민 MP3 재생 → 실패했을 때만 TTS */
 function speak(text, rate, opt){
   opt = opt || {};
   text = String(text == null ? "" : text);
@@ -3661,41 +3694,100 @@ function speak(text, rate, opt){
   sayStop();
   var tok = A6TOK;
   var lang = opt.lang || "en-US";
-  if (lang.slice(0, 2) !== "en"){ speakTTS(text, rate, opt, tok); return; }
+  if (String(lang).slice(0, 2) !== "en"){ speakTTS(text, rate, opt, tok); return; }
   var voice = opt.voice || "jenny";
-  var key = a6key(text);
-  var url = AUDIO_BASE + voice + "/" + key + ".mp3";
+  var key = voice + "|" + a6key(text);
+  var url = AUDIO_BASE + voice + "/" + a6key(text) + ".mp3";
   if (A6BAD[key]){ speakTTS(text, rate, opt, tok); return; }
 
   var a = a6el();
-  var moved = false;
-  function fallback(){
-    if (moved || tok !== A6TOK) return;
-    moved = true;
-    clearTimeout(A6GUARD);
-    A6BAD[key] = 1;
+  var done = false, started = false;
+
+  /* MP3 를 포기하고 TTS 로 넘어간다 — 넘어가기 전에 MP3 는 완전히 끊는다 */
+  function giveUp(why, remember){
+    if (done || tok !== A6TOK) return;
+    done = true;
+    clearTimeout(A6GUARD); A6GUARD = 0;
+    a6hard();
+    if (remember) A6BAD[key] = 1;
+    A6LOG.push({ u:url, t:Date.now(), ok:0, why:why });
+    if (A6LOG.length > 40) A6LOG.shift();
     speakTTS(text, rate, opt, tok);
   }
+
+  a.onplaying = function(){
+    if (tok !== A6TOK || done) return;
+    started = true;
+    clearTimeout(A6GUARD); A6GUARD = 0;
+    A6PLAYS++;
+    if (SAY_ON) A6OVER++;                         /* 겹치면 여기서 잡힌다 */
+  };
+  a.oncanplay = function(){
+    if (tok !== A6TOK || done) return;
+    clearTimeout(A6GUARD); A6GUARD = 0;
+    checkStarted(1500);                           /* 데이터는 왔으니 곧 재생된다 */
+  };
   a.onended = function(){
     if (tok !== A6TOK) return;
-    A6LOG.push({ u: url, t: Date.now(), ok: 1 });
+    clearTimeout(A6GUARD); A6GUARD = 0;
+    A6LOG.push({ u:url, t:Date.now(), ok:1 });
     if (A6LOG.length > 40) A6LOG.shift();
     var cb = opt.onend;
     if (cb) setTimeout(cb, 60);
   };
-  a.onerror = function(){ fallback(); };
+  a.onerror = function(){
+    /* 404·디코드 실패처럼 진짜로 재생할 수 없을 때만 기억한다 */
+    giveUp("error", true);
+  };
+
+  /* 재생이 실제로 시작됐는지 확인 — 안 됐으면 한 번 더 시도, 그래도 안 되면 TTS */
+  function checkStarted(wait){
+    clearTimeout(A6GUARD);
+    A6GUARD = setTimeout(function(){
+      if (tok !== A6TOK || done) return;
+      if (started || (!a.paused && a.currentTime > 0)) return;
+      if (a.error){ giveUp("error", true); return; }
+      if (a.readyState >= 2){
+        try { var p2 = a.play(); if (p2 && p2.catch) p2.catch(function(){}); } catch (e) {}
+        checkStarted(1600);
+        return;
+      }
+      giveUp("slow", false);                      /* 넉넉히 기다려도 데이터를 못 받음 */
+    }, wait);
+  }
+
   try {
+    a._unlockOn = 0;                              /* 잠금 해제용 무음은 건드리지 않는다 */
     a.playbackRate = Math.max(.75, Math.min(1.35, opt.pr || 1));
     a.src = url;
     A6LAST = url;
     var pr = a.play();
-    if (pr && pr.catch) pr.catch(function(){ fallback(); });
-  } catch (e){ fallback(); return; }
-  clearTimeout(A6GUARD);
-  A6GUARD = setTimeout(function(){
-    if (tok !== A6TOK || moved) return;
-    if (a.paused || a.readyState < 2) fallback();
-  }, 3200);
+    if (pr && pr.catch) pr.catch(function(err){
+      var nm = (err && err.name) || "";
+      if (nm === "AbortError" || nm === "TimeoutError"){
+        /* 새 speak() 가 덮어쓴 경우 → 조용히 무시. 아니면 한 번 다시 시도 */
+        if (tok !== A6TOK || done) return;
+        setTimeout(function(){
+          if (tok !== A6TOK || done) return;
+          try { var p3 = a.play(); if (p3 && p3.catch) p3.catch(function(){}); } catch (e) {}
+        }, 120);
+        return;
+      }
+      giveUp(nm === "NotAllowedError" ? "blocked" : "playfail", false);
+    });
+  } catch (e){ giveUp("throw", false); return; }
+
+  checkStarted(5500);                             /* 느린 와이파이를 넉넉히 기다린다 */
+}
+
+/* 검증용 : MP3·TTS 겹침이 0 인지 확인한다 */
+function voiceStats(){
+  return {
+    plays: A6PLAYS, overlap: A6OVER, last: A6LAST,
+    bad: Object.keys(A6BAD), ttsOn: SAY_ON,
+    audio: A6 ? { paused:A6.paused, t:A6.currentTime, rs:A6.readyState } : null,
+    log: A6LOG.slice(-12)
+  };
 }
 
 
@@ -3725,10 +3817,20 @@ function unlockAudio(){
     var a = a6el();
     if (!a._unlocked){
       a._unlocked = 1;
-      a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=";
-      var p0 = a.play();
-      if (p0 && p0.catch) p0.catch(function(){});
-      setTimeout(function(){ try { a.pause(); a.currentTime = 0; } catch (e) {} }, 60);
+      a._unlockOn = 1;
+      try {
+        a.src = SILENT_WAV;
+        var p0 = a.play();
+        if (p0 && p0.catch) p0.catch(function(){});
+      } catch (e) {}
+      setTimeout(function(){
+        /* 그 사이 진짜 MP3 로 바뀌었으면 절대 pause() 하지 않는다 */
+        if (!a._unlockOn) return;
+        if (!/^data:audio\/wav/.test(String(a.src || ""))) return;
+        a._unlockOn = 0;
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        try { a.removeAttribute("src"); a.load(); } catch (e) {}
+      }, 60);
     }
   } catch (e) {}
   if (spk && voiceOn){
