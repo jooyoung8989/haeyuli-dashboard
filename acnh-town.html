@@ -697,6 +697,45 @@ a{color:inherit}
   .roomstage{max-height:40vh}
 }
 
+/* =========================================================================
+   v10 : 티키타카 2지선다 선택지 (7세 손가락 기준 큰 버튼)
+   ========================================================================= */
+.abwrap{margin-top:10px}
+.abwrap[hidden]{display:none}
+.abask{font-size:calc(var(--fs)*.76);font-weight:900;color:#8b8672;margin:0 0 7px;letter-spacing:-.01em}
+.abrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.abchip{position:relative;display:flex;align-items:center;gap:9px;min-height:80px;padding:10px 10px;
+  border-radius:22px;background:linear-gradient(#fffdf4,#fff7e4);
+  box-shadow:0 4px 0 #e3d3ae,inset 0 0 0 2px #f6ebd0;text-align:left;
+  transition:transform .12s,box-shadow .12s,background .15s}
+.abchip .abe{flex:0 0 auto;font-size:calc(var(--fs)*1.9);line-height:1;filter:drop-shadow(0 2px 1px rgba(120,90,30,.14))}
+.abchip .abtx{flex:1 1 auto;min-width:0}
+.abchip .abtx b{display:block;font-size:calc(var(--fs)*.98);font-weight:900;color:#2f6d46;line-height:1.18;word-break:keep-all}
+.abchip .abtx i{display:block;font-style:normal;font-size:calc(var(--fs)*.7);font-weight:800;color:#9a927f;margin-top:3px;line-height:1.2}
+.abchip .abspk{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:#eaf6ff;box-shadow:inset 0 0 0 2px #d3e9f7;font-size:calc(var(--fs)*1.02)}
+.abchip .abspk:active{transform:scale(.94)}
+.abchip.sel{background:linear-gradient(#f4fff2,#e2fbe0);box-shadow:0 4px 0 #9fdc9f,inset 0 0 0 3px #b9e8b9}
+.abchip.pick{background:linear-gradient(#f0fff0,#d8f6d6);box-shadow:0 4px 0 #6fc96f,inset 0 0 0 3px #8fdc8f}
+.abchip.pick::after{content:"내가 고른 답 ✓";position:absolute;right:9px;top:-9px;
+  font-size:calc(var(--fs)*.6);font-weight:900;color:#fff;background:#57bf55;border-radius:99px;padding:3px 8px;
+  box-shadow:0 2px 5px rgba(40,90,40,.25);white-space:nowrap}
+.abchip:active{transform:translateY(2px);box-shadow:0 2px 0 #e3d3ae,inset 0 0 0 2px #f6ebd0}
+.hintc[hidden]{display:none}
+
+@media (max-width:430px){
+  .abrow{gap:8px}
+  .abchip{min-height:72px;padding:8px 8px;gap:6px;border-radius:19px}
+  .abchip .abe{font-size:calc(var(--fs)*1.62)}
+  .abchip .abtx b{font-size:calc(var(--fs)*.9)}
+  .abchip .abtx i{font-size:calc(var(--fs)*.64)}
+  .abchip .abspk{width:34px;height:34px;font-size:calc(var(--fs)*.9)}
+}
+@media (min-width:700px){
+  .abchip{min-height:88px}
+  .abchip .abtx b{font-size:calc(var(--fs)*1.05)}
+}
+
 </style>
 </head>
 <body>
@@ -755,6 +794,10 @@ a{color:inherit}
   </div>
   <div class="sheet-bd">
     <div class="bubble"><p id="dlgText">Hi!</p></div>
+    <div class="abwrap" id="abWrap" hidden>
+      <div class="abask" id="abAsk">👉 하나를 골라서 말해 봐요</div>
+      <div class="abrow" id="abRow"></div>
+    </div>
     <div class="dlg-tools">
       <button class="btn sm" id="btnSpeak">🔊 다시 듣기</button>
     </div>
@@ -3194,301 +3237,290 @@ var NPCS = [];
    말풍선 안에 영어 문장 아래 작은 한국어 뜻(ko)을 함께 보여 준다.
    주민 1명당 3마디, 흐름마다 2가지 이야기가 날마다 번갈아 나온다.
    keys 의 문장과 fb.r(되짚어 주는 말), bye 는 모두 MP3 로 만든다. */
+/* ------------------------------------------------------------- v10 대화
+   티키타카 3마디 : ① 반가운 인사 ② A/B 2지선다 질문 ③ 고른 답에 맞는 맞춤 반응
+   · 알레프 키즈 스타일 — 2~5단어 안팎의 아주 짧은 생활 영어, 바로 아래 작은 한국어 뜻
+   · 주민 1명당 3가지 이야기(과일·색깔·동물·날씨·탈것·간식·놀이)가 날마다 번갈아 나온다
+   · 2번째 마디의 opts[].r / opts[].close 는 해율이가 고른 답(A/B)에 따라 달라진다
+*/
+function K10(w, r, rko){ return { w:String(w).split("|"), r:r, rko:rko }; }
+function AB10(em, en, ko, kw, r, rko, close, closeKo){
+  return { em:em, en:en, ko:ko, kw:String(kw).split("|"), r:r, rko:rko, close:close, closeKo:closeKo };
+}
+function F10(q, ko, hint, hintKo, keys, fbr, fbrko, q2, ko2, o1, o2, bye, byeKo){
+  return {
+    steps:[
+      { q:q, ko:ko, hint:hint, hintKo:hintKo, keys:keys, fb:{ r:fbr, rko:fbrko } },
+      { q:q2, ko:ko2, opts:[o1, o2] },
+      { react:1 }
+    ],
+    bye:bye, byeKo:byeKo
+  };
+}
+
 var CONVO = {
   momo: [
-    { steps:[
-      { q:"Look! A butterfly!", ko:"봐! 나비야!",
-        hint:"Wow! So pretty!", hintKo:"우와! 정말 예뻐!",
-        keys:[ { w:["pretty","cute","wow","nice","butterfly","beautiful"], r:"Yes! It is yellow!", rko:"맞아! 노란색이야!" },
-               { w:["where","which"], r:"Over there! By the flowers!", rko:"저기! 꽃 옆에!" } ],
-        fb:{ r:"Say: Wow! So pretty!", rko:"이렇게 말해 봐: Wow! So pretty!" } },
-      { q:"Catch it with me?", ko:"나랑 같이 잡을래?",
-        hint:"Yes! Let's catch it!", hintKo:"응! 같이 잡자!",
-        keys:[ { w:["yes","let's","catch","okay","ok","sure","i do"], r:"Yay! Run, run!", rko:"신난다! 달려, 달려!" },
-               { w:["no","i don't","can't","cant"], r:"Okay! Let's just watch.", rko:"그래! 그냥 보자." } ],
-        fb:{ r:"Say: Yes! Let's catch it!", rko:"이렇게 말해 봐: Yes! Let's catch it!" } },
-      { q:"Do you like butterflies?", ko:"나비 좋아해?",
-        hint:"I like butterflies!", hintKo:"나는 나비가 좋아!",
-        keys:[ { w:["yes","like","love","i do","butterfly"], r:"Me too! Flutter, flutter!", rko:"나도! 팔랑팔랑!" },
-               { w:["no","i don't","not"], r:"Oh! I love them.", rko:"아! 나는 나비가 좋아." } ],
-        fb:{ r:"Say: I like butterflies!", rko:"이렇게 말해 봐: I like butterflies!" } }
-    ], bye:"Bye bye! See you soon!", byeKo:"안녕! 곧 또 봐!" },
-    { steps:[
-      { q:"Here! A red ball!", ko:"여기! 빨간 공이야!",
-        hint:"Wow! A red ball!", hintKo:"우와! 빨간 공이다!",
-        keys:[ { w:["ball","red","wow","cool","nice"], r:"Catch it!", rko:"받아 봐!" },
-               { w:["thank you","thanks"], r:"You are welcome! Catch it!", rko:"천만에! 받아 봐!" } ],
-        fb:{ r:"Say: Wow! A red ball!", rko:"이렇게 말해 봐: Wow! A red ball!" } },
-      { q:"Let's play ball!", ko:"공놀이 하자!",
-        hint:"Yes! Let's play!", hintKo:"응! 같이 놀자!",
-        keys:[ { w:["yes","play","let's","okay","ok","sure"], r:"Throw it to me!", rko:"나한테 던져 봐!" },
-               { w:["no","later","i don't"], r:"Okay! We can play later.", rko:"그래! 나중에 놀자." } ],
-        fb:{ r:"Say: Yes! Let's play!", rko:"이렇게 말해 봐: Yes! Let's play!" } },
-      { q:"Throw it high!", ko:"높이 던져 봐!",
-        hint:"Look! So high!", hintKo:"봐! 정말 높아!",
-        keys:[ { w:["high","look","yes","throw","wow"], r:"Wow! You are strong!", rko:"우와! 힘이 세다!" },
-               { w:["no","can't","cant"], r:"That's okay! Try again!", rko:"괜찮아! 다시 해 봐!" } ],
-        fb:{ r:"Say: Look! So high!", rko:"이렇게 말해 봐: Look! So high!" } }
-    ], bye:"Let's play again!", byeKo:"또 같이 놀자!" }
+    F10("Look! A butterfly!", "봐! 나비야!", "Wow! So pretty!", "우와! 정말 예뻐!",
+      [K10("pretty|cute|wow|nice|butterfly|beautiful", "Yes! It is yellow!", "맞아! 노란색이야!"),
+       K10("where|which", "Over there! By the flowers!", "저기! 꽃 옆에!")],
+      "Say: Wow! So pretty!", "이렇게 말해 봐: Wow! So pretty!",
+      "Apples or bananas? Which do you like?", "사과랑 바나나 중에 뭐가 좋아?",
+      AB10("🍎", "I like apples!", "나는 사과가 좋아!", "apple|apples|red apple",
+           "Yay! Crunchy red apples!", "신난다! 아삭아삭 빨간 사과!", "Have a sweet day!", "달콤한 하루 보내!"),
+      AB10("🍌", "I like bananas!", "나는 바나나가 좋아!", "banana|bananas|yellow banana",
+           "Yum! Sweet yellow bananas!", "냠! 달콤한 노란 바나나!", "Have a sweet day!", "달콤한 하루 보내!"),
+      "Bye bye! See you soon!", "안녕! 곧 또 봐!"),
+    F10("Here! A red ball!", "여기! 빨간 공이야!", "Wow! A red ball!", "우와! 빨간 공이다!",
+      [K10("ball|red|wow|cool|nice", "Catch it!", "받아 봐!"),
+       K10("thank you|thanks", "You are welcome! Catch it!", "천만에! 받아 봐!")],
+      "Say: Wow! A red ball!", "이렇게 말해 봐: Wow! A red ball!",
+      "Red or blue? Which do you like?", "빨강이랑 파랑 중에 뭐가 좋아?",
+      AB10("🔴", "I like red!", "나는 빨강이 좋아!", "red",
+           "Red! Like a big apple!", "빨강! 큰 사과 같아!", "Nice choice!", "좋은 선택이야!"),
+      AB10("🔵", "I like blue!", "나는 파랑이 좋아!", "blue",
+           "Blue! Like the deep sea!", "파랑! 깊은 바다 같아!", "Nice choice!", "좋은 선택이야!"),
+      "Let's play ball again!", "또 공놀이 하자!"),
+    F10("Woof! I am a dog.", "멍! 나는 강아지야.", "I like dogs!", "나는 강아지가 좋아!",
+      [K10("dog|like|yes|cute", "Yay! Dogs are fun!", "신난다! 강아지는 재밌어!"),
+       K10("cat|no", "Cats are nice too!", "고양이도 좋아!")],
+      "Say: I like dogs!", "이렇게 말해 봐: I like dogs!",
+      "Cats or dogs? Which do you like?", "고양이랑 강아지 중에 뭐가 좋아?",
+      AB10("🐱", "I like cats!", "나는 고양이가 좋아!", "cat|cats|kitty",
+           "Meow! Cats are soft!", "야옹! 고양이는 보들보들해!", "See you later!", "나중에 봐!"),
+      AB10("🐶", "I like dogs!", "나는 강아지가 좋아!", "dog|dogs|puppy",
+           "Woof! Dogs are happy!", "멍! 강아지는 신나!", "See you later!", "나중에 봐!"),
+      "Woof woof! Bye!", "멍멍! 안녕!")
   ],
 
   lulu: [
-    { steps:[
-      { q:"Look! A pink flower!", ko:"봐! 분홍 꽃이야!",
-        hint:"So cute! I love it!", hintKo:"정말 귀여워! 좋아!",
-        keys:[ { w:["cute","pretty","love","beautiful","wow","nice"], r:"I picked it for you!", rko:"너 주려고 꺾었어!" },
-               { w:["pink","flower"], r:"Pink is my favorite!", rko:"분홍색이 내 제일 좋아!" } ],
-        fb:{ r:"Say: So cute! I love it!", rko:"이렇게 말해 봐: So cute! I love it!" } },
-      { q:"It is for you!", ko:"너 줄 거야!",
-        hint:"Thank you, Lulu!", hintKo:"고마워, 루루!",
-        keys:[ { w:["thank you","thanks","thank","lulu"], r:"You are welcome!", rko:"천만에!" },
-               { w:["wow","for me","really"], r:"Yes! For you!", rko:"응! 너 주는 거야!" } ],
-        fb:{ r:"Say: Thank you, Lulu!", rko:"이렇게 말해 봐: Thank you, Lulu!" } },
-      { q:"Smell it! Sweet!", ko:"냄새 맡아 봐! 달콤해!",
-        hint:"Mmm! So sweet!", hintKo:"음! 정말 달콤해!",
-        keys:[ { w:["sweet","mmm","smell","good","nice"], r:"Flowers smell so good!", rko:"꽃 냄새 정말 좋지!" },
-               { w:["no","yuck"], r:"Ha ha! Try again!", rko:"하하! 다시 맡아 봐!" } ],
-        fb:{ r:"Say: Mmm! So sweet!", rko:"이렇게 말해 봐: Mmm! So sweet!" } }
-    ], bye:"Hop, hop! Bye bye!", byeKo:"껑충껑충! 안녕!" },
-    { steps:[
-      { q:"Can you hop?", ko:"껑충 뛸 수 있어?",
-        hint:"Yes! I can hop!", hintKo:"응! 뛸 수 있어!",
-        keys:[ { w:["yes","can","hop","jump","i can"], r:"Hop, hop! Like a bunny!", rko:"껑충껑충! 토끼처럼!" },
-               { w:["no","can't","cant"], r:"I can teach you! Hop!", rko:"내가 알려 줄게! 껑충!" } ],
-        fb:{ r:"Say: Yes! I can hop!", rko:"이렇게 말해 봐: Yes! I can hop!" } },
-      { q:"Let's hop together!", ko:"같이 뛰어 보자!",
-        hint:"Yes! Let's hop!", hintKo:"응! 같이 뛰자!",
-        keys:[ { w:["yes","hop","let's","jump","okay","ok","sure"], r:"Hop, hop, hop!", rko:"껑충, 껑충, 껑충!" },
-               { w:["no","later","tired"], r:"Okay! Take a rest.", rko:"그래! 좀 쉬어." } ],
-        fb:{ r:"Say: Yes! Let's hop!", rko:"이렇게 말해 봐: Yes! Let's hop!" } },
-      { q:"You hop so well!", ko:"너 정말 잘 뛴다!",
-        hint:"Thank you!", hintKo:"고마워!",
-        keys:[ { w:["thank you","thanks","thank"], r:"You are a good bunny!", rko:"너는 착한 토끼야!" },
-               { w:["yes","i can","wow"], r:"Hop, hop! So fun!", rko:"껑충껑충! 정말 재미있어!" } ],
-        fb:{ r:"Say: Thank you!", rko:"이렇게 말해 봐: Thank you!" } }
-    ], bye:"Hop home safely!", byeKo:"껑충껑충 집에 가!" }
+    F10("Look! A pink flower!", "봐! 분홍 꽃이야!", "So cute! I love it!", "정말 귀여워! 좋아!",
+      [K10("cute|pretty|love|beautiful|wow|nice", "I picked it for you!", "너 주려고 꺾었어!"),
+       K10("pink|flower", "Pink is my favorite!", "분홍색이 내 제일 좋아!")],
+      "Say: So cute! I love it!", "이렇게 말해 봐: So cute! I love it!",
+      "Pink or yellow? Which do you like?", "분홍이랑 노랑 중에 뭐가 좋아?",
+      AB10("🌸", "I like pink!", "나는 분홍이 좋아!", "pink",
+           "Pink! Like my flower!", "분홍! 내 꽃 같아!", "So lovely!", "정말 사랑스러워!"),
+      AB10("💛", "I like yellow!", "나는 노랑이 좋아!", "yellow",
+           "Yellow! Like the warm sun!", "노랑! 따뜻한 해님 같아!", "So lovely!", "정말 사랑스러워!"),
+      "Hop, hop! Bye bye!", "껑충껑충! 안녕!"),
+    F10("Can you hop?", "껑충 뛸 수 있어?", "Yes! I can hop!", "응! 뛸 수 있어!",
+      [K10("yes|can|hop|jump|i can", "Hop, hop! Like a bunny!", "껑충껑충! 토끼처럼!"),
+       K10("no|can't|cant", "I can teach you! Hop!", "내가 알려 줄게! 껑충!")],
+      "Say: Yes! I can hop!", "이렇게 말해 봐: Yes! I can hop!",
+      "Jump or run? Which do you like?", "뛰기랑 달리기 중에 뭐가 좋아?",
+      AB10("🦘", "I like jumping!", "나는 뛰는 게 좋아!", "jump|jumping|hop",
+           "Jump! Up to the sky!", "점프! 하늘까지!", "You jump so high!", "너 높이 뛴다!"),
+      AB10("🏃", "I like running!", "나는 달리는 게 좋아!", "run|running|race",
+           "Run! Fast like the wind!", "달려! 바람처럼 빠르게!", "You are so fast!", "너 정말 빠르다!"),
+      "Hop home safely!", "껑충껑충 집에 가!"),
+    F10("I have a carrot!", "나 당근 있어!", "Yum! A carrot!", "냠! 당근이다!",
+      [K10("carrot|yum|wow|good|nice", "Crunchy and sweet!", "아삭하고 달콤해!"),
+       K10("thank you|thanks", "You are welcome! Crunch, crunch!", "천만에! 아삭아삭!")],
+      "Say: Yum! A carrot!", "이렇게 말해 봐: Yum! A carrot!",
+      "Carrots or apples? Which do you like?", "당근이랑 사과 중에 뭐가 좋아?",
+      AB10("🥕", "I like carrots!", "나는 당근이 좋아!", "carrot|carrots",
+           "Carrots! Crunch, crunch!", "당근! 아삭아삭!", "Good for your eyes!", "눈에 좋아!"),
+      AB10("🍎", "I like apples!", "나는 사과가 좋아!", "apple|apples",
+           "Apples! Sweet and red!", "사과! 달콤하고 빨개!", "So yummy!", "정말 맛있어!"),
+      "See you in the garden!", "정원에서 보자!")
   ],
 
   nana: [
-    { steps:[
-      { q:"Meow! I am sleepy.", ko:"야옹! 나 졸려.",
-        hint:"Take a nap, Nana!", hintKo:"낮잠 자, 나나!",
-        keys:[ { w:["nap","sleep","sleepy","okay","ok","rest"], r:"Purr… so cozy.", rko:"그르렁… 정말 포근해." },
-               { w:["why","tired"], r:"The sun is warm. Purr…", rko:"햇살이 따뜻해. 그르렁…" } ],
-        fb:{ r:"Say: Take a nap, Nana!", rko:"이렇게 말해 봐: Take a nap, Nana!" } },
-      { q:"Sit with me?", ko:"나랑 앉을래?",
-        hint:"Yes! Let's sit!", hintKo:"응! 같이 앉자!",
-        keys:[ { w:["yes","sit","okay","ok","sure","let's"], r:"Good. The sun is warm.", rko:"좋아. 햇살이 따뜻해." },
-               { w:["no","busy","later","i don't"], r:"Okay. Come back soon.", rko:"그래. 곧 다시 와." } ],
-        fb:{ r:"Say: Yes! Let's sit!", rko:"이렇게 말해 봐: Yes! Let's sit!" } },
-      { q:"Is it warm?", ko:"따뜻하지?",
-        hint:"Yes! So cozy!", hintKo:"응! 정말 포근해!",
-        keys:[ { w:["yes","warm","cozy","good","nice"], r:"Purr… I love the sun.", rko:"그르렁… 나는 해님이 좋아." },
-               { w:["no","cold"], r:"Oh! Come close to me.", rko:"아! 내게 가까이 와." } ],
-        fb:{ r:"Say: Yes! So cozy!", rko:"이렇게 말해 봐: Yes! So cozy!" } }
-    ], bye:"Meow! See you later!", byeKo:"야옹! 나중에 봐!" },
-    { steps:[
-      { q:"I see a fish!", ko:"물고기가 보여!",
-        hint:"Where? Where?", hintKo:"어디? 어디?",
-        keys:[ { w:["where","which"], r:"In the water! Look!", rko:"물속에! 봐!" },
-               { w:["wow","fish","really"], r:"Yes! A little fish!", rko:"응! 작은 물고기야!" } ],
-        fb:{ r:"Say: Where? Where?", rko:"이렇게 말해 봐: Where? Where?" } },
-      { q:"It is so fast!", ko:"정말 빠르다!",
-        hint:"Wow! So fast!", hintKo:"우와! 정말 빨라!",
-        keys:[ { w:["fast","wow","yes","fish"], r:"Swish, swish! Gone!", rko:"살랑살랑! 사라졌어!" },
-               { w:["no","slow"], r:"Ha ha! Cats are fast too!", rko:"하하! 고양이도 빨라!" } ],
-        fb:{ r:"Say: Wow! So fast!", rko:"이렇게 말해 봐: Wow! So fast!" } },
-      { q:"Cats love fish!", ko:"고양이는 물고기를 좋아해!",
-        hint:"I love fish too!", hintKo:"나도 물고기 좋아해!",
-        keys:[ { w:["yes","love","like","fish","me too"], r:"Purr! Fish is yummy.", rko:"그르렁! 물고기는 맛있어." },
-               { w:["no","i don't","not"], r:"Oh! What do you like?", rko:"아! 너는 뭐가 좋아?" } ],
-        fb:{ r:"Say: I love fish too!", rko:"이렇게 말해 봐: I love fish too!" } }
-    ], bye:"Purr… bye bye!", byeKo:"그르렁… 안녕!" }
+    F10("Meow! I am sleepy.", "야옹! 나 졸려.", "Take a nap, Nana!", "낮잠 자, 나나!",
+      [K10("nap|sleep|sleepy|okay|ok|rest", "Purr… so cozy.", "그르렁… 정말 포근해."),
+       K10("why|tired", "The sun is warm. Purr…", "햇살이 따뜻해. 그르렁…")],
+      "Say: Take a nap, Nana!", "이렇게 말해 봐: Take a nap, Nana!",
+      "Milk or fish? Which do you like?", "우유랑 생선 중에 뭐가 좋아?",
+      AB10("🥛", "I like milk!", "나는 우유가 좋아!", "milk",
+           "Milk! Warm and white!", "우유! 따뜻하고 하얘!", "Purr… nice!", "그르렁… 좋아!"),
+      AB10("🐟", "I like fish!", "나는 생선이 좋아!", "fish",
+           "Fish! Yummy, yummy!", "생선! 냠냠 맛있어!", "Purr… nice!", "그르렁… 좋아!"),
+      "Meow! See you later!", "야옹! 나중에 봐!"),
+    F10("I see a fish!", "물고기가 보여!", "Where? Where?", "어디? 어디?",
+      [K10("where|which", "In the water! Look!", "물속에! 봐!"),
+       K10("wow|fish|really", "Yes! A little fish!", "응! 작은 물고기야!")],
+      "Say: Where? Where?", "이렇게 말해 봐: Where? Where?",
+      "Sun or rain? Which do you like?", "해랑 비 중에 뭐가 좋아?",
+      AB10("☀️", "I like sunny days!", "나는 맑은 날이 좋아!", "sun|sunny|sunshine",
+           "Sun! Warm and bright!", "해! 따뜻하고 밝아!", "Let's nap in the sun!", "해님 아래서 낮잠 자자!"),
+      AB10("🌧️", "I like rainy days!", "나는 비 오는 날이 좋아!", "rain|rainy|water",
+           "Rain! Pitter, patter!", "비! 똑똑똑!", "Let's nap by the window!", "창가에서 낮잠 자자!"),
+      "Purr… bye bye!", "그르렁… 안녕!"),
+    F10("The sun is warm.", "해님이 따뜻해.", "So cozy!", "정말 포근해!",
+      [K10("cozy|warm|good|nice|yes", "Purr… I love the sun.", "그르렁… 나는 해님이 좋아."),
+       K10("no|cold", "Come close to me!", "내게 가까이 와!")],
+      "Say: So cozy!", "이렇게 말해 봐: So cozy!",
+      "Nap or play? Which do you like?", "낮잠이랑 놀이 중에 뭐가 좋아?",
+      AB10("😴", "I like naps!", "나는 낮잠이 좋아!", "nap|sleep|rest",
+           "Nap! Dream of fish!", "낮잠! 물고기 꿈!", "So cozy!", "정말 포근해!"),
+      AB10("🧶", "I like playing!", "나는 노는 게 좋아!", "play|game|ball|toy",
+           "Play! Chase the yarn!", "놀자! 실뭉치를 쫓아!", "So fun!", "정말 재밌어!"),
+      "Meow! Nap time!", "야옹! 낮잠 시간!")
   ],
 
   bam: [
-    { steps:[
-      { q:"Here! Honey toast!", ko:"여기! 꿀 토스트!",
-        hint:"Wow! Yummy!", hintKo:"우와! 맛있겠다!",
-        keys:[ { w:["yummy","wow","honey","toast","good","nice","tasty"], r:"It is warm and sweet!", rko:"따뜻하고 달콤해!" },
-               { w:["thank you","thanks"], r:"You are welcome! Try it!", rko:"천만에! 먹어 봐!" } ],
-        fb:{ r:"Say: Wow! Yummy!", rko:"이렇게 말해 봐: Wow! Yummy!" } },
-      { q:"Eat it! It is sweet.", ko:"먹어 봐! 달콤해.",
-        hint:"Mmm! So sweet!", hintKo:"음! 정말 달콤해!",
-        keys:[ { w:["sweet","mmm","yummy","good","tasty"], r:"Ha ha! Sweet, right?", rko:"하하! 달콤하지?" },
-               { w:["no","hungry","not"], r:"Oh! I will eat it. Yum!", rko:"아! 그럼 내가 먹을게. 냠!" } ],
-        fb:{ r:"Say: Mmm! So sweet!", rko:"이렇게 말해 봐: Mmm! So sweet!" } },
-      { q:"Do you like honey?", ko:"꿀 좋아해?",
-        hint:"I love honey!", hintKo:"나는 꿀을 정말 좋아해!",
-        keys:[ { w:["yes","love","like","honey","i do"], r:"Then we are honey friends!", rko:"그럼 우리는 꿀 친구야!" },
-               { w:["no","i don't","not"], r:"Oh! Try a little!", rko:"아! 조금만 먹어 봐!" } ],
-        fb:{ r:"Say: I love honey!", rko:"이렇게 말해 봐: I love honey!" } }
-    ], bye:"Yum! See you, friend!", byeKo:"냠! 또 봐, 친구!" },
-    { steps:[
-      { q:"Let's read a book!", ko:"같이 책 읽자!",
-        hint:"Yes! Let's read!", hintKo:"응! 같이 읽자!",
-        keys:[ { w:["yes","read","book","let's","okay","ok","sure"], r:"Yay! I will bring honey toast!", rko:"신난다! 내가 꿀 토스트 가져올게!" },
-               { w:["no","later","i don't"], r:"Okay! Books are fun too.", rko:"그래! 책은 재미있어." } ],
-        fb:{ r:"Say: Yes! Let's read!", rko:"이렇게 말해 봐: Yes! Let's read!" } },
-      { q:"I like this book!", ko:"나는 이 책이 좋아!",
-        hint:"Me too!", hintKo:"나도!",
-        keys:[ { w:["me too","yes","like","book","i do"], r:"Let's read it together!", rko:"같이 읽자!" },
-               { w:["no","i don't","this"], r:"Oh! Which book do you like?", rko:"아! 어떤 책이 좋아?" } ],
-        fb:{ r:"Say: Me too!", rko:"이렇게 말해 봐: Me too!" } },
-      { q:"Books are fun!", ko:"책은 재미있어!",
-        hint:"Yes! So fun!", hintKo:"응! 정말 재미있어!",
-        keys:[ { w:["yes","fun","book","i like"], r:"Reading is like treasure!", rko:"책 읽기는 보물 같아!" },
-               { w:["no","boring"], r:"Ha ha! Try a picture book!", rko:"하하! 그림책을 읽어 봐!" } ],
-        fb:{ r:"Say: Yes! So fun!", rko:"이렇게 말해 봐: Yes! So fun!" } }
-    ], bye:"Happy reading!", byeKo:"즐거운 책 읽기야!" }
+    F10("Here! Honey toast!", "여기! 꿀 토스트!", "Wow! Yummy!", "우와! 맛있겠다!",
+      [K10("yummy|wow|honey|toast|good|nice|tasty", "It is warm and sweet!", "따뜻하고 달콤해!"),
+       K10("thank you|thanks", "You are welcome! Try it!", "천만에! 먹어 봐!")],
+      "Say: Wow! Yummy!", "이렇게 말해 봐: Wow! Yummy!",
+      "Honey or jam? Which do you like?", "꿀이랑 잼 중에 뭐가 좋아?",
+      AB10("🍯", "I like honey!", "나는 꿀이 좋아!", "honey",
+           "Honey! Sweet and sticky!", "꿀! 달콤하고 끈적해!", "Eat it all up!", "다 먹어!"),
+      AB10("🍓", "I like jam!", "나는 잼이 좋아!", "jam|strawberry",
+           "Jam! Red and sweet!", "잼! 빨갛고 달콤해!", "Eat it all up!", "다 먹어!"),
+      "Yum! See you, friend!", "냠! 또 봐, 친구!"),
+    F10("Let's read a book!", "같이 책 읽자!", "Yes! Let's read!", "응! 같이 읽자!",
+      [K10("yes|read|book|let's|okay|ok|sure", "Yay! I will bring honey toast!", "신난다! 내가 꿀 토스트 가져올게!"),
+       K10("no|later|i don't", "Okay! Books are fun too.", "그래! 책은 재미있어.")],
+      "Say: Yes! Let's read!", "이렇게 말해 봐: Yes! Let's read!",
+      "Books or songs? Which do you like?", "책이랑 노래 중에 뭐가 좋아?",
+      AB10("📚", "I like books!", "나는 책이 좋아!", "book|books|read|story",
+           "Books! Full of stories!", "책! 이야기가 가득해!", "Let's read together!", "같이 읽자!"),
+      AB10("🎵", "I like songs!", "나는 노래가 좋아!", "song|songs|sing|music",
+           "Songs! Sing with me!", "노래! 나랑 같이 불러!", "La la la!", "라라라!"),
+      "Happy reading!", "즐거운 책 읽기야!"),
+    F10("I love honey!", "나는 꿀이 정말 좋아!", "Me too!", "나도!",
+      [K10("me too|love|like|honey|yes", "Then we are honey friends!", "그럼 우리는 꿀 친구야!"),
+       K10("no|i don't|not", "Oh! Try a little!", "아! 조금만 먹어 봐!")],
+      "Say: Me too!", "이렇게 말해 봐: Me too!",
+      "Cake or cookies? Which do you like?", "케이크랑 쿠키 중에 뭐가 좋아?",
+      AB10("🍰", "I like cake!", "나는 케이크가 좋아!", "cake",
+           "Cake! Soft and sweet!", "케이크! 부드럽고 달콤해!", "A big slice for you!", "큰 조각 줄게!"),
+      AB10("🍪", "I like cookies!", "나는 쿠키가 좋아!", "cookie|cookies",
+           "Cookies! Crunch, crunch!", "쿠키! 아삭아삭!", "A big cookie for you!", "큰 쿠키 줄게!"),
+      "See you, honey friend!", "또 봐, 꿀 친구!")
   ],
 
   kkoko: [
-    { steps:[
-      { q:"Peep! Listen!", ko:"삐약! 들어 봐!",
-        hint:"What is it?", hintKo:"뭐야?",
-        keys:[ { w:["what","song","why"], r:"My new song!", rko:"내 새 노래야!" },
-               { w:["okay","i will","yes"], r:"Peep! Here I go!", rko:"삐약! 그럼 부를게!" } ],
-        fb:{ r:"Say: What is it?", rko:"이렇게 말해 봐: What is it?" } },
-      { q:"La la la!", ko:"라라라!",
-        hint:"So pretty!", hintKo:"정말 예뻐!",
-        keys:[ { w:["pretty","nice","wow","good","cute"], r:"Peep! Thank you!", rko:"삐약! 고마워!" },
-               { w:["again","one more"], r:"Okay! La la la!", rko:"좋아! 라라라!" } ],
-        fb:{ r:"Say: So pretty!", rko:"이렇게 말해 봐: So pretty!" } },
-      { q:"Sing with me!", ko:"나랑 노래하자!",
-        hint:"Yes! La la la!", hintKo:"응! 라라라!",
-        keys:[ { w:["yes","la","sing","let's","okay","ok","sure"], r:"Your voice is pretty!", rko:"네 목소리 예쁘다!" },
-               { w:["no","shy","can't","cant"], r:"That's okay! I will sing!", rko:"괜찮아! 내가 부를게!" } ],
-        fb:{ r:"Say: Yes! La la la!", rko:"이렇게 말해 봐: Yes! La la la!" } }
-    ], bye:"Peep peep! Bye bye!", byeKo:"삐약삐약! 안녕!" },
-    { steps:[
-      { q:"Look! A tiny seed!", ko:"봐! 아주 작은 씨앗!",
-        hint:"Wow! A seed!", hintKo:"우와! 씨앗이다!",
-        keys:[ { w:["wow","seed","small","tiny","cute"], r:"It is tiny, but so strong!", rko:"작지만 정말 힘이 세!" },
-               { w:["what","kind","which"], r:"Maybe a flower seed!", rko:"아마 꽃씨인가 봐!" } ],
-        fb:{ r:"Say: Wow! A seed!", rko:"이렇게 말해 봐: Wow! A seed!" } },
-      { q:"Let's plant it!", ko:"심어 보자!",
-        hint:"Yes! Let's plant!", hintKo:"응! 심자!",
-        keys:[ { w:["yes","plant","let's","okay","ok","sure"], r:"Pat, pat! All done!", rko:"또닥또닥! 다 됐다!" },
-               { w:["no","dirty","i don't"], r:"Okay! I will plant it.", rko:"그래! 내가 심을게." } ],
-        fb:{ r:"Say: Yes! Let's plant!", rko:"이렇게 말해 봐: Yes! Let's plant!" } },
-      { q:"It will grow!", ko:"크게 자랄 거야!",
-        hint:"So exciting!", hintKo:"정말 신난다!",
-        keys:[ { w:["exciting","wow","grow","yes","fun"], r:"Peep! A big flower soon!", rko:"삐약! 곧 큰 꽃이 필 거야!" },
-               { w:["no","wait","long"], r:"Yes! We must wait.", rko:"응! 우리는 기다려야 해." } ],
-        fb:{ r:"Say: So exciting!", rko:"이렇게 말해 봐: So exciting!" } }
-    ], bye:"See you tomorrow!", byeKo:"내일 봐!" }
+    F10("Peep! Listen!", "삐약! 들어 봐!", "What is it?", "뭐야?",
+      [K10("what|song|why", "My new song!", "내 새 노래야!"),
+       K10("okay|i will|yes", "Peep! Here I go!", "삐약! 그럼 부를게!")],
+      "Say: What is it?", "이렇게 말해 봐: What is it?",
+      "Sing or dance? Which do you like?", "노래랑 춤 중에 뭐가 좋아?",
+      AB10("🎤", "I like singing!", "나는 노래가 좋아!", "sing|singing|song",
+           "Sing! Peep peep, la la!", "노래! 삐약삐약 라라!", "Your voice is pretty!", "네 목소리 예뻐!"),
+      AB10("💃", "I like dancing!", "나는 춤이 좋아!", "dance|dancing|move",
+           "Dance! Wiggle, wiggle!", "춤! 흔들흔들!", "You dance so well!", "너 춤 잘 춘다!"),
+      "Peep peep! Bye bye!", "삐약삐약! 안녕!"),
+    F10("Look! A tiny seed!", "봐! 아주 작은 씨앗!", "Wow! A seed!", "우와! 씨앗이다!",
+      [K10("wow|seed|small|tiny|cute", "It is tiny, but so strong!", "작지만 정말 힘이 세!"),
+       K10("what|kind|which", "Maybe a flower seed!", "아마 꽃씨인가 봐!")],
+      "Say: Wow! A seed!", "이렇게 말해 봐: Wow! A seed!",
+      "Flowers or trees? Which do you like?", "꽃이랑 나무 중에 뭐가 좋아?",
+      AB10("🌷", "I like flowers!", "나는 꽃이 좋아!", "flower|flowers|rose",
+           "Flowers! Pretty and pink!", "꽃! 예쁘고 분홍색!", "Smell them!", "냄새 맡아 봐!"),
+      AB10("🌳", "I like trees!", "나는 나무가 좋아!", "tree|trees|forest",
+           "Trees! Big and green!", "나무! 크고 초록색!", "Shade is cool!", "그늘이 시원해!"),
+      "See you tomorrow!", "내일 봐!"),
+    F10("Sing with me!", "나랑 노래하자!", "Yes! La la la!", "응! 라라라!",
+      [K10("yes|la|sing|let's|okay|ok|sure", "Your voice is pretty!", "네 목소리 예쁘다!"),
+       K10("no|shy|can't|cant", "That's okay! I will sing!", "괜찮아! 내가 부를게!")],
+      "Say: Yes! La la la!", "이렇게 말해 봐: Yes! La la la!",
+      "Loud or soft? Which do you like?", "크게랑 작게 중에 뭐가 좋아?",
+      AB10("📢", "I like it loud!", "나는 크게가 좋아!", "loud|big|strong",
+           "Loud! La la la!", "크게! 라라라!", "So exciting!", "정말 신나!"),
+      AB10("🤫", "I like it soft!", "나는 작게가 좋아!", "soft|quiet|small",
+           "Soft! La… la… la…", "작게! 라… 라… 라…", "So sweet!", "정말 다정해!"),
+      "Peep! Bye bye!", "삐약! 안녕!")
   ],
 
   kong: [
-    { steps:[
-      { q:"Hi! Let's walk!", ko:"안녕! 같이 걷자!",
-        hint:"Yes! Let's walk!", hintKo:"응! 같이 걷자!",
-        keys:[ { w:["yes","walk","let's","okay","ok","sure"], r:"I walk every day!", rko:"나는 매일 걸어!" },
-               { w:["no","tired","later"], r:"Okay! Take a rest.", rko:"그래! 좀 쉬어." } ],
-        fb:{ r:"Say: Yes! Let's walk!", rko:"이렇게 말해 봐: Yes! Let's walk!" } },
-      { q:"Look! The sea!", ko:"봐! 바다야!",
-        hint:"Wow! The blue sea!", hintKo:"우와! 파란 바다!",
-        keys:[ { w:["wow","sea","blue","water","big"], r:"It is so big!", rko:"정말 넓다!" },
-               { w:["where","which"], r:"Down there! By the sand!", rko:"저 아래! 모래 옆에!" } ],
-        fb:{ r:"Say: Wow! The blue sea!", rko:"이렇게 말해 봐: Wow! The blue sea!" } },
-      { q:"Let's ride a boat!", ko:"배 타자!",
-        hint:"Yes! Let's ride!", hintKo:"응! 타자!",
-        keys:[ { w:["yes","ride","boat","let's","okay","ok","sure"], r:"Splash, splash!", rko:"첨벙첨벙!" },
-               { w:["no","scared","i don't"], r:"It is safe! Come on!", rko:"안전해! 이리 와!" } ],
-        fb:{ r:"Say: Yes! Let's ride!", rko:"이렇게 말해 봐: Yes! Let's ride!" } }
-    ], bye:"See you at the river!", byeKo:"강에서 보자!" },
-    { steps:[
-      { q:"I saw a boat!", ko:"나 배를 봤어!",
-        hint:"Really? Where?", hintKo:"정말? 어디?",
-        keys:[ { w:["really","where","which"], r:"Over there! By the pier!", rko:"저기! 부두 옆에!" },
-               { w:["wow","cool","nice"], r:"Yes! It is white and big!", rko:"응! 하얗고 커!" } ],
-        fb:{ r:"Say: Really? Where?", rko:"이렇게 말해 봐: Really? Where?" } },
-      { q:"Over there!", ko:"저기!",
-        hint:"Let's go see!", hintKo:"보러 가자!",
-        keys:[ { w:["go","see","let's","run","okay","ok"], r:"Yes! Follow me!", rko:"응! 나를 따라와!" },
-               { w:["no","later"], r:"Okay! It will wait.", rko:"그래! 배는 기다려 줄 거야." } ],
-        fb:{ r:"Say: Let's go see!", rko:"이렇게 말해 봐: Let's go see!" } },
-      { q:"So big and white!", ko:"정말 크고 하얘!",
-        hint:"Wow! So cool!", hintKo:"우와! 정말 멋져!",
-        keys:[ { w:["cool","wow","big","nice","boat"], r:"Let's ride it next time!", rko:"다음에 타 보자!" },
-               { w:["no","scared","water"], r:"Don't worry! The boat is safe.", rko:"걱정 마! 배는 안전해." } ],
-        fb:{ r:"Say: Wow! So cool!", rko:"이렇게 말해 봐: Wow! So cool!" } }
-    ], bye:"Walk with me again!", byeKo:"또 같이 걷자!" }
+    F10("Hi! Let's walk!", "안녕! 같이 걷자!", "Yes! Let's walk!", "응! 같이 걷자!",
+      [K10("yes|walk|let's|okay|ok|sure", "I walk every day!", "나는 매일 걸어!"),
+       K10("no|tired|later", "Okay! Take a rest.", "그래! 좀 쉬어.")],
+      "Say: Yes! Let's walk!", "이렇게 말해 봐: Yes! Let's walk!",
+      "Walk or run? Which do you like?", "걷기랑 달리기 중에 뭐가 좋아?",
+      AB10("🚶", "I like walking!", "나는 걷는 게 좋아!", "walk|walking|stroll",
+           "Walk! Look at the trees!", "걷자! 나무를 봐!", "Let's walk together!", "같이 걷자!"),
+      AB10("🏃", "I like running!", "나는 달리는 게 좋아!", "run|running|race",
+           "Run! Fast and fun!", "달려! 빠르고 재밌어!", "You are so fast!", "너 정말 빠르다!"),
+      "See you at the river!", "강에서 보자!"),
+    F10("Look! The sea!", "봐! 바다야!", "Wow! The blue sea!", "우와! 파란 바다!",
+      [K10("wow|sea|blue|water|big", "It is so big!", "정말 넓다!"),
+       K10("where|which", "Down there! By the sand!", "저 아래! 모래 옆에!")],
+      "Say: Wow! The blue sea!", "이렇게 말해 봐: Wow! The blue sea!",
+      "Sea or mountain? Which do you like?", "바다랑 산 중에 뭐가 좋아?",
+      AB10("🌊", "I like the sea!", "나는 바다가 좋아!", "sea|ocean|water|beach",
+           "Sea! Waves and shells!", "바다! 파도와 조개!", "Let's swim!", "수영하자!"),
+      AB10("⛰️", "I like the mountain!", "나는 산이 좋아!", "mountain|hill|tree",
+           "Mountain! High and green!", "산! 높고 초록색!", "Let's climb!", "올라가자!"),
+      "Walk with me again!", "또 같이 걷자!"),
+    F10("Let's ride a boat!", "배 타자!", "Yes! Let's ride!", "응! 타자!",
+      [K10("yes|ride|boat|let's|okay|ok|sure", "Splash, splash!", "첨벙첨벙!"),
+       K10("no|scared|i don't", "It is safe! Come on!", "안전해! 이리 와!")],
+      "Say: Yes! Let's ride!", "이렇게 말해 봐: Yes! Let's ride!",
+      "Boat or bus? Which do you like?", "배랑 버스 중에 뭐가 좋아?",
+      AB10("⛵", "I like boats!", "나는 배가 좋아!", "boat|ship|sail",
+           "Boats! Splash, splash!", "배! 첨벙첨벙!", "Let's go to the island!", "무인도에 가자!"),
+      AB10("🚌", "I like buses!", "나는 버스가 좋아!", "bus|car|drive",
+           "Buses! Beep, beep!", "버스! 빵빵!", "Let's go to town!", "마을에 가자!"),
+      "See you at the dock!", "부두에서 보자!")
   ],
 
   foxy: [
-    { steps:[
-      { q:"Look! An apple!", ko:"봐! 사과야!",
-        hint:"Wow! An apple!", hintKo:"우와! 사과다!",
-        keys:[ { w:["wow","apple","red","cool","nice"], r:"It is red and round!", rko:"빨갛고 동그래!" },
-               { w:["where","which"], r:"Up there! On the tree!", rko:"저 위! 나무에!" } ],
-        fb:{ r:"Say: Wow! An apple!", rko:"이렇게 말해 봐: Wow! An apple!" } },
-      { q:"Shake the tree!", ko:"나무를 흔들어 봐!",
-        hint:"Shake, shake!", hintKo:"흔들흔들!",
-        keys:[ { w:["shake","yes","okay","ok","tree"], r:"Down it comes!", rko:"톡 떨어진다!" },
-               { w:["no","can't","cant","scared"], r:"I will shake it for you!", rko:"내가 대신 흔들어 줄게!" } ],
-        fb:{ r:"Say: Shake, shake!", rko:"이렇게 말해 봐: Shake, shake!" } },
-      { q:"Apples! So many!", ko:"사과가 잔뜩!",
-        hint:"Wow! So many!", hintKo:"우와! 정말 많아!",
-        keys:[ { w:["wow","many","lots","yes","apples"], r:"Let's fill the basket!", rko:"바구니를 가득 채우자!" },
-               { w:["no","heavy","big"], r:"Ha ha! Very many!", rko:"하하! 아주 많아!" } ],
-        fb:{ r:"Say: Wow! So many!", rko:"이렇게 말해 봐: Wow! So many!" } }
-    ], bye:"Come to the orchard!", byeKo:"과수원에 또 와!" },
-    { steps:[
-      { q:"Here! An apple for you.", ko:"여기! 너 줄 사과.",
-        hint:"Thank you, Foxy!", hintKo:"고마워, 폭시!",
-        keys:[ { w:["thank you","thanks","thank","foxy"], r:"You are welcome! It is sweet!", rko:"천만에! 달콤해!" },
-               { w:["wow","for me"], r:"Yes! For you!", rko:"응! 너 주는 거야!" } ],
-        fb:{ r:"Say: Thank you, Foxy!", rko:"이렇게 말해 봐: Thank you, Foxy!" } },
-      { q:"Apples are yummy!", ko:"사과는 맛있어!",
-        hint:"Yes! Crunchy!", hintKo:"응! 아삭아삭!",
-        keys:[ { w:["yes","yummy","crunchy","good","tasty"], r:"Crunch, crunch! So good!", rko:"아삭아삭! 정말 맛있어!" },
-               { w:["no","sour","not"], r:"Oh! Try a red one!", rko:"아! 빨간 걸 먹어 봐!" } ],
-        fb:{ r:"Say: Yes! Crunchy!", rko:"이렇게 말해 봐: Yes! Crunchy!" } },
-      { q:"Let's pick more!", ko:"더 따자!",
-        hint:"Yes! Let's pick!", hintKo:"응! 더 따자!",
-        keys:[ { w:["yes","pick","let's","okay","ok","sure"], r:"Yay! A big basket!", rko:"신난다! 큰 바구니!" },
-               { w:["no","tired","later"], r:"Okay! Rest under the tree.", rko:"그래! 나무 밑에서 쉬자." } ],
-        fb:{ r:"Say: Yes! Let's pick!", rko:"이렇게 말해 봐: Yes! Let's pick!" } }
-    ], bye:"See you in the orchard!", byeKo:"과수원에서 보자!" }
+    F10("Look! An apple!", "봐! 사과야!", "Wow! An apple!", "우와! 사과다!",
+      [K10("wow|apple|red|cool|nice", "It is red and round!", "빨갛고 동그래!"),
+       K10("where|which", "Up there! On the tree!", "저 위! 나무에!")],
+      "Say: Wow! An apple!", "이렇게 말해 봐: Wow! An apple!",
+      "Apples or pears? Which do you like?", "사과랑 배 중에 뭐가 좋아?",
+      AB10("🍎", "I like apples!", "나는 사과가 좋아!", "apple|apples",
+           "Apples! Crunchy and red!", "사과! 아삭하고 빨개!", "Take one home!", "하나 집에 가져가!"),
+      AB10("🍐", "I like pears!", "나는 배가 좋아!", "pear|pears",
+           "Pears! Sweet and soft!", "배! 달콤하고 부드러워!", "Take one home!", "하나 집에 가져가!"),
+      "Come to the orchard!", "과수원에 또 와!"),
+    F10("Shake the tree!", "나무를 흔들어 봐!", "Shake, shake!", "흔들흔들!",
+      [K10("shake|yes|okay|ok|tree", "Down it comes!", "톡 떨어진다!"),
+       K10("no|can't|cant|scared", "I will shake it for you!", "내가 대신 흔들어 줄게!")],
+      "Say: Shake, shake!", "이렇게 말해 봐: Shake, shake!",
+      "Apple or peach? Which one?", "사과랑 복숭아 중에 뭐가 좋아?",
+      AB10("🍎", "I want an apple!", "나는 사과가 좋아!", "apple|apples|red",
+           "An apple! Crunch, crunch!", "사과! 아삭아삭!", "Catch it!", "받아!"),
+      AB10("🍑", "I want a peach!", "나는 복숭아가 좋아!", "peach|peaches|pink",
+           "A peach! Soft and sweet!", "복숭아! 부드럽고 달콤해!", "Catch it!", "받아!"),
+      "See you in the orchard!", "과수원에서 보자!"),
+    F10("Here! An apple for you.", "여기! 너 줄 사과.", "Thank you, Foxy!", "고마워, 폭시!",
+      [K10("thank you|thanks|thank|foxy", "You are welcome! It is sweet!", "천만에! 달콤해!"),
+       K10("wow|for me", "Yes! For you!", "응! 너 주는 거야!")],
+      "Say: Thank you, Foxy!", "이렇게 말해 봐: Thank you, Foxy!",
+      "Juice or water? Which do you like?", "주스랑 물 중에 뭐가 좋아?",
+      AB10("🧃", "I like juice!", "나는 주스가 좋아!", "juice|apple juice",
+           "Juice! Sweet and cold!", "주스! 달콤하고 시원해!", "Drink it up!", "다 마셔!"),
+      AB10("💧", "I like water!", "나는 물이 좋아!", "water",
+           "Water! Cool and clean!", "물! 시원하고 깨끗해!", "Drink it up!", "다 마셔!"),
+      "Come again!", "또 와!")
   ],
 
   quack: [
-    { steps:[
-      { q:"The sea is warm!", ko:"바다가 따뜻해!",
-        hint:"Let's go in!", hintKo:"들어가 보자!",
-        keys:[ { w:["yes","go","warm","let's","okay","ok","in"], r:"Splash, splash!", rko:"첨벙첨벙!" },
-               { w:["no","cold","i don't"], r:"Then let's walk on the sand!", rko:"그럼 모래 위를 걷자!" } ],
-        fb:{ r:"Say: Let's go in!", rko:"이렇게 말해 봐: Let's go in!" } },
-      { q:"So fun!", ko:"정말 재미있어!",
-        hint:"Yes! So fun!", hintKo:"응! 정말 재미있어!",
-        keys:[ { w:["yes","fun","wow","splash"], r:"Quack! Again!", rko:"꽥! 한 번 더!" },
-               { w:["no","tired"], r:"Okay! Let's rest on the sand.", rko:"그래! 모래에서 쉬자." } ],
-        fb:{ r:"Say: Yes! So fun!", rko:"이렇게 말해 봐: Yes! So fun!" } },
-      { q:"Let's build a castle!", ko:"모래성 만들자!",
-        hint:"Yes! A big castle!", hintKo:"응! 큰 성!",
-        keys:[ { w:["yes","castle","build","let's","big","okay","ok"], r:"Quack! I will bring water!", rko:"꽥! 내가 물을 나를게!" },
-               { w:["no","hard","i don't"], r:"That's okay! Let's swim!", rko:"괜찮아! 수영하자!" } ],
-        fb:{ r:"Say: Yes! A big castle!", rko:"이렇게 말해 봐: Yes! A big castle!" } }
-    ], bye:"Quack! See you at the beach!", byeKo:"꽥! 바다에서 보자!" },
-    { steps:[
-      { q:"Look! A shell!", ko:"봐! 조개껍질!",
-        hint:"Wow! So pretty!", hintKo:"우와! 정말 예뻐!",
-        keys:[ { w:["wow","pretty","shell","nice","beautiful"], r:"It shines like the sky!", rko:"하늘처럼 반짝여!" },
-               { w:["where","which"], r:"Right here! On the sand!", rko:"바로 여기! 모래 위에!" } ],
-        fb:{ r:"Say: Wow! So pretty!", rko:"이렇게 말해 봐: Wow! So pretty!" } },
-      { q:"It is for you!", ko:"너 줄 거야!",
-        hint:"Thank you!", hintKo:"고마워!",
-        keys:[ { w:["thank you","thanks","thank","wow"], r:"Quack! Keep it safe!", rko:"꽥! 잘 보관해!" },
-               { w:["no","for me","really"], r:"Yes! It is yours!", rko:"응! 네 거야!" } ],
-        fb:{ r:"Say: Thank you!", rko:"이렇게 말해 봐: Thank you!" } },
-      { q:"Put it in your bag!", ko:"가방에 넣어!",
-        hint:"Okay! I will!", hintKo:"응! 그럴게!",
-        keys:[ { w:["okay","ok","yes","will","bag"], r:"Quack! Good job!", rko:"꽥! 잘했어!" },
-               { w:["no","can't","cant"], r:"I will hold it for you!", rko:"내가 들고 있을게!" } ],
-        fb:{ r:"Say: Okay! I will!", rko:"이렇게 말해 봐: Okay! I will!" } }
-    ], bye:"Quack quack! Bye!", byeKo:"꽥꽥! 안녕!" }
+    F10("The sea is warm!", "바다가 따뜻해!", "Let's go in!", "들어가 보자!",
+      [K10("yes|go|warm|let's|okay|ok|in", "Splash, splash!", "첨벙첨벙!"),
+       K10("no|cold|i don't", "Then let's walk on the sand!", "그럼 모래 위를 걷자!")],
+      "Say: Let's go in!", "이렇게 말해 봐: Let's go in!",
+      "Sand or water? Which do you like?", "모래랑 물 중에 뭐가 좋아?",
+      AB10("🏖️", "I like the sand!", "나는 모래가 좋아!", "sand|beach",
+           "Sand! Warm on my feet!", "모래! 발이 따뜻해!", "Let's dig!", "구멍 파자!"),
+      AB10("🌊", "I like the water!", "나는 물이 좋아!", "water|sea|waves",
+           "Water! Splash, splash!", "물! 첨벙첨벙!", "Let's swim!", "수영하자!"),
+      "Quack! See you at the beach!", "꽥! 바다에서 보자!"),
+    F10("Look! A shell!", "봐! 조개껍질!", "Wow! So pretty!", "우와! 정말 예뻐!",
+      [K10("wow|pretty|shell|nice|beautiful", "It shines like the sky!", "하늘처럼 반짝여!"),
+       K10("where|which", "Right here! On the sand!", "바로 여기! 모래 위에!")],
+      "Say: Wow! So pretty!", "이렇게 말해 봐: Wow! So pretty!",
+      "Shells or stones? Which do you like?", "조개랑 돌 중에 뭐가 좋아?",
+      AB10("🐚", "I like shells!", "나는 조개가 좋아!", "shell|shells",
+           "Shells! Pink and shiny!", "조개! 분홍색이고 반짝여!", "Put it in your bag!", "가방에 넣어!"),
+      AB10("🪨", "I like stones!", "나는 돌이 좋아!", "stone|stones|rock",
+           "Stones! Round and smooth!", "돌! 동글동글 매끈해!", "Put it in your bag!", "가방에 넣어!"),
+      "Quack quack! Bye!", "꽥꽥! 안녕!"),
+    F10("Let's build a castle!", "모래성 만들자!", "Yes! A big castle!", "응! 큰 성!",
+      [K10("yes|castle|build|let's|big|okay|ok", "Quack! I will bring water!", "꽥! 내가 물을 나를게!"),
+       K10("no|hard|i don't", "That's okay! Let's swim!", "괜찮아! 수영하자!")],
+      "Say: Yes! A big castle!", "이렇게 말해 봐: Yes! A big castle!",
+      "Sunny or cloudy? Which do you like?", "맑은 날이랑 흐린 날 중에 뭐가 좋아?",
+      AB10("☀️", "I like sunny days!", "나는 맑은 날이 좋아!", "sunny|sun|hot",
+           "Sun! Blue, blue sky!", "해! 파란 하늘!", "Let's build a castle!", "성 만들자!"),
+      AB10("☁️", "I like cloudy days!", "나는 흐린 날이 좋아!", "cloudy|cloud|gray",
+           "Clouds! Soft like cotton!", "구름! 솜처럼 부드러워!", "Let's build a castle!", "성 만들자!"),
+      "Quack! See you soon!", "꽥! 곧 봐!")
   ]
 };
 
@@ -5278,11 +5310,15 @@ function closeSheets(){
 }
 scrim.addEventListener("click", closeSheets);
 
-/* ------------------------------------------------------------- 대화
-   v7 : 알레프 키즈 스타일 짧은 영어 한두 마디 + 바로 아래 작은 한국어 뜻.
-        · 말풍선 안에 영어 → 한국어 뜻을 항상 함께 보여 준다.
-        · iOS 사파리에서 isFinal 이 오지 않아도 마지막 interim 으로 채점한다.
-        · 7세 발음은 관대하게(어미·유사 발음 허용) 보고, 막히면 👉 다음으로 넘어가기.
+/* ------------------------------------------------------------- 대화 (v10)
+   v10 : 3마디 티키타카
+        ① 인사·상황  — 주민이 짧게 말을 걸면 해율이가 대답한다
+        ② A/B 2지선다 — 큰 선택지 버튼 2개. 탭해서 고르거나 바로 🎤 로 말하면
+                        음성 인식에서 키워드(사과/바나나 …)를 찾아 그 분기를 고른다
+        ③ 맞춤 반응   — 고른 답에 따라 완전히 다른 반응 + 짧은 마무리 인사
+   3마디를 마치면 +30벨 팡파레. 알레프 키즈 스타일(짧은 영어 + 작은 한국어 뜻).
+   · iOS 사파리에서 isFinal 이 오지 않아도 마지막 interim 으로 채점한다.
+   · 7세 발음은 관대하게 보고, 막히면 👉 다음으로 넘어가기.
 */
 var dlgSheet = document.getElementById("dlgSheet");
 var dlgFace = document.getElementById("dlgFace");
@@ -5302,11 +5338,17 @@ var micNote = document.getElementById("micNote");
 var sayBadge = document.getElementById("sayBadge");
 var sayBadgeT = document.getElementById("sayBadgeT");
 var sayBadgeS = document.getElementById("sayBadgeS");
+var hintCard = document.getElementById("hintCard");
+var abWrap = document.getElementById("abWrap");
+var abRow = document.getElementById("abRow");
+var abAsk = document.getElementById("abAsk");
 
+var SKIP_TX = "👉 다음으로 넘어가기";
 var curNpc = null, curLine = null, conv = null, turnIdx = 0, talkDone = false;
 var listening = false, micTimer = 0, replyShown = false, micRetry = false;
 var advanceTimer = 0, turnToken = 0, lastConf = 0, convSpoke = 0;
 var lastInterim = "", graded = false, failCount = 0, curSayEn = "";
+var abSel = -1, reactMode = 0, pickedOpt = null, reactTimer = 0;
 
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var rec = null;
@@ -5339,8 +5381,11 @@ function openTalk(npc, force){
   try { localStorage.setItem(key, String((fi + 1) % flows.length)); } catch (e) {}
   turnIdx = 0; talkDone = false; convSpoke = 0; turnToken++;
   hideBadge(); micRetry = false; lastInterim = ""; graded = false; failCount = 0;
-  if (btnSkip) btnSkip.hidden = true;
-  clearTimeout(advanceTimer);
+  abSel = -1; reactMode = 0; pickedOpt = null;
+  clearTimeout(advanceTimer); clearTimeout(reactTimer);
+  clearAB();
+  if (hintCard) hintCard.hidden = false;
+  if (btnSkip){ btnSkip.hidden = true; btnSkip.textContent = SKIP_TX; }
   openSheet(dlgSheet);
   paintHero("dlg", npc, "haeyul");
   showStep();
@@ -5368,7 +5413,7 @@ function updateMicUI(){
 function paintTurns(){
   var box = document.getElementById("dlgTurns");
   if (!box) return;
-  var n = conv ? conv.steps.length : 3;
+  var n = conv ? Math.max(3, conv.steps.length) : 3;
   var h = "";
   for (var i = 0; i < n; i++){
     var cls = talkDone || i < turnIdx ? "on" : (i === turnIdx ? "now" : "");
@@ -5395,26 +5440,82 @@ function sayBubble(en, ko){
   if (dlgKo){ dlgKo.hidden = true; dlgKo.textContent = ""; }
 }
 
+/* ---------- v10 : 2지선다 선택지 ---------- */
+function clearAB(){
+  if (abWrap) abWrap.hidden = true;
+  if (abRow) abRow.innerHTML = "";
+}
+function renderAB(st){
+  if (!abWrap || !abRow) return;
+  if (abAsk) abAsk.textContent = "👉 하나를 골라서 말해 봐요";
+  abWrap.hidden = false;
+  abRow.innerHTML = "";
+  (st.opts || []).forEach(function(o, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "abchip";
+    b.dataset.i = String(i);
+    b.innerHTML = '<span class="abe">' + esc(o.em || "⭐") + "</span>" +
+      '<span class="abtx"><b>' + esc(o.en) + "</b><i>" + esc(o.ko || "") + "</i></span>" +
+      '<span class="abspk" role="button" aria-label="발음 듣기">🔊</span>';
+    b.addEventListener("click", function(ev){
+      var sp = null;
+      try { sp = ev.target && ev.target.closest ? ev.target.closest(".abspk") : null; } catch (e) {}
+      if (sp){ ev.preventDefault(); ev.stopPropagation(); speakOpt(i); return; }
+      pickChip(i);
+    });
+    abRow.appendChild(b);
+  });
+}
+function speakOpt(i){
+  if (!curLine || !curLine.opts || !curLine.opts[i]) return;
+  unlockAudio();
+  var o = curLine.opts[i];
+  speak(o.en, .86, { pitch: 1.12, voice: "ana" });
+}
+function pickChip(i){
+  if (!curLine || !curLine.opts || !curLine.opts[i] || graded) return;
+  unlockAudio();
+  abSel = i;
+  var bs = abRow ? abRow.querySelectorAll(".abchip") : [];
+  for (var k = 0; k < bs.length; k++) bs[k].classList.toggle("sel", Number(bs[k].dataset.i) === i);
+  speakOpt(i);
+  if (btnSkip) btnSkip.hidden = false;
+  micNote.textContent = '좋아! 🎤 를 눌러 "' + curLine.opts[i].en + '" 라고 말해 봐요!';
+  hideBadge();
+}
+
 function showStep(){
   if (!conv) return;
   var st = conv.steps[turnIdx];
-  if (!st) return;
+  if (!st || st.react) return;
   curLine = st;
   turnToken++;
   graded = false; lastInterim = "";
+  reactMode = 0; pickedOpt = null;
+  clearTimeout(reactTimer);
   sayBubble(st.q, st.ko);
-  hintEn.textContent = st.hint || "Hello!";
-  hintKoEl.textContent = st.hintKo || "";
   heardBox.className = "heard empty";
   heardTx.textContent = speechOK() ? "마이크를 누르고 영어로 말해 봐요" : "이 브라우저는 말하기를 지원하지 않아요 · 아래에 적어 주세요";
   replyShown = false; micRetry = false;
   hideBadge();
   updateMicUI();
-  if (btnSkip) btnSkip.hidden = true;
+  if (btnSkip){ btnSkip.hidden = true; btnSkip.textContent = SKIP_TX; }
   fbWrap.hidden = speechOK();
-  micNote.textContent = speechOK()
-    ? "잘 못 알아들어도 괜찮아요! 힌트를 듣고 그대로 따라 말해 봐요."
-    : "말하기가 안 되는 브라우저예요. 영어 문장을 적어도 똑같이 대답해 줘요.";
+  if (st.opts){
+    if (hintCard) hintCard.hidden = true;
+    abSel = -1;
+    renderAB(st);
+    micNote.textContent = "둘 중 하나를 골라 🎤 로 말해 봐요. 버튼을 눌러도 좋아요!";
+  } else {
+    clearAB();
+    if (hintCard) hintCard.hidden = false;
+    hintEn.textContent = st.hint || "Hello!";
+    hintKoEl.textContent = st.hintKo || "";
+    micNote.textContent = speechOK()
+      ? "잘 못 알아들어도 괜찮아요! 힌트를 듣고 그대로 따라 말해 봐요."
+      : "말하기가 안 되는 브라우저예요. 영어 문장을 적어도 똑같이 대답해 줘요.";
+  }
   paintTurns();
   if (curNpc) paintHero("dlg", curNpc, "haeyul");
   var tone = npcTone(curNpc);
@@ -5444,6 +5545,20 @@ function skipTurn(){
   if (!conv || talkDone || !curLine) return;
   listenStop();
   hideBadge();
+  clearTimeout(advanceTimer);
+  clearTimeout(reactTimer);
+  if (curLine.react){ finishConvo(); return; }
+  /* 2지선다 : 고른 답(없으면 첫 번째)으로 바로 반응 마디로 */
+  if (curLine.opts){
+    var i = abSel >= 0 ? abSel : 0;
+    graded = true; convSpoke++;
+    if (btnSkip) btnSkip.hidden = true;
+    heardBox.className = "heard";
+    heardTx.textContent = "괜찮아! " + curLine.opts[i].en;
+    toast("👉 " + curLine.opts[i].en + " 로 할게요");
+    goBranch(i, { level: 1 });
+    return;
+  }
   sayBubble(curLine.fb ? curLine.fb.r : "Okay! Let's go on!", curLine.fb ? curLine.fb.rko : "좋아! 계속 가자!");
   heardBox.className = "heard";
   heardTx.textContent = "괜찮아! 다음 마디로 넘어갈게요";
@@ -5453,7 +5568,6 @@ function skipTurn(){
   var tone = npcTone(npc);
   var token = turnToken;
   speak(curLine.fb ? curLine.fb.r : "Okay! Let's go on!", tone.rate, { pitch: tone.pitch, voice: "ana" });
-  clearTimeout(advanceTimer);
   advanceTimer = setTimeout(function(){ if (token === turnToken && !talkDone) advanceTurn(); }, 2600);
 }
 
@@ -5635,6 +5749,57 @@ function matchLine(L, text){
   }
   return null;
 }
+
+/* ---------- v10 : A/B 선택 키워드 판별 ---------- */
+function optScore(opt, text){
+  var raw = String(text || "").toLowerCase();
+  var t = normText(text);
+  var words = t ? t.split(" ") : [];
+  var kws = opt.kw || [], hit = 0, i, j;
+  for (i = 0; i < kws.length; i++){
+    var kw = String(kws[i]).toLowerCase();
+    if (!kw) continue;
+    if (/[^\x00-\x7f]/.test(kw)){                 /* 한국어로 적어도 받아 준다 */
+      if (raw.indexOf(kw) >= 0) hit += 3;
+      continue;
+    }
+    if (hasPhrase(t, kw)){ hit += 3; continue; }
+    var kwW = normText(kw).split(" "), all = true;
+    for (j = 0; j < kwW.length; j++){
+      var f = false;
+      for (var w = 0; w < words.length; w++) if (wordNear(words[w], kwW[j])){ f = true; break; }
+      if (!f){ all = false; break; }
+    }
+    if (all && kwW.length) hit += 3;
+  }
+  var tw = normText(opt.en).split(" ");
+  for (i = 0; i < tw.length; i++){
+    if (tw[i].length < 2) continue;
+    for (j = 0; j < words.length; j++){
+      if (wordNear(words[j], tw[i])){ hit += .5; break; }
+    }
+  }
+  return hit;
+}
+function pickBranch(opts, text){
+  var first = 0, second = 0, idx = -1;
+  for (var i = 0; i < opts.length; i++){
+    var s = optScore(opts[i], text);
+    if (s > first){ second = first; first = s; idx = i; }
+    else if (s > second) second = s;
+  }
+  return { idx:idx, score:first, gap:first - second };
+}
+function pickBranchAll(opts, alts){
+  var best = { idx:-1, score:0, gap:0 };
+  for (var i = 0; i < alts.length; i++){
+    var p = pickBranch(opts, alts[i]);
+    if (p.idx >= 0 && p.score > best.score) best = p;
+  }
+  if (best.idx >= 0 && best.score >= 2.5 && best.gap >= 1) return best;
+  return { idx:-1, score:best.score, gap:best.gap };
+}
+
 function speechScore(said, conf, line, matched){
   var t = normText(said);
   var words = t ? t.split(" ") : [];
@@ -5663,6 +5828,7 @@ function tryAgainBadge(why){
   if (btnSkip) btnSkip.hidden = false;
   speak("Try again! You can do it!", .9, { pitch: 1.08, voice: "ana" });
 }
+
 function handleSpeech(alts, conf){
   if (!curNpc || !curLine || graded) return;
   alts = (alts || []).filter(function(x){ return normText(x) || String(x || "").trim(); });
@@ -5673,13 +5839,42 @@ function handleSpeech(alts, conf){
     tryAgainBadge("목소리가 잘 안 들렸어요");
     return;
   }
+  heardBox.className = "heard";
+  heardTx.textContent = "“" + clean[0] + "”";
+
+  /* ---------- v10 : 2지선다 마디 ---------- */
+  if (curLine.opts){
+    var br = pickBranchAll(curLine.opts, clean);
+    var tgt = br.idx >= 0 ? curLine.opts[br.idx] : { hint:"" };
+    var sc0 = speechScore(clean[0], conf, { hint:tgt.en }, br.idx >= 0);
+    if (br.idx < 0 && sc0.words <= 1 && failCount < 2){
+      tryAgainBadge("둘 중 하나를 또박또박!");
+      return;
+    }
+    if (br.idx < 0 && sc0.words <= 3 && failCount < 1){
+      tryAgainBadge("둘 중 하나를 골라 말해 봐요");
+      return;
+    }
+    if (br.idx < 0) br = { idx: abSel >= 0 ? abSel : 0, score: sc0.ratio, gap: 0 };
+    var sc1 = speechScore(clean[0], conf, { hint:curLine.opts[br.idx].en }, true);
+    graded = true; replyShown = true; micRetry = false; convSpoke++;
+    var pct = Math.round(Math.max(sc1.ratio, sc1.conf) * 100);
+    if (pct > 0 && pct < 35) pct = Math.max(pct, 40);
+    if (sc1.level === 2) badge("great", "🌟 Great!", (pct > 0 ? "발음 정확도 " + pct + "% · " : "") + "아주 좋아요!");
+    else if (sc1.level === 1) badge("ok", "👍 Not bad!", (pct > 0 ? "발음 정확도 " + pct + "% · " : "") + "잘 들었어요!");
+    else badge("ok", "👍 Not bad!", "알아들었어요! 힌트를 따라 말하면 더 좋아요");
+    if (btnSkip) btnSkip.hidden = true;
+    var bi = br.idx;
+    setTimeout(function(){ goBranch(bi, sc1); }, 240);
+    return;
+  }
+
+  /* ---------- 인사 마디 (v7 그대로) ---------- */
   var res = null, useTxt = clean[0];
   for (var i = 0; i < clean.length; i++){
     var m = matchLine(curLine, clean[i]);
     if (m){ res = m; useTxt = clean[i]; break; }
   }
-  heardBox.className = "heard";
-  heardTx.textContent = "“" + useTxt + "”";
   var score = speechScore(useTxt, conf, curLine, !!res);
   /* 아주 짧은 소리만 냈거나 전혀 못 알아들었으면 다시 시도 (단, 두 번까지만) */
   if (!res && score.words <= 1 && score.ratio < 0.2 && failCount < 2){
@@ -5692,14 +5887,15 @@ function handleSpeech(alts, conf){
   convSpoke++;
   var npc = curNpc;
   var reply = res || { r:curLine.fb.r, rko:curLine.fb.rko, fb:1 };
-  var pct = Math.round(Math.max(score.ratio, score.conf) * 100);
-  if (pct > 0 && pct < 35) pct = Math.max(pct, 40);
-  if (score.level === 2) badge("great", "🌟 Great!", (pct > 0 ? "발음 정확도 " + pct + "% · " : "") + "아주 좋아요!");
-  else if (score.level === 1) badge("ok", "👍 Not bad!", (pct > 0 ? "발음 정확도 " + pct + "% · " : "") + "잘 들었어요!");
+  var pct2 = Math.round(Math.max(score.ratio, score.conf) * 100);
+  if (pct2 > 0 && pct2 < 35) pct2 = Math.max(pct2, 40);
+  if (score.level === 2) badge("great", "🌟 Great!", (pct2 > 0 ? "발음 정확도 " + pct2 + "% · " : "") + "아주 좋아요!");
+  else if (score.level === 1) badge("ok", "👍 Not bad!", (pct2 > 0 ? "발음 정확도 " + pct2 + "% · " : "") + "잘 들었어요!");
   else badge("ok", "👍 Not bad!", "알아들었어요! 힌트를 따라 말하면 더 좋아요");
   if (btnSkip) btnSkip.hidden = true;
   setTimeout(function(){ showReply(npc, reply, score); }, 220);
 }
+
 function showReply(npc, res, score){
   sayBubble(res.r, res.rko || "");
   var add = (score && score.level === 2) ? 2 : 1;
@@ -5719,16 +5915,88 @@ function showReply(npc, res, score){
   advanceTimer = setTimeout(function(){ if (token === turnToken && !talkDone) advanceTurn(); }, 12000);
 }
 
+/* ---------- v10 : 3번째 마디 — 고른 답에 맞는 반응 ---------- */
+function goBranch(i, score){
+  if (!curLine || !curLine.opts || !conv || talkDone) return;
+  var opt = curLine.opts[i] || curLine.opts[0];
+  pickedOpt = opt;
+  abSel = i;
+  var bs = abRow ? abRow.querySelectorAll(".abchip") : [];
+  for (var k = 0; k < bs.length; k++) bs[k].classList.toggle("pick", Number(bs[k].dataset.i) === i);
+  var add = (score && score.level === 2) ? 2 : 1;
+  addHeart(curNpc.id, add);
+  burst(curNpc.x, curNpc.y - 40, "heart");
+  chime();
+  paintHearts();
+  if (score && score.level === 2) toast("❤ 하트 +" + add + " · " + curNpc.nm + "가 아주 좋아해!");
+  else toast("❤ 하트 +" + add);
+  if (navigator.vibrate) { try { navigator.vibrate(14); } catch (e) {} }
+  var reaction = { q:opt.r, ko:opt.rko, hint:opt.close, hintKo:opt.closeKo, react:1, opt:opt };
+  turnIdx = 2;
+  showReaction(reaction, opt);
+}
+
+function speakReaction(opt, token){
+  var tone = npcTone(curNpc);
+  speak(opt.r, tone.rate, { pitch: tone.pitch, voice: tone.voice, onend: function(){
+    if (token !== turnToken || talkDone) return;
+    setTimeout(function(){
+      if (token !== turnToken || talkDone) return;
+      speak(opt.close, tone.rate, { pitch: tone.pitch, voice: tone.voice, onend: function(){
+        if (token !== turnToken || talkDone) return;
+        reactTimer = setTimeout(function(){ if (token === turnToken && !talkDone) finishConvo(); }, 1500);
+      } });
+    }, 240);
+  } });
+  clearTimeout(advanceTimer);
+  advanceTimer = setTimeout(function(){ if (token === turnToken && !talkDone) finishConvo(); }, 16000);
+}
+
+function showReaction(st, opt){
+  curLine = st;
+  graded = true;
+  reactMode = 1;
+  micRetry = false;
+  var token = ++turnToken;
+  clearTimeout(reactTimer);
+  clearAB();
+  if (hintCard) hintCard.hidden = true;
+  if (btnSkip){ btnSkip.hidden = false; btnSkip.textContent = "👉 다 들었어! (마무리)"; }
+  sayBubble(opt.r + " " + opt.close, (opt.rko || "") + " " + (opt.closeKo || ""));
+  curSayEn = opt.close;
+  heardBox.className = "heard empty";
+  heardTx.textContent = curNpc.nm + "의 대답을 들어 봐요!";
+  hideBadge();
+  micLabel('<span class="mi">🔊</span><span id="micTx">다시 듣기</span>');
+  micNote.textContent = "고른 답에 맞춰 " + curNpc.nm + "가 대답했어요! 이제 마무리 인사!";
+  fbWrap.hidden = true;
+  paintTurns();
+  speakReaction(opt, token);
+}
+
+function replayReaction(){
+  if (!curLine || !curLine.opt || !curNpc || talkDone) return;
+  var opt = curLine.opt;
+  var token = ++turnToken;
+  clearTimeout(reactTimer);
+  sayBubble(opt.r + " " + opt.close, (opt.rko || "") + " " + (opt.closeKo || ""));
+  speakReaction(opt, token);
+}
+
 function finishConvo(){
   talkDone = true;
+  reactMode = 0;
   var npc = curNpc;
   if (!npc || !conv) return;
   var bonus = convSpoke > 0 ? 2 : 0;
   if (bonus) addHeart(npc.id, bonus);
   paintHearts();
   sayBubble(conv.bye || "See you soon, Haeyul! Bye bye!", conv.byeKo || "또 봐, 해율아!");
+  curSayEn = conv.bye || "See you soon, Haeyul! Bye bye!";
   hintEn.textContent = "See you soon, Haeyul!";
   hintKoEl.textContent = "또 봐, 해율아!";
+  clearAB();
+  if (hintCard) hintCard.hidden = false;
   paintTurns();
   confetti(); fanfare();
   burst(npc.x, npc.y - 46, "heart");
@@ -5739,7 +6007,7 @@ function finishConvo(){
   badge("great", "🎉 3마디 완주!", npc.nm + "와 티키타카 성공! 🪙 +" + TALK_REWARD + "벨" + (bonus ? " ❤ 보너스 +2" : ""));
   toast("🎉 3마디 완주! 🪙 +" + TALK_REWARD + "벨" + (bonus ? " · ❤ +2" : ""));
   micRetry = true;
-  if (btnSkip) btnSkip.hidden = true;
+  if (btnSkip){ btnSkip.hidden = true; btnSkip.textContent = SKIP_TX; }
   var tone = npcTone(npc);
   speak(curSayEn, tone.rate, { pitch: tone.pitch, voice: tone.voice });
   setTimeout(function(){ if (curNpc === npc && talkDone) micLabel('<span class="mi">🔁</span><span id="micTx">한 번 더 이야기하기</span>'); }, 600);
@@ -5747,12 +6015,14 @@ function finishConvo(){
 
 btnMic.addEventListener("click", function(){
   if (talkDone){ if (curNpc) openTalk(curNpc, true); return; }
+  if (reactMode){ replayReaction(); return; }
   if (replyShown){ advanceTurn(); return; }
   startMic();
 });
 if (btnSkip) btnSkip.addEventListener("click", function(){ skipTurn(); });
 document.getElementById("btnHintPlay").addEventListener("click", function(){
   if (!curLine) return;
+  if (curLine.opts){ speakOpt(abSel >= 0 ? abSel : 0); return; }
   var tone = npcTone(curNpc);
   speak(curLine.hint, .88, { pitch: tone.pitch, voice: "ana" });
 });
@@ -9074,66 +9344,143 @@ function josaYa(nm){
   if (!(c >= 0xAC00 && c <= 0xD7A3)) return "야";
   return ((c - 0xAC00) % 28) ? "이야" : "야";
 }
+/* 이주 주민(새 친구) 6명의 티키타카 3마디 — 친구마다 다른 일상 주제 3세트 */
+var FRIEND_AB = {
+  puppy: [
+    { q:"Fruit or candy? Which do you like?", ko:"과일이랑 사탕 중에 뭐가 좋아?",
+      a:AB10("🍎", "I like fruit!", "나는 과일이 좋아!", "fruit|apple|banana",
+             "Fruit! Sweet and juicy!", "과일! 달콤하고 촉촉해!", "Let's eat together!", "같이 먹자!"),
+      b:AB10("🍬", "I like candy!", "나는 사탕이 좋아!", "candy|sweet|chocolate",
+             "Candy! So sweet!", "사탕! 정말 달콤해!", "Let's eat together!", "같이 먹자!") },
+    { q:"Ball or stick? Which do you like?", ko:"공이랑 나뭇가지 중에 뭐가 좋아?",
+      a:AB10("⚽", "I like the ball!", "나는 공이 좋아!", "ball|soccer|kick",
+             "Ball! Kick, kick!", "공! 차고차고!", "Let's play!", "같이 놀자!"),
+      b:AB10("🦴", "I like the stick!", "나는 나뭇가지가 좋아!", "stick|bone|wood",
+             "Sticks! Fetch, fetch!", "나뭇가지! 가져와!", "Let's play!", "같이 놀자!") },
+    { q:"Walk or stay home? Which do you like?", ko:"산책이랑 집에 있기 중에 뭐가 좋아?",
+      a:AB10("🚶", "I like walking!", "나는 산책이 좋아!", "walk|walking|stroll",
+             "Walk! Sniff, sniff!", "산책! 냄새 킁킁!", "Let's go out!", "나가자!"),
+      b:AB10("🏠", "I like staying home!", "나는 집에 있는 게 좋아!", "home|house|stay",
+             "Home! Cozy and warm!", "집! 포근하고 따뜻해!", "Let's go out!", "나가자!") }
+  ],
+  panda: [
+    { q:"Bamboo or apples? Which do you like?", ko:"대나무랑 사과 중에 뭐가 좋아?",
+      a:AB10("🎋", "I like bamboo!", "나는 대나무가 좋아!", "bamboo|leaf|green",
+             "Bamboo! Crunch, crunch!", "대나무! 아삭아삭!", "So yummy!", "정말 맛있어!"),
+      b:AB10("🍎", "I like apples!", "나는 사과가 좋아!", "apple|apples|fruit",
+             "Apples! Sweet and red!", "사과! 달콤하고 빨개!", "So yummy!", "정말 맛있어!") },
+    { q:"Nap or play? Which do you like?", ko:"낮잠이랑 놀이 중에 뭐가 좋아?",
+      a:AB10("😴", "I like naps!", "나는 낮잠이 좋아!", "nap|sleep|rest",
+             "Nap! Dream of bamboo!", "낮잠! 대나무 꿈!", "So cozy!", "정말 포근해!"),
+      b:AB10("🧸", "I like playing!", "나는 노는 게 좋아!", "play|toy|game",
+             "Play! Roll, roll!", "놀자! 데굴데굴!", "So fun!", "정말 재밌어!") },
+    { q:"Cake or cookies? Which do you like?", ko:"케이크랑 쿠키 중에 뭐가 좋아?",
+      a:AB10("🍰", "I like cake!", "나는 케이크가 좋아!", "cake",
+             "Cake! Soft and sweet!", "케이크! 부드럽고 달콤해!", "A big slice for you!", "큰 조각 줄게!"),
+      b:AB10("🍪", "I like cookies!", "나는 쿠키가 좋아!", "cookie|cookies",
+             "Cookies! Crunch, crunch!", "쿠키! 아삭아삭!", "A big cookie for you!", "큰 쿠키 줄게!") }
+  ],
+  fox: [
+    { q:"Forest or beach? Which do you like?", ko:"숲이랑 바다 중에 뭐가 좋아?",
+      a:AB10("🌲", "I like the forest!", "나는 숲이 좋아!", "forest|tree|wood",
+             "Forest! Green and cool!", "숲! 초록이고 시원해!", "Follow me!", "나를 따라와!"),
+      b:AB10("🏖️", "I like the beach!", "나는 바다가 좋아!", "beach|sea|sand",
+             "Beach! Sand and waves!", "바다! 모래와 파도!", "Follow me!", "나를 따라와!") },
+    { q:"Puzzle or ball? Which do you like?", ko:"퍼즐이랑 공 중에 뭐가 좋아?",
+      a:AB10("🧩", "I like puzzles!", "나는 퍼즐이 좋아!", "puzzle|quiz|game",
+             "Puzzles! Think, think!", "퍼즐! 생각생각!", "You are smart!", "너 똑똑하다!"),
+      b:AB10("⚽", "I like the ball!", "나는 공이 좋아!", "ball|soccer|kick",
+             "Ball! Run and kick!", "공! 달리고 차고!", "You are smart!", "너 똑똑하다!") },
+    { q:"Red or blue? Which do you like?", ko:"빨강이랑 파랑 중에 뭐가 좋아?",
+      a:AB10("🔴", "I like red!", "나는 빨강이 좋아!", "red",
+             "Red! Like a berry!", "빨강! 열매 같아!", "Nice choice!", "좋은 선택이야!"),
+      b:AB10("🔵", "I like blue!", "나는 파랑이 좋아!", "blue",
+             "Blue! Like the river!", "파랑! 강물 같아!", "Nice choice!", "좋은 선택이야!") }
+  ],
+  dino: [
+    { q:"Loud or soft? Which do you like?", ko:"큰 소리랑 작은 소리 중에 뭐가 좋아?",
+      a:AB10("📢", "I like it loud!", "나는 큰 소리가 좋아!", "loud|roar|big",
+             "Loud! Roar, roar!", "크게! 어흥어흥!", "So strong!", "정말 힘차!"),
+      b:AB10("🤫", "I like it soft!", "나는 작은 소리가 좋아!", "soft|quiet|small",
+             "Soft! Shh, shh!", "작게! 쉿쉿!", "So strong!", "정말 힘차!") },
+    { q:"Big or small? Which do you like?", ko:"큰 것과 작은 것 중에 뭐가 좋아?",
+      a:AB10("🐘", "I like big things!", "나는 큰 게 좋아!", "big|large|huge",
+             "Big! Like a mountain!", "큰 것! 산처럼!", "So cool!", "정말 멋져!"),
+      b:AB10("🐜", "I like small things!", "나는 작은 게 좋아!", "small|tiny|little",
+             "Small! Like a seed!", "작은 것! 씨앗처럼!", "So cool!", "정말 멋져!") },
+    { q:"Run or jump? Which do you like?", ko:"달리기랑 점프 중에 뭐가 좋아?",
+      a:AB10("🏃", "I like running!", "나는 달리기가 좋아!", "run|running|fast",
+             "Run! Fast, fast!", "달려! 빠르게!", "You are so fast!", "너 정말 빠르다!"),
+      b:AB10("🦘", "I like jumping!", "나는 점프가 좋아!", "jump|jumping|hop",
+             "Jump! High, high!", "점프! 높이높이!", "You are so fast!", "너 정말 빠르다!") }
+  ],
+  peng: [
+    { q:"Snow or sun? Which do you like?", ko:"눈이랑 해 중에 뭐가 좋아?",
+      a:AB10("❄️", "I like snow!", "나는 눈이 좋아!", "snow|cold|ice",
+             "Snow! White and soft!", "눈! 하얗고 부드러워!", "Let's slide!", "미끄럼 타자!"),
+      b:AB10("☀️", "I like the sun!", "나는 해가 좋아!", "sun|sunny|warm",
+             "Sun! Warm and bright!", "해! 따뜻하고 밝아!", "Let's slide!", "미끄럼 타자!") },
+    { q:"Dance or sing? Which do you like?", ko:"춤이랑 노래 중에 뭐가 좋아?",
+      a:AB10("💃", "I like dancing!", "나는 춤이 좋아!", "dance|dancing|move",
+             "Dance! Wiggle, wiggle!", "춤! 흔들흔들!", "Dance with me!", "나랑 춤추자!"),
+      b:AB10("🎤", "I like singing!", "나는 노래가 좋아!", "sing|singing|song",
+             "Sing! La la la!", "노래! 라라라!", "Dance with me!", "나랑 춤추자!") },
+    { q:"Slide or ball? Which do you like?", ko:"미끄럼틀이랑 공 중에 뭐가 좋아?",
+      a:AB10("🛝", "I like slides!", "나는 미끄럼틀이 좋아!", "slide|sliding|down",
+             "Slides! Whee, whee!", "미끄럼틀! 슝슝!", "So fun!", "정말 재밌어!"),
+      b:AB10("⚽", "I like the ball!", "나는 공이 좋아!", "ball|soccer|kick",
+             "Ball! Kick, kick!", "공! 차고차고!", "So fun!", "정말 재밌어!") }
+  ],
+  tiger: [
+    { q:"Day or night? Which do you like?", ko:"낮이랑 밤 중에 뭐가 좋아?",
+      a:AB10("☀️", "I like the day!", "나는 낮이 좋아!", "day|sun|morning",
+             "Day! Bright and warm!", "낮! 밝고 따뜻해!", "Let's go out!", "나가자!"),
+      b:AB10("🌙", "I like the night!", "나는 밤이 좋아!", "night|moon|star",
+             "Night! Moon and stars!", "밤! 달과 별!", "Let's go out!", "나가자!") },
+    { q:"Strong or fast? Which do you like?", ko:"힘이 세기랑 빠르기 중에 뭐가 좋아?",
+      a:AB10("💪", "I like being strong!", "나는 힘이 세지는 게 좋아!", "strong|power|muscle",
+             "Strong! Like a rock!", "힘! 바위처럼!", "So brave!", "정말 용감해!"),
+      b:AB10("🏃", "I like being fast!", "나는 빨라지는 게 좋아!", "fast|run|speed",
+             "Fast! Like the wind!", "빠르게! 바람처럼!", "So brave!", "정말 용감해!") },
+    { q:"Meat or fish? Which do you like?", ko:"고기랑 생선 중에 뭐가 좋아?",
+      a:AB10("🍖", "I like meat!", "나는 고기가 좋아!", "meat|beef|chicken",
+             "Meat! Yummy, yummy!", "고기! 냠냠!", "Eat a lot!", "많이 먹어!"),
+      b:AB10("🐟", "I like fish!", "나는 생선이 좋아!", "fish|salmon|tuna",
+             "Fish! Fresh and good!", "생선! 싱싱하고 좋아!", "Eat a lot!", "많이 먹어!") }
+  ]
+};
+
 function friendConvo(f){
-  /* v8 : 알레프 키즈 스타일 — 2~5단어 쉬운 영어 + 바로 아래 한국어 뜻 */
+  /* v10 : 인사 → A/B 2지선다 → 고른 답에 맞는 반응 (친구마다 다른 주제 3세트) */
+  var kk = null;
+  for (var i = 0; i < FRIEND_KINDS.length; i++) if (FRIEND_KINDS[i].id === f.id) kk = FRIEND_KINDS[i];
+  var kind = f.kind || (kk ? kk.kind : "puppy");
+  var ab = FRIEND_AB[kind] || FRIEND_AB.puppy;
+  var nm = f.nm, en = f.en;
   return [
-    { steps:[
-      { q:"Hi Haeyul! I am " + f.en + "!",
-        ko:"안녕 해율아! 나는 " + f.nm + josaYa(f.nm) + "!",
-        hint:"Welcome to our village!", hintKo:"우리 마을에 온 걸 환영해!",
-        keys:[
-          { w:["welcome","thank","thanks","happy","nice","good"], r:"Thank you! So happy!", rko:"고마워! 정말 기뻐!" },
-          { w:["house","home","new"], r:"Look! My new house!", rko:"봐! 내 새 집이야!" },
-          { w:["hello","hi","hey"], r:"Hi! Let's be friends!", rko:"안녕! 우리 친구 하자!" }
-        ],
-        fb:{ r:"Say: Welcome to our village!", rko:"이렇게 말해 봐: 우리 마을에 온 걸 환영해!" } },
-      { q:"Let's play together!",
-        ko:"같이 놀자!",
-        hint:"Yes! Let's play!", hintKo:"응! 같이 놀자!",
-        keys:[
-          { w:["yes","play","okay","ok","sure","together"], r:"Yay! To the fountain!", rko:"신난다! 분수대에서 만나!" },
-          { w:["no","can't","cant","later","study"], r:"Okay! Play later!", rko:"괜찮아! 나중에 놀자!" }
-        ],
-        fb:{ r:"Say: Yes! Let's play!", rko:"이렇게 말해 봐: 응! 같이 놀자!" } },
-      { q:"What do you like?",
-        ko:"너는 뭐가 좋아?",
-        hint:"I like books!", hintKo:"나는 책이 좋아!",
-        keys:[
-          { w:["book","read","reading","story"], r:"Me too! Let's read!", rko:"나도! 같이 읽자!" },
-          { w:["car","bike","ride","drive"], r:"Vroom! Cars are fun!", rko:"부릉! 자동차 재밌어!" },
-          { w:["butterfly","flower","bug"], r:"So pretty!", rko:"정말 예뻐!" }
-        ],
-        fb:{ r:"Say: I like books!", rko:"이렇게 말해 봐: 나는 책이 좋아!" } }
-    ], bye:"See you later, Haeyul!", byeKo:"또 봐, 해율아!" },
-    { steps:[
-      { q:"Good morning, Haeyul!",
-        ko:"좋은 아침이야, 해율아!",
-        hint:"Good morning!", hintKo:"좋은 아침!",
-        keys:[
-          { w:["yes","good","well","slept","morning"], r:"I slept well!", rko:"나 잘 잤어!" },
-          { w:["no","tired","bad"], r:"Oh! Take a rest!", rko:"어머! 좀 쉬어!" }
-        ],
-        fb:{ r:"Say: Good morning!", rko:"이렇게 말해 봐: 좋은 아침!" } },
-      { q:"Show me your best place!",
-        ko:"네가 제일 좋아하는 곳을 보여 줘!",
-        hint:"I like the beach!", hintKo:"나는 해변이 좋아!",
-        keys:[
-          { w:["beach","sand","sea","water"], r:"The beach! So nice!", rko:"해변! 정말 좋아!" },
-          { w:["orchard","apple","fruit","tree"], r:"Apples! Yummy!", rko:"사과! 맛있겠다!" },
-          { w:["house","home","room"], r:"Your house is cozy!", rko:"너희 집은 아늑해!" }
-        ],
-        fb:{ r:"Say: I like the beach!", rko:"이렇게 말해 봐: 나는 해변이 좋아!" } },
-      { q:"Now let's say bye-bye!",
-        ko:"이제 인사하자!",
-        hint:"See you tomorrow!", hintKo:"내일 봐!",
-        keys:[
-          { w:["see you","tomorrow","bye","goodbye"], r:"See you tomorrow!", rko:"내일 봐!" },
-          { w:["together","play","again"], r:"Let's play again!", rko:"또 놀자!" }
-        ],
-        fb:{ r:"Say: See you tomorrow!", rko:"이렇게 말해 봐: 내일 봐!" } }
-    ], bye:"Bye bye! Come to my house!", byeKo:"잘 가! 우리 집에 놀러 와!" }
+    F10("Hi Haeyul! I am " + en + "!", "안녕 해율아! 나는 " + nm + josaYa(nm) + "!",
+      "Welcome to our village!", "우리 마을에 온 걸 환영해!",
+      [K10("welcome|thank|thanks|happy|nice|good", "Thank you! So happy!", "고마워! 정말 기뻐!"),
+       K10("house|home|new", "Look! My new house!", "봐! 내 새 집이야!"),
+       K10("hello|hi|hey", "Hi! Let's be friends!", "안녕! 우리 친구 하자!")],
+      "Say: Welcome to our village!", "이렇게 말해 봐: 우리 마을에 온 걸 환영해!",
+      ab[0].q, ab[0].ko, ab[0].a, ab[0].b,
+      "See you later, Haeyul!", "또 봐, 해율아!"),
+    F10("Good morning, Haeyul!", "좋은 아침이야, 해율아!", "Good morning!", "좋은 아침!",
+      [K10("yes|good|well|slept|morning", "I slept well!", "나 잘 잤어!"),
+       K10("no|tired|bad", "Oh! Take a rest!", "어머! 좀 쉬어!")],
+      "Say: Good morning!", "이렇게 말해 봐: 좋은 아침!",
+      ab[1].q, ab[1].ko, ab[1].a, ab[1].b,
+      "Bye bye! Come to my house!", "잘 가! 우리 집에 놀러 와!"),
+    F10("Let's play together!", "같이 놀자!", "Yes! Let's play!", "응! 같이 놀자!",
+      [K10("yes|play|okay|ok|sure|together", "Yay! To the fountain!", "신난다! 분수대에서 만나!"),
+       K10("no|can't|cant|later|study", "Okay! Play later!", "괜찮아! 나중에 놀자!")],
+      "Say: Yes! Let's play!", "이렇게 말해 봐: 응! 같이 놀자!",
+      ab[2].q, ab[2].ko, ab[2].a, ab[2].b,
+      "Good night, Haeyul!", "잘 자, 해율아!")
   ];
 }
+
 function friendNpc(id){
   for (var i = 0; i < NPCS.length; i++) if (NPCS[i].id === id) return NPCS[i];
   return null;
@@ -11908,6 +12255,15 @@ boot();
   A.stand = function(x, y){ return canStand(x * T, y * T, 6); };
   A.tile = function(x, y){ return tileAt(Math.floor(x), Math.floor(y)); };
   A.skipTalk = function(){ skipTurn(); };
+  A.ab = function(){
+    var bs = document.querySelectorAll("#abRow .abchip"), out = [];
+    for (var i = 0; i < bs.length; i++) out.push({ i:i, en:(bs[i].querySelector("b")||{}).textContent || "",
+      sel:bs[i].classList.contains("sel"), pick:bs[i].classList.contains("pick") });
+    return { open:!!(abWrap && !abWrap.hidden), chips:out, sel:abSel, react:reactMode };
+  };
+  A.chip = function(i){ pickChip(i); return true; };
+  A.branch = function(){ return pickedOpt ? { en:pickedOpt.en, r:pickedOpt.r, close:pickedOpt.close } : null; };
+  A.flowKey = function(id){ var f = CONVO[id] || []; return f.map(function(x){ return x.steps.length; }); };
   A.interim = function(t){ lastInterim = t; finishFromInterim("test"); };
   A.artStatus = artStatus;
   A.voiceLines = function(){
@@ -11931,6 +12287,12 @@ boot();
           var keys = st[j].keys || [];
           for (var k2 = 0; k2 < keys.length; k2++) add(keys[k2].r, v);
           if (st[j].fb) add(st[j].fb.r, "ana");
+          var ops = st[j].opts || [];
+          for (var o2 = 0; o2 < ops.length; o2++){
+            add(ops[o2].en, "ana");
+            add(ops[o2].r, v);
+            add(ops[o2].close, v);
+          }
         }
         add(flows[i].bye, v);
       }
