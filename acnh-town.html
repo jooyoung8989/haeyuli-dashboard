@@ -581,6 +581,29 @@ a{color:inherit}
   .qopts.grid2{gap:8px}
 }
 
+/* ---------- 퀴즈 벨 보상 (눈에 확 띄게) ---------- */
+.hero7 .bellpot7{position:absolute;left:10px;top:9px;display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.94);
+  font-size:calc(var(--fs)*.74);font-weight:900;color:#8f6613;
+  box-shadow:0 1px 3px rgba(40,80,60,.14),inset 0 0 0 1.5px #ffe6a8}
+.hero7 .bellpot7 b{color:#e08b00;font-weight:900}
+.hero7 .bellwin7{position:absolute;left:50%;top:26px;transform:translateX(-50%);
+  padding:7px 18px;border-radius:99px;font-size:calc(var(--fs)*1.12);font-weight:900;color:#7a4c00;
+  background:linear-gradient(#fff6cc,#ffd166);box-shadow:0 5px 0 #e0a53f,0 8px 16px rgba(120,80,0,.2);
+  animation:bellPop7 1.15s ease-out both;pointer-events:none;white-space:nowrap}
+.hero7 .bellwin7[hidden]{display:none}
+@keyframes bellPop7{0%{transform:translateX(-50%) translateY(16px) scale(.55);opacity:0}
+  20%{transform:translateX(-50%) translateY(0) scale(1.14);opacity:1}
+  38%{transform:translateX(-50%) scale(1)}
+  78%{opacity:1}
+  100%{transform:translateX(-50%) translateY(-18px) scale(.95);opacity:0}}
+.bellend7{margin-top:10px;border-radius:20px;padding:12px 14px;text-align:center;
+  background:linear-gradient(#fffdf2,#fff3c9);box-shadow:inset 0 0 0 2px #ffe0a0}
+.bellend7[hidden]{display:none}
+.bellend7 b{display:block;font-size:calc(var(--fs)*1.55);font-weight:900;color:#c07a00;letter-spacing:-.01em}
+.bellend7 span{display:block;margin-top:4px;font-size:calc(var(--fs)*.76);font-weight:800;color:#93855f;line-height:1.35}
+.qfeed.ok b.bellfeed{color:#c07a00}
+
 /* v7: 일러스트 무대가 있으니 헤더의 작은 얼굴은 숨긴다 */
 #dlgSheet .sheet-hd .face, #funSheet .sheet-hd .face{display:none}
 .eword7 .emo7{font-size:calc(var(--fs)*3.6);line-height:1.1;display:block;padding:6px 22px;border-radius:22px;
@@ -768,6 +791,8 @@ a{color:inherit}
   <div class="hero7" id="funHero">
     <img class="hchar7 pop7" id="funChar" alt="">
     <span class="prog7"><i id="funBar"></i></span>
+    <span class="bellpot7" id="funPot">🪙 이번 판 <b id="funPotN">+0</b>벨</span>
+    <b class="bellwin7" id="funWin" hidden>+15벨!</b>
   </div>
   <div class="sheet-hd">
     <img class="face" id="funFace" alt="">
@@ -783,6 +808,7 @@ a{color:inherit}
     <div class="qopts" id="funOpts"></div>
     <div class="qfeed" id="funFeed"></div>
     <div class="funwhy" id="funWhy" hidden></div>
+    <div class="bellend7" id="funEnd" hidden></div>
     <div class="dlg-tools">
       <button class="btn sm" id="funSpeak">🔊 다시 듣기</button>
       <button class="btn primary sm" id="funNext" hidden>다음 문제 ▶</button>
@@ -3609,6 +3635,7 @@ var A6GUARD = 0;
 var A6LAST = "";          /* 마지막으로 요청한 URL (검증용) */
 var A6LOG = [];           /* 최근 재생 기록 (검증용) */
 var A6PLAYS = 0;          /* MP3 재생이 실제로 시작된 횟수 (검증용) */
+var A6TTSFALL = 0;        /* 영어인데 MP3 가 없어 TTS 로 내려간 횟수 — 0 이어야 한다 (검증용) */
 var A6OVER = 0;           /* MP3·TTS 가 겹친 횟수 — 항상 0 이어야 한다 (검증용) */
 var SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=";
 
@@ -3736,7 +3763,7 @@ function speak(text, rate, opt){
   var voice = opt.voice || "jenny";
   var key = voice + "|" + a6key(text);
   var url = AUDIO_BASE + voice + "/" + a6key(text) + ".mp3";
-  if (A6BAD[key]){ speakTTS(text, rate, opt, tok); return; }
+  if (A6BAD[key]){ A6TTSFALL++; speakTTS(text, rate, opt, tok); return; }
 
   var a = a6el();
   var done = false, started = false;
@@ -3748,6 +3775,7 @@ function speak(text, rate, opt){
     clearTimeout(A6GUARD); A6GUARD = 0;
     a6hard();
     if (remember) A6BAD[key] = 1;
+    A6TTSFALL++;
     A6LOG.push({ u:url, t:Date.now(), ok:0, why:why, x:String(text).slice(0,60) });
     if (A6LOG.length > 40) A6LOG.shift();
     speakTTS(text, rate, opt, tok);
@@ -3821,7 +3849,7 @@ function speak(text, rate, opt){
 /* 검증용 : MP3·TTS 겹침이 0 인지 확인한다 */
 function voiceStats(){
   return {
-    plays: A6PLAYS, overlap: A6OVER, last: A6LAST,
+    plays: A6PLAYS, overlap: A6OVER, ttsFall: A6TTSFALL, last: A6LAST,
     bad: Object.keys(A6BAD), ttsOn: SAY_ON,
     audio: A6 ? { paused:A6.paused, t:A6.currentTime, rs:A6.readyState } : null,
     log: A6LOG.slice(-12)
@@ -3833,7 +3861,9 @@ function voiceStats(){
 var VOICE_ID = {
   momo:"guy", lulu:"jenny", nana:"michelle", bam:"andrew", kkoko:"ana",
   kong:"brian", foxy:"aria", quack:"eric", booky:"steffan", toktok:"guy",
-  poya:"emma", cotton:"ava", popo:"brian", didi:"emma"
+  poya:"emma", cotton:"ava", popo:"brian", didi:"emma",
+  /* v8 : 이주 주민(새 친구)도 자기 목소리로 — kind 목소리와 똑같이 맞춘다 */
+  puppy:"guy", panda:"andrew", fox:"aria", dino:"brian", peng:"ana", tiger:"emma"
 };
 var VOICE_KIND = {
   puppy:"guy", panda:"andrew", fox:"aria", dino:"brian", peng:"ana", tiger:"emma",
@@ -7025,7 +7055,8 @@ function setupRoomUI(){
    보기 하나는 문자열이거나 { v:값, h:보여줄 HTML } 이다.
 */
 var funSheet = document.getElementById("funSheet");
-var FUN = { kind:"math", list:[], i:0, ok:0, lock:false, npc:null, answered:false };
+var FUN = { kind:"math", list:[], i:0, ok:0, lock:false, npc:null, answered:false, got:0 };
+var FUN_BELL = 15, FUN_BONUS_ALL = 50, FUN_BONUS_2 = 20;
 
 var KOR_POOL_7 = null;
 function korPool7(){
@@ -7063,7 +7094,7 @@ function speakKo(text, rate){
 
 function openFun(kind, npc){
   FUN.kind = kind;
-  FUN.i = 0; FUN.ok = 0; FUN.lock = false; FUN.answered = false;
+  FUN.i = 0; FUN.ok = 0; FUN.lock = false; FUN.answered = false; FUN.got = 0;
   FUN.npc = npc || funNpcOf(kind);
   var pool = funPool(kind);
   var key = "acnh.fun." + kind, st = 0;
@@ -7083,6 +7114,26 @@ function funOptHTML(o){
 }
 function funOptVal(o){
   return (o && typeof o === "object") ? o.v : o;
+}
+
+function funPotPaint(){
+  var n = document.getElementById("funPotN"), pot = document.getElementById("funPot");
+  if (n) n.textContent = "+" + (Number(FUN.got) || 0);
+  if (pot) pot.hidden = false;
+}
+/* 정답 한 번에 "+15벨!" 이 무대 위로 톡 떠오른다 */
+function funWinShow(n){
+  var w = document.getElementById("funWin");
+  if (!w) return;
+  w.textContent = "+" + n + "벨!";
+  w.hidden = true;
+  void w.offsetWidth;
+  w.hidden = false;
+  w.style.animation = "none";
+  void w.offsetWidth;
+  w.style.animation = "";
+  clearTimeout(funWinShow._t);
+  funWinShow._t = setTimeout(function(){ w.hidden = true; }, 1200);
 }
 
 function paintFun(){
@@ -7132,6 +7183,9 @@ function paintFun(){
     dots.innerHTML = h + "<b>" + (FUN.i + 1) + " / " + FUN.list.length + "</b>";
   }
   paintBar("funBar", (FUN.i + 1) / Math.max(1, FUN.list.length));
+  funPotPaint();
+  var endBox = document.getElementById("funEnd");
+  if (endBox){ endBox.hidden = true; endBox.innerHTML = ""; }
 
   var feed = document.getElementById("funFeed");
   feed.textContent = ""; feed.className = "qfeed";
@@ -7164,23 +7218,27 @@ function paintFun(){
 }
 
 function answerFun(btn, right, q){
-  if (FUN.lock) return;
+  if (FUN.lock || FUN.answered) return;      /* 한 문제는 한 번만 — 벨 두 번 안 줌 */
   FUN.lock = true; FUN.answered = true;
   var feed = document.getElementById("funFeed");
   var why = document.getElementById("funWhy");
   var kind = FUN.kind;
+  var btns0 = document.getElementById("funOpts").querySelectorAll(".qopt");
+  for (var b0 = 0; b0 < btns0.length; b0++) btns0[b0].disabled = true;
   if (right){
     btn.classList.add("ok");
     FUN.ok++;
     feed.className = "qfeed ok";
-    feed.textContent = kind === "math" ? "🌟 정답이야! 정말 잘했어!"
-                     : kind === "eword" ? "🌟 Yes! " + q.w + " means " + q.a + "!"
-                     : kind === "esent" ? "🌟 Yes! " + q.a + "!"
-                     : "🌟 정답이야! 정말 잘했어!";
+    feed.innerHTML = (kind === "math" ? "🌟 정답이야! 정말 잘했어!"
+                     : kind === "eword" ? "🌟 Yes! " + esc(q.w) + " means " + esc(q.a) + "!"
+                     : kind === "esent" ? "🌟 Yes! " + esc(q.a) + "!"
+                     : "🌟 정답이야! 정말 잘했어!") +
+                     ' <b class="bellfeed">🪙 +' + FUN_BELL + '벨!</b>';
     chime(); fanfareSoon();
-    S.bells += 15;
+    S.bells += FUN_BELL;
+    FUN.got = (Number(FUN.got) || 0) + FUN_BELL;
     addHeart(FUN.npc ? FUN.npc.id : "poya", 1);
-    saveState(); paintBells();
+    saveState(); paintBells(); funPotPaint(); funWinShow(FUN_BELL);
     if (typeof addGauge === "function") addGauge(1);
     burst(P.x, P.y - 40, "spark");
     if (kind === "eword") speak(q.w, .88, { voice: voiceOf(FUN.npc) });
@@ -7197,7 +7255,7 @@ function answerFun(btn, right, q){
   var exp = q.why || "";
   why.hidden = !exp;
   why.textContent = exp ? "💡 " + exp : "";
-  if (right) toast("🪙 +15벨 · ❤ +1");
+  if (right) toast("🪙 +" + FUN_BELL + "벨! 이번 판 +" + (Number(FUN.got) || 0) + "벨 · ❤ +1");
   var nb = document.getElementById("funNext");
   nb.hidden = false;
   nb.textContent = (FUN.i + 1 >= FUN.list.length) ? "결과 보기 🎉" : "다음 문제 ▶";
@@ -7211,17 +7269,35 @@ function funNext(){
 }
 function finishFun(){
   var total = FUN.list.length, ok = FUN.ok;
-  var bonus = ok === total ? 50 : (ok >= 2 ? 20 : 0);
+  var bonus = ok === total ? FUN_BONUS_ALL : (ok >= 2 ? FUN_BONUS_2 : 0);
+  var got = (Number(FUN.got) || 0) + bonus;
   if (bonus){
     S.bells += bonus;
     if (ok === total && FUN.npc) addHeart(FUN.npc.id, 2);
     saveState(); paintBells();
   }
+  FUN.got = got;
+  funPotPaint();
   var feed = document.getElementById("funFeed");
   feed.className = "qfeed " + (ok >= 2 ? "ok" : "no");
-  feed.textContent = ok === total
-    ? "🎉 " + total + "문제 모두 정답! 대단해! 🪙 +" + bonus + "벨 보너스!"
-    : (total + "문제 중 " + ok + "개 정답! " + (bonus ? "🪙 +" + bonus + "벨 보너스!" : "한 번 더 도전해 볼까?"));
+  feed.innerHTML = ok === total
+    ? "🎉 " + total + "문제 모두 정답! 대단해!"
+    : (total + "문제 중 " + ok + "개 정답! " + (bonus ? "칭찬해!" : "한 번 더 도전해 볼까?"));
+  /* 이번 판에 받은 벨을 크게 */
+  var endBox = document.getElementById("funEnd");
+  if (endBox){
+    endBox.hidden = false;
+    endBox.innerHTML = '<b>🪙 +' + got + '벨!</b><span>' +
+      funKindName(FUN.kind) + " " + total + "문제 · 정답 " + ok + "개" +
+      (bonus ? " (문제 " + (FUN.got - bonus) + "벨 + 보너스 " + bonus + "벨)" : "") +
+      "</span>";
+  }
+  if (got > 0){
+    coinSound();
+    if (typeof rewardPop === "function")
+      rewardPop("🪙", "+" + got + "벨 받았어요!", funKindName(FUN.kind) + " " + ok + "/" + total + "문제 정답!");
+    toast("🪙 +" + got + "벨! " + funKindName(FUN.kind) + " " + ok + "/" + total + "문제 정답!");
+  }
   var opts = document.getElementById("funOpts");
   opts.innerHTML = "";
   opts.className = "qopts";
@@ -8743,12 +8819,12 @@ function paintTune(){
 var inviteSheet = document.getElementById("inviteSheet");
 var INVITE = { list:[] };
 var FRIEND_KINDS = [
-  { id:"puppy", kind:"puppy", nm:"몽이", en:"Mong",  per:"장난꾸러기 강아지",  hello:"Hi Haeyul! Let's run and play together!" },
-  { id:"panda", kind:"panda", nm:"판다", en:"Panda", per:"느긋한 대나무 먹보", hello:"Hello Haeyul! Do you like bamboo?" },
-  { id:"fox",   kind:"fox",   nm:"여리", en:"Yeri",  per:"영리한 여우",        hello:"Hello! I know a secret path in the forest!" },
-  { id:"dino",  kind:"dino",  nm:"디노", en:"Dino",  per:"씩씩한 아기 공룡",    hello:"Roar! I am a baby dinosaur. Nice to meet you!" },
-  { id:"peng",  kind:"peng",  nm:"펭펭", en:"Peng",  per:"춤추는 펭귄",        hello:"Hi! I waddle and slide on the ice!" },
-  { id:"tiger", kind:"tiger", nm:"호야", en:"Hoya",  per:"용감한 아기 호랑이", hello:"Hello! I am a brave little tiger." }
+  { id:"puppy", kind:"puppy", nm:"몽이", en:"Mong",  per:"장난꾸러기 강아지",  hello:"Hi! I am Mong! Let's play!" },
+  { id:"panda", kind:"panda", nm:"판다", en:"Panda", per:"느긋한 대나무 먹보", hello:"Hi! I am Panda! I like bamboo!" },
+  { id:"fox",   kind:"fox",   nm:"여리", en:"Yeri",  per:"영리한 여우",        hello:"Hi! I am Yeri! Follow me!" },
+  { id:"dino",  kind:"dino",  nm:"디노", en:"Dino",  per:"씩씩한 아기 공룡",    hello:"Hi! I am Dino! Roar!" },
+  { id:"peng",  kind:"peng",  nm:"펭펭", en:"Peng",  per:"춤추는 펭귄",        hello:"Hi! I am Peng! Let's slide!" },
+  { id:"tiger", kind:"tiger", nm:"호야", en:"Hoya",  per:"용감한 아기 호랑이", hello:"Hi! I am Hoya! I am brave!" }
 ];
 var FRIEND_PLOTS = [
   { x:8.5,  y:4.6,  roof:"#f2a3a3", roof2:"#d97f7f", body:"#fff6ea" },
@@ -8777,62 +8853,63 @@ function friendKind(id){
   return FRIEND_KINDS[0];
 }
 function friendConvo(f){
+  /* v8 : 알레프 키즈 스타일 — 2~5단어 쉬운 영어 + 바로 아래 한국어 뜻 */
   return [
     { steps:[
-      { q:"Hi Haeyul! I am " + f.en + "! I just moved into this village today!",
-        ko:"안녕 해율아! 나는 " + f.nm + "이야! 오늘 이 마을로 이사 왔어!",
+      { q:"Hi Haeyul! I am " + f.en + "!",
+        ko:"안녕 해율아! 나는 " + f.nm + "이야!",
         hint:"Welcome to our village!", hintKo:"우리 마을에 온 걸 환영해!",
         keys:[
-          { w:["welcome","thank","thanks","happy","nice","good"], r:"Thank you! I am so happy to live here!", rko:"고마워! 여기서 살게 되어 정말 기뻐!" },
-          { w:["house","home","new"], r:"Do you like my new house? I love it so much!", rko:"내 새 집 마음에 들어? 나는 정말 마음에 들어!" },
-          { w:["hello","hi","hey"], r:"Hello! Hello! Let's be good friends!", rko:"안녕! 안녕! 우리 좋은 친구가 되자!" }
+          { w:["welcome","thank","thanks","happy","nice","good"], r:"Thank you! So happy!", rko:"고마워! 정말 기뻐!" },
+          { w:["house","home","new"], r:"Look! My new house!", rko:"봐! 내 새 집이야!" },
+          { w:["hello","hi","hey"], r:"Hi! Let's be friends!", rko:"안녕! 우리 친구 하자!" }
         ],
-        fb:{ r:"You can say: Welcome to our village!", rko:"이렇게 말해 봐: Welcome to our village!" } },
-      { q:"Do you want to play with me in the afternoon?",
-        ko:"오후에 나랑 같이 놀래?",
-        hint:"Yes, let's play together!", hintKo:"응, 같이 놀자!",
+        fb:{ r:"Say: Welcome to our village!", rko:"이렇게 말해 봐: 우리 마을에 온 걸 환영해!" } },
+      { q:"Let's play together!",
+        ko:"같이 놀자!",
+        hint:"Yes! Let's play!", hintKo:"응! 같이 놀자!",
         keys:[
-          { w:["yes","play","okay","ok","sure","together"], r:"Yay! Meet me by the fountain!", rko:"신난다! 분수대에서 만나!" },
-          { w:["no","can't","cant","later","study"], r:"That's okay! We can play later. Study hard!", rko:"괜찮아! 나중에 놀자. 공부 열심히 해!" }
+          { w:["yes","play","okay","ok","sure","together"], r:"Yay! To the fountain!", rko:"신난다! 분수대에서 만나!" },
+          { w:["no","can't","cant","later","study"], r:"Okay! Play later!", rko:"괜찮아! 나중에 놀자!" }
         ],
-        fb:{ r:"Say: Yes, let's play together!", rko:"이렇게 말해 봐: Yes, let's play together!" } },
-      { q:"What do you like to do on this island?",
-        ko:"이 섬에서 뭐 하는 걸 좋아해?",
-        hint:"I like to read books!", hintKo:"나는 책 읽는 걸 좋아해!",
+        fb:{ r:"Say: Yes! Let's play!", rko:"이렇게 말해 봐: 응! 같이 놀자!" } },
+      { q:"What do you like?",
+        ko:"너는 뭐가 좋아?",
+        hint:"I like books!", hintKo:"나는 책이 좋아!",
         keys:[
-          { w:["book","read","reading","story"], r:"Me too! Let's read a book together!", rko:"나도! 같이 책을 읽자!" },
-          { w:["car","bike","ride","drive"], r:"Vroom! Cars are so fun!", rko:"부릉! 자동차 정말 재미있지!" },
-          { w:["butterfly","flower","bug"], r:"Butterflies! They are so pretty!", rko:"나비! 정말 예쁘지!" }
+          { w:["book","read","reading","story"], r:"Me too! Let's read!", rko:"나도! 같이 읽자!" },
+          { w:["car","bike","ride","drive"], r:"Vroom! Cars are fun!", rko:"부릉! 자동차 재밌어!" },
+          { w:["butterfly","flower","bug"], r:"So pretty!", rko:"정말 예뻐!" }
         ],
-        fb:{ r:"You can say: I like to read books!", rko:"이렇게 말해 봐: I like to read books!" } }
-    ], bye:"I am so happy to be here! See you later, Haeyul!", byeKo:"여기 와서 정말 기뻐! 또 봐, 해율아!" },
+        fb:{ r:"Say: I like books!", rko:"이렇게 말해 봐: 나는 책이 좋아!" } }
+    ], bye:"See you later, Haeyul!", byeKo:"또 봐, 해율아!" },
     { steps:[
-      { q:"Hi Haeyul! Did you sleep well?",
-        ko:"안녕 해율아! 잘 잤어?",
-        hint:"Yes, I slept well!", hintKo:"응, 잘 잤어!",
+      { q:"Good morning, Haeyul!",
+        ko:"좋은 아침이야, 해율아!",
+        hint:"Good morning!", hintKo:"좋은 아침!",
         keys:[
-          { w:["yes","good","well","slept"], r:"Great! I had a sweet dream about our village.", rko:"좋아! 우리 마을 꿈을 꿨는데 아주 달콤했어." },
-          { w:["no","tired","bad"], r:"Oh, poor you! Take a little rest today.", rko:"어머, 안됐다! 오늘은 조금 쉬어." }
+          { w:["yes","good","well","slept","morning"], r:"I slept well!", rko:"나 잘 잤어!" },
+          { w:["no","tired","bad"], r:"Oh! Take a rest!", rko:"어머! 좀 쉬어!" }
         ],
-        fb:{ r:"Say: Yes, I slept well!", rko:"이렇게 말해 봐: Yes, I slept well!" } },
-      { q:"Can you show me your favorite place here?",
-        ko:"여기서 제일 좋아하는 곳을 보여 줄 수 있어?",
+        fb:{ r:"Say: Good morning!", rko:"이렇게 말해 봐: 좋은 아침!" } },
+      { q:"Show me your best place!",
+        ko:"네가 제일 좋아하는 곳을 보여 줘!",
         hint:"I like the beach!", hintKo:"나는 해변이 좋아!",
         keys:[
-          { w:["beach","sand","sea","water"], r:"The beach! I love the sound of the waves!", rko:"해변! 나는 파도 소리가 좋아!" },
-          { w:["orchard","apple","fruit","tree"], r:"The orchard! Can we pick some apples?", rko:"과수원! 사과를 좀 딸 수 있어?" },
-          { w:["house","home","room"], r:"Your house is so cozy! I like it!", rko:"너희 집은 정말 아늑해! 마음에 들어!" }
+          { w:["beach","sand","sea","water"], r:"The beach! So nice!", rko:"해변! 정말 좋아!" },
+          { w:["orchard","apple","fruit","tree"], r:"Apples! Yummy!", rko:"사과! 맛있겠다!" },
+          { w:["house","home","room"], r:"Your house is cozy!", rko:"너희 집은 아늑해!" }
         ],
-        fb:{ r:"You can say: I like the beach!", rko:"이렇게 말해 봐: I like the beach!" } },
-      { q:"Let's say our good-bye words today. Bye bye, Haeyul!",
-        ko:"오늘은 인사하고 헤어지자. 안녕, 해율아!",
+        fb:{ r:"Say: I like the beach!", rko:"이렇게 말해 봐: 나는 해변이 좋아!" } },
+      { q:"Now let's say bye-bye!",
+        ko:"이제 인사하자!",
         hint:"See you tomorrow!", hintKo:"내일 봐!",
         keys:[
-          { w:["see you","tomorrow","bye","goodbye"], r:"See you tomorrow! I will wait by my house!", rko:"내일 봐! 내 집 앞에서 기다릴게!" },
-          { w:["together","play","again"], r:"Let's play again! I had so much fun!", rko:"또 놀자! 정말 재미있었어!" }
+          { w:["see you","tomorrow","bye","goodbye"], r:"See you tomorrow!", rko:"내일 봐!" },
+          { w:["together","play","again"], r:"Let's play again!", rko:"또 놀자!" }
         ],
-        fb:{ r:"Say: See you tomorrow!", rko:"이렇게 말해 봐: See you tomorrow!" } }
-    ], bye:"Bye bye! Come to my house any time!", byeKo:"잘 가! 언제든 우리 집에 놀러 와!" }
+        fb:{ r:"Say: See you tomorrow!", rko:"이렇게 말해 봐: 내일 봐!" } }
+    ], bye:"Bye bye! Come to my house!", byeKo:"잘 가! 우리 집에 놀러 와!" }
   ];
 }
 function friendNpc(id){
@@ -10221,8 +10298,10 @@ var ART_OF = {
   kong:"kong", foxy:"foxy", quack:"quack", poya:"poya", cotton:"cotton",
   popo:"popo", didi:"didi", booky:"nook", toktok:"nook", haeyul:"haeyul",
   dog:"momo", rabbit:"lulu", cat:"nana", bear:"bam", chick:"kkoko",
-  fox:"foxy", duck:"quack", pola:"poya", sheep:"cotton", owl:"popo",
-  dino:"didi", raccoon:"nook"
+  fox:"yeri", duck:"quack", pola:"poya", sheep:"cotton", owl:"popo",
+  dino:"dino", raccoon:"nook",
+  /* v8 : 이주 주민(새 친구) 일러스트 */
+  puppy:"puppy", panda:"panda", peng:"peng", tiger:"tiger", yeri:"yeri"
 };
 function artIdOf(npc){
   if (!npc) return "";
@@ -10433,6 +10512,14 @@ boot();
   A.pool = function(){ return MATH_POOL.map(function(q){ return q.q; }); };
   /* ---- v7 ---- */
   A.openFunKind = function(k){ openFun(k, funNpcOf(k)); };
+  /* ---- v8 : 새로 이사 온 친구 ---- */
+  A.friendIds = function(){ return FRIEND_KINDS.map(function(k){ return k.id; }); };
+  A.addFriend = function(id){ chooseFriend(id); };
+  A.openFriendTalk = function(id){ var n = friendNpc(id); if (!n){ friendsInit(); n = friendNpc(id); } if (!n) return false; openTalk(n, true); return true; };
+  A.funPot = function(){
+    var n = document.getElementById("funPotN"), e = document.getElementById("funEnd");
+    return { got:FUN.got, pot:n ? n.textContent : "", end:e && !e.hidden ? e.textContent : "" };
+  };
   A.openMathIdx = function(i){
     openFun("math", funNpcOf("math"));
     FUN.list = [MATH_POOL[i % MATH_POOL.length]]; FUN.i = 0; FUN.ok = 0; FUN.answered = false;
@@ -10486,9 +10573,7 @@ boot();
       out.push({ t:t, v:v, k:a6key(t) });
     }
     var id, v;
-    for (id in CONVO){
-      v = voiceOf({ id:id });
-      var flows = CONVO[id];
+    function addFlows(flows, v){
       for (var i = 0; i < flows.length; i++){
         var st = flows[i].steps;
         for (var j = 0; j < st.length; j++){
@@ -10496,10 +10581,21 @@ boot();
           add(st[j].hint, "ana");
           var keys = st[j].keys || [];
           for (var k2 = 0; k2 < keys.length; k2++) add(keys[k2].r, v);
-          if (st[j].fb) add(st[j].fb.r, v);
+          if (st[j].fb) add(st[j].fb.r, "ana");
         }
         add(flows[i].bye, v);
       }
+    }
+    for (id in CONVO){
+      v = voiceOf({ id:id });
+      addFlows(CONVO[id], v);
+    }
+    /* v8 : 이주 주민 — 아직 이사 오지 않았어도 6명 모두의 대사를 만든다 */
+    for (var fk = 0; fk < FRIEND_KINDS.length; fk++){
+      var kk = FRIEND_KINDS[fk];
+      var fv = voiceOf({ id:kk.id, kind:kk.kind });
+      add(kk.hello, fv);
+      addFlows(friendConvo(kk), fv);
     }
     var gv = ["guy", "jenny", "michelle", "andrew", "ana", "brian", "aria", "eric", "emma", "ava", "steffan"];
     for (var g = 0; g < GEN.length; g++)
