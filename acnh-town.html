@@ -8865,12 +8865,18 @@ function friendKind(id){
   for (var i = 0; i < FRIEND_KINDS.length; i++) if (FRIEND_KINDS[i].id === id) return FRIEND_KINDS[i];
   return FRIEND_KINDS[0];
 }
+function josaYa(nm){
+  /* 받침이 있으면 "이야", 없으면 "야" — "판다야!" "몽이야!" */
+  var t = String(nm || ""), c = t.charCodeAt(t.length - 1);
+  if (!(c >= 0xAC00 && c <= 0xD7A3)) return "야";
+  return ((c - 0xAC00) % 28) ? "이야" : "야";
+}
 function friendConvo(f){
   /* v8 : 알레프 키즈 스타일 — 2~5단어 쉬운 영어 + 바로 아래 한국어 뜻 */
   return [
     { steps:[
       { q:"Hi Haeyul! I am " + f.en + "!",
-        ko:"안녕 해율아! 나는 " + f.nm + "이야!",
+        ko:"안녕 해율아! 나는 " + f.nm + josaYa(f.nm) + "!",
         hint:"Welcome to our village!", hintKo:"우리 마을에 온 걸 환영해!",
         keys:[
           { w:["welcome","thank","thanks","happy","nice","good"], r:"Thank you! So happy!", rko:"고마워! 정말 기뻐!" },
