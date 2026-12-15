@@ -3344,7 +3344,10 @@ function padDelete(id){
 function openAddPad(){
   PADDRAFT = { days:[0,1,2,3,4], slot:"pm" };
   openSheet('📱 패드 학습 추가',
-    '<div class="field"><span>이름</span><input type="text" id="dpNm" maxlength="40" placeholder="예: 아이캔두 영어" value=""></div>' +
+    '<div class="field"><span>이름</span><input type="text" id="dpNm" maxlength="40" placeholder="예: 리딩앤" value=""></div>' +
+    '<div class="stchips" style="margin:-4px 0 8px">' + ["리딩앤","아이캔두","도요새","완독"].map(function(nm){
+      return '<button type="button" class="stchip" data-padquick="' + nm + '">' + nm + '</button>';
+    }).join("") + '</div>' +
     '<div class="field"><span>과목</span><select id="dpSub">' + PADSUBS.map(function(sb){
       return '<option value="' + sb + '"' + (sb === "패드" ? " selected" : "") + '>' + sb + '</option>';
     }).join("") + '</select></div>' +
@@ -4210,6 +4213,12 @@ document.addEventListener("click", function(e){
       psl[ps2].classList.toggle("on", onp);
       psl[ps2].setAttribute("aria-pressed", onp ? "true" : "false");
     }
+    return;
+  }
+  var pq = t.closest("[data-padquick]");
+  if (pq){
+    var qel = $("dpNm");
+    if (qel){ qel.value = pq.getAttribute("data-padquick"); try { qel.focus(); } catch(e){} }
     return;
   }
   var pdl = t.closest("[data-paddel]");
