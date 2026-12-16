@@ -3777,6 +3777,27 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
     if (lg) lg.textContent = "스터디 보드·부모 페이지와 함께 쓰는 기록";
     titles("⭐·🪙 스터디 보드·부모 페이지와 함께 저장돼요 · 가족 코드 " + code);
   }
+  /* 💬 엄마 한마디(요일별) — 부모 페이지(parent.html)와 같은 키(haeyuli.momnote.v1)·같은 병합 규칙 */
+  var KEY_MOMNOTE = "haeyuli.momnote.v1";
+  function momnoteMerge(cloud){
+    if (!cloud || typeof cloud !== "object") return;
+    var cur = readJSON(KEY_MOMNOTE, null);
+    if (!cur || typeof cur !== "object") cur = null;
+    var ln = (cur && cur.notes && typeof cur.notes === "object") ? cur.notes : {};
+    var cn = (cloud.notes && typeof cloud.notes === "object") ? cloud.notes : {};
+    var notes = {};
+    for (var i = 0; i < 7; i++){
+      var k = String(i), x = ln[k], y = cn[k], pick = null;
+      if (x && typeof x === "object" && y && typeof y === "object") pick = (Number(y.at) || 0) > (Number(x.at) || 0) ? y : x;
+      else pick = (x && typeof x === "object") ? x : (y && typeof y === "object" ? y : null);
+      if (!pick) continue;
+      var t = String(pick.t == null ? "" : pick.t).trim().slice(0, 40);
+      if (!t) continue;
+      notes[k] = { t:t, at:Number(pick.at) || 0 };
+    }
+    var doc = { v:1, notes:notes, at:Math.max(Number(cur && cur.at) || 0, Number(cloud.at) || 0, 1) };
+    if (JSON.stringify(doc) !== JSON.stringify(cur)) writeJSON(KEY_MOMNOTE, doc);
+  }
   function bSyncNow(manual){
     var code = boardCode();
     if (!code) { if (manual) toastMsg("가족 코드를 먼저 연결해 주세요"); updateMoneyHint(); return Promise.resolve(false); }
@@ -3815,6 +3836,8 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
           SIMPLE_HW.mergeHwslot(cdoc && cdoc.hwslot);
         }
       } catch(e){}
+      /* 💬 엄마 한마디(요일별) — 부모 페이지가 가족 문서에 올린 것을 이 기기에도 받아 둔다 */
+      try { momnoteMerge(cdoc && cdoc.momnote); } catch(e){}
       /* 📅 출석 도장도 같은 문서(haeyuli-<코드>)로 — 보드가 찍은 도장을 받고, 이 기기가 찍은 도장도 함께 올린다 */
       var attDoc = null, attSame = true;
       try {
@@ -7026,6 +7049,24 @@ window.YULI_BGM = (function(){
 .hw-bar{height:1.35vh;border-radius:999px;background:#ffffff;box-shadow:inset 0 0 0 .16vh #f0dcae;overflow:hidden;}
 .hw-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#d4be92,#a5833e);transition:width .35s ease;}
 
+/* --- 💬 엄마 한마디 슬림 말풍선 (숙제 화면 오른쪽 맨 위) --- */
+.hw-momsay{flex:0 0 auto;flex-direction:row;align-items:center;gap:.65vh;padding:.55vh .95vh;
+  border-radius:1.6vh 1.6vh 1.6vh .45vh;background:linear-gradient(135deg,#fff6f9,#ffe9f1 60%,#ffe0eb);
+  box-shadow:inset 0 0 0 .18vh #f7c0d1,var(--card-shadow);overflow:visible;}
+.hw-momsay .ms-em{flex:0 0 auto;font-size:1.9vh;line-height:1;}
+.hw-momsay .ms-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.22vh;}
+.hw-momsay .ms-line{display:flex;align-items:baseline;gap:.5vh;min-width:0;}
+.hw-momsay .ms-tag{flex:0 0 auto;font-size:1.02vh;font-weight:900;color:#c2476e;background:#fff;border-radius:999px;
+  padding:.12vh .55vh;box-shadow:inset 0 0 0 .12vh #f7c6d5;white-space:nowrap;}
+.hw-momsay .ms-tx{flex:1 1 auto;min-width:0;font-size:1.42vh;font-weight:900;color:#8a3352;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hw-momsay .ms-more{flex:0 0 auto;font-size:1.05vh;font-weight:800;color:#c58098;white-space:nowrap;}
+.hw-momsay.empty{background:linear-gradient(135deg,#fffafc,#fff1f6);box-shadow:inset 0 0 0 .18vh #f9d8e3,var(--card-shadow);}
+.hw-momsay.empty .ms-tx{color:#c58ba0;font-weight:800;}
+#homeToday .htt.mom{background:#fff0f6;border-color:#f7bfd0;}
+#homeToday .htt.mom b{color:#b2295a;}
+#homeToday .htt.mom em{color:#b2295a;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;text-align:right;}
+
 /* --- 숙제 목록 --- */
 .hw-listbox{flex:1 1 auto;}
 .hw-list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;
@@ -7413,6 +7454,7 @@ var HOLD = { stamp:null, photo:null, voice:null };   /* 마지막으로 받은 �
 var CV = {};      /* wid → { at, src } 표지 캐시(메모리) */
 var PH = {};      /* pid → dataURL 인증샷 캐시(메모리) */
 var AU = {};      /* i → dataURL 목소리 캐시(메모리) */
+var AUC = {};     /* i → 캐시한 녹음의 시각(at) — 목록의 at 보다 오래되면 버린다 */
 var BUSY = {};
 var CBQ = {};            /* 같은 사진·표지를 여러 곳에서 기다릴 때 — 다 같이 알려 준다 */
 var CVQ = {};
@@ -7674,25 +7716,79 @@ function voiceRaw(doc){
   out.sort(function(a, b){ return a.i - b.i; });
   return out;
 }
-function voiceMerge(a, b){
-  var map = {};
-  function put(x){
-    var y = voiceNorm(x); if (!y) return;
-    var prev = map[y.i];
-    if (!prev || num(y.at) >= num(prev.at)) map[y.i] = y;
+/* 지운 기록 — { i, at }. 이 시각보다 먼저 녹음된 소리는 지워진 것으로 보고, 다른 기기의 옛 목록이 되살리지 못하게 한다 */
+function voiceDelRaw(doc){
+  var out = [], list = arr(obj(doc).del), i;
+  for (i = 0; i < list.length; i++){
+    var x = obj(list[i]), j = num(x.i), at = num(x.at);
+    if (j >= 1 && j <= 3 && at > 0) out.push({ i:j, at:at });
   }
-  voiceRaw(a).forEach(put); voiceRaw(b).forEach(put);
-  var list = [];
-  [1, 2, 3].forEach(function(i){ if (map[i]) list.push(map[i]); });
-  return { v:1, list:list };
+  return out;
+}
+function voiceMerge(a, b){
+  var clips = {}, dels = {};
+  function putC(x){
+    var y = voiceNorm(x); if (!y) return;
+    var prev = clips[y.i];
+    if (!prev || num(y.at) >= num(prev.at)) clips[y.i] = y;
+  }
+  function putD(x){
+    var i = num(x && x.i), at = num(x && x.at);
+    if (!(i >= 1 && i <= 3) || !(at > 0)) return;
+    var prev = dels[i];
+    if (!prev || at > prev.at) dels[i] = { i:i, at:at };
+  }
+  voiceRaw(a).forEach(putC); voiceRaw(b).forEach(putC);
+  voiceDelRaw(a).forEach(putD); voiceDelRaw(b).forEach(putD);
+  var list = [], del = [];
+  [1, 2, 3].forEach(function(i){
+    var c = clips[i], d = dels[i];
+    if (c && (!d || num(c.at) > d.at)){ list.push(c); return; }   /* 지운 시각보다 뒤에 다시 녹음했으면 새 녹음이 이긴다 */
+    if (d) del.push(d);
+  });
+  return { v:1, list:list, del:del };
 }
 function voiceLoad(){ return voiceMerge(rd(K.voice, null), null); }
 function voiceSave(d){ wr(K.voice, d); }
 function voiceDoc(){ return voiceLoad(); }
+/* 메모리·이 기기 캐시(AU·paudio)는 '어느 녹음(at)의 소리인지' 함께 기억한다.
+   목록에 더 새 녹음이 오면 옛 소리를 버리므로, 다시 녹음한 목소리가 곧바로 새 소리로 바뀐다 */
+function clipCacheGet(i){
+  var c = obj(rd(K.paudio, null))[String(i)];
+  if (!c) return null;
+  if (typeof c === "string") return { at:0, src:c };            /* 예전 형식(시각 없음) — 더 새 녹음이 있으면 다시 받는다 */
+  if (typeof c.src === "string") return { at:num(c.at), src:c.src };
+  return null;
+}
+function clipCachePut(i, src, at){
+  AU[i] = src; AUC[i] = num(at);
+  var c = obj(rd(K.paudio, null));
+  c[String(i)] = { at:num(at), src:src };
+  wr(K.paudio, c);
+}
+function clipCacheDrop(i){
+  delete AU[i]; delete AUC[i];
+  var c = obj(rd(K.paudio, null));
+  if (c[String(i)] !== undefined){ delete c[String(i)]; wr(K.paudio, c); }
+}
+function auDropStale(){
+  var l = voiceLoad().list, keep = {}, j;
+  for (j = 0; j < l.length; j++) keep[l[j].i] = num(l[j].at);
+  for (var k in AU){
+    if (!keep[k] || num(AUC[k]) < keep[k]){ delete AU[k]; delete AUC[k]; }
+  }
+  var c = obj(rd(K.paudio, null)), ch = false;
+  for (var k2 in c){
+    var cc = clipCacheGet(k2);
+    if (!keep[k2] || !cc || cc.src.length <= 32 || cc.at < keep[k2]){ delete c[k2]; ch = true; }
+  }
+  if (ch) wr(K.paudio, c);
+}
 function mergeVoice(doc){
   var cur = voiceLoad(), m = voiceMerge(cur, doc);
   if (JSON.stringify(m) !== JSON.stringify(cur)) voiceSave(m);
   HOLD.voice = doc && typeof doc === "object" ? doc : null;
+  auDropStale();
   return m;
 }
 function clips(){ return voiceLoad().list; }
@@ -7702,44 +7798,69 @@ function clipMeta(i){
   return null;
 }
 function newestClip(){ var l = clips(), best = null; for (var j = 0; j < l.length; j++) if (!best || num(l[j].at) >= num(best.at)) best = l[j]; return best; }   /* 번호가 아니라 가장 최근에 녹음한 것 */
-function clipSrc(i){ return AU[num(i)] || ""; }
+function clipSrc(i){
+  i = num(i);
+  var s = AU[i] || "";
+  if (!s) return "";
+  var meta = clipMeta(i);
+  if (!meta || num(AUC[i]) < num(meta.at)){ delete AU[i]; delete AUC[i]; return ""; }
+  return s;
+}
 function clipFetch(i, cb){
   i = num(i);
-  if (AU[i]){ if (cb) cb(AU[i]); return Promise.resolve(AU[i]); }
-  var cached = obj(rd(K.paudio, null))[String(i)];
-  if (cached && typeof cached === "string" && cached.length > 32){ AU[i] = cached; if (cb) cb(cached); return Promise.resolve(cached); }
+  var meta = clipMeta(i), want = meta ? num(meta.at) : 0;
+  if (!want){ if (cb) cb(""); return Promise.resolve(""); }
+  if (AU[i] && num(AUC[i]) >= want){ if (cb) cb(AU[i]); return Promise.resolve(AU[i]); }
+  var cached = clipCacheGet(i);
+  if (cached && cached.src.length > 32 && cached.at >= want){
+    AU[i] = cached.src; AUC[i] = cached.at;
+    if (cb) cb(cached.src);
+    return Promise.resolve(cached.src);
+  }
   if (!code()){ if (cb) cb(""); return Promise.resolve(""); }
   return apiGet(ns("mv-" + i)).then(function(doc){
-    var src = obj(doc).src ? String(obj(doc).src) : "";
-    if (src){
-      AU[i] = src;
-      var c = obj(rd(K.paudio, null)); c[String(i)] = src; wr(K.paudio, c);
+    var d = obj(doc), src = d.src ? String(d.src) : "", dat = num(d.at);
+    if (src && dat && dat < want){          /* 서버 알맹이가 아직 옛 녹음이면 잠깐 뒤 한 번 더 본다 */
+      return new Promise(function(res){ setTimeout(res, 500); }).then(function(){ return apiGet(ns("mv-" + i)); }).then(function(doc2){
+        var d2 = obj(doc2);
+        return (d2.src && (!num(d2.at) || num(d2.at) >= want)) ? String(d2.src) : "";
+      });
     }
+    return src;
+  }).then(function(src){
+    if (src) clipCachePut(i, src, want);
     if (cb) cb(src);
     return src;
-  });
+  }).catch(function(){ if (cb) cb(""); return ""; });
 }
 function clipSave(i, dataUrl, dur, mime, cb){
   i = num(i) || 1;
-  var one = { i:i, dur:Math.round(num(dur) * 10) / 10, at:Date.now(), ln:String(dataUrl || "").length };
-  if (!dataUrl){                       /* 지우기 */
+  var now = Date.now();
+  if (!dataUrl){                       /* 지우기 — 지운 시각을 남겨 다른 기기의 옛 목록이 되살리지 못하게 */
     var cur0 = voiceLoad();
-    var next0 = { v:1, list:cur0.list.filter(function(x){ return x.i !== i; }) };
+    var dl0 = (cur0.del || []).filter(function(x){ return num(x.i) !== i; });
+    dl0.push({ i:i, at:now });
+    var next0 = voiceMerge({ v:1, list:cur0.list.filter(function(x){ return x.i !== i; }), del:dl0 }, null);
     voiceSave(next0);
-    var c0 = obj(rd(K.paudio, null)); delete c0[String(i)]; wr(K.paudio, c0);
-    delete AU[i];
-    if (!code()){ if (cb) cb(next0); return Promise.resolve(true); }
-    return apiGet(base()).then(function(doc){
-      var d = obj(doc); if (!doc) return false;
-      d.momvoice = next0; d.v = 1; d.code = code(); d.at = Date.now();
-      return apiPut(base(), d).then(function(ok){ if (cb) cb(next0); return ok; });
+    clipCacheDrop(i);
+    var wipe = code()
+      ? apiPut(ns("mv-" + i), { v:1, i:i, mime:"", dur:0, src:"", at:now, del:1 })
+      : Promise.resolve(true);
+    return wipe.then(function(){
+      if (!code()){ if (cb) cb(next0); return true; }
+      return apiGet(base()).then(function(doc){
+        var d = obj(doc); if (!doc) d = { v:1, code:code() };
+        d.momvoice = voiceMerge(d.momvoice, next0);
+        d.v = 1; d.code = code(); d.at = Date.now();
+        return apiPut(base(), d);
+      }).then(function(ok){ if (cb) cb(next0); return ok; });
     });
   }
-  AU[i] = dataUrl;
-  var cc = obj(rd(K.paudio, null)); cc[String(i)] = dataUrl; wr(K.paudio, cc);
+  var one = { i:i, dur:Math.round(num(dur) * 10) / 10, at:now, ln:String(dataUrl || "").length };
+  clipCachePut(i, dataUrl, one.at);
   var cur = voiceLoad();
-  var next = { v:1, list:[one].concat(cur.list.filter(function(x){ return x.i !== i; })) };
-  next = voiceMerge(next, null);
+  var dl = (cur.del || []).filter(function(x){ return num(x.i) !== i; });
+  var next = voiceMerge({ v:1, list:[one].concat(cur.list.filter(function(x){ return x.i !== i; })), del:dl }, null);
   voiceSave(next);
   var byte = code()
     ? apiPut(ns("mv-" + i), { v:1, i:i, mime:String(mime || "audio/mp4"), dur:one.dur, src:dataUrl, at:one.at })
@@ -8036,45 +8157,73 @@ function recorder(cb){
     for (var i = 0; i < list.length; i++) if (C.isTypeSupported(list[i])) return list[i];
     return "";
   }
+  function release(){
+    try { if (R.stream) R.stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+    R.stream = null;
+  }
   R.supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
   R.start = function(onErr){
     if (!R.supported){
       if (onErr) onErr(navigator.mediaDevices ? "지원하지 않는 브라우저예요" : "녹음은 https 주소에서만 돼요 · 주소가 https 인지 확인해 주세요");
       return;
     }
+    if (R.state !== "idle") return;
     audioUnlock();
     R.state = "asking";
+    if (R.onState) R.onState("asking");
     navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      if (R.state !== "asking"){ try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){} return; }
       R.stream = stream;
       R.mime = pickMime();
       try {
         R.rec = R.mime ? new MediaRecorder(stream, { mimeType:R.mime, audioBitsPerSecond:16000 })
                        : new MediaRecorder(stream);
       } catch(e){
-        try { R.rec = new MediaRecorder(stream); R.mime = ""; } catch(e2){ if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
+        try { R.rec = new MediaRecorder(stream); R.mime = ""; } catch(e2){ release(); R.state = "idle"; if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
       }
       R.chunks = [];
+      R.started = Date.now();
       R.rec.ondataavailable = function(ev){ if (ev.data && ev.data.size) R.chunks.push(ev.data); };
+      R.rec.onerror = function(){
+        if (R.state === "idle") return;
+        R.state = "idle"; release();
+        if (onErr) onErr("녹음 중에 문제가 생겼어요 · 다시 해 주세요");
+        else if (cb) cb("", (Date.now() - R.started) / 1000, R.mime || "audio/mp4");
+        if (R.onState) R.onState("idle");
+      };
       R.rec.onstop = function(){
-        try { R.stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+        if (R.state === "idle") return;
+        release();
         var type = (R.rec && R.rec.mimeType) || R.mime || "audio/mp4";
         var blob = null;
         try { blob = new Blob(R.chunks, { type:type }); } catch(e){ blob = null; }
         var secs = (Date.now() - R.started) / 1000;
         R.state = "idle";
+        if (R.onState) R.onState("idle");
         if (!blob || !blob.size){ if (cb) cb("", secs, type); return; }
         var fr = new FileReader();
         fr.onload = function(){ if (cb) cb(String(fr.result || ""), secs, type); };
         fr.onerror = function(){ if (cb) cb("", secs, type); };
         fr.readAsDataURL(blob);
       };
-      R.started = Date.now();
       R.state = "recording";
-      try { R.rec.start(); } catch(e){ if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
+      try { R.rec.start(); } catch(e){ release(); R.state = "idle"; if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
       if (R.onState) R.onState("recording");
-    }).catch(function(){ if (onErr) onErr("마이크를 쓸 수 없어요 · 설정에서 허용해 주세요"); });
+    }).catch(function(){
+      if (R.state === "asking") R.state = "idle";
+      if (onErr) onErr("마이크를 쓸 수 없어요 · 설정에서 허용해 주세요");
+    });
   };
-  R.stop = function(){ try { if (R.rec && R.rec.state !== "inactive") R.rec.stop(); } catch(e){} };
+  R.stop = function(){
+    if (R.state === "asking"){ R.state = "idle"; if (R.onState) R.onState("idle"); return; }
+    try { if (R.rec && R.state === "recording" && R.rec.state !== "inactive") R.rec.stop(); } catch(e){}
+  };
+  /* 녹음 중인 소리를 버리고 마이크를 놓는다 — 새 녹음을 시작하거나 녹음 요청을 취소할 때 */
+  R.cancel = function(){
+    R.state = "idle";
+    try { if (R.rec){ R.rec.onstop = null; if (R.rec.state !== "inactive") R.rec.stop(); } } catch(e){}
+    release();
+  };
   return R;
 }
 
@@ -8099,13 +8248,13 @@ return {
   clearStamp:clearStamp, stampOf:stampOf, stampsOn:stampsOn, latestStamp:latestStamp,
   stampBadge:stampBadge, bubbleHTML:bubbleHTML,
   /* 사진 */
-  photoDoc:photoDoc, mergePhotos:mergePhotos, addPhoto:addPhoto, photosOn:photosOn,
+  photoDoc:photoDoc, photoMerge:photoMerge, mergePhotos:mergePhotos, addPhoto:addPhoto, photosOn:photosOn,
   photosFor:photosFor, photoSrc:photoSrc, photoFetch:photoFetch,
   /* 표지 */
   coverToken:coverToken, coverAtOf:coverAtOf, coverSrc:coverSrc, coverFetch:coverFetch,
   coverSave:coverSave, coverDrop:coverDrop, coverHTML:coverHTML,
   /* 목소리 */
-  voiceDoc:voiceDoc, mergeVoice:mergeVoice, clips:clips, clipMeta:clipMeta, newestClip:newestClip,
+  voiceDoc:voiceDoc, voiceMerge:voiceMerge, mergeVoice:mergeVoice, clips:clips, clipMeta:clipMeta, newestClip:newestClip,
   clipSave:clipSave, clipFetch:clipFetch, clipSrc:clipSrc, playClip:playClip, voiceReady:voiceReady,
   voiceButtonHTML:voiceButtonHTML, audioUnlock:audioUnlock, preloadNewest:preloadNewest, recorder:recorder,
   /* 도구 */
@@ -9076,6 +9225,62 @@ function bookCardHTML(st){
     '<div class="shw-hint">' + bm.m + '월 ' + bm.y + ' · 진한 칸 = 두 권 읽은 날</div>' +
     '</div>';
 }
+/* =====================================================================
+   💬 엄마 한마디 — 부모 페이지의 👍 도장 한마디(momstamp)와 요일별 💬 엄마 한마디(momnote)
+   숙제 화면 오른쪽 맨 위에 슬림 말풍선으로 늘 보이게 (오전·오후 숙제 영역은 건드리지 않는다)
+   ===================================================================== */
+var MOMNOTE_KEY = "haeyuli.momnote.v1";
+function momTodayNote(){
+  var d = rd(MOMNOTE_KEY, null), notes = (d && d.notes && typeof d.notes === "object") ? d.notes : {};
+  var k = String((new Date().getDay() + 6) % 7);        /* 0=월 … 6=일 — 부모 페이지 요일 순서와 같다 */
+  var x = notes[k];
+  var t = (x && x.t != null) ? String(x.t).trim() : "";
+  return t.slice(0, 40);
+}
+function momSayLines(){
+  var out = [], today = iso(), sts = [];
+  try { sts = (SHW && SHW.stampsOn) ? SHW.stampsOn(today) : []; } catch(e){ sts = []; }
+  if (sts && sts.length){
+    sts = sts.slice().sort(function(a, b){ return (Number(b.at) || 0) - (Number(a.at) || 0); });
+    var s = sts[0], who = "";
+    try { if (s.wid && SHW.wbById){ var w = SHW.wbById(s.wid); if (w && w.nm) who = String(w.nm).slice(0, 14); } } catch(e){}
+    var cm = String(s.cm == null ? "" : s.cm).trim() || "오늘도 최고야 💕";
+    out.push({ em:"👍", tag:(who ? who + " 도장!" : "엄마 도장!"), tx:cm });
+  }
+  var nt = momTodayNote();
+  if (nt) out.push({ em:"💬", tag:"엄마 한마디", tx:nt });
+  if (!out.length){
+    /* 오늘 것은 아직 없어도, 엄마가 남긴 가장 최근 도장 한마디가 있으면 보여 준다 */
+    var late = (SHW && SHW.latestStamp) ? SHW.latestStamp() : null;
+    if (late){
+      var cm2 = String(late.cm == null ? "" : late.cm).trim();
+      if (cm2){
+        var who2 = "";
+        try { if (late.wid && SHW.wbById){ var w2 = SHW.wbById(late.wid); if (w2 && w2.nm) who2 = String(w2.nm).slice(0, 14); } } catch(e){}
+        var dd = String(late.d || "").slice(5).replace("-", "/");
+        out.push({ em:"👍", tag:(who2 ? who2 + " 도장!" : "엄마 도장!") + (dd ? " · " + dd : ""), tx:cm2 });
+      }
+    }
+  }
+  return out;
+}
+function momSayHTML(){
+  var l = momSayLines();
+  if (!l.length){
+    return '<div class="hw-card hw-momsay empty" id="hwMomSay" role="note" aria-label="엄마 한마디">' +
+      '<span class="ms-em" aria-hidden="true">💌</span>' +
+      '<div class="ms-body"><div class="ms-line"><span class="ms-tag">엄마 한마디</span>' +
+      '<span class="ms-tx">엄마가 도장·한마디를 남기면 여기에 바로 떠요</span></div></div></div>';
+  }
+  var body = l.slice(0, 2).map(function(x, idx){
+    return '<div class="ms-line"><span class="ms-tag">' + esc((idx === 0 ? x.em + " " : "") + x.tag) + '</span>' +
+      '<span class="ms-tx" title="' + esc(x.tx) + '">' + esc(x.tx) + '</span></div>';
+  }).join("");
+  var more = l.length > 2 ? '<span class="ms-more">+' + (l.length - 2) + '</span>' : "";
+  return '<div class="hw-card hw-momsay" id="hwMomSay" role="note" aria-label="엄마 한마디">' +
+    '<span class="ms-em" aria-hidden="true">💬</span><div class="ms-body">' + body + '</div>' + more + '</div>';
+}
+
 function render(){
   var box = $("pane-homework");
   if (!box) return;
@@ -9100,6 +9305,7 @@ function render(){
         "</div>" +
       "</div>" +
       '<div class="hw-col">' +
+        momSayHTML() +
         bookCardHTML(st) +
         petCardHTML(st) +
         moodHTML() +
@@ -9172,7 +9378,15 @@ function renderHomeToday(){
     pill(pmT && pm >= pmT ? "done" : "", "🌙", "오후", pm + "/" + pmT, "homework") +
     pill(b1 + b2 >= 2 ? "done" : "", "📖", "책", (b1 + b2) + "/2", "homework") +
     (SHW && SHW.voiceReady() ? '<button class="htt voice" type="button" data-shwvoice="1"><span class="hem">🔊</span><b>엄마 목소리</b></button>' : "") +
-    (stamp ? '<button class="htt stamp" type="button" data-htgo="homework"><span class="hem">👍</span><b>엄마 도장</b></button>' : "");
+    (stamp ? '<button class="htt stamp" type="button" data-htgo="homework"><span class="hem">👍</span><b>엄마 도장</b></button>' : "") +
+    (function(){
+      try {
+        var ms = momSayLines();
+        if (ms.length) return '<button class="htt mom" type="button" data-htgo="homework" title="' + esc(ms[0].em + " " + ms[0].tag + " " + ms[0].tx) + '">' +
+          '<span class="hem">💬</span><b>엄마 한마디</b><em>' + esc(ms[0].tx) + '</em></button>';
+      } catch(e){}
+      return "";
+    })();
 }
 function kidName(){
   try { if (window.YULI && YULI.name) return YULI.name() || "해율이"; } catch(e){}
@@ -9520,7 +9734,7 @@ function start(){
   });
   window.addEventListener("storage", function(e){
     if (!e || !e.key) return;
-    if ([K.plan, K.un, K.carry, K.att, K.sd, K.tama, K.wb, K.padp, K.mood].indexOf(e.key) < 0) return;
+    if ([K.plan, K.un, K.carry, K.att, K.sd, K.tama, K.wb, K.padp, K.mood, MOMNOTE_KEY, "haeyuli.momstamp.v1", "haeyuli.momvoice.v1"].indexOf(e.key) < 0) return;
     refresh();
   });
   /* 다른 기기의 체크를 20초마다 맞춘다 (숙제·출석 화면을 보고 있을 때만) */
