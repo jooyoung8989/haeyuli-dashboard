@@ -295,7 +295,7 @@ h3.sec{margin:18px 2px 8px;font-size:18px;letter-spacing:-.3px}
 .quiz-fb.bad{color:var(--red)}
 .quiz-exp{font-size:14.5px;color:var(--ink2);font-weight:700;margin-top:2px}
 .quiz-result{text-align:center;padding:18px 10px}
-.quiz-result .big{font-size:56px}
+.quiz-result .qr-big{font-size:56px}
 .quiz-result h3{font-size:24px;margin:4px 0}
 
 /* 메모리 게임 */
@@ -1348,7 +1348,7 @@ function wqNext(){
   wq.cur = wqPickItem(); wqDraw();
 }
 function wqDone(){
-  $('#wordBody').innerHTML = '<div class="quiz-card quiz-result"><div class="big">🎉</div><h3>오답 복습 완료!</h3>'
+  $('#wordBody').innerHTML = '<div class="quiz-card quiz-result"><div class="qr-big">🎉</div><h3>오답 복습 완료!</h3>'
     + '<p>' + wq.right + '문제를 맞혔어요.</p>'
     + '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" id="wqBack">오답노트로 돌아가기</button></div></div>';
 }
@@ -1824,7 +1824,7 @@ function quizResult(){
   var n = qs.i >= qs.list.length ? qs.list.length : qs.i;
   var tried = qs.mode === 'challenge' ? n : qs.list.length;
   var pctTxt = qs.right >= tried * 0.8 ? '최고예요!' : qs.right >= tried * 0.5 ? '잘했어요!' : '다음엔 더 잘할 수 있어요!';
-  host.innerHTML = '<div class="quiz-card quiz-result"><div class="big">' + (qs.right >= tried * 0.8 ? '🏆' : '🎉') + '</div>'
+  host.innerHTML = '<div class="quiz-card quiz-result"><div class="qr-big">' + (qs.right >= tried * 0.8 ? '🏆' : '🎉') + '</div>'
     + '<h3>' + (qs.mode === 'challenge' ? '3분 챌린지 끝!' : '퀴즈 끝!') + '</h3>'
     + '<p style="font-size:19px;font-weight:900">' + tried + '문제 중 <span style="color:#1ea672">' + qs.right + '</span>개 맞혔어요! ' + pctTxt + '</p>'
     + '<div class="row" style="justify-content:center;margin-top:12px">'
@@ -1853,7 +1853,7 @@ function drawMemory(){
   html += '</div></div>';
   host.innerHTML = html;
   if (memSt.done >= 6){
-    host.innerHTML = '<div class="quiz-card quiz-result"><div class="big">🎉</div><h3>다 맞췄어요!</h3><p>단어 메모리 한 판 완료!</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" data-qgame="memory">🔄 한 판 더</button><button class="btn" type="button" data-qhome="1">퀴즈 홈으로</button></div></div>';
+    host.innerHTML = '<div class="quiz-card quiz-result"><div class="qr-big">🎉</div><h3>다 맞췄어요!</h3><p>단어 메모리 한 판 완료!</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" data-qgame="memory">🔄 한 판 더</button><button class="btn" type="button" data-qhome="1">퀴즈 홈으로</button></div></div>';
   }
 }
 function memClick(i){
@@ -1894,7 +1894,7 @@ function startFindIt(){
 function nextFindRound(){
   if (!fiSt) return;
   if (fiSt.round >= fiSt.total){
-    $('#quizPlay').innerHTML = '<div class="quiz-card quiz-result"><div class="big">🔍</div><h3>Find it! 완료!</h3><p>' + fiSt.score + ' / ' + fiSt.total + ' 찾았어요!</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" data-qgame="findit">🔄 한 번 더</button><button class="btn" type="button" data-qhome="1">퀴즈 홈으로</button></div></div>';
+    $('#quizPlay').innerHTML = '<div class="quiz-card quiz-result"><div class="qr-big">🔍</div><h3>Find it! 완료!</h3><p>' + fiSt.score + ' / ' + fiSt.total + ' 찾았어요!</p><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" type="button" data-qgame="findit">🔄 한 번 더</button><button class="btn" type="button" data-qhome="1">퀴즈 홈으로</button></div></div>';
     return;
   }
   var s = SIGHT[Math.floor(Math.random() * SIGHT.length)];
@@ -2114,7 +2114,7 @@ function emmaFinish(){
   var cur = {type:emmaScene.type, idx:emmaScene.idx, key:emmaScene.key};
   var nextBtn = '';
   if (cur.type === 'day'){ nextBtn = '<button class="btn primary" type="button" data-emma-nextday="1">다음 장면 ▶</button>'; }
-  host.innerHTML = '<div class="card quiz-result"><div class="big">🎉</div><h3>' + esc(emmaScene.label) + ' 완성!</h3>'
+  host.innerHTML = '<div class="card quiz-result"><div class="qr-big">🎉</div><h3>' + esc(emmaScene.label) + ' 완성!</h3>'
     + '<p style="font-weight:800">' + esc(emmaScene.label) + ' 대화를 끝까지 해냈어요!</p>'
     + '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" type="button" data-emma-home="1">목록으로</button>' + nextBtn + '</div></div>';
   host.setAttribute('data-nexttype', cur.type); host.setAttribute('data-nextidx', String(cur.idx));
@@ -2261,7 +2261,7 @@ function finishCourse(){
   var dots = ''; for (var i = 0; i < 5; i++) dots += '<span class="cdot on"></span>';
   $('#courseDots').innerHTML = dots;
   $('#courseBody').innerHTML = '<div class="course-card quiz-result">'
-    + '<div class="big">🎉</div><h3>오늘의 5분 영어 완성!</h3>'
+    + '<div class="qr-big">🎉</div><h3>오늘의 5분 영어 완성!</h3>'
     + '<p style="font-size:16px;font-weight:800">듣기 · 단어 5장 · 사이트워드 3개 · 퀴즈 3문항 · 엠마쌤 대화까지 다 했어요!</p>'
     + '<p style="font-size:13px;color:var(--ink2);font-weight:700;margin-top:6px">보드에서 오늘 온라인 학습을 다 마치면 ⭐ +3 이 쌓여요.</p>'
     + '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn go big" type="button" data-course="done">홈으로 돌아가기</button></div></div>';
