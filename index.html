@@ -1352,6 +1352,7 @@ html,body{background:#F6F7F9 !important;}
 .tab.active *{color:#fff !important;}
 
 </style>
+<script id="uiscaleEarly">/* 글씨 크기 — 화면이 그려지기 전에 이 기기에 기억된 배율을 잡는다 */try{var _us=localStorage.getItem("haeyuli.uiscale.v1");if(!/^(normal|large|xlarge)$/.test(_us))_us="large";document.documentElement.setAttribute("data-uiscale",_us);}catch(e){document.documentElement.setAttribute("data-uiscale","large");}</script>
 </head>
 <body>
 <div class="app">
@@ -1955,6 +1956,17 @@ html,body{background:#F6F7F9 !important;}
         </div>
       </div>
       <div class="set-side">
+        <div class="set-card uiset-card">
+          <h2>🔍 글씨·버튼 크기</h2>
+          <div class="uiset-opts" role="group" aria-label="글씨와 버튼 크기">
+            <button class="uiset-opt" type="button" data-uiscale-set="normal" aria-pressed="false"><b>보통</b><span>가</span></button>
+            <button class="uiset-opt" type="button" data-uiscale-set="large" aria-pressed="true"><b>크게</b><span>가</span></button>
+            <button class="uiset-opt" type="button" data-uiscale-set="xlarge" aria-pressed="false"><b>아주 크게</b><span>가</span></button>
+          </div>
+          <div class="set-hint">태블릿·폰에서는 <b>크게</b>, 21~24인치 큰 화면(월패드)에서는 <b>아주 크게</b>가 편해요. 누르면 이 화면이 바로 바뀌고, 고른 크기는 이 기기에 기억돼요.</div>
+          <div class="set-hint uiset-now" id="uisetNow">지금 크게로 보고 있어요</div>
+        </div>
+
         <div class="info-card">
           <span class="big">🧹</span>
           <span class="ttl">오늘 체크 내역 초기화</span>
@@ -11818,5 +11830,286 @@ window.DOCK1205 = { render: renderDock, syncMoments: syncMoments };
 
 </script>
 
+<style id="uiscale1216css">
+/* ==========================================================================
+   2026-12-16 · 🔍 글씨·버튼 크기 — 보통 / 크게 / 아주 크게  (기본: 크게)
+   · html[data-uiscale="normal|large|xlarge"] 하나로 배율이 바뀐다
+     (localStorage: haeyuli.uiscale.v1)
+   · 치수 = 기존 vh 값 × var(--tx)   → 화면이 클수록 같이 커진다
+     바닥값 = 기존 px × var(--tf)    → 폰처럼 vh 가 작은 화면에서도 한 단계씩 커진다
+   · 홈·상단 탭처럼 자리가 빠듯한 곳은 완만한 var(--tg)
+   ========================================================================== */
+html{
+  --tx:1.18;                                  /* 기본 = '크게' */
+  --tf:1.12;
+  --tg:calc(.58 + .42*var(--tx));
+  --tap:calc(40px*var(--tf));                 /* 주요 버튼 최소 높이 (40 → 45 → 53) */
+  --tap2:calc(32px*var(--tf));                /* 보조 버튼 최소 높이 (32 → 36 → 42) */
+}
+html[data-uiscale="normal"]{ --tx:1.05; --tf:1.00; }
+html[data-uiscale="large"] { --tx:1.18; --tf:1.12; }
+html[data-uiscale="xlarge"]{ --tx:1.40; --tf:1.32; }
+
+/* ============================ 상단 바 ============================ */
+.brand{font-size:max(calc(14px*var(--tg)),calc(2.05vh*var(--tg)));}
+.brand .logo{font-size:calc(2.8vh*var(--tg));}
+.starbadge{font-size:max(calc(11px*var(--tg)),calc(1.75vh*var(--tg)));}
+.starbadge b{font-size:max(calc(12px*var(--tg)),calc(2.05vh*var(--tg)));}
+.moneybadge{font-size:max(calc(11px*var(--tg)),calc(1.6vh*var(--tg)));}
+.moneybadge b{font-size:max(calc(12px*var(--tg)),calc(1.85vh*var(--tg)));}
+.tab{font-size:max(calc(12px*var(--tg)),calc(1.8vh*var(--tg)));min-height:var(--tap2);}
+@media (max-width:900px){
+  .tab{font-size:max(calc(12px*var(--tg)),calc(1.62vh*var(--tg)));}
+}
+@media (max-width:640px){
+  .tab{font-size:max(calc(12px*var(--tg)),calc(1.5vh*var(--tg)));}
+}
+
+.nav{min-width:0;}
+@media (min-width:901px){
+  .tabs{min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+}
+
+/* ============================ 🏠 홈 ============================ */
+#pane-home .date{font-size:max(calc(13px*var(--tf)),calc(1.9vh*var(--tg)));}
+#pane-home .dust .dl{font-size:max(calc(10.5px*var(--tf)),calc(1.42vh*var(--tg)));}
+#pane-home .dust .dg{font-size:max(calc(11.5px*var(--tf)),calc(1.62vh*var(--tg)));}
+#pane-home .wsub{font-size:max(calc(11px*var(--tf)),calc(1.5vh*var(--tg)));}
+#pane-home .hour .ht{font-size:max(calc(10px*var(--tf)),calc(1.35vh*var(--tg)));}
+#pane-home .hour .hv{font-size:max(calc(10.5px*var(--tf)),calc(1.58vh*var(--tg)));}
+#pane-home .wtip{font-size:max(calc(11px*var(--tf)),calc(1.58vh*var(--tg)));}
+/* 달력 제목은 그대로 — 키우면 아래 칸이 줄어 일정 글씨가 잘린다 */
+#pane-home .dcell .dn{font-size:max(calc(10.5px*var(--tf)),calc(1.4vh*var(--tg)));}
+#pane-home .dcell .dl{font-size:max(calc(10px*var(--tf)),calc(1.15vh*var(--tg)));}
+#pane-home .dadpill .dp-main{font-size:max(calc(11.5px*var(--tf)),calc(1.62vh*var(--tg)));}
+#pane-home .dadpill .dp-sub{font-size:max(calc(10px*var(--tf)),calc(1.3vh*var(--tg)));}
+/* 가족 할 일 */
+#pane-home .fam-head .fn{font-size:max(calc(12px*var(--tf)),calc(1.35vh*var(--tg)));}
+#pane-home .fam-head .fc{font-size:max(calc(10px*var(--tf)),calc(1.1vh*var(--tg)));}
+#pane-home .fam-item{min-height:max(calc(28px*var(--tg)),calc(3.2vh*var(--tg)));}
+#pane-home .ftxt{font-size:max(calc(12px*var(--tf)),calc(1.32vh*var(--tg)));}
+#pane-home .fchk{width:max(calc(20px*var(--tg)),calc(2.2vh*var(--tg)));height:max(calc(20px*var(--tg)),calc(2.2vh*var(--tg)));}
+#pane-home .fam-add input{min-height:max(calc(28px*var(--tg)),calc(3.1vh*var(--tg)));font-size:max(calc(12px*var(--tf)),calc(1.15vh*var(--tg)));}
+#pane-home .fam-add button{width:max(calc(28px*var(--tg)),calc(3.2vh*var(--tg)));min-height:max(calc(28px*var(--tg)),calc(3.1vh*var(--tg)));font-size:max(calc(12.5px*var(--tf)),calc(1.3vh*var(--tg)));}
+/* 오늘 네 가지 요약 띠 — 홈은 한 화면에 딱 맞는 판이라 크기를 건드리지 않는다
+   (띠가 커지면 아래 달력 칸이 줄어 일정 글씨가 잘린다) */
+
+/* ============================ 📝 숙제 ============================ */
+/* --- 오늘 네 가지 배너 --- */
+#pane-homework .hw-bh b{font-size:max(calc(14px*var(--tf)),calc(1.85vh*var(--tx)));}
+#pane-homework .hw-date{font-size:max(calc(11.5px*var(--tf)),calc(1.25vh*var(--tx)));}
+#pane-homework .hw-num{font-size:max(calc(11.5px*var(--tf)),calc(1.3vh*var(--tx)));}
+#pane-homework .hw-num b{font-size:max(calc(16px*var(--tf)),calc(2vh*var(--tx)));}
+#pane-homework .hw-hint{font-size:max(calc(11px*var(--tf)),calc(1.25vh*var(--tx)));}
+#pane-homework .hw-doneall{font-size:max(calc(11.5px*var(--tf)),calc(1.25vh*var(--tx)));}
+#pane-homework .hw-pethd b{font-size:max(calc(13px*var(--tf)),calc(1.6vh*var(--tx)));}
+
+/* --- 📘 오늘의 문제집 책장 --- */
+#pane-homework .shw-shelf{grid-template-columns:repeat(auto-fill,minmax(calc(78px + 40px*(var(--tf) - 1)),1fr));}
+#pane-homework .shw-cvbox{height:calc(7.2vh*(.6 + .4*var(--tx)));}
+#pane-homework .shw-cvph b{font-size:calc(1.5vh*var(--tx));}
+#pane-homework .shw-cvph i{font-size:calc(.6vh*var(--tx)*1.5);display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;}
+#pane-homework .shw-book-nm{font-size:max(calc(11.5px*var(--tf)),calc(1.15vh*var(--tx)));
+  white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;}
+#pane-homework .shw-book-pg{font-size:max(calc(10.5px*var(--tf)),calc(1.05vh*var(--tx)));}
+#pane-homework .shw-stamped{font-size:max(calc(10.5px*var(--tf)),calc(.95vh*var(--tx)));padding:.12vh .45vh;}
+#pane-homework .shw-ph{width:max(calc(24px*var(--tf)),calc(3.1vh*var(--tx)));height:max(calc(24px*var(--tf)),calc(3.1vh*var(--tx)));}
+/* 📷 사진 · ✓ 끝 — 책장 카드의 작은 버튼 */
+#pane-homework .shw-book .shw-btn.sm{
+  font-size:max(calc(12px*var(--tf)),calc(1.02vh*var(--tx)*1.15));
+  min-height:var(--tap);
+  padding:.3vh .55vh;
+  border-radius:.9vh;
+  gap:.2vh;
+}
+#pane-homework .shw-book .shw-ckrow{gap:.35vh;}
+#pane-homework .shw-book .shw-ckrow + .shw-ckrow{margin-top:.1vh;}
+/* 한 권 읽었어요 · 2권 읽었어요 · 🔊 칭찬 */
+#pane-homework .shw-btn{
+  font-size:max(calc(13px*var(--tf)),calc(1.35vh*var(--tx)));
+  min-height:var(--tap);
+  padding:.4vh .85vh;
+}
+#pane-homework .hw-stkcard .shw-ckrow .shw-btn{flex:1 1 auto;}
+/* 폰: 책장을 두 칸씩 — 이름이 잘리지 않고 버튼도 손가락에 맞게 커진다 */
+@media (max-width:640px){
+  #pane-homework .shw-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6vh;}
+}
+
+/* --- ☀️🌙 오늘의 숙제 (체크 원 + 항목 글씨) --- */
+#pane-homework .hw-row{padding:.55vh .65vh;gap:.6vh;min-height:calc(var(--tap) + .6vh);}
+#pane-homework .hw-ck{width:calc(3.3vh*var(--tx));height:calc(3.3vh*var(--tx));
+  min-width:var(--tap);min-height:var(--tap);font-size:max(calc(13px*var(--tf)),calc(1.65vh*var(--tx)));}
+#pane-homework .hw-tx{font-size:max(calc(13.5px*var(--tf)),calc(1.55vh*var(--tx)));}
+#pane-homework .hw-subj{font-size:max(calc(10.5px*var(--tf)),calc(1.05vh*var(--tx)));padding:.24vh .6vh;}
+#pane-homework .hw-tag2{font-size:max(calc(10px*var(--tf)),calc(.98vh*var(--tx)));}
+#pane-homework .hw-mvbtn{width:max(calc(28px*var(--tf)),calc(3vh*var(--tx)));height:max(calc(28px*var(--tf)),calc(3vh*var(--tx)));
+  font-size:max(calc(11.5px*var(--tf)),calc(1.2vh*var(--tx)));}
+#pane-homework .shw-slot-h b{font-size:max(calc(13.5px*var(--tf)),calc(1.65vh*var(--tx)));}
+#pane-homework .shw-slot-p{font-size:max(calc(11.5px*var(--tf)),calc(1.15vh*var(--tx)));}
+#pane-homework .shw-hint{font-size:max(calc(11px*var(--tf)),calc(1.25vh*var(--tx)));}
+#pane-homework .shw-empty{font-size:max(calc(12px*var(--tf)),calc(1.3vh*var(--tx)));}
+
+/* --- 💬 엄마 한마디 --- */
+#pane-homework .hw-momsay .ms-em{font-size:calc(1.9vh*var(--tx));}
+#pane-homework .hw-momsay .ms-tag{font-size:max(calc(10.5px*var(--tf)),calc(1.02vh*var(--tx)));}
+#pane-homework .hw-momsay .ms-tx{font-size:max(calc(12.5px*var(--tf)),calc(1.42vh*var(--tx)));}
+
+/* --- 📖 책 읽고 도장 받는 란 --- */
+#pane-homework .bkm-grid{gap:max(3px,.45vh);}
+#pane-homework .bkm-grid i{height:calc(3.1vh*var(--tx));font-size:max(calc(11.5px*var(--tf)),calc(1.3vh*var(--tx)));}
+@media (max-width:900px){
+  #pane-homework .bkm-grid i{height:calc(3.8vh*var(--tx));font-size:max(calc(12.5px*var(--tf)),calc(1.5vh*var(--tx)));}
+}
+
+/* --- 🎙️ 책 읽기 녹음 --- */
+#pane-homework .krec-top b{font-size:max(calc(14px*var(--tf)),calc(1.7vh*var(--tx)));}
+#pane-homework .krec-time{font-size:max(calc(13px*var(--tf)),calc(1.6vh*var(--tx)));}
+#pane-homework .krec-big{font-size:max(calc(16px*var(--tf)),calc(2.1vh*var(--tx)));min-height:calc(var(--tap)*1.45);}
+#pane-homework .krec-mid{font-size:max(calc(14px*var(--tf)),calc(1.7vh*var(--tx)));min-height:calc(var(--tap)*1.1);}
+#pane-homework .krec-hint{font-size:max(calc(12px*var(--tf)),calc(1.45vh*var(--tx)));}
+#pane-homework .krec-audio{height:max(calc(32px*var(--tf)),calc(5.2vh*var(--tx)));}
+#pane-homework .krec-play{width:max(calc(38px*var(--tf)),calc(4.6vh*var(--tx)));height:max(calc(38px*var(--tf)),calc(4.6vh*var(--tx)));
+  font-size:max(calc(13px*var(--tf)),calc(1.7vh*var(--tx)));}
+#pane-homework .krec-meta b{font-size:max(calc(12.5px*var(--tf)),calc(1.5vh*var(--tx)));}
+#pane-homework .krec-cm{font-size:max(calc(12px*var(--tf)),calc(1.45vh*var(--tx)));}
+#pane-homework .krec-wait{font-size:max(calc(11.5px*var(--tf)),calc(1.35vh*var(--tx)));}
+/* 🙋 들었어요! */
+#pane-homework .heard-btn{font-size:max(calc(15px*var(--tf)),calc(1.9vh*var(--tx)));
+  min-height:calc(var(--tap)*1.3);padding:0 2.6vh;}
+
+/* --- 🐾 다마고치 --- */
+#pane-homework .hw-say b{font-size:max(calc(12.5px*var(--tf)),calc(1.25vh*var(--tx)));}
+#pane-homework .hw-say span{font-size:max(calc(12px*var(--tf)),calc(1.16vh*var(--tx)));}
+#pane-homework .hw-pill{font-size:max(calc(11px*var(--tf)),calc(1.02vh*var(--tx)));}
+#pane-homework .hw-petpic{width:calc(11.5vh*(.75 + .25*var(--tx)));height:calc(11.5vh*(.75 + .25*var(--tx)));}
+#pane-homework .hw-mlb{font-size:max(calc(9.5px*var(--tf)),calc(1vh*var(--tx)));}
+#pane-homework .hw-meter b{font-size:max(calc(9.5px*var(--tf)),calc(1vh*var(--tx)));}
+#pane-homework .hw-mbar{height:max(calc(8px*var(--tf)),calc(.95vh*var(--tx)));}
+/* 🌤️ 오늘의 감정 — 아이가 누르는 버튼 */
+#pane-homework .hw-mood{min-height:var(--tap2);border-radius:1.2vh;}
+#pane-homework .hw-mood .hw-mem{font-size:calc(2.1vh*var(--tx));}
+#pane-homework .hw-mood .hw-mnm{font-size:max(calc(10.5px*var(--tf)),calc(.95vh*var(--tx)));}
+
+/* --- 넓은 화면: 내용이 길어지면 칸 안에서 스크롤(잘리지 않게) --- */
+@media (min-width:901px){
+  #pane-homework .hw-col{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;}
+  #pane-homework .hw-col::-webkit-scrollbar{display:none;}
+  #pane-homework .hw-col > .hw-card{flex:0 0 auto;}
+  #pane-homework .hw-col > .hw-listbox{flex:1 1 auto;min-height:calc(var(--tap)*3.2);}
+}
+
+/* ============================ ⚙️ 설정 ============================ */
+#pane-settings .set-card h2{font-size:max(calc(15px*var(--tf)),calc(2.1vh*var(--tx)));}
+#pane-settings .set-row > label{font-size:max(calc(13px*var(--tf)),calc(1.8vh*var(--tx)));}
+#pane-settings .set-hint{font-size:max(calc(12px*var(--tf)),calc(1.45vh*var(--tx)));}
+#pane-settings .set-row input,#pane-settings .set-row select{
+  min-height:max(calc(38px*var(--tf)),calc(4.6vh*var(--tx)));font-size:max(calc(13px*var(--tf)),calc(1.7vh*var(--tx)));}
+#pane-settings .btn{min-height:max(calc(40px*var(--tf)),calc(5.4vh*var(--tx)));font-size:max(calc(13px*var(--tf)),calc(1.95vh*var(--tx)));}
+@media (min-width:901px){
+  #pane-settings .set-left,#pane-settings .set-side{overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding-right:.2vh;}
+  #pane-settings .set-left::-webkit-scrollbar,#pane-settings .set-side::-webkit-scrollbar{display:none;}
+  #pane-settings .set-left > *, #pane-settings .set-side > *{flex:0 0 auto;}
+}
+/* --- 🔍 글씨·버튼 크기 카드 --- */
+.uiset-card{gap:.9vh;}
+.uiset-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8vh;}
+.uiset-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15vh;
+  min-height:max(58px,calc(6.6vh));padding:.55vh .4vh;border-radius:1.4vh;
+  background:#F3F4F6;box-shadow:inset 0 0 0 .22vh #E5E7EB;color:#1F2937;
+  font-family:inherit;font-weight:900;cursor:pointer;transition:background .18s,box-shadow .18s,color .18s;}
+.uiset-opt b{font-size:max(13px,calc(1.5vh));line-height:1.15;white-space:nowrap;}
+.uiset-opt span{line-height:1.05;}
+.uiset-opt[data-uiscale-set="normal"] span{font-size:max(15px,calc(1.7vh));}
+.uiset-opt[data-uiscale-set="large"]  span{font-size:max(19px,calc(2.3vh));}
+.uiset-opt[data-uiscale-set="xlarge"] span{font-size:max(23px,calc(2.9vh));}
+.uiset-opt:active{transform:scale(.98);}
+.uiset-opt.on{background:#374151;box-shadow:inset 0 0 0 .22vh #374151,0 .35vh 1vh rgba(55,65,81,.28);color:#fff;}
+.uiset-now{display:inline-flex;align-items:center;gap:.4vh;align-self:flex-start;
+  font-weight:900;color:#1F2937;background:#F1F3F5;border-radius:999px;padding:.35vh 1.1vh;}
+
+/* --- 바뀐 크기를 알려 주는 짧은 안내 --- */
+#uiscaleToast{position:fixed;left:50%;bottom:2.4vh;transform:translateX(-50%) translateY(1.2vh);
+  z-index:180;background:rgba(31,41,55,.92);color:#fff;font-size:max(14px,2vh);font-weight:900;
+  padding:1.1vh 2.2vh;border-radius:999px;box-shadow:0 .6vh 1.8vh rgba(15,23,42,.28);
+  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;}
+#uiscaleToast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+<script id="uiscale1216js">
+/* 2026-12-16 · 🔍 글씨·버튼 크기 — 보통 / 크게 / 아주 크게 (기본: 크게)
+   html[data-uiscale] 로 CSS 배율을 바꾸고 이 기기(localStorage)에 기억한다.
+   설정 탭의 버튼([data-uiscale-set])만 누르면 바로 바뀐다. */
+(function(){
+  var KEY = "haeyuli.uiscale.v1";
+  var NAME = { normal:"보통", large:"크게", xlarge:"아주 크게" };
+  var WITH = { normal:"보통으로", large:"크게로", xlarge:"아주 크게로" };   /* '보통으로' · '크게로' */
+  function norm(v){
+    v = String(v || "").toLowerCase();
+    return (v === "normal" || v === "large" || v === "xlarge") ? v : "large";
+  }
+  function read(){
+    try { return norm(localStorage.getItem(KEY)); } catch(e){ return "large"; }
+  }
+  /* 화면에 그리기 전에 미리 배율을 잡아 둔다(깜빡임 없이) */
+  try { document.documentElement.setAttribute("data-uiscale", read()); }
+  catch(e){ document.documentElement.setAttribute("data-uiscale", "large"); }
+
+  var toastT = 0;
+  function toastMsg(tx){
+    var el = document.getElementById("uiscaleToast");
+    if (!el){
+      el = document.createElement("div");
+      el.id = "uiscaleToast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = tx;
+    el.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ el.classList.remove("on"); }, 1600);
+  }
+  function syncUI(v){
+    var bs = document.querySelectorAll("[data-uiscale-set]"), i;
+    for (i = 0; i < bs.length; i++){
+      var on = bs[i].getAttribute("data-uiscale-set") === v;
+      if (on) bs[i].classList.add("on"); else bs[i].classList.remove("on");
+      bs[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    var now = document.getElementById("uisetNow");
+    if (now) now.textContent = "지금 " + WITH[v] + " 보고 있어요";
+  }
+  function apply(v, quiet){
+    v = norm(v);
+    document.documentElement.setAttribute("data-uiscale", v);
+    try { localStorage.setItem(KEY, v); } catch(e){}
+    syncUI(v);
+    if (!quiet) toastMsg("글씨·버튼 크기 — " + NAME[v]);
+    try { window.dispatchEvent(new Event("resize")); } catch(e){}
+  }
+  window.UI_SCALE = { get:read, set:apply, names:NAME };
+
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest("[data-uiscale-set]");
+    if (!b) return;
+    e.preventDefault();
+    apply(b.getAttribute("data-uiscale-set"), false);
+  }, true);
+
+  function boot(){ syncUI(read()); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else setTimeout(boot, 0);
+
+  /* 창을 둘 다 열어 두고 한쪽에서 바꾸면 다른 쪽도 따라온다 */
+  window.addEventListener("storage", function(e){
+    if (!e || e.key !== KEY) return;
+    apply(e.newValue, true);
+  });
+})();
+</script>
 </body>
 </html>
