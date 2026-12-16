@@ -3254,7 +3254,9 @@ function hwToday(){
         var wv = wmap[hid];
         if (!wv) continue;                 /* 지운 문제집·오늘 안 하는 문제집은 오늘 목록에서도 뺀다 */
         seenW[hid] = 1;
-        src.push({ id:hid, s:wv.s, t:wv.t, g:"p", ok:!!hx.ok, c:!!hx.c, m:!!hx.m });  /* 쪽수는 지금 진도로 */
+        src.push({ id:hid, s:wv.s, t:wv.t, g:"p",
+                   ok:(!!num(pc0[hid]) && !(num(pn0[hid]) && num(pn0[hid]) >= num(pc0[hid]))) ? 1 : 0,
+                   c:!!hx.c, m:!!hx.m });  /* 쪽수·체크 모두 지금 진도·가족 문서 기준 */
         continue;
       }
       /* 2026-12-16 수정: 보드가 올린 hwday 의 ok 는 낡아 있을 수 있다 —
