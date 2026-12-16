@@ -601,7 +601,7 @@ footer p{margin:0;font-size:.68rem;font-weight:700;color:var(--muted)}
       </div>
       <div class="card" id="shwVoiceCard">
         <h3>🔊 엄마 칭찬 목소리 <span class="sub" id="shwVoiceSub"></span></h3>
-        <div class="hint">엄마 목소리를 <b>10~15초</b> 녹음해 두면, 해율이가 숙제를 끝내거나 엄마 도장을 받았을 때 대시보드·스터디 보드에서 <b>🔊 엄마 칭찬 목소리 듣기</b> 버튼으로 들을 수 있어요. (3개까지 저장 · 다시 녹음하면 새 목소리로 바뀌어요)</div>
+        <div class="hint">엄마 목소리를 <b>10~15초</b> 녹음해 두면 해율이가 숙제를 <b>전부 끝내는 순간</b> 대시보드에 <b>🎉 축하해!!!</b> 팝업이 뜨면서 <b>🔊 엄마 목소리</b>가 저절로 함께 나와요. (대시보드·스터디 보드에서 다시 듣기 버튼으로도 들을 수 있고, 3개까지 저장 · 다시 녹음하면 새 목소리로 바뀌어요)</div>
         <div id="shwVoice"></div>
       </div>
       <div class="grid4" id="statGrid"></div>
@@ -1430,7 +1430,7 @@ function recorder(cb){
       R.stream = stream;
       R.mime = pickMime();
       try {
-        R.rec = R.mime ? new MediaRecorder(stream, { mimeType:R.mime, audioBitsPerSecond:24000 })
+        R.rec = R.mime ? new MediaRecorder(stream, { mimeType:R.mime, audioBitsPerSecond:16000 })
                        : new MediaRecorder(stream);
       } catch(e){
         try { R.rec = new MediaRecorder(stream); R.mime = ""; } catch(e2){ if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
@@ -2941,7 +2941,7 @@ function wbToggleDay(id, idx){
     cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
     days:days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    startDate:(w.startDate || todayIso()) });   /* 요일을 새로 정한 날부터 (처음 등록일이 있으면 그대로) */
+    cover:w.cover, startDate:(w.startDate || todayIso()) });   /* 요일을 새로 정한 날부터 (처음 등록일이 있으면 그대로) */
   var added = (next.days.indexOf(idx) >= 0);
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
@@ -2961,7 +2961,7 @@ function wbPreset(id, key){
     cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
     days:days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    startDate:(w.startDate || todayIso()) });
+    cover:w.cover, startDate:(w.startDate || todayIso()) });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
     for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
@@ -3415,7 +3415,7 @@ function wbAnnualSave(){
   if (total <= 0){ toast("전체 쪽수를 1쪽 이상으로 적어 주세요"); return; }
   var cur = Math.min(num(($("wbCurI") || {}).value, 0), total);
   var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total, cur:cur, daily:w.daily, days:w.days,
-    hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv });
+    hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv, cover:w.cover, startDate:w.startDate });
   var year = AN.year;
   commit(function(d){
     var list2 = wbListOf(d.wb), found = false;
@@ -4524,6 +4524,7 @@ function shwStartRec(i){
     clearInterval(SHW_RECTIMER); SHW_RECTIMER = 0;
     if (!dataUrl){ toast("소리를 담지 못했어요 · 다시 해 볼까요"); renderShwVoice(); return; }
     if (secs < 1){ toast("너무 짧아요 · 1초 이상 말해 주세요"); renderShwVoice(); return; }
+    if (dataUrl.length > 60000){ toast("녹음이 너무 길어 저장할 수 없어요 · 15초 안으로 다시 녹음해 주세요"); renderShwVoice(); return; }
     SHW.clipSave(i, dataUrl, secs, mime, function(){
       toast("🔊 " + i + "번 엄마 목소리를 저장했어요 · 해율이 화면에 바로 나와요");
       renderShwVoice();
@@ -4538,7 +4539,7 @@ function shwStartRec(i){
     var t = $("shwRecT");
     var sec = (Date.now() - SHW_RECT) / 1000;
     if (t) t.textContent = sec.toFixed(1) + "초";
-    if (sec >= 20){ try { SHW_REC && SHW_REC.stop(); } catch(e){} }   /* 20초에서 저절로 멈춤 */
+    if (sec >= 15){ try { SHW_REC && SHW_REC.stop(); } catch(e){} }   /* 15초에서 저절로 멈춤 */
   }, 100);
   setTimeout(renderShwVoice, 60);
 }

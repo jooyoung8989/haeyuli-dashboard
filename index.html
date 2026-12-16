@@ -1978,6 +1978,7 @@ body{background:linear-gradient(180deg,#FFFDF7 0%,#FFFBEF 48%,#FFF6E2 100%);}
 
 <div class="toast" id="toast">🎉 준비 완료!</div>
 <div class="confetti" id="confetti" aria-hidden="true"></div>
+<div id="hwCheer" aria-hidden="true"></div>
 
 <!-- 학교종이 알림 추가 -->
 <div class="modal" id="noticeModal" aria-hidden="true">
@@ -7307,22 +7308,75 @@ window.YULI_BGM = (function(){
 #homeToday .htt.stamp{background:#ffe9ef;border-color:#f7b8ca;flex:0 0 auto;}
 #homeToday .htt.stamp b{color:#b2295a;}
 /* 숙제 탭 — 문제집 전면 책장 */
-#pane-homework .shw-shelf{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:.9vh;}
-#pane-homework .shw-book{padding:.6vh .6vh .8vh;}
-#pane-homework .shw-book-nm{font-size:1.5vh;min-height:2.9vh;}
-#pane-homework .shw-book-pg{font-size:1.35vh;}
+/* ===== 2026-12-16 숙제 화면 개편 — 콤팩트 책장 · 넓은 책 도장 달력 · 큼직한 오늘의 숙제 ===== */
+#pane-homework .hw-col{gap:.8vh;}
+#pane-homework .shw-shelf{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:.45vh .5vh;}
+#pane-homework .shw-book{padding:.4vh .4vh .55vh;border-radius:1.1vh;gap:.2vh;}
+#pane-homework .shw-cvbox{width:auto;height:7.2vh;aspect-ratio:3/4;margin:0 auto;border-radius:.75vh;}
+#pane-homework .shw-cvph b{font-size:1.5vh;}
+#pane-homework .shw-cvph i{font-size:.6vh;}
+#pane-homework .shw-book-nm{font-size:1.15vh;min-height:0;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:center;line-height:1.3;}
+#pane-homework .shw-book-pg{font-size:1.05vh;text-align:center;line-height:1.2;}
+#pane-homework .shw-book .shw-ckrow{gap:.2vh;justify-content:center;}
 #pane-homework .shw-btn{font-size:1.35vh;min-height:3.4vh;padding:.3vh .6vh;}
-#pane-homework .shw-btn.sm{font-size:1.25vh;min-height:3vh;}
-#pane-homework .shw-slot-h b{font-size:1.6vh;}
+#pane-homework .shw-book .shw-btn.sm{font-size:1.02vh;min-height:2.5vh;padding:.15vh .32vh;border-radius:.7vh;gap:.1vh;}
+#pane-homework .shw-stamped{font-size:.95vh;padding:.05vh .3vh;gap:.1vh;}
+#pane-homework .shw-ph{width:3.1vh;height:3.1vh;border-radius:.65vh;}
+#pane-homework .shw-ph.more span{font-size:.8vh;}
+#pane-homework .shw-ph span{font-size:.5vh;}
+#pane-homework .hw-listbox{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+#pane-homework .hw-listbox::-webkit-scrollbar{display:none;}
+#pane-homework .shw-slot{padding:.5vh .6vh .6vh;gap:.4vh;border-radius:1.4vh;}
+#pane-homework .shw-slot-h b{font-size:1.65vh;}
+#pane-homework .shw-slot-p{font-size:1.15vh;}
+#pane-homework .hw-row{padding:.5vh .6vh;border-radius:1.1vh;gap:.55vh;}
+#pane-homework .hw-ck{width:3.3vh;height:3.3vh;font-size:1.65vh;}
+#pane-homework .hw-tx{font-size:1.55vh;}
+#pane-homework .hw-subj{font-size:1.05vh;padding:.2vh .55vh;}
+#pane-homework .hw-tag2{font-size:.98vh;}
+#pane-homework .hw-mvbtn{width:3vh;height:3vh;font-size:1.2vh;}
 #pane-homework .shw-row-tx{font-size:1.5vh;}
-#pane-homework .shw-hint{font-size:1.3vh;}
-#pane-homework .shw-stamped{font-size:1.2vh;}
+#pane-homework .shw-hint{font-size:1.25vh;}
 #pane-homework .shw-bub b{font-size:1.75vh;}
 #pane-homework .shw-bub-h{font-size:1.2vh;}
 #pane-homework .shw-voice{font-size:1.6vh;min-height:4.4vh;}
 #pane-homework .shw-mile i{width:2.2vh;height:2.2vh;}
-#pane-homework .bkm-grid{grid-template-columns:repeat(7,minmax(0,2.6vh));gap:.45vh;}
-#pane-homework .bkm-grid i{height:2.4vh;font-size:1.15vh;}
+#pane-homework .hw-stkcard .shw-ckrow{width:100%;}
+#pane-homework .bkm-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:.5vh;width:100%;margin:.5vh 0 .35vh;justify-content:stretch;}
+#pane-homework .bkm-grid i{height:3.1vh;font-size:1.3vh;border-radius:.8vh;}
+@media (max-width:900px){
+  #pane-homework .shw-cvbox{height:9vh;}
+  #pane-homework .bkm-grid i{height:3.8vh;font-size:1.5vh;}
+}
+
+/* 🎉 오늘 숙제 전부 완료 — 축하해!!! 팝업 (2026-12-16) */
+#hwCheer{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:3vh;background:rgba(56,40,10,.48);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+#hwCheer.on{display:flex;}
+#hwCheer .hc-card{position:relative;width:min(92vw,600px);max-height:92vh;overflow:hidden;background:linear-gradient(160deg,#fffdf2,#fff3cf 58%,#ffe7a6);border-radius:3.2vh;box-shadow:0 2vh 6vh rgba(80,50,0,.35),inset 0 0 0 .3vh #f3d987;padding:3.4vh 2.8vh 2.6vh;text-align:center;animation:hcPop .45s cubic-bezier(.2,1.4,.4,1);}
+@keyframes hcPop{0%{transform:scale(.6) rotate(-3deg);opacity:0;}100%{transform:scale(1) rotate(0);opacity:1;}}
+#hwCheer .hc-em{font-size:8.5vh;line-height:1;display:inline-block;animation:hcBounce .9s ease-in-out infinite;}
+@keyframes hcBounce{0%,100%{transform:translateY(0) rotate(-6deg);}50%{transform:translateY(-1.6vh) rotate(6deg);}}
+#hwCheer .hc-title{font-size:5.6vh;font-weight:900;color:#c26a00;letter-spacing:-.12vh;margin:.4vh 0 .2vh;text-shadow:0 .4vh 0 #ffe2a0;line-height:1.1;}
+#hwCheer .hc-sub{font-size:2.2vh;font-weight:900;color:#7a5a12;}
+#hwCheer .hc-count{font-size:1.5vh;font-weight:900;color:#a07a22;margin-top:.5vh;}
+#hwCheer .hc-bub{position:relative;margin:1.6vh auto .4vh;max-width:86%;padding:1.1vh 1.4vh;border-radius:1.8vh;background:#fff;border:.3vh solid #ffc7d8;box-shadow:0 .5vh 1.6vh rgba(190,90,130,.14);text-align:left;}
+#hwCheer .hc-bub span{display:block;font-size:1.35vh;font-weight:900;color:#c2437a;}
+#hwCheer .hc-bub b{display:block;font-size:2.1vh;font-weight:900;color:#3d2a12;line-height:1.35;word-break:keep-all;}
+#hwCheer .hc-voice{display:inline-flex;align-items:center;justify-content:center;gap:.5vh;margin-top:1.8vh;min-height:6.4vh;padding:.7vh 2.6vh;border-radius:999px;background:linear-gradient(160deg,#ffe9a8,#ffd166);border:.25vh solid #eebc38;color:#6b4a00;font-family:inherit;font-size:2.3vh;font-weight:900;box-shadow:0 .6vh 1.6vh rgba(220,170,40,.32);cursor:pointer;animation:shwPulse 1.6s ease-in-out infinite;}
+#hwCheer .hc-voice:active{transform:scale(.97);}
+#hwCheer .hc-close{display:block;margin:1.5vh auto 0;min-height:4.6vh;padding:.5vh 2.4vh;border-radius:999px;background:#ffffff;border:.2vh solid #e8d6a4;color:#8a6a1c;font-family:inherit;font-size:1.7vh;font-weight:900;cursor:pointer;}
+#hwCheer .hc-close:active{transform:scale(.97);}
+#hwCheer .hc-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:3.2vh;}
+#hwCheer .hc-conf i{position:absolute;top:-8%;font-style:normal;line-height:1;animation:hcFall linear infinite;}
+@keyframes hcFall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(540deg);opacity:.85;}}
+@media (max-height:760px){
+  #pane-homework .shw-cvbox{height:6.6vh;}
+  #hwCheer .hc-card{padding:2.2vh 2.4vh 1.8vh;}
+  #hwCheer .hc-em{font-size:6.4vh;}
+  #hwCheer .hc-title{font-size:4.4vh;}
+  #hwCheer .hc-voice{margin-top:1.1vh;min-height:5.4vh;font-size:2vh;}
+  #hwCheer .hc-close{margin-top:.9vh;min-height:3.8vh;}
+}
 </style>
 <script id="shw1215js">
 /* =====================================================================
@@ -7993,7 +8047,7 @@ function recorder(cb){
       R.stream = stream;
       R.mime = pickMime();
       try {
-        R.rec = R.mime ? new MediaRecorder(stream, { mimeType:R.mime, audioBitsPerSecond:24000 })
+        R.rec = R.mime ? new MediaRecorder(stream, { mimeType:R.mime, audioBitsPerSecond:16000 })
                        : new MediaRecorder(stream);
       } catch(e){
         try { R.rec = new MediaRecorder(stream); R.mime = ""; } catch(e2){ if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
@@ -8969,10 +9023,9 @@ function shelfHTML(st){
           (SHW && SHW.voiceReady() ? '<button class="shw-btn sm" type="button" data-shwvoice="1">🔊 칭찬</button>' : "") + '</div>' : "") +
       '</div>';
   }).join("");
-  return '<div class="hw-card hw-listbox"><div class="hw-pethd"><b>📘 오늘의 문제집 책장</b>' +
-    '<span class="hw-hint">표지를 누르면 ' + (SHW && SHW.voiceReady() ? "엄마 목소리" : "숙제 체크") + '</span></div>' +
+  return '<div class="hw-card hw-listbox" id="hwShelfBox"><div class="hw-pethd"><b>📘 오늘의 문제집 책장</b>' +
+    '<span class="hw-hint">' + list.length + '권 · 표지 사진은 부모 페이지에서 등록</span></div>' +
     '<div class="shw-shelf">' + cards + '</div>' +
-    '<div class="shw-hint" style="margin-top:.4vh">📷 사진 = 푼 페이지 인증 · 엄마 폰(부모 학습 관리)에서 👍 엄마 도장과 한마디가 와요</div>' +
     '</div>';
 }
 /* ☀️ 오전 / 🌙 오후 숙제 — 문제집·책을 뺀 나머지 */
@@ -9022,28 +9075,6 @@ function bookCardHTML(st){
     '<div class="shw-hint">' + bm.m + '월 ' + bm.y + ' · 진한 칸 = 두 권 읽은 날</div>' +
     '</div>';
 }
-/* 💬👍🔊 엄마 도장 · 엄마 칭찬 목소리 */
-function momCardHTML(st){
-  if (!SHW) return "";
-  var today = SHW.stampsOn(iso());
-  var st0 = today.length ? today[0] : null;
-  var earned = st.n > 0 || !!st0;
-  var voice = SHW.voiceReady();
-  var nm = st0 && st0.wid ? (SHW.wbById(st0.wid) || {}).nm : "";
-  var bub = st0
-    ? '<div class="shw-bub"><span class="shw-bub-h">' + (nm ? esc(String(nm).slice(0, 14)) + " · " : "") + '엄마 도장!</span>' +
-      '<b>' + esc(st0.cm || "오늘도 최고야 💕") + '</b></div>'
-    : '<div class="shw-hint">엄마가 부모 학습 관리에서 👍 도장을 찍으면 여기에 큰 말풍선으로 보여요.</div>';
-  return '<div class="hw-card hw-voicecard">' +
-    '<div class="hw-pethd"><b>👍 엄마 도장 · 🔊 엄마 목소리</b><span class="hw-hint">' + (earned ? "지금 들을 수 있어요!" : "숙제를 하나 끝내면 열려요") + '</span></div>' +
-    bub +
-    '<div class="shw-ckrow" style="margin-top:.5vh">' +
-      (voice
-        ? '<button class="shw-voice' + (earned ? " pulse" : "") + '" type="button" data-shwvoice="1">🔊 엄마 칭찬 목소리 듣기</button>'
-        : '<button class="shw-voice off" type="button" disabled>🔊 엄마 목소리 (아직 없어요)</button>') +
-    '</div>' +
-    '</div>';
-}
 function render(){
   var box = $("pane-homework");
   if (!box) return;
@@ -9069,7 +9100,6 @@ function render(){
       "</div>" +
       '<div class="hw-col">' +
         bookCardHTML(st) +
-        momCardHTML(st) +
         petCardHTML(st) +
         moodHTML() +
       "</div>" +
@@ -9235,6 +9265,68 @@ function renderAttend(){
 }
 
 /* ---------------- 동작 ---------------- */
+/* ---------------- 🎉 숙제 전부 완료 축하 팝업 + 엄마 목소리 ---------------- */
+var HWCHEER_T = 0;
+function cheerFanfare(){
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    var ac = new AC();
+    try { if (ac.state === "suspended") ac.resume(); } catch(e){}
+    var t0 = ac.currentTime + .02;
+    var notes = [[523.25, 0], [659.25, .11], [783.99, .22], [1046.5, .33], [1318.5, .5]];
+    notes.forEach(function(n){
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = "triangle"; o.frequency.value = n[0];
+      g.gain.setValueAtTime(0.0001, t0 + n[1]);
+      g.gain.exponentialRampToValueAtTime(0.22, t0 + n[1] + .02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + .42);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t0 + n[1]); o.stop(t0 + n[1] + .46);
+    });
+    setTimeout(function(){ try { ac.close(); } catch(e){} }, 2200);
+  } catch(e){}
+}
+function cheerClose(){
+  var m = $("hwCheer"); if (!m) return;
+  m.classList.remove("on"); m.setAttribute("aria-hidden", "true"); m.innerHTML = "";
+  clearTimeout(HWCHEER_T); HWCHEER_T = 0;
+}
+function cheerShow(st){
+  var m = $("hwCheer"); if (!m) return;
+  var today = SHW ? SHW.stampsOn(iso()) : [];
+  var s = today.length ? today[0] : null;
+  var cm = s ? String(s.cm || "").trim() : "";
+  var nm = (s && s.wid && SHW) ? ((SHW.wbById(s.wid) || {}).nm || "") : "";
+  var hasV = !!(SHW && SHW.voiceReady());
+  var emos = ["🎉", "⭐", "🎊", "💛", "✨", "🎈", "🌟"];
+  var conf = "";
+  for (var i = 0; i < 26; i++){
+    conf += '<i style="left:' + Math.round(Math.random() * 96) + '%;animation-duration:' + (1.9 + Math.random() * 1.8).toFixed(2) +
+      's;animation-delay:' + (Math.random() * .9).toFixed(2) + 's;font-size:' + (1.9 + Math.random() * 1.8).toFixed(1) + 'vh">' + emos[i % emos.length] + '</i>';
+  }
+  m.innerHTML = '<div class="hc-card" role="dialog" aria-modal="true" aria-labelledby="hcTitle">' +
+    '<div class="hc-conf" aria-hidden="true">' + conf + '</div>' +
+    '<div class="hc-em">🎉</div>' +
+    '<div class="hc-title" id="hcTitle">축하해!!!</div>' +
+    '<div class="hc-sub">' + esc(kidName()) + '가 오늘 숙제를 전부 끝냈어요!</div>' +
+    '<div class="hc-count">' + st.n + ' / ' + st.total + ' 개 완료' + (hasV ? ' · 🔊 엄마 목소리가 같이 나와요' : '') + '</div>' +
+    (s ? '<div class="hc-bub"><span>' + (nm ? esc(String(nm).slice(0, 16)) + ' · ' : '') + '👍 엄마 도장!</span><b>' + esc(cm || "오늘도 최고야 💕") + '</b></div>' : '') +
+    (hasV ? '<button class="hc-voice" type="button" data-hcvoice="1">🔊 엄마 목소리 듣기</button>' : '') +
+    '<button class="hc-close" type="button" data-hcclose="1">확인 · 닫기</button>' +
+    '</div>';
+  m.classList.add("on"); m.setAttribute("aria-hidden", "false");
+  clearTimeout(HWCHEER_T);
+  HWCHEER_T = setTimeout(cheerClose, 15000);
+  cheerFanfare();
+  if (hasV){
+    try {
+      SHW.audioUnlock();
+      /* 클릭 직후 같은 호출 안에서 재생해야 아이폰 사파리에서도 소리가 난다 */
+      SHW.playClip(0, function(r){ if (r === "blocked") toast("🔊 엄마 목소리 듣기 버튼을 한 번 눌러 주세요"); });
+    } catch(e){}
+  }
+}
 function toggle(id){
   var st = status(), d = st.date, s = planLoad();
   var it = null;
@@ -9265,6 +9357,7 @@ function toggle(id){
     if (bonusAllDone(st2.date)) toast("📅 오늘 숙제 전부 완료! 저금통에 500원 🐷");
     /* 스터디 보드와 같은 규칙 — 오늘 숙제를 다 하면 출석 도장도 함께 */
     if (markAttendance("check")) toast("🐾 숙제를 다 했으니 출석 도장도 찍었어요!");
+    if (nowOn) cheerShow(st2);          /* 🎉 방금 전부 채운 순간 — 축하 팝업 + 엄마 목소리 */
   }
   render();
   try { if (window.YULI && YULI.hwPush) YULI.hwPush(); } catch(e){}
@@ -9293,6 +9386,27 @@ function postpone(id){
   try { if (window.FAMSYNC && FAMSYNC.quiet) FAMSYNC.quiet(); } catch(e){}
 }
 function bind(){
+  var cheerEl = $("hwCheer");
+  if (cheerEl && !cheerEl.__hcB){
+    cheerEl.__hcB = 1;
+    cheerEl.addEventListener("click", function(e){
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest("[data-hcclose]") || t === cheerEl){ e.preventDefault(); cheerClose(); return; }
+      var vv = t.closest("[data-hcvoice]");
+      if (vv){
+        e.preventDefault();
+        if (!SHW) return;
+        SHW.audioUnlock();
+        SHW.playClip(0, function(r){
+          if (r === "none") toast("엄마가 아직 목소리를 녹음하지 않았어요");
+          else if (r === "blocked") toast("한 번 더 눌러 주세요");
+          else if (r === "err") toast("목소리를 재생하지 못했어요");
+        });
+        return;
+      }
+    });
+  }
   var hw = $("pane-homework");
   if (hw && !hw.__hwB){
     hw.__hwB = 1;
