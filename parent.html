@@ -979,7 +979,8 @@ function famBytes(doc){
 }
 var MAX_BLOB_LEN = 59000;     /* 사진·녹음 알맹이 dataURL 한 장 상한 (문서 64KB 안전) */
 var FAM_SOFT = 55000;         /* 가족 문서가 이 바이트를 넘으면 오래된 기록을 정리 */
-var CHUNK_LEN = 54000;        /* 책 읽기 녹음: base64 를 4의 배수로 나눠 여러 문서에 */
+var CHUNK_LEN = 60000;        /* 책 읽기 녹음: base64 를 4의 배수로 나눠 여러 문서에 (60KB 이하) */
+var KR_MAX_CHUNKS = 400;      /* 10분 녹음까지 — 조각 400개(≈24MB base64) */
 /* 가족 문서가 64KB 한도에 닿지 않게 오래된 기록을 정리한다.
    · 용돈 내역 150건 · 숙제 체크 30일 · 사진 24장 · 책 읽기 녹음 16개 · 도장 30개
    · 55KB 를 넘으면 더 줄이고(hard), 목록에서 빠진 사진·녹음 알맹이는 서버에서도 지운다 */
@@ -1028,7 +1029,8 @@ function trimFamilyDoc(doc, opts){
     dropPhoto.slice(0, 4).forEach(function(x){ if (x && x.p) apiDelete(ns("hwph-" + x.p)); });
     dropRec.slice(0, 4).forEach(function(x){
       if (!x || !x.r) return;
-      var c = Math.max(1, Math.min(8, num(x.chunks, 1)));
+      /* 10분 녹음은 조각이 많아 지울 때 요청이 몰리지 않게 60조각까지만 지운다 */
+      var c = Math.max(1, Math.min(60, num(x.chunks, 1)));
       for (var i = 0; i < c; i++) apiDelete(ns("kidrec-" + x.r + "-" + i));
     });
   }
@@ -1087,11 +1089,7 @@ function rqJob(job){
   }
   if (job.t === "kidrec"){
     var chunks = Array.isArray(job.docs) ? job.docs : [];
-    var seq = Promise.resolve(true);
-    chunks.forEach(function(c){
-      seq = seq.then(function(ok){ if (!ok) return false; return putBlob(ns("kidrec-" + job.one.r + "-" + c.i), c.doc); });
-    });
-    return seq.then(function(ok){
+    return new Promise(function(resolve){ krUploadChunks(job.one.r, chunks, null, resolve); }).then(function(ok){
       if (!ok) return false;
       return famMerge("kidrec", kidrecMerge, { v:1, list:[job.one] });
     });
@@ -1891,9 +1889,10 @@ function recorder(cb, opts){
         R.state = "idle";
         if (R.onState) R.onState("idle");
         if (!blob || !blob.size){ if (cb) cb("", secs, type); return; }
+        if (opts.asBlob){ if (cb) cb("", secs, type, blob); return; }   /* 긴 녹음은 Blob 그대로 */
         var fr = new FileReader();
-        fr.onload = function(){ if (cb) cb(String(fr.result || ""), secs, type); };
-        fr.onerror = function(){ if (cb) cb("", secs, type); };
+        fr.onload = function(){ if (cb) cb(String(fr.result || ""), secs, type, blob); };
+        fr.onerror = function(){ if (cb) cb("", secs, type, blob); };
         fr.readAsDataURL(blob);
       };
       R.state = "recording";
@@ -1928,7 +1927,7 @@ function kidrecNorm(one){
   if (!r) return null;
   return { r:r, d:String(one.d || "").slice(0, 10) || iso(), at:num(one.at),
            dur:Math.round(num(one.dur) * 10) / 10, mime:String(one.mime || "audio/mp4").slice(0, 40),
-           ln:num(one.ln), chunks:Math.max(1, Math.min(8, num(one.chunks, 1))),
+           ln:num(one.ln), chunks:Math.max(1, Math.min(KR_MAX_CHUNKS, num(one.chunks, 1))),
            cm:String(one.cm == null ? "" : one.cm).slice(0, 120), cmAt:num(one.cmAt) };
 }
 function kidrecRaw(doc){
@@ -1975,70 +1974,199 @@ function kidrecOn(date){
   for (var i = 0; i < d.list.length; i++) if (d.list[i].d === day) out.push(d.list[i]);
   return out;
 }
-/* 녹음 하나를 저장 — 소리는 base64 를 4글자 배수로 나눠 kidrec-<r>-<n> 문서에 (각 64KB 이하) */
+/* 녹음 하나를 저장 — 소리는 base64 를 4글자 배수로 나눠 kidrec-<r>-<n> 문서에 (각 64KB 이하)
+   payload { blob, dataUrl, dur, mime, onProgress(k,n), onEncode(done,total) }
+   cb(one, status) — status: ok | queued | nocode | empty | big | failed
+   2026-12-16 수정: 아이폰 인앱 브라우저가 주는 data URL 모양이 조금 달라도 살리도록 너그럽게 읽고,
+   MediaRecorder Blob 을 그대로 받아 base64 로 바꾼다(FileReader 실패 회피). 10분 녹음 대응. */
+var KR_STEP = 3 * 16384;      /* base64 로 바꿀 때 한 번에 다루는 바이트(3의 배수) */
+function krPad4(s){
+  var m = s.length % 4;
+  if (m === 1) return s.slice(0, -1);
+  if (m) return s + ["", "", "==", "="][m];
+  return s;
+}
+/* data URL·base64 문자열을 최대한 너그럽게 읽는다 */
+function krParseDataUrl(src){
+  var s = String(src == null ? "" : src).replace(/^\s+|\s+$/g, ""), mime = "", b64 = "";
+  var i = s.toLowerCase().indexOf(";base64,");
+  if (i > 0){
+    var head = s.slice(0, i).replace(/^data:/i, "");
+    mime = String(head.split(";")[0] || "").replace(/^\s+|\s+$/g, "");
+    b64 = s.slice(i + 8);
+  } else if (/^data:/i.test(s)){
+    var j = s.indexOf(",");
+    if (j > 0){
+      mime = String(s.slice(5, j).split(";")[0] || "").replace(/^\s+|\s+$/g, "");
+      try { b64 = btoa(decodeURIComponent(s.slice(j + 1))); } catch(e){ b64 = s.slice(j + 1); }
+    }
+  } else {
+    b64 = s;                       /* data: 없이 base64 만 넘어온 경우 */
+  }
+  b64 = String(b64).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
+  return { mime:mime || "audio/mp4", b64:krPad4(b64) };
+}
+/* Blob → base64 (FileReader 가 막히는 인앱 브라우저에서도 되게 arrayBuffer 로도 시도) */
+function krB64FromBlob(blob, cb, onProg){
+  var done = false;
+  function fin(v){ if (done) return; done = true; if (cb) cb(String(v || "")); }
+  function fromBuf(buf){
+    try {
+      var u8 = new Uint8Array(buf), out = "", carry = "";
+      for (var p = 0; p < u8.length; p += KR_STEP){
+        var sub = u8.subarray(p, Math.min(p + KR_STEP, u8.length)), bin = "";
+        for (var q = 0; q < sub.length; q += 4096)
+          bin += String.fromCharCode.apply(null, sub.subarray(q, Math.min(q + 4096, sub.length)));
+        bin = carry + bin;
+        var cut = bin.length - (bin.length % 3);
+        out += btoa(bin.slice(0, cut));
+        carry = bin.slice(cut);
+        if (onProg){ try { onProg(p + sub.length, u8.length); } catch(e){} }
+      }
+      if (carry) out += btoa(carry);
+      fin(out);
+    } catch(e){ fin(""); }
+  }
+  try {
+    if (blob && blob.arrayBuffer){ blob.arrayBuffer().then(fromBuf, function(){ fin(""); }); return; }
+  } catch(e){}
+  try {
+    var fr = new FileReader();
+    fr.onload = function(){ fin(krParseDataUrl(fr.result).b64); };
+    fr.onerror = function(){ fin(""); };
+    fr.readAsDataURL(blob);
+  } catch(e){ fin(""); }
+}
+/* base64 → 재생 주소 — 긴 녹음은 data URL 대신 Blob 주소를 쓴다(아이폰 길이·메모리 제한 회피) */
+function krSrcFromB64(b64, mime){
+  try {
+    if (b64.length > 400000 && window.Blob && window.URL && window.URL.createObjectURL){
+      var bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([u8], { type:mime || "audio/mp4" }));
+    }
+  } catch(e){}
+  return "data:" + (mime || "audio/mp4") + ";base64," + b64;
+}
+/* 조각 문서를 3개씩 동시에 올리고 실패한 조각은 두 번 더 시도한다 */
+function krUploadChunks(rid, docs, onProg, cb){
+  var n = docs.length, i = 0, left = n, ok = true, finished = false;
+  function fin(){ if (finished) return; finished = true; if (cb) cb(ok); }
+  if (!n){ if (cb) cb(true); return; }
+  function next(){
+    if (i >= n) return;
+    var c = docs[i++];
+    (function attempt(tries){
+      putBlob(ns("kidrec-" + rid + "-" + c.i), c.doc).then(function(good){
+        if (!good && tries < 3){ setTimeout(function(){ attempt(tries + 1); }, 260 * tries); return; }
+        if (!good) ok = false;
+        left--;
+        if (onProg){ try { onProg(n - left, n); } catch(e){} }
+        if (left === 0){ fin(); return; }
+        next();
+      }, function(){
+        if (tries < 3){ setTimeout(function(){ attempt(tries + 1); }, 260 * tries); return; }
+        ok = false; left--;
+        if (onProg){ try { onProg(n - left, n); } catch(e){} }
+        if (left === 0) fin(); else next();
+      });
+    })(1);
+  }
+  for (var s = 0; s < Math.min(3, n); s++) next();
+}
 function kidrecSave(payload, cb){
   payload = payload || {};
-  var dataUrl = String(payload.dataUrl || "");
-  var mm = /^data:([^;,]+)?(?:;codecs=[^;,]+)?;base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
-  var mime = String(payload.mime || (mm && mm[1]) || "audio/mp4").split(";")[0].trim() || "audio/mp4";
-  var b64 = mm ? mm[2] : "";
-  if (!b64){ if (cb) cb(null, "empty"); return; }
-  var nch = Math.max(1, Math.ceil(b64.length / CHUNK_LEN));
-  if (nch > 8){ if (cb) cb(null, "big"); return; }
-  var rid = "kr" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
-  var day = iso(), now = Date.now();
-  var one = { r:rid, d:day, at:now, dur:Math.round(num(payload.dur) * 10) / 10, mime:mime, ln:dataUrl.length, chunks:nch };
-  KRA[rid] = dataUrl;
-  kidrecSaveLocal(kidrecMerge(kidrecStored(), { v:1, list:[one] }));
-  if (!code()){ if (cb) cb(one, "local"); return; }
-  var docs = [];
-  for (var i = 0; i < nch; i++){
-    docs.push({ i:i, doc:{ v:1, r:rid, i:i, n:nch, mime:mime, b64:b64.slice(i * CHUNK_LEN, (i + 1) * CHUNK_LEN), at:now } });
-  }
-  var seq = Promise.resolve(true);
-  docs.forEach(function(c){
-    seq = seq.then(function(ok){ if (!ok) return false; return putBlob(ns("kidrec-" + rid + "-" + c.i), c.doc); });
-  });
-  seq.then(function(ok){
-    if (!ok){
-      rqAdd({ t:"kidrec", docs:docs, one:one });
-      if (cb) cb(one, "queued");
-      return;
+  if (!code()){ if (cb) cb(null, "nocode"); return; }
+  function go(b64, mimeHint){
+    b64 = String(b64 || "");
+    if (!b64){ if (cb) cb(null, "empty"); return; }
+    var mime = String(mimeHint || payload.mime || "audio/mp4").split(";")[0].replace(/^\s+|\s+$/g, "") || "audio/mp4";
+    var nch = Math.max(1, Math.ceil(b64.length / CHUNK_LEN));
+    if (nch > KR_MAX_CHUNKS){ if (cb) cb(null, "big", nch); return; }
+    var rid = "kr" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    var one = { r:rid, d:iso(), at:Date.now(), dur:Math.round(num(payload.dur) * 10) / 10, mime:mime, ln:b64.length, chunks:nch };
+    if (b64.length < 4000000) KRA[rid] = "data:" + mime + ";base64," + b64;   /* 이 기기에서 바로 다시 듣기 */
+    var docs = [], i;
+    for (i = 0; i < nch; i++){
+      docs.push({ i:i, doc:{ v:1, r:rid, i:i, n:nch, mime:mime, b64:b64.slice(i * CHUNK_LEN, (i + 1) * CHUNK_LEN), at:one.at } });
     }
-    return famMerge("kidrec", kidrecMerge, { v:1, list:[one] }).then(function(ok2){
-      if (!ok2){ rqAdd({ t:"key", key:"kidrec", value:{ v:1, list:[one] } }); if (cb) cb(one, "queued"); return; }
-      if (cb) cb(one, "ok");
+    krUploadChunks(rid, docs, payload.onProgress, function(ok){
+      if (!ok){
+        if (b64.length <= 2000000){      /* 짧은 녹음은 재시도 큐에 넣어 인터넷이 되면 저절로 */
+          rqAdd({ t:"kidrec", docs:docs, one:one });
+          kidrecSaveLocal(kidrecMerge(kidrecStored(), { v:1, list:[one] }));
+          if (cb) cb(one, "queued"); return;
+        }
+        if (cb) cb(null, "failed"); return;
+      }
+      famMerge("kidrec", kidrecMerge, { v:1, list:[one] }).then(function(ok2){
+        kidrecSaveLocal(kidrecMerge(kidrecStored(), { v:1, list:[one] }));
+        if (!ok2){
+          rqAdd({ t:"key", key:"kidrec", value:{ v:1, list:[one] } });
+          if (cb) cb(one, "queued"); return;
+        }
+        if (cb) cb(one, "ok");
+        /* 다른 화면의 동기화가 목록을 예전 문서로 덮어쓰는 경우가 있어 한 번 더 합쳐 둔다 */
+        setTimeout(function(){ try { famMerge("kidrec", kidrecMerge, { v:1, list:[one] }); } catch(e){} }, 2600);
+      }, function(){
+        rqAdd({ t:"key", key:"kidrec", value:{ v:1, list:[one] } });
+        kidrecSaveLocal(kidrecMerge(kidrecStored(), { v:1, list:[one] }));
+        if (cb) cb(one, "queued");
+      });
     });
-  });
+  }
+  var blob = payload.blob;
+  if (blob && typeof blob.size === "number" && blob.size > 0){
+    krB64FromBlob(blob, function(b64){ go(b64, blob.type); }, payload.onEncode);
+    return;
+  }
+  var p = krParseDataUrl(payload.dataUrl);
+  go(p.b64, p.mime);
 }
-function kidrecFetch(r, cb){
+function kidrecFetch(r, cb, onProg){
   r = String(r || "");
   if (!r || !code()){ if (cb) cb(""); return Promise.resolve(""); }
   if (KRA[r]){ if (cb) cb(KRA[r]); return Promise.resolve(KRA[r]); }
-  var meta = null, l = kidrecStored().list;
-  for (var i = 0; i < l.length; i++) if (l[i].r === r) meta = l[i];
-  var n = meta ? Math.max(1, num(meta.chunks, 1)) : 1;
+  var meta = null, l = kidrecStored().list, i;
+  for (i = 0; i < l.length; i++) if (l[i].r === r) meta = l[i];
+  var n = meta ? Math.max(1, Math.min(KR_MAX_CHUNKS, num(meta.chunks, 1))) : 1;
   var parts = new Array(n), mime = (meta && meta.mime) || "audio/mp4";
-  var seq = Promise.resolve();
-  for (var k = 0; k < n; k++) (function(k){
-    seq = seq.then(function(){
-      return cloudGet(ns("kidrec-" + r + "-" + k)).then(function(d){
-        var o = obj(d);
-        if (o.b64) parts[k] = String(o.b64);
-        if (o.mime) mime = String(o.mime);
-      }).catch(function(){});
-    });
-  })(k);
-  return seq.then(function(){
-    var all = parts.join("");
-    if (!all){ if (cb) cb(""); return ""; }
-    var url = "data:" + mime + ";base64," + all;
-    KRA[r] = url;
-    if (cb) cb(url);
-    return url;
+  var idx = 0, left = n, doneFlag = false;
+  return new Promise(function(resolve){
+    function fin(){
+      if (doneFlag) return;
+      doneFlag = true;
+      var all = parts.join("");
+      if (!all){ if (cb) cb(""); resolve(""); return; }
+      var url = krSrcFromB64(all, mime);
+      KRA[r] = url;
+      if (cb) cb(url);
+      resolve(url);
+    }
+    function next(){
+      if (idx >= n) return;
+      var k = idx++;
+      (function attempt(tries){
+        cloudGet(ns("kidrec-" + r + "-" + k)).then(function(d){
+          var o = obj(d);
+          if (o.b64) parts[k] = String(o.b64);
+          if (o.mime) mime = String(o.mime);
+          left--;
+          if (onProg){ try { onProg(n - left, n); } catch(e){} }
+          if (left === 0){ fin(); return; }
+          next();
+        }, function(){
+          if (tries < 3){ setTimeout(function(){ attempt(tries + 1); }, 300); return; }
+          left--;
+          if (onProg){ try { onProg(n - left, n); } catch(e){} }
+          if (left === 0) fin(); else next();
+        });
+      })(1);
+    }
+    for (var s = 0; s < Math.min(3, n); s++) next();
   });
 }
-function kidrecPlay(r, onDone){
+function kidrecPlay(r, onDone, onProg){
   var go = function(src){
     if (!src){ if (onDone) onDone("empty"); return; }
     try {
@@ -2052,7 +2180,7 @@ function kidrecPlay(r, onDone){
     } catch(e){ if (onDone) onDone("err"); }
   };
   if (KRA[r]) go(KRA[r]);
-  else kidrecFetch(r, go);
+  else kidrecFetch(r, go, onProg);
 }
 function kidrecFeedback(r, cm, cb){
   var l = kidrecStored().list, one = null;
@@ -3129,7 +3257,11 @@ function hwToday(){
         src.push({ id:hid, s:wv.s, t:wv.t, g:"p", ok:!!hx.ok, c:!!hx.c, m:!!hx.m });  /* 쪽수는 지금 진도로 */
         continue;
       }
-      src.push(hx);
+      /* 2026-12-16 수정: 보드가 올린 hwday 의 ok 는 낡아 있을 수 있다 —
+         체크는 가족 문서(hwplan/hwplanUn)가 진짜이므로 모든 항목을 거기서 다시 센다 */
+      var tk0 = num(pc0[hid]), uk0 = num(pn0[hid]);
+      src.push({ id:hid, s:String(hx.s || ""), t:String(hx.t || ""), g:hg,
+                 ok:(!!tk0 && !(uk0 && uk0 >= tk0)) ? 1 : 0, c:!!hx.c, m:!!hx.m });
     }
     for (i0 = 0; i0 < pads.length; i0++){
       if (seenP[pads[i0].id]) continue;    /* 새로 들어온 패드 학습 — 체크 기록이 있으면 완료로 */
@@ -5578,6 +5710,11 @@ function renderShwWeek(){
 }
 
 /* ---------------- 🎙️ 해율이 책 읽기 녹음 ---------------- */
+function shwDurTxt(sec){
+  sec = Math.max(0, Math.round(num(sec)));
+  if (sec < 60) return sec + "초";
+  return Math.floor(sec / 60) + ":" + (sec % 60 < 10 ? "0" + (sec % 60) : (sec % 60));
+}
 function renderShwKidRec(){
   var host = $("shwKidRec"); if (!host) return;
   if (!SHW){ host.innerHTML = '<div class="shw-empty">불러오지 못했어요</div>'; return; }
@@ -5593,7 +5730,7 @@ function renderShwKidRec(){
     var fb = KIDREC_FB[r.r] != null ? KIDREC_FB[r.r] : (r.cm || "");
     var stamped = !!r.cm;
     return '<div class="shw-kr' + (stamped ? " ok" : "") + '" data-kr="' + esc(r.r) + '">' +
-      '<div class="shw-kr-h"><b>🎙️ ' + esc(when) + '</b><span class="shw-kr-dur">' + Math.round(num(r.dur)) + '초</span>' +
+      '<div class="shw-kr-h"><b>🎙️ ' + esc(when) + '</b><span class="shw-kr-dur">' + shwDurTxt(r.dur) + '</span>' +
         '<button class="shw-btn ' + (playing ? "" : "pri") + '" type="button" data-krecplay="' + esc(r.r) + '">' + (playing ? "⏹ 멈춤" : "▶ 들어보기") + '</button>' +
       '</div>' +
       (stamped ? '<div class="shw-kr-done">👍 보낸 한마디 — ' + esc(r.cm) + '</div>' : '') +
@@ -5616,6 +5753,10 @@ function shwKidrecToggle(r){
     if (res === "empty") toast("녹음 소리를 불러오지 못했어요");
     else if (res === "blocked") toast("한 번 더 눌러 주세요");
     else if (res === "err") toast("녹음을 재생하지 못했어요");
+  }, function(k, n){
+    /* 10분 녹음은 조각이 많다 — 모으는 동안 몇 % 인지 보여 준다 */
+    var b = document.querySelector('[data-krecplay="' + r + '"]');
+    if (b && n > 1) b.textContent = "⏳ " + Math.round(k / n * 100) + "%";
   });
 }
 function shwKidrecStamp(r){
