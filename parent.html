@@ -646,6 +646,35 @@ html,body{background:#F6F7F9 !important;}
 .btn.ghost{background:#fff !important;}
 
 </style>
+<style id="popup1217css">
+/* 2026-12-17 · 📢 패드에 긴급 팝업 띄우기 카드 (부모 페이지) */
+#popCard{border:1px solid #E5E7EB}
+#popCard .popquick{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 10px}
+@media(min-width:620px){#popCard .popquick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#popCard .popq{
+  min-height:48px;padding:0 10px;border-radius:12px;background:#fff;border:1px solid var(--line);
+  color:var(--ink);font-family:inherit;font-size:.88rem;font-weight:900;letter-spacing:-.02em;
+  box-shadow:var(--shadow-sm);display:flex;align-items:center;justify-content:center;text-align:center;
+  cursor:pointer;transition:transform .12s
+}
+#popCard .popq:active{transform:scale(.97);background:#F3F4F6}
+#popCard .poprow{display:flex;gap:8px}
+#popCard .poprow input{
+  flex:1 1 auto;min-width:0;height:48px;border-radius:12px;border:1px solid #E5E7EB;background:#F9FAFB;
+  padding:0 12px;font-family:inherit;font-size:.9rem;font-weight:800;color:var(--ink)
+}
+#popCard .poprow input:focus{outline:none;border-color:#9CA3AF;background:#fff}
+#popCard .popact{display:flex;gap:8px;margin-top:9px}
+#popCard .popact .btn{flex:1 1 auto;height:48px;border-radius:13px;font-size:.94rem}
+#popCard .popnow{
+  margin-top:10px;font-size:.76rem;font-weight:800;color:var(--ink-soft);background:#F9FAFB;
+  border:1px solid #E5E7EB;border-radius:11px;padding:9px 11px;line-height:1.5;word-break:keep-all
+}
+#popCard .popnow b{color:#111827;font-weight:900}
+#popCard .popnow[hidden]{display:none!important}
+#popCard .popfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+#popCard .popfoot .shw-seen{margin:0}
+</style>
 </head>
 <body>
 
@@ -677,6 +706,28 @@ html,body{background:#F6F7F9 !important;}
   <!-- ============ 탭 1 ============ -->
   <section id="tab-check">
     <div class="wrap">
+<!-- 📢 popup1217 card -->
+      <div class="card" id="popCard">
+        <h3>📢 패드에 긴급 팝업 띄우기 <span class="sub" id="popSub"></span></h3>
+        <div class="hint">여기서 보내면 해율이 <b>패드 화면 가득 큰 팝업</b>이 뜨고 <b>띵동~ 알림음</b>이 울려요. 패드는 켜 둔 동안 8초마다 확인하고, 해율이가 <b>🙋 네, 알겠어요!</b>를 누르면 아래에 확인 시각이 떠요.</div>
+        <div class="popquick">
+          <button class="popq" type="button" data-popq="📚 공부할 시간이다!!">📚 공부할 시간이다!!</button>
+          <button class="popq" type="button" data-popq="📖 책 읽을 시간이야!">📖 책 읽을 시간이야!</button>
+          <button class="popq" type="button" data-popq="🛁 이제 씻고 자자~">🛁 이제 씻고 자자~</button>
+        </div>
+        <div class="poprow">
+          <input id="popMsg" type="text" maxlength="60" placeholder="직접 적기 (60자까지) — 예: 공부할 시간이다!!" aria-label="패드에 띄울 한마디">
+        </div>
+        <div class="popact">
+          <button class="btn pri" type="button" id="popSend">📢 지금 팝업 띄우기</button>
+        </div>
+        <div class="popnow" id="popNow" hidden></div>
+        <div class="popfoot">
+          <span class="shw-seen" id="popBadge">아직 보낸 팝업이 없어요</span>
+          <button class="btn ghost sm" type="button" id="popRefresh">🔄 확인 상태 새로고침</button>
+        </div>
+      </div>
+      <!-- /📢 popup1217 card -->
       <div class="card">
         <h3>📅 오늘의 숙제 <span class="sub" id="hwDate"></span></h3>
         <div id="hwBody"></div>
@@ -4896,6 +4947,7 @@ function renderAll(){
   renderSlot();
   renderAnnual();
   renderMoney();
+  try { popRender(); } catch(e){}
   paintSync();
 }
 var CURTAB = "check";
@@ -5968,6 +6020,107 @@ function shvNav(dir){
   shvShow();
 }
 
+/* =====================================================================
+   📢 패드 긴급 팝업 (2026-12-17)
+   · 엄마 폰(parent.html)에서 한마디를 보내면 가족 문서(haeyuli-<코드>)에
+       popup: { id, msg, at, ackAt, by }  로 저장된다 (trimFamilyDoc 이 건드리지 않는 키)
+   · 해율이 패드(index.html)는 8초마다 이 키를 보고, 새 팝업이면 화면 가득 팝업 + 띵동 알림음
+   · 아이가 🙋 네, 알겠어요! 를 누르면 ackAt 이 올라와 여기 배지에 확인 시각이 뜬다
+   ===================================================================== */
+var POP = { busy:false };
+
+function popDoc(){
+  var d = (CLOUD && typeof CLOUD === "object" && CLOUD.popup && typeof CLOUD.popup === "object") ? CLOUD.popup : null;
+  if (!d) return { id:"", msg:"", at:0, ackAt:0 };
+  return { id:String(d.id || ""), msg:String(d.msg == null ? "" : d.msg).slice(0, 60), at:num(d.at), ackAt:num(d.ackAt) };
+}
+function popHJ(at){
+  if (!at) return "";
+  var d = new Date(num(at));
+  return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+/* famMerge 는 SIMPLE_HW 모듈 안에 있다 — 가족 문서의 popup 키만 읽어 그 자리만 바꿔 올린다 */
+function popFamMerge(key, value){
+  var m = null;
+  try { m = window.SIMPLE_HW && window.SIMPLE_HW.famMerge; } catch(e){}
+  if (typeof m !== "function") return Promise.resolve(false);
+  return m(key, function(){ return value; }, value);
+}
+function popRender(){
+  var p = popDoc();
+  var sub = $("popSub"), now = $("popNow"), badge = $("popBadge");
+  if (sub) sub.textContent = p.at ? ("마지막 " + popHJ(p.at)) : "";
+  if (now){
+    if (p.at){
+      now.hidden = false;
+      now.innerHTML = "지금 패드에 떠 있는 팝업 — <b>" + esc(p.msg) + "</b> · " + popHJ(p.at) + " 보냄";
+    } else {
+      now.hidden = true;
+      now.innerHTML = "";
+    }
+  }
+  if (badge){
+    var done = !!p.ackAt && (!p.at || p.ackAt >= p.at);
+    badge.className = "shw-seen" + (done ? " on" : "");
+    badge.textContent = !p.at ? "아직 보낸 팝업이 없어요"
+      : (done ? ("🙋 해율이가 확인했어요 (" + popHJ(p.ackAt) + ")") : "⏳ 아직 패드에서 안 눌렀어요");
+  }
+}
+function popSend(msg){
+  msg = String(msg == null ? "" : msg).replace(/\s+/g, " ").trim();
+  if (!msg){
+    toast("패드에 띄울 한마디를 먼저 적어 주세요");
+    var f0 = $("popMsg"); if (f0) f0.focus();
+    return Promise.resolve(false);
+  }
+  msg = msg.slice(0, 60);
+  if (!famCode()){ toast("가족 코드를 먼저 연결해 주세요"); openFam(); return Promise.resolve(false); }
+  if (POP.busy) return Promise.resolve(false);
+  POP.busy = true;
+  var btn = $("popSend"); if (btn) btn.disabled = true;
+  var one = { id:"p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), msg:msg, at:Date.now(), ackAt:0, by:"mom" };
+  return popFamMerge("popup", one).then(function(ok){
+    POP.busy = false;
+    if (btn) btn.disabled = false;
+    if (!ok){ toast("보내지 못했어요 · 인터넷을 확인해 주세요"); return false; }
+    if (!CLOUD || typeof CLOUD !== "object") CLOUD = { v:1 };
+    CLOUD.popup = one;
+    popRender();
+    toast("📢 패드에 팝업을 보냈어요 · 해율이 화면에 뜨면 띵동~ 하고 울려요");
+    return true;
+  });
+}
+function popClosest(el, sel){
+  while (el && el !== document){
+    if (el.nodeType === 1 && el.matches && el.matches(sel)) return el;
+    el = el.parentNode;
+  }
+  return null;
+}
+(function popBind(){
+  var card = $("popCard");
+  if (!card) return;
+  card.addEventListener("click", function(e){
+    var q = popClosest(e.target, "[data-popq]");
+    if (q){ popSend(q.getAttribute("data-popq")); return; }
+    if (popClosest(e.target, "#popSend")){
+      var inp = $("popMsg");
+      popSend(inp ? inp.value : "").then(function(ok){ if (ok && inp) inp.value = ""; });
+      return;
+    }
+    if (popClosest(e.target, "#popRefresh")){ pull(true); }
+  });
+  var input = $("popMsg");
+  if (input){
+    input.addEventListener("keydown", function(e){
+      if (e.key === "Enter" || e.keyCode === 13){
+        e.preventDefault();
+        popSend(input.value).then(function(ok){ if (ok) input.value = ""; });
+      }
+    });
+  }
+})();
+popRender();
 })();
 </script>
 </body>

@@ -12111,5 +12111,297 @@ html[data-uiscale="xlarge"]{ --tx:1.40; --tf:1.32; }
   });
 })();
 </script>
+<style id="popup1217css">
+/* 2026-12-17 · 📢 엄마 긴급 팝업 (그레이 & 화이트 모달) */
+#pop1217{
+  position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:3vh;
+  background:rgba(31,41,55,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)
+}
+#pop1217.on{display:flex}
+#pop1217 .pp-card{
+  position:relative;width:min(94vw,760px);max-height:92vh;overflow:auto;
+  background:linear-gradient(170deg,#FFFFFF,#F6F7F9 62%,#EEF0F3);border-radius:3.4vh;
+  box-shadow:0 2.4vh 7vh rgba(17,24,39,.38),inset 0 0 0 .32vh #D1D5DB;padding:3.6vh 3vh 3vh;text-align:center;
+  animation:ppIn .42s cubic-bezier(.2,1.4,.4,1)
+}
+@keyframes ppIn{from{transform:scale(.9) translateY(2.2vh);opacity:.35}to{transform:scale(1) translateY(0);opacity:1}}
+#pop1217 .pp-mom{font-size:8.8vh;line-height:1;display:inline-block;animation:ppBob 1.5s ease-in-out infinite}
+@keyframes ppBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1vh)}}
+#pop1217 .pp-from{font-size:2.1vh;font-weight:900;color:#6B7280;letter-spacing:.08vh;margin-top:1.4vh}
+#pop1217 .pp-msg{
+  font-size:5.2vh;font-weight:900;color:#111827;line-height:1.24;letter-spacing:-.12vh;
+  word-break:keep-all;overflow-wrap:break-word;margin:1.8vh auto .8vh;max-width:100%
+}
+#pop1217 .pp-time{font-size:1.6vh;font-weight:900;color:#9CA3AF}
+#pop1217 .pp-ok{
+  display:block;width:100%;margin:3vh auto 0;min-height:9vh;padding:1.7vh 2vh;border-radius:999px;
+  background:#111827;color:#fff;border:0;font-family:inherit;font-size:3vh;font-weight:900;letter-spacing:-.06vh;
+  box-shadow:0 1vh 2.4vh rgba(17,24,39,.3);cursor:pointer
+}
+#pop1217 .pp-ok:active{transform:scale(.97)}
+#pop1217 .pp-snd{
+  display:none;align-items:center;gap:.6vh;margin:2vh auto 0;min-height:6.4vh;padding:1vh 2.8vh;border-radius:999px;
+  background:#fff;border:.26vh solid #9CA3AF;color:#1F2937;font-family:inherit;font-size:2.1vh;font-weight:900;cursor:pointer
+}
+#pop1217 .pp-snd.on{display:inline-flex;animation:shwPulse 1.6s ease-in-out infinite}
+#pop1217 .pp-tip{font-size:1.4vh;font-weight:800;color:#9CA3AF;margin-top:1.5vh;line-height:1.4}
+body.pop1217-open{overflow:hidden}
+@media(max-width:820px){
+  #pop1217 .pp-card{padding:2.8vh 2.4vh 2.4vh;border-radius:2.8vh}
+  #pop1217 .pp-mom{font-size:7.2vh}
+  #pop1217 .pp-msg{font-size:4.2vh}
+  #pop1217 .pp-ok{font-size:2.5vh;min-height:8vh}
+}
+</style>
+<script id="popup1217js">
+/* =====================================================================
+   📢 엄마 긴급 팝업 (2026-12-17) — 패드/아이 화면
+   · 부모 페이지(parent.html)가 가족 문서(haeyuli-<코드>)에 남긴
+       popup: { id, msg, at, ackAt }
+     를 8초마다 가볍게 확인한다 (화면이 켜져 있을 때만 · 저장은 하지 않는다)
+   · 이 기기에서 아직 확인하지 않은 새 팝업이면 화면 가득 팝업 + 띵동~ 알림음 3회
+   · 🙋 네, 알겠어요! 를 누르면 이 기기에 확인을 적어 두고 popup.ackAt 을 클라우드에 올린다
+     (올리지 못하면 다음 확인 때 다시 올린다 — 그래서 엄마 화면에 🙋 확인 표시가 뜬다)
+   ===================================================================== */
+(function(){
+"use strict";
+var ACK_KEY = "haeyuli.popupack.v1";        /* 이 기기에서 확인한 팝업 id → 시각 */
+var POLL_MS = 8000;                          /* 패드 화면이 켜져 있는 동안 확인 주기 */
+var STALE_MS = 8 * 60 * 60 * 1000;           /* 8시간이 지난 팝업은 띄우지 않는다 (밤새 묵은 '공부할 시간' 방지) */
+var MB = "https://mantledb.sh/v2/";
+var S = { busy:false, cur:null, ac:null, poll:0, sounds:0, lastErr:"" };
+
+function $(id){ return document.getElementById(id); }
+function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function hhmm(at){ var d = new Date(num(at)); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function rd(k, fb){ try { var v = localStorage.getItem(k); return v === null ? fb : JSON.parse(v); } catch(e){ return fb; } }
+function wr(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+
+function famCode(){
+  var c = "";
+  try {
+    var f = rd("haeyuli.family.v1", null);
+    if (f && typeof f === "object" && f.code) c = String(f.code);
+  } catch(e){}
+  if (!c){
+    try {
+      var t = String(localStorage.getItem("haeyuli.family.code.v1") || "").trim();
+      if (t && t.charAt(0) !== "{") c = t;
+      else if (t){ var o = JSON.parse(t); if (o && o.code) c = String(o.code); }
+    } catch(e){}
+  }
+  if (!c){ try { if (window.FAMSYNC && FAMSYNC.code) c = String(FAMSYNC.code() || ""); } catch(e){} }
+  return String(c || "").toUpperCase();
+}
+function nsOf(code){ return "haeyuli-" + String(code || "").toLowerCase(); }
+function mbGet(code){
+  return fetch(MB + encodeURIComponent(nsOf(code)) + "/data?t=" + Date.now(), { cache:"no-store", mode:"cors" })
+    .then(function(r){
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+}
+function mbPut(code, doc){
+  return fetch(MB + encodeURIComponent(nsOf(code)) + "/data", {
+    method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(doc)
+  }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return true; });
+}
+
+/* ---------- 이 기기 확인 기록 ---------- */
+function ackMap(){
+  var m = rd(ACK_KEY, null);
+  if (!m || typeof m !== "object" || Array.isArray(m)) m = {};
+  return m;
+}
+function ackSave(id, at){
+  var m = ackMap();
+  m[id] = num(at) || Date.now();
+  var ks = Object.keys(m).sort();
+  while (ks.length > 40) delete m[ks.shift()];
+  wr(ACK_KEY, m);
+}
+
+/* ---------- 띵동~ 알림음 (Web Audio) ---------- */
+function ctx(){
+  if (S.ac) return S.ac;
+  try {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return null;
+    S.ac = new A();
+  } catch(e){ S.ac = null; }
+  return S.ac;
+}
+function tone(ac, t, freq, dur, vol){
+  var o = ac.createOscillator(), g = ac.createGain(), o2 = ac.createOscillator(), g2 = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + dur + 0.03);
+  /* 배음 하나를 살짝 얹어 종소리처럼 맑게 */
+  o2.type = "sine"; o2.frequency.setValueAtTime(freq * 2, t);
+  g2.gain.setValueAtTime(0.0001, t);
+  g2.gain.exponentialRampToValueAtTime(vol * 0.32, t + 0.015);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.8);
+  o2.connect(g2); g2.connect(ac.destination);
+  o2.start(t); o2.stop(t + dur + 0.03);
+}
+/* 띵동~ 띵동~ 띵동~ (3번) */
+function ring(done){
+  var ac = ctx();
+  if (!ac){ if (done) done(false); return; }
+  var fire = function(){
+    try {
+      var t0 = ac.currentTime + 0.03;
+      for (var k = 0; k < 3; k++){
+        tone(ac, t0 + k * 0.62, 987.77, 0.5, 0.28);        /* 띵 (B5) */
+        tone(ac, t0 + k * 0.62 + 0.26, 659.25, 0.6, 0.3);  /* 동 (E5) */
+      }
+      S.sounds++;
+      if (done) done(true);
+    } catch(e){ if (done) done(false); }
+  };
+  if (ac.state === "running"){ fire(); return; }
+  try {
+    var p = ac.resume();
+    if (p && p.then) p.then(function(){ setTimeout(function(){ if (ac.state === "running") fire(); else if (done) done(false); }, 80); },
+                           function(){ if (done) done(false); });
+    else setTimeout(function(){ if (ac.state === "running") fire(); else if (done) done(false); }, 80);
+  } catch(e){ if (done) done(false); }
+}
+
+/* ---------- 팝업 모달 ---------- */
+function ensure(){
+  var el = $("pop1217");
+  if (el) return el;
+  el = document.createElement("div");
+  el.id = "pop1217";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-label", "엄마의 한마디");
+  el.innerHTML =
+    '<div class="pp-card">' +
+      '<div class="pp-mom" aria-hidden="true">📢</div>' +
+      '<div class="pp-from">엄마의 한마디!</div>' +
+      '<div class="pp-msg" id="ppMsg"></div>' +
+      '<div class="pp-time" id="ppTime"></div>' +
+      '<button class="pp-snd" id="ppSnd" type="button">🔊 소리 듣기</button>' +
+      '<button class="pp-ok" id="ppOk" type="button">🙋 네, 알겠어요!</button>' +
+      '<div class="pp-tip">누르면 엄마한테 &lsquo;확인했어요&rsquo; 하고 알려 줘요</div>' +
+    '</div>';
+  document.body.appendChild(el);
+  el.addEventListener("click", function(e){
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === "ppOk") ack();
+    else if (t.id === "ppSnd") sound(true);
+  });
+  return el;
+}
+function sound(manual){
+  var btn = $("ppSnd");
+  if (btn) btn.classList.remove("on");
+  ring(function(ok){
+    if (ok) return;
+    if (btn) btn.classList.add("on");     /* 브라우저가 소리를 막으면 버튼으로 */
+  });
+}
+function show(p){
+  var el = ensure();
+  var m = $("ppMsg"), tt = $("ppTime");
+  if (m) m.textContent = String(p.msg || "");
+  if (tt) tt.textContent = "엄마가 " + hhmm(p.at) + "에 보냈어요";
+  el.classList.add("on");
+  try { document.body.classList.add("pop1217-open"); } catch(e){}
+  S.cur = { id:String(p.id || ""), msg:String(p.msg || ""), at:num(p.at) };
+  sound(false);
+}
+function hide(){
+  var el = $("pop1217");
+  if (el) el.classList.remove("on");
+  try { document.body.classList.remove("pop1217-open"); } catch(e){}
+  S.cur = null;
+}
+
+/* ---------- 확인 → 클라우드에 ackAt ---------- */
+function pushAck(id, at){
+  var code = famCode();
+  if (!code) return Promise.resolve(false);
+  return mbGet(code).then(function(doc){
+    if (!doc || typeof doc !== "object") return false;
+    var p = (doc.popup && typeof doc.popup === "object") ? doc.popup : null;
+    if (!p || String(p.id || "") !== String(id)) return false;   /* 그새 새 팝업으로 바뀌었으면 그대로 */
+    p.ackAt = Math.max(num(p.ackAt), num(at));
+    p.ackBy = "pad";
+    doc.popup = p;
+    doc.v = doc.v || 1;
+    doc.code = doc.code || code;
+    doc.at = Date.now();
+    return mbPut(code, doc).then(function(){ return true; }, function(){ return false; });
+  }).catch(function(){ return false; });
+}
+function ack(){
+  var cur = S.cur;
+  if (!cur || !cur.id) return;
+  var id = cur.id, at = Date.now();
+  ackSave(id, at);
+  hide();
+  pushAck(id, at);
+}
+
+/* ---------- 확인 주기 ---------- */
+function check(){
+  var code = famCode();
+  if (!code) return Promise.resolve(false);
+  if (document.hidden || S.busy) return Promise.resolve(false);
+  S.busy = true;
+  return mbGet(code).then(function(doc){
+    S.busy = false;
+    var p = (doc && typeof doc.popup === "object" && doc.popup) ? doc.popup : null;
+    if (!p || !p.id || !p.msg) return false;
+    var id = String(p.id), at = num(p.at), ackAt = num(p.ackAt);
+    var local = num(ackMap()[id]);
+    if (S.cur && S.cur.id === id) return true;                 /* 이미 떠 있음 */
+    if (local && !ackAt){ pushAck(id, local); return false; }   /* 확인은 했는데 클라우드에 아직 → 다시 올린다 */
+    if (local || ackAt) return false;                           /* 이 기기에서 확인했거나 이미 확인된 팝업 */
+    if (at && (Date.now() - at) > STALE_MS) return false;       /* 너무 오래된 팝업은 띄우지 않는다 */
+    show({ id:id, msg:String(p.msg).slice(0, 60), at:at });
+    return true;
+  }).catch(function(e){ S.busy = false; S.lastErr = String((e && e.message) || e); return false; });
+}
+function startPoll(){
+  clearInterval(S.poll);
+  S.poll = setInterval(function(){
+    if (document.hidden) return;
+    check();
+  }, POLL_MS);
+}
+/* 팝업이 떠 있는 동안 소리가 막혀 있었으면, 아이가 화면을 한 번 만지는 순간 울린다 */
+document.addEventListener("pointerdown", function(){
+  if (!S.cur) return;
+  var ac = S.ac;
+  if (ac && ac.state === "running") return;
+  ring(function(ok){ if (ok){ var b = $("ppSnd"); if (b) b.classList.remove("on"); } });
+}, true);
+document.addEventListener("visibilitychange", function(){ if (!document.hidden){ check(); startPoll(); } });
+window.addEventListener("focus", function(){ check(); });
+window.addEventListener("online", function(){ check(); });
+
+setTimeout(check, 1200);
+startPoll();
+window.POPUP1217 = {
+  check: check,
+  show: show,
+  hide: hide,
+  code: famCode,
+  state: function(){ return { cur:S.cur, sounds:S.sounds, ackMap:ackMap(), lastErr:S.lastErr,
+                              audio:S.ac ? S.ac.state : "none", on:!!(S.cur) }; },
+  ring: function(){ ring(); }
+};
+})();
+</script>
 </body>
 </html>
