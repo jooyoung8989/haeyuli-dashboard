@@ -7325,6 +7325,7 @@ window.YULI_BGM = (function(){
 #pane-homework .shw-ph.more span{font-size:.8vh;}
 #pane-homework .shw-ph span{font-size:.5vh;}
 #pane-homework .hw-listbox{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+#pane-homework #hwShelfBox{flex:0 0 auto;overflow:visible;}   /* 책장은 내용만큼만 — 남는 높이는 오늘의 숙제가 전부 쓴다 */
 #pane-homework .hw-listbox::-webkit-scrollbar{display:none;}
 #pane-homework .shw-slot{padding:.5vh .6vh .6vh;gap:.4vh;border-radius:1.4vh;}
 #pane-homework .shw-slot-h b{font-size:1.65vh;}
@@ -9506,6 +9507,9 @@ function cloudApplied(){
 }
 function start(){
   bind();
+  /* #homework·#attend 주소로 바로 열었을 때도 빈 화면이 아니게 처음 한 번 그린다 */
+  try { var hw0 = $("pane-homework"); if (hw0 && hw0.classList.contains("active")) render(); } catch(e){}
+  try { var at0 = $("pane-attend"); if (at0 && at0.classList.contains("active")) renderAttend(); } catch(e){}
   try { renderHomeToday(); } catch(e){}
   if (SHW) setTimeout(function(){ try { SHW.preloadNewest(); } catch(e){} }, 2600);
   /* 앱을 열면 스터디 보드가 올려 둔 체크·별을 한 번 받아 온다 */
