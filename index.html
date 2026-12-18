@@ -3883,6 +3883,12 @@ html,body{background:#F6F7F9 !important;}
       } catch(e){}
       /* 💬 엄마 한마디(요일별) — 부모 페이지가 가족 문서에 올린 것을 이 기기에도 받아 둔다 */
       try { momnoteMerge(cdoc && cdoc.momnote); } catch(e){}
+      /* ➡️ 미룬 숙제 — 보드가 미룬 것을 받고, 대시보드에서 미룬 것을 함께 올린다 */
+      var carryDocM = null;
+      try { if (window.HWPLAN && HWPLAN.mergeCarryLocal) carryDocM = HWPLAN.mergeCarryLocal(cdoc && cdoc.carry); } catch(e){ carryDocM = null; }
+      /* 📘 지면 문제집 — 대시보드에서 체크해 쪽수가 오른 것을 구름에도 올린다 */
+      var wbDocM = null;
+      try { if (window.HWPLAN && HWPLAN.wbDoc) wbDocM = HWPLAN.wbDoc(); } catch(e){ wbDocM = null; }
       /* 📅 출석 도장도 같은 문서(haeyuli-<코드>)로 — 보드가 찍은 도장을 받고, 이 기기가 찍은 도장도 함께 올린다 */
       var attDoc = null, attSame = true;
       try {
@@ -3910,6 +3916,8 @@ html,body{background:#F6F7F9 !important;}
       doc.stars = { total: stM.total, earned: Math.max(stE0, stM.total + stS0), spent: stS0, at: Date.now() };
       doc.sled = stM.led;
       if (hwM){ doc.hwplan = hwM.check; doc.hwplanUn = hwM.un; }
+      if (wbDocM) doc.wb = wbDocM;
+      if (carryDocM && (Object.keys(carryDocM.out).length || Object.keys(carryDocM.in).length)) doc.carry = carryDocM;
       if (attDoc) doc.attend = attDoc;
       /* 새 키도 함께 올린다 — 문서를 통째로 쓰므로 빠뜨리면 다른 기기 기록이 지워진다 */
       try {
@@ -3944,6 +3952,8 @@ html,body{background:#F6F7F9 !important;}
         bSameLed(cdoc.sled, stM.led) &&
         (!hwM || (JSON.stringify(cdoc.hwplan || null) === JSON.stringify(hwM.check) &&
                   JSON.stringify(cdoc.hwplanUn || null) === JSON.stringify(hwM.un))) &&
+        (!wbDocM || JSON.stringify(cdoc.wb || null) === JSON.stringify(wbDocM)) &&
+        (!doc.carry || JSON.stringify(cdoc.carry || null) === JSON.stringify(doc.carry)) &&
         JSON.stringify(cdoc.kidrec || null) === JSON.stringify(doc.kidrec || null) &&
         JSON.stringify(cdoc.seen || null) === JSON.stringify(doc.seen || null) &&
         attSame;
@@ -8348,7 +8358,7 @@ function pickImage(fromCamera, cb){
 /* ---------------------------------------------------------------------
    ☀️🌙 오전/오후 — 부모 페이지·보드와 같은 규칙
    · 문제집은 문제집 객체의 slot, 패드 학습은 padplan 항목의 slot
-   · 기본값: 아이캔두 학습(아침)·리딩앤 → 오전, 나머지 → 오후
+   · 기본값: 아이캔두 학습(아침) → 오전, 나머지 → 오후 (각 항목의 slot 값이 있으면 그쪽을 따른다)
    --------------------------------------------------------------------- */
 function wbList(){
   var d = rd(K.wb, null), list = arr(obj(d).list), del = obj(obj(d).del), out = [];
@@ -9085,10 +9095,10 @@ var SCHED = [
 ];
 
 /* ---------------- 📱 패드 학습 요일별 설정 (haeyuli.padplan.v1) ---------------- */
+/* 기본 제공 패드 학습 — 라즈키즈는 2026-11에 끝나 del(삭제) 로 정리했으므로 기본 목록에서 뺐다 */
 var PADP_DEF = [
   { id:"padam",   name:"아이캔두 학습 (아침)", subject:"패드",   days:[0,1,2,3,4] },
   { id:"padmath", name:"아이캔두 수학",        subject:"수학",   days:[5,6] },
-  { id:"razkids", name:"라즈키즈 영어",        subject:"영어",   days:[1,3,5] },
   { id:"doyoen",  name:"도요새 영어",          subject:"영어",   days:[5,6] },
   { id:"doyocn",  name:"도요새 중국어",        subject:"중국어", days:[5,6] }
 ];
@@ -9185,7 +9195,10 @@ function wbNorm(w){
   days = days.filter(function(x, i){ return days.indexOf(x) === i; }).sort();
   var o = { id:String(w.id || ("c" + Date.now().toString(36))), nm:String(w.nm || "새 문제집").slice(0, 40),
     sub:String(w.sub || "기타"), total:num(w.total), cur:num(w.cur), daily:num(w.daily, 1), days:days,
-    hw:(w.hw === 0 || w.hw === false) ? 0 : 1, at:num(w.at), alerted:num(w.alerted),
+    hw:(w.hw === 0 || w.hw === false) ? 0 : 1,
+    /* ☀️🌙 오전/오후 — 부모 페이지 wbNorm 과 같이 남긴다 (빠뜨리면 구름에서 합칠 때 전부 오후로 바뀐다) */
+    slot:(w.slot === "am" ? "am" : "pm"),
+    at:num(w.at), alerted:num(w.alerted),
     dismissed:String(w.dismissed || ""), adv:obj(w.adv),
     /* 📷 표지 사진 — 사진은 haeyuli-<코드>-wbimg-<id> 문서에, 여기에는 "cv<시각>" 표시만 */
     cover:String(w.cover || "").slice(0, 24), startDate:dateOnly(w.startDate) };
@@ -9262,6 +9275,46 @@ function carryLoad(){
   return v;
 }
 function carrySave(v){ v.v = 1; v.at = Date.now(); wr(K.carry, v); }
+/* 스터디 보드 mergeCarry 와 같은 규칙 — 날짜·id 마다 at 이 최신인 쪽을 남긴다 */
+function carryMerge(l, c){
+  var a = (l && typeof l === "object" && !Array.isArray(l)) ? l : null;
+  var b = (c && typeof c === "object" && !Array.isArray(c)) ? c : null;
+  if (!a && !b) return null;
+  var out = { v:1, out:{}, in:{}, at:Math.max(num(a && a.at), num(b && b.at), 1) };
+  ["out", "in"].forEach(function(side){
+    var la = (a && a[side] && typeof a[side] === "object" && !Array.isArray(a[side])) ? a[side] : {};
+    var cb = (b && b[side] && typeof b[side] === "object" && !Array.isArray(b[side])) ? b[side] : {};
+    var days = {};
+    [la, cb].forEach(function(m){ for (var d in m) days[d] = 1; });
+    Object.keys(days).sort().forEach(function(d){
+      var x = (la[d] && typeof la[d] === "object") ? la[d] : {};
+      var y = (cb[d] && typeof cb[d] === "object") ? cb[d] : {};
+      var ids = {}, rec = {};
+      Object.keys(x).forEach(function(k){ ids[k] = 1; });
+      Object.keys(y).forEach(function(k){ ids[k] = 1; });
+      Object.keys(ids).sort().forEach(function(k){
+        var p = x[k], q = y[k], pk = null;
+        if (p && q) pk = (num(q.at) > num(p.at)) ? q : p;
+        else pk = p || q;
+        if (pk && typeof pk === "object") rec[k] = pk;
+      });
+      if (Object.keys(rec).length) out[side][d] = rec;
+    });
+    var dk = Object.keys(out[side]).sort();
+    while (dk.length > 40) delete out[side][dk.shift()];
+  });
+  return out;
+}
+/* 구름의 미룬 숙제를 이 기기에 합치고, 합친 결과를 돌려준다 (올릴 때도 이 값을 쓴다) */
+function mergeCarryLocal(cloudCarry){
+  var cur = rd(K.carry, null);
+  var m = carryMerge(carryLoad(), cloudCarry);
+  if (!m) return null;
+  if (JSON.stringify(m) !== JSON.stringify(cur)) wr(K.carry, m);
+  return m;
+}
+function wbDoc(){ var d = wbLoad(); return { v:1, list:d.list, del:d.del }; }
+function carryDoc(){ var c = carryLoad(); return (Object.keys(c.out).length || Object.keys(c.in).length) ? carryMerge(c, null) : null; }
 
 /* ---------------- 그날 숙제 = 기본 + 어제 미룬 것 ---------------- */
 function itemsBase(di, ds){
@@ -10809,6 +10862,7 @@ return {
   mergeBoardAttend: mergeBoardAttend, ownAttend: ownAttend, boardAttendDoc: boardAttendDoc, attSig: attSig,
   cacheDone: cacheDone, cacheStudy: cacheStudy, adoptPlans: adoptPlans,
   mergeWbCloud: mergeWbCloud, mergePadpCloud: mergePadpCloud,
+  wbDoc: wbDoc, carryDoc: carryDoc, mergeCarryLocal: mergeCarryLocal,
   cloudApplied: cloudApplied,
   att: { data: attData, info: attendanceInfo, mark: markAttendance, streak: streakDays },
   tama: tamaNow, mood: { today: moodToday, set: setMood },
@@ -12151,6 +12205,19 @@ body.pop1217-open{overflow:hidden}
   #pop1217 .pp-mom{font-size:7.2vh}
   #pop1217 .pp-msg{font-size:4.2vh}
   #pop1217 .pp-ok{font-size:2.5vh;min-height:8vh}
+}
+</style>
+<style id="fix1219css">
+/* 2026-12-19 · 숙제 화면 잔손질 — 도장 배지 줄바꿈·좁은 책장 카드에서 글자가 넘치지 않게 */
+#pane-homework .shw-book .shw-stamped{white-space:nowrap;font-size:.6rem;padding:.1rem .34rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+#pane-homework .shw-book .shw-ckrow{gap:.26rem;}
+#pane-homework .hw-stkcard .shw-ckrow{row-gap:.3rem;}
+#pane-homework .hw-stkcard .shw-ckrow .shw-hint{flex:1 1 auto;min-width:0;}
+/* 16:9 넓은 모니터(폴드 DeX 1920×1080 · 1280×720 등) — 책장 카드가 너무 작지 않게 */
+@media (min-width:1500px){
+  #pane-homework .shw-shelf{grid-template-columns:repeat(auto-fill,minmax(calc(104px + 60px*(var(--tf) - 1)),1fr));}
+  #pane-homework .shw-book-nm{font-size:max(calc(12.5px*var(--tf)),calc(1.35vh*var(--tx)));}
+  #pane-homework .shw-book-pg{font-size:max(calc(11.5px*var(--tf)),calc(1.2vh*var(--tx)));}
 }
 </style>
 <script id="popup1217js">
