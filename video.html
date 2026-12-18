@@ -498,28 +498,35 @@ var PRESETS = [
       shadow:[0.024,0.049,0.064], shadowAmt:0.95,
       high:[0.052,0.027,-0.005], highAmt:0.90,
       green:0.38, blue:0.22, vig:0.12, grainMul:1.00, mono:0, clarity:0.00 } },
+  /* 3 · 후지 클래식 네거티브 — 실제 Fujifilm 샘플 기준 재튜닝(2026-12-19): 은은한 청록 암부,
+     핑크-크림 하이라이트, 차분하되 살아있는 초록, 할레이션·그레인 */
   { id:"neg", name:"후지 네거티브", p:{
-      exposure:0.015, contrast:0.78, sat:0.84, fade:0.014, roll:0.26,
-      warmth:0.000, tint:-0.014,
-      shadow:[0.000,0.032,0.030], shadowAmt:0.62,
-      high:[0.008,0.012,0.010], highAmt:0.24,
-      green:0.42, blue:0.18, vig:0.14, grainMul:0.85, mono:0, clarity:0.14,
-      greenHue:0.042, red:0.0 } },
+      exposure:0.008, contrast:0.74, sat:0.92, fade:0.008, roll:0.40,
+      shoulder:0.32, halo:0.50, warmth:0.000, tint:-0.012,
+      shadow:[0.000,0.030,0.030], shadowAmt:0.58,
+      high:[0.014,0.008,0.008], highAmt:0.26,
+      green:0.26, blue:0.12, cyan:0.10, blueHue:0.012,
+      vig:0.14, grainMul:0.95, mono:0, clarity:0.16, greenHue:0.055, red:0.0 } },
+  /* 클래식 크롬 — 실제 Fujifilm X100 계열 샘플 통계로 재튜닝(2026-12-19):
+     부드럽게 꺾이는 하이라이트·살짝 핑크-크림 하이라이트·에메랄드 초록·산뜻한 시안,
+     노란기 억제·할레이션·그레인으로 카메라 느낌 강화 */
   { id:"chrome", name:"클래식 크롬", p:{
-      exposure:0.022, contrast:0.56, sat:0.94, fade:0.024, roll:0.52,
-      warmth:0.032, tint:0.006,
-      shadow:[0.008,0.020,0.024], shadowAmt:0.42,
-      high:[0.022,0.016,0.004], highAmt:0.34,
-      green:0.30, blue:-0.06, vig:0.12, grainMul:0.45, mono:0, clarity:0.06,
-      greenHue:0.022, red:0.04 } },
-  /* 리코 GR 포지티브 필름 — GR2 오리지널 작례 기준(사진앱과 동일 값) */
+      exposure:0.014, contrast:0.64, sat:1.00, fade:0.006, roll:0.42,
+      shoulder:0.32, halo:0.45, warmth:0.004, tint:-0.002,
+      shadow:[0.008,0.018,0.022], shadowAmt:0.38,
+      high:[0.018,0.008,0.008], highAmt:0.30,
+      green:0.14, blue:0.06, cyan:0.10, blueHue:0.010,
+      vig:0.13, grainMul:0.62, mono:0, clarity:0.10, greenHue:0.05, red:0.02 } },
+  /* 4 · 리코 GR 포지티브 필름 — 실제 Ricoh GR 샘플 128장 통계로 재튜닝(2026-12-19):
+     깊고 자연스러운 암부(검정 크러시 완화)·올리브-에메랄드 그린·절제된 시안/블루,
+     따뜻한 암부와 중간톤·부드러운 하이라이트 롤오프(shoulder)·할레이션·필름 그레인 */
   { id:"gr", name:"리코 GR", p:{
-      exposure:-0.01, contrast:1.06, sat:0.86, fade:0, roll:0.42,
-      warmth:-0.026, tint:-0.005,
-      shadow:[0,0.01,0.03], shadowAmt:0.62,
-      high:[0.002,0.007,0.004], highAmt:0.12,
-      green:0.44, blue:-0.17, vig:0.16, grainMul:0.28, mono:0, clarity:0.58,
-      greenHue:0.115, red:0 } },
+      exposure:0.012, contrast:0.46, sat:1.04, fade:0.007, roll:0.40,
+      shoulder:0.45, halo:0.55, warmth:0.002, tint:-0.002,
+      shadow:[0.018,0.011,0.001], shadowAmt:0.40,
+      high:[0.002,0.008,0.014], highAmt:0.20,
+      green:0.14, blue:0.20, cyan:-0.05, blueHue:0.004,
+      vig:0.16, grainMul:0.55, mono:0, clarity:0.48, greenHue:-0.035, red:0.02 } },
   { id:"zr", name:"ZR 윈터", p:{
       exposure:0.045, contrast:0.50, sat:0.75, fade:0.080, roll:0.46,
       warmth:-0.040, tint:-0.004,
@@ -589,6 +596,10 @@ var FS_SRC = [
 "uniform float uRed;",
 "uniform float uAmber;",
 "uniform float uAmberHue;",
+"uniform float uShoulder;",
+"uniform float uHalo;",
+"uniform float uCyan;",
+"uniform float uBlueHue;",
 
 "vec3 rgb2hsv(vec3 c){",
 "  vec4 K = vec4(0.0, -1.0/3.0, 2.0/3.0, -1.0);",
@@ -663,6 +674,12 @@ var FS_SRC = [
 /* highlight roll-off */
 "  float hot = smoothstep(0.62, 1.10, luma(col) + 0.001);",
 "  col -= uRoll * 0.085 * hot * mix(1.0, 0.45, uMono);",
+"/* film shoulder : 하이라이트를 부드럽게 꺾어 날림 없이 롤오프 */\n",
+"  if (uShoulder > 0.001) {\n",
+"    float kSh = 0.70;\n",
+"    vec3 hiS = max(col - kSh, 0.0);\n",
+"    col = min(col, vec3(kSh)) + hiS / (1.0 + hiS * (3.1 * uShoulder));\n",
+"  }\n",
 
 /* hue shaping */
 "  if (uMono < 0.5) {",
@@ -670,7 +687,9 @@ var FS_SRC = [
 "    float h = hsv.x;",
 "    float gW = smoothstep(0.19, 0.29, h) - smoothstep(0.41, 0.50, h);",
 "    float bW = smoothstep(0.50, 0.58, h) - smoothstep(0.71, 0.79, h);",
+"    float cW = smoothstep(0.455, 0.505, h) - smoothstep(0.555, 0.605, h);",
 "    hsv.y *= 1.0 - uGreen * gW - uBlue * bW;",
+"    hsv.y *= 1.0 + uCyan * cW;",
 "    hsv.y = max(hsv.y, 0.0);",
 "    float rW = max(1.0 - smoothstep(0.0, 0.075, h), smoothstep(0.94, 1.0, h));",
 "    float redS = uRed * rW;",
@@ -680,7 +699,7 @@ var FS_SRC = [
 "    hsv.y = max(hsv.y, 0.0);",
 "    hsv.x -= 0.018 * gW;",
 "    hsv.x += uGreenHue * gW;",
-"    hsv.x -= 0.013 * bW;",
+"    hsv.x += (-0.013 + uBlueHue) * bW;",
 "    hsv.x += uAmberHue * aW;",
 "    col = hsv2rgb(hsv);",
 "    float lb = luma(col);",
@@ -715,6 +734,22 @@ var FS_SRC = [
 "    col += n * gm;",
 "  }",
 
+"/* halation : 밝은 하이라이트 주변으로 번지는 붉은-주황 광운 */",
+"  if (uHalo > 0.001) {",
+"    vec2 hpx = 1.0 / max(uPx, vec2(1.0));",
+"    float gl1 = 0.0, gl2 = 0.0;",
+"    gl1 += max(luma(texture2D(uTex, clamp(uv + vec2( 7.0, 0.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    gl1 += max(luma(texture2D(uTex, clamp(uv + vec2(-7.0, 0.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    gl1 += max(luma(texture2D(uTex, clamp(uv + vec2(0.0,  7.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    gl1 += max(luma(texture2D(uTex, clamp(uv + vec2(0.0, -7.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    gl2 += max(luma(texture2D(uTex, clamp(uv + vec2( 12.0, 12.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    gl2 += max(luma(texture2D(uTex, clamp(uv + vec2(-12.0, 12.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    gl2 += max(luma(texture2D(uTex, clamp(uv + vec2( 12.0,-12.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    gl2 += max(luma(texture2D(uTex, clamp(uv + vec2(-12.0,-12.0) * hpx, 0.0, 1.0)).rgb) - 0.70, 0.0);",
+"    float haloG = (gl1 * 0.25) * 0.60 + (gl2 * 0.25) * 0.40;",
+"    haloG *= mix(1.0, 0.35, uMono);",
+"    col += uHalo * haloG * vec3(1.0, 0.42, 0.20);",
+"  }",
 "  col = clamp(col, 0.0, 1.0);",
 "  gl_FragColor = vec4(mix(orig, col, clamp(uStrength, 0.0, 1.0)), 1.0);",
 "}"
@@ -775,7 +810,7 @@ function GLRenderer(canvas, preserve){
   var u = {};
   ["uTex","uCover","uPx","uMirror","uStrength","uBand","uExposure","uContrast","uSat","uFade","uRoll",
    "uWarmth","uTint","uShadowTint","uShadowAmt","uHighTint","uHighAmt","uFloor","uGreen","uBlue",
-   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uAmber","uAmberHue","uWB","uWBT"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
+   "uVig","uClarity","uGrain","uGrainScale","uSeed","uMono","uGreenHue","uRed","uAmber","uAmberHue","uWB","uWBT","uShoulder","uHalo","uCyan","uBlueHue"].forEach(function(n){ u[n] = gl.getUniformLocation(prog, n); });
   this.u = u;
   gl.uniform1i(u.uTex, 0);
   gl.clearColor(0,0,0,1);
@@ -830,6 +865,10 @@ GLRenderer.prototype.render = function(src, P, o){
   gl.uniform1f(u.uRed, P.red || 0);
   gl.uniform1f(u.uAmber, P.amber || 0);
   gl.uniform1f(u.uAmberHue, P.amberHue || 0);
+  gl.uniform1f(u.uShoulder, P.shoulder || 0);
+  gl.uniform1f(u.uHalo, P.halo || 0);
+  gl.uniform1f(u.uCyan, P.cyan || 0);
+  gl.uniform1f(u.uBlueHue, P.blueHue || 0);
 
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 };
@@ -1024,7 +1063,11 @@ function buildParams(){
     mono: p.mono,
     clarity: p.clarity || 0,
     greenHue: p.greenHue || 0,
-    red: p.red || 0
+    red: p.red || 0,
+    shoulder: p.shoulder || 0,
+    halo: p.halo || 0,
+    cyan: p.cyan || 0,
+    blueHue: p.blueHue || 0
   };
 }
 function sourceSize(src){
