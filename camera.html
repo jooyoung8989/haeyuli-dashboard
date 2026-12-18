@@ -288,6 +288,21 @@
   .bhint{font-size:10.5px;color:#7f858c;text-align:center;margin:7px 0 0;line-height:1.5}
   .bprog{position:relative;height:2px;border-radius:2px;background:rgba(255,255,255,.09);overflow:hidden;margin:0 2px 9px}
   .bprog i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e9ddc6;opacity:.82;transition:width .18s}
+  .btile canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+  /* 큰 미리보기 (탭해서 열고 ‹ › 로 넘기기) */
+  .bview{display:none}
+  .bview.show{display:block}
+  .bvtop{display:flex;align-items:center;gap:8px;margin:0 2px 4px}
+  .bvmeta{flex:1 1 auto;display:flex;align-items:baseline;gap:8px;min-width:0}
+  .bvmeta b{font-size:12px;font-weight:800;color:#e9ddc6;font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .bvmeta span{font-size:11px;font-weight:700;color:#8c9198;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .bvnb{appearance:none;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#dfe2e6;font:inherit;font-size:17px;font-weight:700;line-height:1;width:36px;height:34px;padding:0;border-radius:10px;flex:0 0 auto}
+  .bvnb:active{background:rgba(255,255,255,.15)}
+  .bvstage{position:relative;border-radius:14px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;min-height:120px;max-height:33vh;border:1px solid rgba(255,255,255,.055)}
+  .bvstage canvas{display:block;max-width:100%;max-height:33vh;width:auto;height:auto}
+  .bvrow{display:flex;gap:6px;margin-top:5px}
+  .bvbtn{appearance:none;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.05);color:#cfd2d6;font:inherit;font-size:11.5px;font-weight:700;padding:8px 4px;border-radius:10px;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bvbtn:active{background:rgba(255,255,255,.14)}
 
   .toast{
     position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
@@ -439,6 +454,18 @@
     <div class="grab"></div>
     <div class="bhead">여러 장 한 번에<span id="bCount">&nbsp;</span></div>
     <div class="bprog"><i id="bBar"></i></div>
+    <div class="bview" id="bView">
+      <div class="bvtop">
+        <button type="button" class="bvnb" id="bvPrev" aria-label="이전 사진">&#8249;</button>
+        <div class="bvmeta"><b id="bvIdx">1 / 1</b><span id="bvInfo">미리보기</span></div>
+        <button type="button" class="bvnb" id="bvNext" aria-label="다음 사진">&#8250;</button>
+      </div>
+      <div class="bvstage" id="bvStage"><canvas id="bViewCanvas" role="img" aria-label="보정 미리보기"></canvas></div>
+      <div class="bvrow">
+        <button type="button" class="bvbtn" id="bvGrid">그리드로</button>
+        <button type="button" class="bvbtn" id="bvFull">완성본 크게 보기</button>
+      </div>
+    </div>
     <div class="bgrid" id="bGrid"></div>
 
     <div class="bsec">
@@ -482,7 +509,7 @@
         <button class="bigbtn ghost" id="bClose">닫기</button>
       </div>
     </div>
-    <p class="bhint" id="bHint">설정을 바꾸면 자동으로 다시 보정해요 · 사진을 길게 누르면 사진첩에 저장</p>
+    <p class="bhint" id="bHint">설정을 바꾸면 미리보기가 바로 바뀌어요 · 사진을 탭하면 크게 볼 수 있어요</p>
   </div>
 </div>
 
@@ -544,15 +571,16 @@ var PRESETS = [
       high:[0.022,0.016,0.004], highAmt:0.34,
       green:0.30, blue:-0.06, vig:0.12, grainMul:0.45, mono:0, clarity:0.06,
       greenHue:0.022, red:0.04 } },
-  /* 4 · 리코 GR 포지티브 필름 — GR2 오리지널 작례 기준: 형광 연두·누런기를 줄이고 묵직한 블랙·
-     서늘한 뉴트럴 화이트, 빨강·파랑 포인트는 선명하게(12/3 GR2 작례 40장 재보정) */
+  /* 4 · 리코 GR 포지티브 필름 — 12/18 인스타 릴스 '아이폰으로 만드는 RICOH 색감' 기준:
+     깊고 묵직한 블랙·컨트라스트와 하이라이트 롤오프, 또렷한 clarity, 시안-에메랄드 그린·청량한
+     시안 블루, 차분하게 가라앉힌 붉은·주황·베이지, 실내 피부 붉은기 억제 */
   { id:"gr", name:"리코 GR", p:{
-      exposure:0.024, contrast:0.930, sat:0.950, fade:0.000, roll:0.410,
-      warmth:-0.022, tint:-0.004,
-      shadow:[0.000,0.008,0.028], shadowAmt:0.58,
-      high:[0.002,0.006,0.001], highAmt:0.12,
-      green:0.220, blue:-0.075, vig:0.195, grainMul:0.33, mono:0, clarity:0.44,
-      greenHue:0.034, red:0.04 } },
+      exposure:-0.01, contrast:1.06, sat:0.86, fade:0, roll:0.42,
+      warmth:-0.026, tint:-0.005,
+      shadow:[0,0.01,0.03], shadowAmt:0.62,
+      high:[0.002,0.007,0.004], highAmt:0.12,
+      green:0.44, blue:-0.17, vig:0.16, grainMul:0.28, mono:0, clarity:0.58,
+      greenHue:0.115, red:0 } },
   /* 5 · ZR 윈터 — 노란기 뺀 쿨-뉴트럴 화이트 + 물빠진 파스텔 매트, 암부를 살짝 띄운 에어리 톤 */
   { id:"zr", name:"ZR 윈터", p:{
       exposure:0.045, contrast:0.50, sat:0.75, fade:0.080, roll:0.46,
@@ -1478,7 +1506,7 @@ function loadPhoto(file){
 /* ------------------------------------------------------------------ *
  *  여러 장 한 번에 보정 (앨범에서 여러 장 선택)
  * ------------------------------------------------------------------ */
-var batch = { items: [], token: 0, ratio: "src", busy: false, timer: null, base: "", open: false };
+var batch = { items: [], token: 0, ptoken: 0, ratio: "src", busy: false, timer: null, base: "", open: false, focus: -1 };
 var bGrid = $("bGrid"), bSheetEl = $("bSheet");
 
 function bpad(n){ return (n < 10 ? "0" : "") + n; }
@@ -1494,9 +1522,10 @@ function paintBatchGrid(){
   batch.items.forEach(function(it, i){
     var tile = document.createElement("div");
     tile.className = "btile";
-    var img = document.createElement("img");
-    img.alt = "사진 " + (i+1);
-    img.decoding = "async";
+    var img = document.createElement("canvas");
+    img.width = 240; img.height = 240;
+    img.setAttribute("role", "img");
+    img.setAttribute("aria-label", "사진 " + (i+1) + " 미리보기");
     var no = document.createElement("span");
     no.className = "no";
     no.textContent = String(i+1);
@@ -1506,7 +1535,7 @@ function paintBatchGrid(){
     tile.appendChild(img);
     tile.appendChild(no);
     tile.appendChild(st);
-    tile.addEventListener("click", function(){ openBatchView(i); });
+    tile.addEventListener("click", function(){ focusBatch(i); });
     bGrid.appendChild(tile);
   });
 }
@@ -1515,8 +1544,6 @@ function refreshTile(i){
   var it = batch.items[i], tile = bGrid.children[i];
   if (!it || !tile) return;
   tile.className = "btile" + (it.state ? " " + it.state : "");
-  var img = tile.querySelector("img");
-  if (img && it.thumb && img.getAttribute("src") !== it.thumb) img.src = it.thumb;
   var st = tile.querySelector(".st");
   if (st){
     st.textContent = it.state === "run" ? "보정 중"
@@ -1547,6 +1574,206 @@ function tileThumb(canvas, maxPx){
 }
 function paintBatchStates(){ for (var i=0;i<batch.items.length;i++) refreshTile(i); }
 
+/* ------------------------------------------------------------------ *
+ *  미리보기 — 설정(프리셋·강도·밝기·WB·비율)을 바꾸면 썸네일과 큰 화면을
+ *  작은 원본으로 곧바로 다시 그린다. 완성본(원본 해상도)은 뒤에서 따로 만든다.
+ * ------------------------------------------------------------------ */
+var PV_EDGE = 480;        /* 그리드 썸네일용 작은 원본의 최대 변 */
+var PV_BIG_EDGE = 1280;   /* 큰 미리보기용 원본의 최대 변 */
+var pvGL = null, pvGLcv = null, viewGL = null, pvRaf = 0;
+var bigIdx = -1, bigSrc = null, bigW = 0, bigH = 0, bigLoading = -1, bigWait = null;
+var bViewEl = $("bView"), bvStageEl = $("bvStage"), bViewCv = $("bViewCanvas");
+
+function getPVGL(){
+  if (pvGL) return pvGL;
+  if (pvGL === false) return null;
+  pvGLcv = document.createElement("canvas");
+  pvGL = new GLRenderer(pvGLcv, false);
+  if (!pvGL.ok){ pvGL = false; pvGLcv = null; return null; }
+  return pvGL;
+}
+function getViewGL(){
+  if (viewGL) return viewGL;
+  if (viewGL === false) return null;
+  viewGL = new GLRenderer(bViewCv, false);
+  if (!viewGL.ok){ viewGL = false; return null; }
+  return viewGL;
+}
+function decodeCanvas(file, maxEdge){
+  return new Promise(function(resolve){
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function(){
+      var res = null;
+      try {
+        var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+        var sc = Math.min(1, maxEdge / Math.max(w, h));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+        var cx = c.getContext("2d");
+        cx.imageSmoothingQuality = "high";
+        cx.drawImage(im, 0, 0, c.width, c.height);
+        res = { c: c, w: w, h: h };
+      } catch(e){}
+      try { URL.revokeObjectURL(url); } catch(e){}
+      resolve(res);
+    };
+    im.onerror = function(){ try { URL.revokeObjectURL(url); } catch(e){} resolve(null); };
+    im.src = url;
+  });
+}
+function loadBatchPreviews(){
+  var ptoken = batch.ptoken;
+  batch.items.forEach(function(it, i){
+    decodeCanvas(it.file, PV_EDGE).then(function(res){
+      if (ptoken !== batch.ptoken || !batch.open) return;
+      if (!res){ it.pfail = true; return; }
+      it.psrc = res.c; it.pw = res.w; it.ph = res.h;
+      drawTilePreview(i);
+    });
+  });
+}
+function drawTilePreview(i){
+  var it = batch.items[i]; if (!it || !it.psrc) return;
+  var tile = bGrid.children[i]; if (!tile) return;
+  var cv = tile.querySelector("canvas"); if (!cv) return;
+  var cx = cv.getContext("2d"); if (!cx) return;
+  /* 비율을 고르면 그 비율 그대로 그려서 타일(1:1)에 가운데 잘라 보여 준다 */
+  var ar = batchAR() || 1;
+  var tw = ar >= 1 ? 240 : Math.max(1, Math.round(240 * ar));
+  var th = ar >= 1 ? Math.max(1, Math.round(240 / ar)) : 240;
+  if (cv.width !== tw) cv.width = tw;
+  if (cv.height !== th) cv.height = th;
+  var gl = getPVGL();
+  if (gl){
+    gl.setSize(tw, th);
+    var cov = coverOf(it.pw, it.ph, ar);
+    try {
+      gl.render(it.psrc, buildParams(), {
+        cover: cov.cover, mirror: false, strength: S.strength / 100,
+        seed: 137.0, grainScale: 1.4, zoom: 1
+      });
+      cx.drawImage(pvGLcv, 0, 0, tw, th);
+      return;
+    } catch(e){}
+  }
+  try { cx.drawImage(it.psrc, 0, 0, tw, th); } catch(e){}
+}
+function paintBatchPreviews(){
+  if (!batch.open) return;
+  if (batch.focus < 0){
+    for (var i = 0; i < batch.items.length; i++) drawTilePreview(i);
+  } else {
+    drawFocusNow();      /* 큰 보기 중에는 그 한 장만 다시 그린다 */
+  }
+}
+function schedulePreview(){
+  if (!batch.open || pvRaf) return;
+  pvRaf = requestAnimationFrame(function(){
+    pvRaf = 0;
+    paintBatchPreviews();
+  });
+}
+function updateFocusMeta(){
+  var i = batch.focus, n = batch.items.length;
+  if (i < 0 || i >= n) return;
+  $("bvIdx").textContent = (i + 1) + " / " + n;
+  $("bvInfo").textContent = presetName() + " · 색온도 " + wbLabel(S.wb || 0) + " · 색조 " + wbLabel(S.wbt || 0);
+}
+function ensureBigSrc(i){
+  if (bigIdx === i && bigSrc) return Promise.resolve(bigSrc);
+  if (bigLoading === i && bigWait) return bigWait;
+  var it = batch.items[i];
+  if (!it) return Promise.resolve(null);
+  bigLoading = i; bigIdx = -1; bigSrc = null; bigW = 0; bigH = 0;
+  var ptoken = batch.ptoken;
+  bigWait = decodeCanvas(it.file, PV_BIG_EDGE).then(function(res){
+    if (bigLoading === i) bigLoading = -1;
+    if (!res || ptoken !== batch.ptoken) return null;
+    if (batch.focus !== i || !batch.open) return null;
+    bigIdx = i; bigSrc = res.c; bigW = res.w; bigH = res.h;
+    return res.c;
+  });
+  return bigWait;
+}
+function renderFocusCanvas(sw, sh, src){
+  var ar = batchAR() || (sw / sh) || 1;
+  var longEdge = 960;
+  var outW = Math.max(1, Math.round(ar >= 1 ? longEdge : longEdge * ar));
+  var outH = Math.max(1, Math.round(ar >= 1 ? longEdge / ar : longEdge));
+  var gl = getViewGL();
+  if (!gl){
+    bViewCv.width = outW; bViewCv.height = outH;
+    var cx = bViewCv.getContext("2d");
+    if (cx) cx.drawImage(src, 0, 0, outW, outH);
+    return;
+  }
+  gl.setSize(outW, outH);
+  var cov = coverOf(sw, sh, ar);
+  var gs = Math.max(1.4, Math.min(outW, outH) / 620);
+  try {
+    gl.render(src, buildParams(), {
+      cover: cov.cover, mirror: false, strength: S.strength / 100,
+      seed: 137.0, grainScale: gs, zoom: 1
+    });
+  } catch(e){}
+}
+function drawFocusNow(){
+  var i = batch.focus;
+  if (i < 0 || !batch.open) return;
+  if (bigIdx === i && bigSrc){ renderFocusCanvas(bigW, bigH, bigSrc); return; }
+  var ptoken = batch.ptoken;
+  ensureBigSrc(i).then(function(src){
+    if (!src || ptoken !== batch.ptoken || batch.focus !== i || !batch.open) return;
+    renderFocusCanvas(bigW, bigH, src);
+  });
+}
+function focusBatch(i){
+  if (i < 0 || i >= batch.items.length) return;
+  batch.focus = i;
+  bGrid.style.display = "none";
+  bViewEl.classList.add("show");
+  updateFocusMeta();
+  /* 빈 칸이 보이지 않게 작은 원본으로 먼저 그리고, 큰 원본이 준비되면 다시 그린다 */
+  var it = batch.items[i];
+  if (it && it.psrc) renderFocusCanvas(it.pw, it.ph, it.psrc);
+  drawFocusNow();
+}
+function unfocusBatch(){
+  batch.focus = -1;
+  bViewEl.classList.remove("show");
+  bGrid.style.display = "";
+  schedulePreview();
+}
+function stepFocus(d){
+  var n = batch.items.length; if (!n) return;
+  var i = batch.focus < 0 ? 0 : (batch.focus + d + n) % n;
+  focusBatch(i);
+}
+$("bvPrev").addEventListener("click", function(){ stepFocus(-1); });
+$("bvNext").addEventListener("click", function(){ stepFocus(1); });
+$("bvGrid").addEventListener("click", unfocusBatch);
+$("bvFull").addEventListener("click", function(){
+  var it = batch.items[batch.focus];
+  if (!it) return;
+  if (it.blob && it.outUrl) openBatchView(batch.focus);
+  else toast("완성본을 만드는 중이에요 · 잠시만 기다려 주세요");
+});
+(function(){
+  var sx = 0, sy = 0, st = 0, tracking = false;
+  bvStageEl.addEventListener("touchstart", function(e){
+    if (e.touches.length !== 1) return;
+    tracking = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  bvStageEl.addEventListener("touchend", function(e){
+    if (!tracking) return; tracking = false;
+    var t = e.changedTouches && e.changedTouches[0]; if (!t) return;
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - st < 700) stepFocus(dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+
+
 function paintBatchChips(){
   var el = $("bPresets");
   el.innerHTML = "";
@@ -1561,11 +1788,23 @@ function paintBatchChips(){
         x.classList.toggle("on", j === k);
       });
       $("bPresetName").textContent = pr.name;
+      centerBatchChip();
+      updateFocusMeta();
+      schedulePreview();
       scheduleBatch();
     });
     el.appendChild(b);
   });
   $("bPresetName").textContent = presetName();
+}
+/* 지금 쓰는 색감 칩이 가로 스크롤 밖에 있으면 가운데로 보이게 */
+function centerBatchChip(){
+  var el = $("bPresets"); if (!el) return;
+  var on = el.querySelector(".pchip.on"); if (!on) return;
+  var l = on.offsetLeft, w = on.offsetWidth, cw = el.clientWidth;
+  if (l < el.scrollLeft + 4 || l + w > el.scrollLeft + cw - 4){
+    el.scrollLeft = Math.max(0, l + w / 2 - cw / 2);
+  }
 }
 
 function paintBatchRatio(){
@@ -1591,6 +1830,7 @@ function syncBatchUI(){
   $("vStrength").textContent = S.strength + "%";
   $("vBright").textContent = (S.bright > 0 ? "+" : "") + S.bright;
   paintWB();
+  if (batch.focus >= 0) updateFocusMeta();
 }
 
 function readyItems(){ return batch.items.filter(function(it){ return !!(it.blob && it.outUrl); }); }
@@ -1613,7 +1853,7 @@ function updateBatchShare(){
   var shareOk = n ? canShareMany(makeFiles(ready)) : false;
   $("bHint").textContent = (n && !shareOk)
     ? "이 브라우저는 여러 장 공유가 안 돼요 · ‘차례로 다운로드’ 또는 사진 길게 누르기"
-    : "설정을 바꾸면 자동으로 다시 보정해요 · 사진을 길게 누르면 사진첩에 저장";
+    : "설정을 바꾸면 미리보기가 바로 바뀌어요 · 사진을 탭하면 크게 볼 수 있어요";
 }
 
 function updateBatchBar(done, total){
@@ -1675,7 +1915,6 @@ function processBatchItem(it, token){
       it.blob = blob;
       it.outUrl = URL.createObjectURL(blob);
       it.w = outW; it.h = outH;
-      it.thumb = tileThumb(r.canvas, 260);
       refreshTile(it.idx);
       return true;
     });
@@ -1730,39 +1969,53 @@ function scheduleBatch(){
 
 function openBatch(files){
   batch.token++;
+  batch.ptoken++;
   clearTimeout(batch.timer);
-  batch.items.forEach(function(it){
+  batch.items.forEach(function(it, i){
     if (it.srcUrl){ try { URL.revokeObjectURL(it.srcUrl); } catch(e){} }
     if (it.outUrl){ try { URL.revokeObjectURL(it.outUrl); } catch(e){} }
   });
   batch.items = files.slice(0, 20).map(function(f, i){
-    return { idx: i, file: f, outUrl: null, viewUrl: null, blob: null, thumb: null, state: "wait", w: 0, h: 0 };
+    return { idx: i, file: f, outUrl: null, viewUrl: null, blob: null, thumb: null, state: "wait", w: 0, h: 0,
+             psrc: null, pw: 0, ph: 0 };
   });
   batch.base = batchStamp();
   batch.ratio = "src";
   batch.open = true;
+  batch.focus = -1;
+  bigIdx = -1; bigSrc = null; bigW = 0; bigH = 0; bigLoading = -1; bigWait = null;
   paintBatchGrid();
   paintBatchChips();
   paintBatchRatio();
   syncBatchUI();
   updateBatchBar(0, batch.items.length);
+  bViewEl.classList.remove("show");
+  bGrid.style.display = "";
   bSheetEl.classList.add("show");
+  centerBatchChip();
   updateBatchShare();
   if (files.length > 20) toast("한 번에 20장까지 할 수 있어요 · 앞 20장만 담았어요");
+  loadBatchPreviews();
   runBatch();
 }
 
 function closeBatch(){
   batch.token++;
+  batch.ptoken++;
   clearTimeout(batch.timer);
   batch.open = false;
   batch.busy = false;
+  batch.focus = -1;
+  bigIdx = -1; bigSrc = null; bigW = 0; bigH = 0; bigLoading = -1; bigWait = null;
+  bViewEl.classList.remove("show");
+  bGrid.style.display = "";
   bSheetEl.classList.remove("show");
   batch.items.forEach(function(it){
     if (it.srcUrl){ try { URL.revokeObjectURL(it.srcUrl); } catch(e){} }
     if (it.outUrl){ try { URL.revokeObjectURL(it.outUrl); } catch(e){} }
     if (it.viewUrl){ try { URL.revokeObjectURL(it.viewUrl); } catch(e){} }
     it.srcUrl = null; it.outUrl = null; it.viewUrl = null; it.blob = null; it.thumb = null;
+    it.psrc = null;
   });
   batch.items = [];
   bGrid.innerHTML = "";
@@ -1774,6 +2027,7 @@ function bindBatchSlider(id, apply){
   el.addEventListener("input", function(){
     apply(parseInt(el.value, 10));
     syncBatchUI();
+    schedulePreview();
     scheduleBatch();
   });
 }
@@ -1786,6 +2040,7 @@ Array.prototype.forEach.call($("bRatio").querySelectorAll("button"), function(b)
   b.addEventListener("click", function(){
     batch.ratio = b.dataset.br;
     paintBatchRatio();
+    schedulePreview();
     scheduleBatch();
   });
 });
