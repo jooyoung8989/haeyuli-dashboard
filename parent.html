@@ -675,6 +675,132 @@ html,body{background:#F6F7F9 !important;}
 #popCard .popfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 #popCard .popfoot .shw-seen{margin:0}
 </style>
+<style id="ui1219css">
+/* =====================================================================
+   2026-12-19 · 부모 페이지 보기 편하게 — 폰에서 탭 한 줄 · 글씨 키움 ·
+   카드 순서 정리(팝업→오늘 숙제→사진·도장→녹음→주간→한마디) · 팝업 카드 콤팩트
+   ===================================================================== */
+main{ padding:12px 10px 46px; }
+.wrap{ gap:14px; }
+.card{ padding:16px 15px; border-radius:20px; }
+.card h3{ font-size:1.02rem; margin-bottom:11px; gap:7px; line-height:1.3; }
+.card h3 .sub{ font-size:.76rem; }
+.hint{ font-size:.8rem; line-height:1.55; margin:2px 0 10px; }
+.mnhint{ font-size:.78rem; }
+
+/* 상단 탭: 폰에서도 4개가 한 줄에 들어오게 */
+@media(max-width:560px){
+  .tabs{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; padding:0 10px 8px; overflow:visible; row-gap:5px; }
+  .tabs button{ height:42px; padding:0 3px; font-size:.78rem; gap:4px; justify-content:center; letter-spacing:-.03em; min-width:0; overflow:hidden; }
+}
+@media(max-width:380px){
+  .tabs button{ font-size:.72rem; gap:3px; }
+  .brand span{ display:none; }
+}
+
+/* 📌 빠른 이동 칩 */
+.qjump{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px 0; -webkit-overflow-scrolling:touch; }
+.qjump::-webkit-scrollbar{ display:none; }
+.qjump button{ flex:0 0 auto; height:36px; padding:0 12px; border-radius:999px; background:#fff; border:1px solid var(--line);
+  font-size:.78rem; font-weight:800; color:var(--ink-soft); box-shadow:var(--shadow-sm); white-space:nowrap; }
+.qjump button:active{ transform:scale(.96); background:#F3F4F6; }
+
+/* 학습 기록 탭 순서 — 매일 쓰는 카드를 위로 */
+#tab-check .wrap > #qjump{ order:0; }
+#tab-check .wrap > #popCard{ order:1; }
+#tab-check .wrap > #hwCard{ order:2; }
+#tab-check .wrap > #shwPhotoCard{ order:3; }
+#tab-check .wrap > #shwKidRecCard{ order:4; }
+#tab-check .wrap > #shwWeekCard{ order:5; }
+#tab-check .wrap > #momCard{ order:6; }
+#tab-check .wrap > #shwVoiceCard{ order:7; }
+#tab-check .wrap > #statGrid{ order:8; }
+#tab-check .wrap > #bookCard{ order:9; }
+#tab-check .wrap > .grid2{ order:10; }
+
+/* 📢 긴급 팝업 카드 — 시인성은 살리고 높이는 줄임 */
+#popCard{ border:1.5px solid #111827; box-shadow:0 10px 26px rgba(15,23,42,.12);
+  background:linear-gradient(180deg,#FFFFFF 0%,#FAFBFC 100%); }
+#popCard h3{ font-size:1.08rem; }
+#popCard .hint{ margin-bottom:8px; }
+#popCard .popquick{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:6px 0 8px; }
+#popCard .popq{ min-height:54px; padding:5px 4px; font-size:.76rem; line-height:1.25; word-break:keep-all; border-radius:12px; }
+#popCard .poprow{ align-items:stretch; }
+#popCard .poprow input{ height:50px; font-size:.94rem; }
+#popCard .poprow .btn{ flex:0 0 auto; height:50px; padding:0 14px; border-radius:13px; font-size:.9rem; white-space:nowrap; }
+#popCard .popnow{ margin-top:9px; }
+#popCard .popfoot{ margin-top:9px; }
+
+/* 📅 오늘의 숙제 — 오늘 상태가 한눈에 */
+#hwCard{ border:1.5px solid #D1D5DB; }
+#hwCard h3{ font-size:1.08rem; }
+.ring{ width:84px; height:84px; }
+.ring svg{ width:84px; height:84px; }
+.ring b{ font-size:1.2rem; }
+.hw-sum .big{ font-size:1.5rem; }
+.hw-sum .note{ font-size:.82rem; }
+.hw-sh{ font-size:.92rem; margin:13px 0 6px; }
+.hw-sh .p{ font-size:.78rem; padding:3px 10px; }
+.hw-list{ gap:6px; }
+.hw-list li{ font-size:.92rem; padding:10px 11px; border-radius:13px; }
+.hw-list li .ck{ width:23px; height:23px; font-size:.8rem; border-radius:7px; }
+.hw-list li .tg{ font-size:.68rem; padding:2px 6px; }
+@media(max-width:560px){
+  .hw-list li .tx{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.32; }
+}
+
+/* 수치 카드 */
+.stat{ padding:14px; border-radius:16px; }
+.stat .k{ font-size:.78rem; }
+.stat .v{ font-size:1.5rem; }
+.stat .d{ font-size:.74rem; }
+
+/* 📷 사진·도장 */
+.shw-ph{ width:88px; height:88px; border-radius:14px; }
+.shw-ph .shw-ph-t{ font-size:.62rem; }
+.shw-row{ padding:.5rem .55rem; border-radius:13px; }
+.shw-slot-h b{ font-size:.95rem; }
+.shw-btn{ min-height:38px; font-size:.82rem; padding:.35rem .6rem; }
+.shw-btn.sm{ min-height:34px; font-size:.76rem; padding:.28rem .5rem; }
+.shw-row.no-ph .shw-hint + .shw-hint{ display:none; }
+@media(max-width:640px){
+  .shw-row.no-ph{ align-items:center!important; gap:.45rem; padding:.35rem .5rem; }
+  .shw-row.no-ph .shw-cvmini{ display:none; }
+  .shw-row.no-ph .shw-row-tx{ font-size:.86rem!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .shw-row.no-ph .shw-hint{ font-size:.68rem; }
+  .shw-row.no-ph .shw-ckrow .shw-btn{ min-height:36px; white-space:nowrap; padding:.25rem .6rem; }
+}
+.shw-kr-h b{ font-size:.88rem; }
+.shw-kr-fb input{ height:40px; font-size:.84rem; }
+.shw-kr-fb .shw-btn{ min-height:40px; }
+
+/* 📊 주간 리포트 */
+.shw-week-sum span{ font-size:.78rem; padding:6px 10px; }
+.shw-wd{ padding:8px 5px; border-radius:12px; }
+.shw-wd .wd-p{ font-size:.95rem; }
+.shw-week-grid{ gap:6px; }
+
+/* 📘 문제집 · 📱 패드 학습 카드 — 터치하기 쉽게 */
+.chip{ height:36px; min-width:34px; font-size:.82rem; border-radius:10px; }
+.btn{ height:38px; font-size:.84rem; }
+.btn.sm{ height:34px; font-size:.78rem; }
+.slotb{ height:34px; font-size:.8rem; }
+.wb-h .nm b{ font-size:1rem; }
+.pad-now{ font-size:.74rem; min-height:26px; padding:3px 9px; }
+.wb-h .nm span{ font-size:.76rem; }
+.pad-edit input, .pad-edit select, .f3 input{ height:42px; font-size:.9rem; }
+.pad-edit label, .wbmo label{ font-size:.74rem; }
+#slotCard .slotrow .sn b{ font-size:.9rem; }
+#slotCard .slotrow .sn span{ font-size:.74rem; }
+.tog{ font-size:.82rem; }
+.tog input{ width:20px; height:20px; }
+#momList input{ height:44px; font-size:.9rem; }
+.mnrow .cl{ width:38px; height:38px; }
+.mna .btn{ height:44px; font-size:.88rem; }
+.books .bk{ font-size:.8rem; padding:8px 10px; }
+.row, .money-log .ml{ font-size:.84rem; padding:9px 10px; }
+footer a{ font-size:.8rem; }
+</style>
 </head>
 <body>
 
@@ -706,10 +832,20 @@ html,body{background:#F6F7F9 !important;}
   <!-- ============ 탭 1 ============ -->
   <section id="tab-check">
     <div class="wrap">
+      <nav class="qjump" id="qjump" aria-label="이 화면 빠른 이동">
+        <button type="button" data-qjump="popCard">📢 긴급 팝업</button>
+        <button type="button" data-qjump="hwCard">📅 오늘 숙제</button>
+        <button type="button" data-qjump="shwPhotoCard">📷 사진·도장</button>
+        <button type="button" data-qjump="shwKidRecCard">🎙️ 녹음</button>
+        <button type="button" data-qjump="shwWeekCard">📊 주간</button>
+        <button type="button" data-qjump="momCard">💬 한마디</button>
+        <button type="button" data-qjump="shwVoiceCard">🔊 목소리</button>
+        <button type="button" data-qjump="statGrid">📈 통계</button>
+      </nav>
 <!-- 📢 popup1217 card -->
       <div class="card" id="popCard">
         <h3>📢 패드에 긴급 팝업 띄우기 <span class="sub" id="popSub"></span></h3>
-        <div class="hint">여기서 보내면 해율이 <b>패드 화면 가득 큰 팝업</b>이 뜨고 <b>띵동~ 알림음</b>이 울려요. 패드는 켜 둔 동안 8초마다 확인하고, 해율이가 <b>🙋 네, 알겠어요!</b>를 누르면 아래에 확인 시각이 떠요.</div>
+        <div class="hint">보내면 해율이 <b>패드 화면 가득 팝업</b>이 뜨고 <b>띵동~ 알림음</b>이 울려요. 패드는 켜 둔 동안 8초마다 확인하고, 해율이가 <b>🙋 네, 알겠어요!</b>를 누르면 아래에 확인 시각이 떠요.</div>
         <div class="popquick">
           <button class="popq" type="button" data-popq="📚 공부할 시간이다!!">📚 공부할 시간이다!!</button>
           <button class="popq" type="button" data-popq="📖 책 읽을 시간이야!">📖 책 읽을 시간이야!</button>
@@ -717,9 +853,7 @@ html,body{background:#F6F7F9 !important;}
         </div>
         <div class="poprow">
           <input id="popMsg" type="text" maxlength="60" placeholder="직접 적기 (60자까지) — 예: 공부할 시간이다!!" aria-label="패드에 띄울 한마디">
-        </div>
-        <div class="popact">
-          <button class="btn pri" type="button" id="popSend">📢 지금 팝업 띄우기</button>
+          <button class="btn pri" type="button" id="popSend">📢 팝업 띄우기</button>
         </div>
         <div class="popnow" id="popNow" hidden></div>
         <div class="popfoot">
@@ -728,7 +862,7 @@ html,body{background:#F6F7F9 !important;}
         </div>
       </div>
       <!-- /📢 popup1217 card -->
-      <div class="card">
+      <div class="card" id="hwCard">
         <h3>📅 오늘의 숙제 <span class="sub" id="hwDate"></span></h3>
         <div id="hwBody"></div>
       </div>
@@ -761,7 +895,7 @@ html,body{background:#F6F7F9 !important;}
         <div id="shwVoice"></div>
       </div>
       <div class="grid4" id="statGrid"></div>
-      <div class="card">
+      <div class="card" id="momCard">
         <h3>💬 엄마 한마디 <span class="sub">요일별 · 해율이 대시보드·보드에 말풍선으로</span></h3>
         <div class="mnhint">요일마다 한 줄 적고 <b>💬 저장</b>을 누르면 해율이 <b>대시보드 숙제 화면</b>(오른쪽 맨 위 말풍선)과 스터디 보드 <b>이번 주 시간표</b>의 그 요일 카드에 <b>💬 말풍선</b>으로 보여요. (최대 40자 · 비우고 저장하면 지워져요)</div>
         <div class="shw-seen" id="momSeenBadge"></div>
@@ -771,7 +905,7 @@ html,body{background:#F6F7F9 !important;}
           <button class="btn ghost" type="button" id="momClearAll">전부 비우기</button>
         </div>
       </div>
-      <div class="card">
+      <div class="card" id="bookCard">
         <h3>📚 읽은 책 <span class="sub" id="bookSub"></span></h3>
         <div class="books" id="books"></div>
       </div>
@@ -804,7 +938,7 @@ html,body{background:#F6F7F9 !important;}
           <span class="sub" id="padSub"></span>
           <button class="btn sm pri" id="btnAddPad" type="button">➕ 패드 학습 추가</button>
         </h3>
-        <div class="hint">아이캔두·라즈키즈·도요새처럼 <b>패드로 하는 학습</b>의 요일을 여기서 바꾸면 해율이 스터디 보드의 <b>오늘의 숙제</b>와 <b>이번 주 시간표</b>에 바로 반영돼요. 요일 칩을 누르면 바로 저장되고, <b>오늘의 숙제에 넣기</b>를 끄면 그 학습은 숙제에서 빠져요.</div>
+        <div class="hint">리딩앤·완독·아이캔두·도요새처럼 <b>패드로 하는 학습</b>의 요일을 여기서 바꾸면 해율이 스터디 보드의 <b>오늘의 숙제</b>와 <b>이번 주 시간표</b>에 바로 반영돼요. 요일 칩을 누르면 바로 저장되고, <b>오늘의 숙제에 넣기</b>를 끄면 그 학습은 숙제에서 빠져요.</div>
         <div id="padList"></div>
       </div>
       <div class="card" id="slotCard">
@@ -2808,7 +2942,18 @@ function pull(manual){
 function commit(mut){
   var code = famCode();
   if (!code){ toast("가족 코드를 먼저 연결해 주세요"); openFam(); return Promise.resolve(false); }
-  if (SYNC.busy) return Promise.resolve(false);
+  /* 🔁 다른 동기화(10초 자동 pull 등)가 돌고 있으면 여기서 패스하지 않고 차례를 기다린다
+     — 예전에는 연타로 요일 칩을 빼면 두 번째 저장이 통째로 빠졌다 */
+  if (SYNC.busy){
+    return new Promise(function(resolve){
+      var tries = 0;
+      (function wait(){
+        if (!SYNC.busy){ resolve(commit(mut)); return; }
+        if (++tries > 150){ resolve(false); return; }
+        setTimeout(wait, 80);
+      })();
+    });
+  }
   SYNC.busy = true; paintSync();
   return apiGet(code).then(function(doc){
     var d = (doc && typeof doc === "object") ? doc : { v:1 };
@@ -3023,10 +3168,10 @@ function setHwSlot(key, slot){
   });
 }
 var PADSUBS = ["패드", "국어", "영어", "수학", "한자", "중국어", "기타"];
+/* 기본 제공 패드 학습 — 라즈키즈는 2026-11에 끝나 del(삭제) 로 정리했으므로 기본 목록에서 뺐다 */
 var PADDEF = [
   { id:"padam",   name:"아이캔두 학습 (아침)", subject:"패드",   days:[0,1,2,3,4] },
   { id:"padmath", name:"아이캔두 수학",        subject:"수학",   days:[5,6] },
-  { id:"razkids", name:"라즈키즈 영어",        subject:"영어",   days:[1,3,5] },
   { id:"doyoen",  name:"도요새 영어",          subject:"영어",   days:[5,6] },
   { id:"doyocn",  name:"도요새 중국어",        subject:"중국어", days:[5,6] }
 ];
@@ -5042,6 +5187,19 @@ document.addEventListener("click", function(e){
   var krStamp = t.closest("[data-krecstamp]");
   if (krStamp){ shwKidrecStamp(krStamp.getAttribute("data-krecstamp")); return; }
 
+  /* 📌 빠른 이동 칩 — 섹션으로 부드럽게 스크롤 (고정 머리 높이만큼 띄우고) */
+  var qj = t.closest("[data-qjump]");
+  if (qj){
+    var qEl = $(qj.getAttribute("data-qjump"));
+    if (qEl){
+      var hs = document.querySelector(".headstick");
+      var off = (hs ? hs.getBoundingClientRect().height : 0) + 8;
+      var y = qEl.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - off;
+      try { window.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } catch(eq){ window.scrollTo(0, Math.max(0, y)); }
+    }
+    return;
+  }
+
   /* 탭 */
   var tab = t.closest("#tabs button");
   if (tab){ switchTab(tab.getAttribute("data-tab")); return; }
@@ -5404,7 +5562,7 @@ function renderShwPhoto(){
     var st = (SHW && SHW_STAMP) ? SHW.stampOf(id, day) : null;
     var stampBtn = '<div class="shw-ckrow"><button class="shw-btn' + (st ? " ok" : " pri") + '" type="button" data-shwstamp="' + esc(id) + '">' +
       (st ? "👍 도장 다시 찍기" : "👍 엄마 도장 찍기") + '</button></div>';
-    return '<div class="shw-row" style="align-items:flex-start">' + cover +
+    return '<div class="shw-row' + (list.length ? '' : ' no-ph') + '" style="align-items:flex-start">' + cover +
       '<div style="flex:1 1 150px;min-width:0">' +
         '<div class="shw-row-tx" style="font-size:.86rem">' + esc(info.nm) +
           (info.sub ? ' <span class="shw-tagp">' + esc(info.sub) + '</span>' : '') + '</div>' +
@@ -5416,19 +5574,21 @@ function renderShwPhoto(){
       '<div style="flex:0 0 auto">' + stampBtn + '</div>' +
     '</div>';
   }
-  var seenId = {};
+  var seenId = {}, rowsNoPh = [];
   wbData().list.forEach(function(w){
     var id = "wb:" + w.id;
     if (!isToday && !(byId[id] && byId[id].length)) return;
     if (isToday && !w.hw && !(byId[id] && byId[id].length)) return;
     seenId[id] = 1;
-    rows.push(rowFor(id, w.id, w));
+    var rowH = rowFor(id, w.id, w);
+    if (byId[id] && byId[id].length) rows.push(rowH); else rowsNoPh.push(rowH);
   });
   /* 문제집이 아닌 숙제(책·영어대화·패드) 사진도 그 날짜에 있으면 */
   Object.keys(byId).forEach(function(id){
     if (seenId[id] || String(id).indexOf("wb:") === 0) return;
     rows.push(rowFor(id, "", null));
   });
+  rows = rows.concat(rowsNoPh);   /* 사진 있는 문제집을 먼저, 사진 없는 문제집은 압축 줄로 아래에 */
   /* 오늘 — 끝낸 다른 숙제에도 도장을 찍을 수 있게 */
   if (isToday){
     var others = [];
