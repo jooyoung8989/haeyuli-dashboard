@@ -545,6 +545,24 @@ footer p{margin:0;font-size:.68rem;font-weight:700;color:var(--muted)}
 .shw-empty{padding:.7rem;border-radius:12px;background:#F8F9FA;border:1px dashed #D1D5DB;color:#374151;
   font-size:.78rem;font-weight:800;text-align:center;}
 .shw-hint{font-size:.72rem;font-weight:800;color:#374151;line-height:1.35;}
+/* 🔍 문제집 표지 자동 찾기 (2026-12-19) */
+.cv-q{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.cv-q input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid var(--line);background:#fbfdff;padding:0 10px;font-size:.86rem;font-weight:800}
+.cv-q .shw-btn{min-height:40px;padding:0 11px;flex:0 0 auto}
+.cv-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cv-found{font-size:.7rem;font-weight:800;color:var(--ink-soft);line-height:1.35;min-width:0;word-break:keep-all}
+.cv-found b{color:#1F2937}
+.cv-clr{border:none;background:none;color:var(--muted);font-size:.68rem;font-weight:800;text-decoration:underline;padding:2px 4px;cursor:pointer;font-family:inherit}
+.cv-cands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.cv-cand{display:flex;flex-direction:column;gap:4px;align-items:stretch;border:1px solid var(--line);border-radius:12px;padding:6px;background:#fff;text-align:left;cursor:pointer;min-width:0;font-family:inherit;color:inherit}
+.cv-cand img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#F8F9FA;border-radius:7px;display:block}
+.cv-cand em{font-style:normal;font-size:.68rem;font-weight:800;color:var(--ink-soft);line-height:1.28;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.cv-cand .cv-src{font-size:.58rem;font-weight:800;color:var(--muted)}
+.cv-cand.on{border-color:#2D3748;box-shadow:0 0 0 2px rgba(45,55,72,.28)}
+.cv-cand:active{transform:scale(.98)}
+.cv-saving{opacity:.55;pointer-events:none}
+.cv-load{grid-column:1/-1;padding:14px 8px;border-radius:11px;background:#F8F9FA;border:1px dashed var(--line);text-align:center;font-size:.76rem;font-weight:800;color:var(--muted);line-height:1.5}
+.cv-load small{font-size:.66rem;font-weight:700;opacity:.85}
 .shw-mile{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.2rem;}
 .shw-mile i{width:15px;height:15px;border-radius:4px;background:#E9ECEF;display:inline-block;}
 .bkm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,26px));gap:4px;margin:6px 0 3px;justify-content:flex-start;}
@@ -2742,6 +2760,8 @@ function wbNorm(w){
     /* 📷 표지 사진 — 사진 알맹이는 haeyuli-<코드>-wbimg-<id> 문서에, 여기에는 "cv<시각>" 표시만
        (가족 문서 64KB 제한 때문에 사진을 문서에 직접 담지 않는다) */
     cover:String(w.cover || "").slice(0, 24),
+    /* 🤖 표지 요청 — 표지가 없을 때 참외(AI)가 인터넷에서 찾아 채울 수 있게 남기는 시각 */
+    coverAsk:num(w.coverAsk, 0),
     startDate:dateOnly(w.startDate)
   };
   if (o.cur > o.total) o.cur = o.total;
@@ -3997,12 +4017,17 @@ function renderWB(){
         '" data-wbday="' + esc(w.id) + ':' + i + '">' + nm + '</button>';
     }).join("");
     var cv = (SHW ? SHW.coverHTML(w) : (SUBEM[w.sub] || "📘"));
+    var cvHint = w.cover ? "📘 표지 — 바꾸려면 🔍 표지 찾기나 사진으로 다시 넣어 주세요"
+      : (w.coverAsk ? "⏳ 참외가 표지를 찾고 있어요 · 원하면 아래 🔍 표지 찾기로 바로 고를 수 있어요"
+      : "🔍 표지 찾기 — 책 제목으로 인터넷에서 표지를 찾아 넣어요");
     return '<div class="wbcard" data-card="' + esc(w.id) + '">' +
       '<div class="shw-ckrow" style="gap:.5rem;align-items:flex-start;margin-bottom:.45rem">' +
         '<div class="shw-cvbox" style="width:74px;flex:0 0 74px;aspect-ratio:3/4">' + cv + '</div>' +
         '<div style="flex:1 1 120px;min-width:0">' +
-          '<div class="shw-hint" style="margin-bottom:.3rem">📷 표지 사진 — 해율이 책장에 이 표지가 크게 보여요</div>' +
+          '<div class="shw-hint" style="margin-bottom:.3rem">' + cvHint + '</div>' +
           '<div class="shw-ckrow">' +
+            '<button class="shw-btn sm" type="button" data-cvfind="' + esc(w.id) + '">🔍 표지 찾기</button>' +
+            (!w.cover && !w.coverAsk ? '<button class="shw-btn sm" type="button" data-cvask="' + esc(w.id) + '">🤖 표지 요청</button>' : "") +
             '<button class="shw-btn sm" type="button" data-shwcv="' + esc(w.id) + ':cam">📷 사진 찍기</button>' +
             '<button class="shw-btn sm" type="button" data-shwcv="' + esc(w.id) + ':album">🖼️ 앨범에서 고르기</button>' +
             (w.cover ? '<button class="shw-btn sm" type="button" data-shwcvx="' + esc(w.id) + '">표지 지우기</button>' : "") +
@@ -4109,7 +4134,7 @@ function wbSaveOne(id){
     cur:(e.cur !== undefined ? Math.min(e.cur, total) : Math.min(w.cur, total)),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
     days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, startDate:w.startDate });
+    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb), found = false;
     for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id){ list2[j] = next; found = true; }
@@ -4132,7 +4157,7 @@ function wbToggleDay(id, idx){
     cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
     days:days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, startDate:(w.startDate || todayIso()) });   /* 요일을 새로 정한 날부터 (처음 등록일이 있으면 그대로) */
+    cover:w.cover, coverAsk:w.coverAsk, startDate:(w.startDate || todayIso()) });   /* 요일을 새로 정한 날부터 (처음 등록일이 있으면 그대로) */
   var added = (next.days.indexOf(idx) >= 0);
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
@@ -4152,7 +4177,7 @@ function wbPreset(id, key){
     cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
     daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
     days:days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, startDate:(w.startDate || todayIso()) });
+    cover:w.cover, coverAsk:w.coverAsk, startDate:(w.startDate || todayIso()) });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
     for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
@@ -4166,7 +4191,7 @@ function wbToggleHW(id, on){
   if (!w) return;
   var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
     days:w.days, hw:(on ? 1 : 0), at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, startDate:w.startDate });
+    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
     for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
@@ -4181,7 +4206,7 @@ function wbSetSlot(id, slot){
   if (slotNorm(w.slot) === slot){ renderWB(); return; }
   var next = wbNorm({ id:w.id, slot:slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
     days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, startDate:w.startDate });
+    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
     for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
@@ -4193,7 +4218,7 @@ function wbReset(id){
   for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
   if (!w) return;
   var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:0, daily:w.daily,
-    days:w.days, hw:w.hw, at:Date.now(), alerted:0, dismissed:"", adv:{}, cover:w.cover, startDate:w.startDate });
+    days:w.days, hw:w.hw, at:Date.now(), alerted:0, dismissed:"", adv:{}, cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
     for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
@@ -4206,7 +4231,7 @@ function wbDismiss(id){
   if (!w) return;
   var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
     days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:todayIso(), adv:w.adv,
-    cover:w.cover, startDate:w.startDate });
+    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   wbCommit(function(d){
     var list2 = wbListOf(d.wb);
     for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
@@ -4225,9 +4250,15 @@ function wbDelete(id){
   }, "문제집을 지웠어요");
 }
 function openAddWb(){
-  WBDRAFT = { nm:"", sub:"국어", total:"", cur:"", daily:"", days:[0,1,2,3,4], hw:1, slot:"pm" };
+  WBDRAFT = { nm:"", sub:"국어", total:"", cur:"", daily:"", days:[0,1,2,3,4], hw:1, slot:"pm", coverUrl:"", coverTitle:"" };
+  CVDL.list = []; CVDL.sel = -1; CVDL.mode = "add"; CVDL.wid = ""; CVDL.q = "";
   openSheet('문제집 추가',
     '<div class="field"><span>이름</span><input type="text" id="dNm" maxlength="40" placeholder="예: 기적의 계산법 1권" value=""></div>' +
+    '<div class="field"><span>표지 <em style="font-style:normal;font-weight:800;color:#1F2937">· 책 제목으로 인터넷에서 찾아 넣어요</em></span>' +
+      '<div class="cv-row"><button class="shw-btn sm" type="button" id="dFindCv">🔍 표지 자동 찾기</button>' +
+      '<span class="cv-found" id="dCvPicked">사진을 찍지 않아도 돼요 · 고르지 않고 등록하면 참외가 찾아서 넣어요</span></div>' +
+      '<div class="cv-cands" id="dCvCands" hidden></div>' +
+    '</div>' +
     '<div class="field"><span>과목</span><select id="dSub">' + SUBS.map(function(s){
       return '<option value="' + s + '"' + (s === "국어" ? " selected" : "") + '>' + s + '</option>'; }).join("") + '</select></div>' +
     '<div class="two"><div class="field"><span>전체 쪽수</span><input type="number" inputmode="numeric" min="1" id="dTotal" placeholder="예: 120"></div>' +
@@ -4365,8 +4396,9 @@ function addWbFromSheet(){
   WBADDING = true; WBLASTADD = { key:key, at:nowMs };
   setTimeout(function(){ WBADDING = false; }, 4000);
   var slot = slotNorm(WBDRAFT.slot) || "pm";
+  var cvUrl = String(WBDRAFT.coverUrl || "");
   var w = wbNorm({ nm:nm, sub:sub, total:total, cur:cur, daily:daily, days:days, hw:hw, slot:slot, at:nowMs,
-                   startDate:todayIso() });   /* 📅 등록한 날 — 이 날부터 숙제에 나온다 */
+                   startDate:todayIso(), coverAsk:(cvUrl ? 0 : nowMs) });   /* 표지를 안 고르고 등록하면 🤖 참외에게 표지 요청 */
   closeSheet();                       /* 등록을 누르면 바로 닫고 목록에 카드가 나타난다 */
   var today = todayIso(), inToday = !!hw && days.indexOf(dayIdxOf(today)) >= 0;
   wbCommit(function(d){
@@ -4374,7 +4406,10 @@ function addWbFromSheet(){
     list.push(w);
     d.wb = { v:1, list:list };
     putWbMonth(d, w, smVal, emVal, emAuto);
-  }, "📘 " + nm + " 등록" + (inToday ? " · 오늘의 숙제에 나와요" : "")).then(function(){ WBADDING = false; });
+  }, "📘 " + nm + " 등록" + (inToday ? " · 오늘의 숙제에 나와요" : "") + (cvUrl ? " · 표지도 넣는 중이에요" : " · 표지는 참외가 찾아서 넣어 드려요")).then(function(){ WBADDING = false; });
+  if (cvUrl){
+    try { setTimeout(function(){ shwCoverFromUrl(w.id, cvUrl); }, 40); } catch(e){ shwCoverFromUrl(w.id, cvUrl); }
+  }
   var card = document.querySelector('[data-card="' + w.id + '"]');
   if (card && card.scrollIntoView){ try { card.scrollIntoView({ block:"center", behavior:"smooth" }); } catch(e){} }
 }
@@ -4606,7 +4641,7 @@ function wbAnnualSave(){
   if (total <= 0){ toast("전체 쪽수를 1쪽 이상으로 적어 주세요"); return; }
   var cur = Math.min(num(($("wbCurI") || {}).value, 0), total);
   var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total, cur:cur, daily:w.daily, days:w.days,
-    hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv, cover:w.cover, startDate:w.startDate });
+    hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv, cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   var year = AN.year;
   commit(function(d){
     var list2 = wbListOf(d.wb), found = false;
@@ -5371,6 +5406,20 @@ document.addEventListener("click", function(e){
   var mc = t.closest("[data-momclear]");
   if (mc){ clearMom(num(mc.getAttribute("data-momclear"), 0)); return; }
 
+  /* 🔍 표지 자동 찾기 · 🤖 표지 요청 */
+  if (t.closest("#dFindCv")){ addSheetCoverSearch(); return; }
+  var cvp = t.closest("[data-cvpick]");
+  if (cvp){ coverPickAdd(num(cvp.getAttribute("data-cvpick"), -1)); return; }
+  if (t.closest("[data-cvclr]")){ coverPickClearAdd(); return; }
+  var cvf = t.closest("[data-cvfind]");
+  if (cvf){ openCoverSearch(cvf.getAttribute("data-cvfind")); return; }
+  var cva = t.closest("[data-cvask]");
+  if (cva){ coverAskAI(cva.getAttribute("data-cvask")); return; }
+  if (t.closest("#cvqGo")){ cardCoverSearchGo(); return; }
+  var cvs = t.closest("[data-cvsave]");
+  if (cvs){ coverPickSave(num(cvs.getAttribute("data-cvsave"), -1)); return; }
+  if (t.closest("#cvAskAI")){ coverAskAI(CVDL.wid); return; }
+
   /* 📷 표지 사진 */
   var cvb = t.closest("[data-shwcv]");
   if (cvb){
@@ -5624,6 +5673,7 @@ document.addEventListener("keydown", function(e){
     if (e.key === "ArrowRight"){ shvNav(1); return; }
   }
   if (e.key === "Escape" && !$("modal").hidden) closeSheet();
+  if (e.key === "Enter" && e.target && e.target.id === "cvq"){ e.preventDefault(); cardCoverSearchGo(); return; }
   if (e.key === "Enter" && e.target && e.target.getAttribute && e.target.getAttribute("data-mom") !== null){ e.preventDefault(); saveMom(); return; }
   if (e.key === "Enter" && !$("modal").hidden && t_has(e.target)){ /* 폼 입력 중 Enter는 무시 */ }
 });
@@ -5923,7 +5973,7 @@ function shwCoverPick(id, fromCamera){
       wbCommit(function(d){
         var list = wbListOf(d.wb);
         for (var i = 0; i < list.length; i++) if (list[i].id === id){
-          list[i].cover = tok; list[i].at = Date.now();
+          list[i].cover = tok; list[i].coverAsk = 0; list[i].at = Date.now();
         }
         d.wb = { v:1, list:list };
       }, "📷 " + wbLabel("wb:" + id) + " 표지를 올렸어요");
@@ -5936,10 +5986,256 @@ function shwCoverClear(id){
   SHW.coverDrop(id);
   wbCommit(function(d){
     var list = wbListOf(d.wb);
-    for (var i = 0; i < list.length; i++) if (list[i].id === id){ list[i].cover = ""; list[i].at = Date.now(); }
+    for (var i = 0; i < list.length; i++) if (list[i].id === id){ list[i].cover = ""; list[i].coverAsk = 0; list[i].at = Date.now(); }
     d.wb = { v:1, list:list };
   }, "표지 사진을 지웠어요");
   setTimeout(function(){ try { renderWB(); } catch(e){} }, 200);
+}
+
+/* =====================================================================
+   🔍 문제집 표지 자동 찾기 · 🤖 표지 요청 (2026-12-19)
+   · 책 제목만 넣으면 인터넷 서점(교보문고 → 알라딘)에서 표지 후보를 찾아
+     탭 한 번으로 haeyuli-<코드>-wbimg-<id> 문서에 dataURL로 저장한다.
+   · 교보·알라딘 검색 페이지는 CORS를 막아서 r.jina.ai 리더로 읽고
+     (표지 그림 CDN은 CORS 허용이라 압축해 저장 가능), 검색이 안 되면
+     coverAsk(표지 요청)를 남겨 참외(AI)가 찾아 채울 수 있게 둔다.
+   ===================================================================== */
+var CVDL = { mode:"", wid:"", q:"", list:[], sel:-1, seq:0, saving:false };
+var CVCACHE = {};
+function cvNorm(s){
+  return String(s || "").toLowerCase().replace(/[\s\u00a0]+/g, "")
+    .replace(/[\(\)\[\]\{\}·・,\.\-_/'"“”‘’:+&]/g, "");
+}
+function cvScore(title, q){
+  var a = cvNorm(q), b = cvNorm(title);
+  if (!a || !b) return 0;
+  if (a === b) return 100;
+  if (b.indexOf(a) === 0) return 92;
+  if (b.indexOf(a) >= 0) return 82;
+  if (a.indexOf(b) >= 0) return 78;
+  var at = String(q).toLowerCase().replace(/[^0-9a-z가-힣]+/g, " ").split(" ").filter(Boolean);
+  var bt = String(title).toLowerCase().replace(/[^0-9a-z가-힣]+/g, " ").split(" ");
+  if (!at.length) return 0;
+  var hit = 0;
+  for (var i = 0; i < at.length; i++) if (bt.indexOf(at[i]) >= 0) hit++;
+  return Math.round(hit / at.length * 66);
+}
+function cvFetchText(url, ms){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var opt = { method:"GET", cache:"no-store", mode:"cors" };
+    if (ctl) opt.signal = ctl.signal;
+    var timer = setTimeout(function(){
+      if (done) return; done = true;
+      try { if (ctl) ctl.abort(); } catch(e){}
+      reject(new Error("timeout"));
+    }, ms || 30000);
+    fetch(url, opt).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function(txt){
+      if (done) return; done = true; clearTimeout(timer); resolve(String(txt || ""));
+    }).catch(function(err){
+      if (done) return; done = true; clearTimeout(timer); reject(err);
+    });
+  });
+}
+function cvFetchImage(url){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var opt = { method:"GET", cache:"force-cache", mode:"cors" };
+    if (ctl) opt.signal = ctl.signal;
+    var timer = setTimeout(function(){
+      if (done) return; done = true;
+      try { if (ctl) ctl.abort(); } catch(e){}
+      reject(new Error("timeout"));
+    }, 20000);
+    fetch(url, opt).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.blob();
+    }).then(function(b){
+      if (done) return; done = true; clearTimeout(timer);
+      if (!b || !b.size) throw new Error("empty");
+      resolve(b);
+    }).catch(function(err){
+      if (done) return; done = true; clearTimeout(timer); reject(err);
+    });
+  });
+}
+function cvSearchKyobo(q){
+  var target = "https://search.kyobobook.co.kr/search?keyword=" + encodeURIComponent(q);
+  return cvFetchText("https://r.jina.ai/" + target, 30000).then(function(txt){
+    var out = [], seen = {}, re = /!\[Image \d+: ([^\]]*)\]\((https:\/\/contents\.kyobobook\.co\.kr\/sih\/fit-in\/[^)]+\/pdt\/[^)]+)\)/g, m;
+    while ((m = re.exec(txt))){
+      var t = String(m[1] || "").replace(/\s+/g, " ").trim();
+      var img = String(m[2] || "").replace(/\/fit-in\/\d+x\d+\//, "/fit-in/400x0/");
+      if (!t || seen[img]) continue;
+      seen[img] = 1;
+      out.push({ title:t, img:img, src:"교보문고" });
+    }
+    return out;
+  });
+}
+function cvSearchAladin(q){
+  var target = "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=" + encodeURIComponent(q);
+  return cvFetchText("https://r.jina.ai/" + target, 32000).then(function(txt){
+    var covers = [], titles = [], m;
+    var reC = /!\[Image \d+\]\((https:\/\/image\.aladin\.co\.kr\/product\/[^)]+\/cover200\/[^)]+)\)/g;
+    while ((m = reC.exec(txt))) covers.push(String(m[1] || ""));
+    var reT = /\[국내도서\]\[([^\]]+)\]\(https:\/\/www\.aladin\.co\.kr\/shop\/wproduct\.aspx\?ItemId=\d+\)/g;
+    while ((m = reT.exec(txt))) titles.push(String(m[1] || "").replace(/\s+/g, " ").trim());
+    var out = [], seen = {}, n = Math.min(covers.length, titles.length);
+    for (var i = 0; i < n; i++){
+      if (!covers[i] || !titles[i] || seen[covers[i]]) continue;
+      seen[covers[i]] = 1;
+      out.push({ title:titles[i], img:covers[i], src:"알라딘" });
+    }
+    return out;
+  });
+}
+function coverSearch(q){
+  q = String(q || "").trim().replace(/\s+/g, " ");
+  if (!q) return Promise.resolve([]);
+  var key = cvNorm(q);
+  if (CVCACHE[key]) return Promise.resolve(CVCACHE[key]);
+  return cvSearchKyobo(q).catch(function(){ return []; }).then(function(a){
+    if (a && a.length >= 3) return a;
+    return cvSearchAladin(q).catch(function(){ return []; }).then(function(b){
+      var out = [], seen = {};
+      (a || []).concat(b || []).forEach(function(x){ if (x && x.img && !seen[x.img]){ seen[x.img] = 1; out.push(x); } });
+      return out;
+    });
+  }).then(function(list){
+    list = list.map(function(x, i){ return { title:x.title, img:x.img, src:x.src, _i:i, _s:cvScore(x.title, q) }; });
+    list.sort(function(x, y){ return (y._s - x._s) || (x._i - y._i); });
+    list = list.slice(0, 24).map(function(x){ return { title:x.title, img:x.img, src:x.src }; });
+    if (list.length) CVCACHE[key] = list;
+    return list;
+  });
+}
+function coverCandHTML(){
+  var list = CVDL.list || [], attr = (CVDL.mode === "add") ? "data-cvpick" : "data-cvsave";
+  if (!list.length) return '<div class="cv-load">표지를 찾지 못했어요 😢<br>책 제목을 더 자세히 적어 다시 찾아보거나, 🤖 참외에게 맡겨 주세요.</div>';
+  return list.slice(0, 8).map(function(x, i){
+    return '<button type="button" class="cv-cand' + (CVDL.sel === i ? " on" : "") + '" ' + attr + '="' + i + '">' +
+      '<img src="' + esc(x.img) + '" alt="' + esc(x.title) + '">' +
+      '<em>' + esc(x.title) + '</em><span class="cv-src">' + esc(x.src || "") + '</span></button>';
+  }).join("");
+}
+function coverSearchInto(mode, wid, q, box){
+  q = String(q || "").trim();
+  var seq = ++CVDL.seq;
+  CVDL.mode = mode; CVDL.wid = wid || ""; CVDL.q = q; CVDL.list = []; CVDL.sel = -1; CVDL.saving = false;
+  box = box || ((mode === "add") ? $("dCvCands") : $("cvCardCands"));
+  if (box){ box.hidden = false; box.innerHTML = '<div class="cv-load">🔎 인터넷 서점에서 표지를 찾는 중이에요…<br><small>10초쯤 걸릴 수 있어요</small></div>'; }
+  if (!q){ if (box) box.innerHTML = '<div class="cv-load">책 제목을 먼저 적어 주세요</div>'; return; }
+  coverSearch(q).then(function(list){
+    if (seq !== CVDL.seq) return;
+    CVDL.list = list || []; CVDL.sel = -1;
+    if (box) box.innerHTML = coverCandHTML();
+  }).catch(function(){
+    if (seq !== CVDL.seq) return;
+    CVDL.list = [];
+    if (box) box.innerHTML = '<div class="cv-load">인터넷 검색에 실패했어요 😢<br>잠시 뒤 다시 해 보거나, 🤖 참외에게 맡겨 주세요.</div>';
+  });
+}
+function addSheetCoverSearch(){
+  var nmEl = $("dNm");
+  var nm = String((nmEl && nmEl.value) || "").trim();
+  if (!nm){ toast("문제집 이름을 먼저 적어 주세요"); if (nmEl) try { nmEl.focus(); } catch(e){} return; }
+  WBDRAFT.coverUrl = ""; WBDRAFT.coverTitle = "";
+  var lab = $("dCvPicked"); if (lab) lab.textContent = "표지를 고르는 중이에요…";
+  coverSearchInto("add", "", nm);
+}
+function coverPickAdd(idx){
+  var x = (CVDL.list || [])[idx]; if (!x) return;
+  WBDRAFT.coverUrl = x.img; WBDRAFT.coverTitle = x.title; CVDL.sel = idx;
+  var box = $("dCvCands");
+  if (box){
+    var btns = box.querySelectorAll(".cv-cand");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", i === idx);
+  }
+  var lab = $("dCvPicked");
+  if (lab) lab.innerHTML = '✅ <b>' + esc(x.title) + '</b> 선택됨 <button type="button" class="cv-clr" data-cvclr="1">선택 해제</button>';
+  toast("🖼️ \"" + String(x.title).slice(0, 22) + "\" 표지로 고를게요 · 등록을 누르면 저장돼요");
+}
+function coverPickClearAdd(){
+  WBDRAFT.coverUrl = ""; WBDRAFT.coverTitle = ""; CVDL.sel = -1;
+  var box = $("dCvCands");
+  if (box){ var btns = box.querySelectorAll(".cv-cand"); for (var i = 0; i < btns.length; i++) btns[i].classList.remove("on"); }
+  var lab = $("dCvPicked"); if (lab) lab.textContent = "사진을 찍지 않아도 돼요 · 고르지 않고 등록하면 참외가 찾아서 넣어요";
+}
+function openCoverSearch(wid){
+  var w = wbById(wid);
+  if (!w){ toast("문제집을 찾지 못했어요"); return; }
+  openSheet("🔍 표지 찾기 · " + w.nm,
+    '<div class="hint">인터넷 서점(교보문고·알라딘)에서 찾은 표지 후보예요. 맞는 표지를 누르면 바로 저장돼요.<br>책 이름에 학년·권을 넣으면 더 정확해요 (예: 최상위수학 S 1-2).</div>' +
+    '<div class="cv-q"><input type="text" id="cvq" maxlength="50" value="' + esc(w.nm) + '" placeholder="책 제목"><button class="shw-btn" type="button" id="cvqGo">🔍 다시 찾기</button></div>' +
+    '<div class="cv-cands" id="cvCardCands"></div>' +
+    '<div class="sheet-a" style="margin-top:10px">' +
+      '<button class="btn ghost" type="button" id="cvAskAI">🤖 참외에게 표지 맡기기</button>' +
+      '<button class="btn ghost" type="button" data-close="1">닫기</button></div>');
+  coverSearchInto("card", wid, w.nm);
+}
+function cardCoverSearchGo(){
+  var el = $("cvq");
+  var q = String((el && el.value) || "").trim();
+  if (!q){ toast("책 제목을 적어 주세요"); if (el) try { el.focus(); } catch(e){} return; }
+  coverSearchInto("card", CVDL.wid, q);
+}
+function shwCoverFromUrl(wid, url, title){
+  return new Promise(function(resolve){
+    if (!SHW || !wid || !url){ resolve(false); return; }
+    toast("🖼️ 표지를 저장하는 중이에요…");
+    var finish = function(tok){
+      if (!tok){ toast("표지를 저장하지 못했어요 · 다시 해 주세요"); resolve(false); return; }
+      wbCommit(function(d){
+        var list = wbListOf(d.wb);
+        for (var i = 0; i < list.length; i++) if (list[i].id === wid){
+          list[i].cover = tok; list[i].coverAsk = 0; list[i].at = Date.now();
+        }
+        d.wb = { v:1, list:list };
+      }, "🔍 " + wbLabel("wb:" + wid) + " 표지를 찾아 넣었어요");
+      setTimeout(function(){ try { renderWB(); renderShwPhoto(); } catch(e){} }, 240);
+      resolve(true);
+    };
+    cvFetchImage(url).then(function(blob){
+      SHW.coverSave(wid, blob, function(tok){ finish(tok); });
+    }).catch(function(){
+      /* 그림을 CORS로 못 받으면 주소를 그대로 저장 — 교보·알라딘 그림은 바로 보인다 */
+      var at = Date.now(), tok = SHW.coverToken(at);
+      SHW.apiPut(SHW.ns("wbimg-" + wid), { v:1, wid:String(wid), src:String(url), at:at }).then(function(ok){
+        finish(ok ? tok : "");
+      });
+    });
+  });
+}
+function coverPickSave(idx){
+  var x = (CVDL.list || [])[idx]; if (!x || !CVDL.wid || CVDL.saving) return;
+  CVDL.saving = true;
+  var box = $("cvCardCands");
+  if (box){ box.className = "cv-cands cv-saving"; }
+  shwCoverFromUrl(CVDL.wid, x.img, x.title).then(function(ok){
+    CVDL.saving = false;
+    if (box) box.className = "cv-cands";
+    if (ok) try { closeSheet(); } catch(e){}
+  });
+}
+function coverAskAI(wid){
+  wid = String(wid || "");
+  if (!wid) return;
+  var w = wbById(wid);
+  if (!w){ toast("문제집을 찾지 못했어요"); return; }
+  wbCommit(function(d){
+    var list = wbListOf(d.wb);
+    for (var i = 0; i < list.length; i++) if (list[i].id === wid){
+      list[i].coverAsk = Date.now(); list[i].at = Date.now();
+    }
+    d.wb = { v:1, list:list };
+  }, "🤖 " + w.nm + " · 참외에게 표지를 맡겼어요");
+  try { closeSheet(); } catch(e){}
 }
 
 
