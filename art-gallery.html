@@ -209,7 +209,7 @@ header#bar{
 }
 .evcap small{display:block;font-size:10.5px;font-weight:700;color:#e5c48e;margin-top:1px}
 .evright{display:flex;flex-direction:column;gap:7px;min-width:0}
-.evlist{display:flex;flex-direction:column;gap:6px}
+.evlist{display:flex;flex-direction:column;gap:6px;max-height:min(52vh,392px);overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch}
 .flbtn{
   display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border-radius:13px;
   background:#f6e9d1;border:1px solid #e4d0aa;color:#43301c;text-align:left;
@@ -376,7 +376,8 @@ header#bar{
 /* =====================================================================
    art-gallery.html — 해율이네 나이별 디지털 미술관 (2026-11-29)
    · 전시실: Canvas 2.5D 갤러리 (원목 마루 · 스포트라이트 · 벨벳 차단봉 · 엘리베이터)
-   · 나이별 층: 7살(2026) 6살(2025) 5살(2024) 4살(2023) 3살(2022) + 🎨 엄마·아빠관
+   · 나이별 층: 12살(2031) 11살(2030) 10살(2029) 9살(2028) 8살(2027)
+              7살(2026) 6살(2025) 5살(2024) 4살(2023) 3살(2022) + 🎨 엄마·아빠관
    · 저장: 이 기기 localStorage(haeyuli.art_gallery.v1) · 가족 코드(MantleDB) 선택 동기화
      - 가족 문서: haeyuli-gallery-<코드>/data  (작품 메타만)
      - 작품 사진: haeyuli-gallery-<코드>/im/<id> (한 점 = 한 항목, 64KB 안쪽으로 줄여 올림)
@@ -395,6 +396,11 @@ var MB      = "https://mantledb.sh/v2/";
 var POLL    = 20000;
 
 var FLOORS = [
+  {id:"a12", age:12, year:2031, fl:12, short:"12살", label:"12살 · 2031", name:"12살 전시실",      emoji:"🎓", tone:"#b8d4f0"},
+  {id:"a11", age:11, year:2030, fl:11, short:"11살", label:"11살 · 2030", name:"11살 전시실",      emoji:"⚽", tone:"#f2c48c"},
+  {id:"a10", age:10, year:2029, fl:10, short:"10살", label:"10살 · 2029", name:"10살 전시실",      emoji:"🧩", tone:"#a8e0c8"},
+  {id:"a9",  age:9,  year:2028, fl:9,  short:"9살",  label:"9살 · 2028",  name:"9살 전시실",       emoji:"🎵", tone:"#e8b8d0"},
+  {id:"a8",  age:8,  year:2027, fl:8,  short:"8살",  label:"8살 · 2027",  name:"8살 전시실",       emoji:"🔭", tone:"#c0c4f0"},
   {id:"a7",  age:7, year:2026, fl:7, short:"7살",  label:"7살 · 2026", name:"7살 전시실",      emoji:"🧒", tone:"#f0c46a"},
   {id:"a6",  age:6, year:2025, fl:6, short:"6살",  label:"6살 · 2025", name:"6살 전시실",      emoji:"🎈", tone:"#8fd0a8"},
   {id:"a5",  age:5, year:2024, fl:5, short:"5살",  label:"5살 · 2024", name:"5살 전시실",      emoji:"🌼", tone:"#8fc6e8"},
@@ -404,7 +410,13 @@ var FLOORS = [
 ];
 function floorById(id){
   for(var i=0;i<FLOORS.length;i++) if(FLOORS[i].id===id) return FLOORS[i];
+  for(var j=0;j<FLOORS.length;j++) if(FLOORS[j].id==="a7") return FLOORS[j];  /* 알 수 없는 층은 지금 최신 전시실(7살)로 */
   return FLOORS[0];
+}
+function maxFloorNo(){
+  var m=1;
+  for(var i=0;i<FLOORS.length;i++) if(FLOORS[i].fl>m) m=FLOORS[i].fl;
+  return m;
 }
 
 /* ---------------- 작은 도구 ---------------- */
@@ -3315,7 +3327,7 @@ function drawEv(dt){
   g.shadowColor="rgba(255,180,60,.9)"; g.shadowBlur=Math.max(5,W*0.03);
   g.font='900 '+Math.max(13,lh*0.62).toFixed(1)+'px ui-monospace,Menlo,monospace';
   g.textAlign="center"; g.textBaseline="middle";
-  g.fillText(String(Math.max(1,Math.min(7,ev.led))),lx+lw*0.44,ly+lh*0.55);
+  g.fillText(String(Math.max(1,Math.min(maxFloorNo(),ev.led))),lx+lw*0.44,ly+lh*0.55);
   g.font='800 '+Math.max(8,lh*0.34).toFixed(1)+'px ui-monospace,Menlo,monospace';
   g.fillText("F",lx+lw*0.78,ly+lh*0.55);
   g.shadowColor="transparent";
