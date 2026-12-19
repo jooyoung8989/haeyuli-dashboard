@@ -254,6 +254,9 @@ main{padding-bottom:calc(92px + env(safe-area-inset-bottom));}
 .telbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--t-other-bd);background:var(--t-other-bg);color:var(--t-other);border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;text-decoration:none;}
 .telbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .telbtn small{font-weight:600;font-size:12px;opacity:.85;}
+.lawmini{display:inline-flex;align-items:center;gap:6px;margin:8px 8px 0 0;font-size:12.5px;font-weight:800;color:var(--accent);text-decoration:none;border:1px solid var(--line);background:var(--card);padding:8px 11px;border-radius:10px;}
+.lawmini svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.dbox .lawmini{margin-top:10px;}
 .lawlink{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;height:50px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:800;text-decoration:none;}
 .lawlink svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .linkrow{display:flex;flex-wrap:wrap;gap:8px;}
@@ -848,6 +851,12 @@ function versionBlock(extra){
     </div></div>`;
 }
 
+function lawMini(ids){
+  const seen=new Set(); const out=[];
+  (ids||[]).forEach(id=>{ const a=BY.art[id]; if(a && !seen.has(a.url)){ seen.add(a.url); out.push(a); } });
+  if(!out.length) return '';
+  return out.slice(0,4).map(a=>`<a class="lawmini" href="${esc(a.url)}" target="_blank" rel="noopener">${ICON.ext}<span>${esc(a.src)} 원문</span></a>`).join('');
+}
 function detailManual(m){
   const arts = m.arts.map(id=>artRef(id)).join(' · ');
   const telAgs = m.ags.map(id=>BY.ag[id]).filter(Boolean).filter(g=>g.tels && g.tels.length);
@@ -860,7 +869,7 @@ function detailManual(m){
     ${verdictBox(m.vtype, m.vtext, m.basis, m.steps)}
     ${relBlockManual(m)}
     <div class="dsec"><div class="dsec-h"><span class="n">1</span>초동조치</div><div class="dbox">${esc(m.a)}</div></div>
-    <div class="dsec"><div class="dsec-h"><span class="n">2</span>법적 근거</div><div class="dbox">${esc(m.b)}</div></div>
+    <div class="dsec"><div class="dsec-h"><span class="n">2</span>법적 근거</div><div class="dbox">${esc(m.b)}${lawMini(m.arts)?`<div>${lawMini(m.arts)}</div>`:''}</div></div>
     <div class="dsec"><div class="dsec-h"><span class="n">3</span>종결·인계</div><div class="dbox">${esc(m.c)}</div></div>
     <div class="dsec"><div class="ment"><div class="ment-k">${ICON.speech}현장 안내 멘트</div><div class="quote">“${esc(m.ment)}”</div></div></div>
     ${tels.length?`<div class="dsec"><div class="dsec-h">원터치 전화</div><div class="tel-row">${tels.map(t=>`<a class="telbtn" href="tel:${esc(String(t.n).replace(/[^0-9+]/g,''))}">${ICON.phone}${esc(t.t)} <small>${esc(t.n)}</small></a>`).join('')}</div></div>`:''}
@@ -901,7 +910,7 @@ function detailAgency(g){
     <div class="dsec"><div class="dsec-h">상대 기관이 하는 일</div><div class="dbox">${esc(g.other)}</div></div>
     <div class="dsec"><div class="dsec-h">부딪히는 지점</div><div class="dbox">${esc(g.conflict)}</div></div>
     <div class="dsec"><div class="ment"><div class="ment-k">${ICON.speech}현장 안내 멘트</div><div class="quote">“${esc(g.ment)}”</div></div></div>
-    <div class="dsec"><div class="dsec-h">관련 법령</div><div class="rel-tags">${artsHtml}</div></div>
+    <div class="dsec"><div class="dsec-h">관련 법령</div><div class="rel-tags">${artsHtml}</div>${lawMini(g.arts)?`<div>${lawMini(g.arts)}</div>`:''}</div>
     ${cmpHtml?`<div class="dsec"><div class="dsec-h">관련 판례·비교</div><div class="linkrow">${cmpHtml}</div></div>`:''}
     <div class="dsec"><div class="dsec-h">이 기관이 연결된 현장 매뉴얼 <span style="font-weight:600;color:var(--muted);font-size:12px">${g.mans.length}건</span></div><div class="linkrow">${manHtml}</div></div>
     ${versionBlock()}
@@ -932,7 +941,7 @@ function detailCompare(c){
     </div>
     ${casesHtml?`<div class="dsec"><div class="dsec-h">핵심 판례</div>${casesHtml}</div>`:''}
     <div class="dsec"><div class="dsec-h">판단 포인트</div><div class="dbox">${esc(c.tip)}</div></div>
-    <div class="dsec"><div class="dsec-h">관련 법령</div><div class="rel-tags">${artsHtml||'<span class="rel-empty">—</span>'}</div></div>
+    <div class="dsec"><div class="dsec-h">관련 법령</div><div class="rel-tags">${artsHtml||'<span class="rel-empty">—</span>'}</div>${lawMini(c.arts)?`<div>${lawMini(c.arts)}</div>`:''}</div>
     ${agsHtml?`<div class="dsec"><div class="dsec-h">관련 기관</div><div class="rel-tags">${agsHtml}</div></div>`:''}
     <div class="dsec"><div class="dsec-h">이 판례·비교가 쓰이는 현장 매뉴얼 <span style="font-weight:600;color:var(--muted);font-size:12px">${c.mans.length}건</span></div><div class="linkrow">${manHtml}</div></div>
     ${versionBlock()}
