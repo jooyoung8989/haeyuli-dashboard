@@ -3053,6 +3053,7 @@ function padStudyOf(ds){
   ds = String(ds || todayIso());
   var c = cloud(), done = false, at = "", reward = 0, src = "";
   var total = 0, first = -1, wd = -1, by = "";
+  var off = false;   /* simpleHw.days[날짜].padDone === false — 패드학습이 완료 되돌림 → 용돈 기록 폴백보다 우선 */
   function noteTime(v){
     if (at || v === null || v === undefined) return;
     if (typeof v === "number" && v > 1000000000){ at = padHHMM(v); return; }
@@ -3086,6 +3087,7 @@ function padStudyOf(ds){
         var dv = days[ds];
         if (dv === true || typeof dv === "number") hit(dv, "simpleHw");
         else if (dv && typeof dv === "object" && !Array.isArray(dv)){
+          if (dv.padDone === false || dv.padDone === 0) off = true;
           var on = (dv.padDone === true || (typeof dv.padDone === "number" && dv.padDone > 0) || dv.padStudy === true || dv.padstudy === true || dv.pad === true);
           if (on){
             done = true; src = "simpleHw";
@@ -3099,17 +3101,17 @@ function padStudyOf(ds){
           }
         }
       }
-      if (!done && sh.padDone && typeof sh.padDone === "object") hit(sh.padDone[ds], "simpleHw");
-      if (!done && sh.padStudy && typeof sh.padStudy === "object") hit(sh.padStudy[ds], "simpleHw");
+      if (!done && !off && sh.padDone && typeof sh.padDone === "object") hit(sh.padDone[ds], "simpleHw");
+      if (!done && !off && sh.padStudy && typeof sh.padStudy === "object") hit(sh.padStudy[ds], "simpleHw");
     }
-    if (!done && c.padDone && typeof c.padDone === "object") hit(c.padDone[ds], "padDone");
-    if (!done && c.padStudy && typeof c.padStudy === "object") hit(c.padStudy[ds], "padStudy");
-    if (!done && c.padstudy && typeof c.padstudy === "object") hit(c.padstudy[ds], "padstudy");
+    if (!done && !off && c.padDone && typeof c.padDone === "object") hit(c.padDone[ds], "padDone");
+    if (!done && !off && c.padStudy && typeof c.padStudy === "object") hit(c.padStudy[ds], "padStudy");
+    if (!done && !off && c.padstudy && typeof c.padstudy === "object") hit(c.padstudy[ds], "padstudy");
   } catch(e){}
   /* 실제 패드학습 기록(용돈 내역)에서도 찾는다 — 패드학습이 padDone 을 올리기 전에도 바로 보이게
      rid "padstudy|YYYY-MM-DD|all1000" 만 하루 전체 완료 (주간 개근 "padstudy|week|토|1000" 은 제외) */
   try {
-    var lg = money().log;
+    var lg = off ? [] : money().log;
     if (Array.isArray(lg)){
       for (var i = 0; i < lg.length; i++){
         var x = lg[i]; if (!x || typeof x !== "object") continue;
