@@ -3865,6 +3865,7 @@ html,body{background:#F6F7F9 !important;}
           hwM = HWPLAN.mergePlanLocal(cdoc && cdoc.hwplan, cdoc && cdoc.hwplanUn);
           HWPLAN.cacheDone(cdoc && cdoc.done);
           HWPLAN.cacheStudy(cdoc && cdoc.study);
+          HWPLAN.cachePadStudy(cdoc && cdoc.simpleHw, cdoc && cdoc.money);   /* 📚 3D 학습지 완료(padDone · padstudy rid) 캐시 */
           HWPLAN.adoptPlans(cdoc && cdoc.wb, cdoc && cdoc.padplan);
           if (HWPLAN.mergeWbCloud(cdoc && cdoc.wb)) planChanged = true;
           if (HWPLAN.mergePadpCloud(cdoc && cdoc.padplan)) planChanged = true;
@@ -5469,6 +5470,7 @@ html,body{background:#F6F7F9 !important;}
       renderCards();
       renderDadBadge();
       refreshAll();
+      try { if (window.YULI && YULI.dayChanged) YULI.dayChanged(prevDay, lastDay); } catch(e){}
     }
     renderClock(now);
     document.getElementById("dateLabel").innerHTML = dateLabel(now);
@@ -5498,6 +5500,13 @@ html,body{background:#F6F7F9 !important;}
   /* ================= 👨‍👩‍👧 가족 동기화 브리지 ================= */
   window.YULI = {
     today: function(){ return today; },
+    /* 자정이 지나 날짜가 바뀌면 숙제·출석·홈 요약도 새 날짜로 다시 그린다 (요일별 패드학습 전환 포함) */
+    dayChanged: function(){
+      try { if (window.HWPLAN){ HWPLAN.renderHomeToday(); } } catch(e){}
+      try { var hw0 = document.getElementById("pane-homework"); if (window.HWPLAN && hw0 && hw0.classList.contains("active")) HWPLAN.render(); } catch(e){}
+      try { var at0 = document.getElementById("pane-attend"); if (window.HWPLAN && at0 && at0.classList.contains("active")) HWPLAN.renderAttend(); } catch(e){}
+      try { if (window.YULI && YULI.hwSync) YULI.hwSync(); } catch(e){}
+    },
     keys: function(){ return TASK_KEYS.slice(); },
     tasks: function(){ return tasksToday(); },
     name: function(){ return settings.name || "해율이"; },
@@ -7679,6 +7688,8 @@ function trimFamilyDoc(doc, opts){
   }
   trimDays(doc.hwplan, hard ? 14 : 30);
   trimDays(doc.hwplanUn, hard ? 14 : 30);
+  /* 📚 3D 학습지 완료(simpleHw.days — haeyuli-pad-study.html 이 merge-POST)도 오래된 날짜부터 정리 */
+  try { trimDays(doc.simpleHw && typeof doc.simpleHw === "object" ? doc.simpleHw.days : null, hard ? 30 : 60); } catch(e){}
   if (doc.hwphoto && Array.isArray(doc.hwphoto.list) && doc.hwphoto.list.length > (hard ? 12 : 24)){
     var sortedP = doc.hwphoto.list.slice().sort(function(x, y){ return num(y.at) - num(x.at); });
     dropPhoto = sortedP.slice(hard ? 12 : 24);
@@ -9033,7 +9044,8 @@ var K = {
   att:"haeyuli.attend.v1", sd:"haeyuli.studydays.v1", streak:"haeyuli.hwstreak.v1",
   done:"haeyuli.hwdone.v1", ddone:"yuli.dashdone.v1",
   attDash:"haeyuli.attend.dash.v1",
-  tama:"haeyuli.tama.v1", mood:"haeyuli.mood.v1", stars:"yuli.stars.v2", ledger:"yuli.starledger.v2"
+  tama:"haeyuli.tama.v1", mood:"haeyuli.mood.v1", stars:"yuli.stars.v2", ledger:"yuli.starledger.v2",
+  pads:"haeyuli.padstudycloud.v1"      /* 📚 3D 학습지 완료 상태 캐시 (simpleHw.days · money.log 의 padstudy rid) */
 };
 var BOARD = "haeyuli-english-board.html";
 var TH = [8, 40, 110, 240, 420];
@@ -9760,6 +9772,73 @@ function cacheStudy(cloudStudy){
   if (changed) wr(K.sd, cur);
   return changed;
 }
+/* ---------------- 📚 3D 학습지(haeyuli-pad-study.html) 완료 상태 ----------------
+   · 합의한 공용 필드: 가족 문서 simpleHw.days[YYYY-MM-DD] =
+       { padDone:true, padAt:<ms>, padTotal:20, padFirst:<한번에 맞힌 수>, padWd:<0~6>, padBy:"pad-study" }
+   · 실제 패드학습의 용돈 기록: money.log rid "padstudy|YYYY-MM-DD|all1000" (padDone 올리기 전에도 완료로)
+   · 구름에서 받을 때마다 이 기기에 작게 캐시(haeyuli.padstudycloud.v1)해 두고 '오늘의 학습지' 표시에 쓴다
+   · hwplan · done 같은 기존 숙제 구조는 건드리지 않는다 (공존) */
+function padTsMs(v){
+  if (v === null || v === undefined || v === "") return 0;
+  if (typeof v === "number") return isFinite(v) && v > 0 ? v : 0;
+  var st = String(v).trim();
+  if (/^\d+$/.test(st)){ var n = Number(st); return isFinite(n) ? n : 0; }
+  var t = Date.parse(st);
+  return isFinite(t) && t > 0 ? t : 0;
+}
+function padCacheLoad(){
+  var c = obj(rd(K.pads, null));
+  return { v:1, days:obj(c.days), at:num(c.at) };
+}
+function padStudyOf(ds){
+  ds = String(ds || iso());
+  var c = padCacheLoad(), d = obj(c.days[ds]);
+  var rec = { ds:ds, done:!!d.done, at:num(d.at), total:num(d.total), first:(d.first !== undefined ? num(d.first, -1) : -1),
+              wd:(d.wd !== undefined ? num(d.wd, -1) : -1), by:String(d.by || "") };
+  if (!rec.done) rec.at = 0;
+  return rec;
+}
+function cachePadStudy(simpleHw, moneyDoc){
+  var cur = padCacheLoad(), days = cur.days, changed = false;
+  var sh = obj(simpleHw), sd = obj(sh.days);
+  Object.keys(sd).forEach(function(dsk){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dsk)) return;
+    var x = obj(sd[dsk]);
+    var on = (x.padDone === true || x.padDone === 1 || (typeof x.padDone === "number" && x.padDone > 0));
+    if (!on) return;
+    var rec = { done:true, at:padTsMs(x.padAt), total:Math.round(num(x.padTotal, 20)) || 20,
+                first:(x.padFirst !== undefined && x.padFirst !== null && isFinite(Number(x.padFirst)) ? Math.max(0, Math.round(Number(x.padFirst))) : -1),
+                wd:(x.padWd !== undefined && x.padWd !== null && isFinite(Number(x.padWd)) ? Number(x.padWd) : -1),
+                by:String(x.padBy || "pad-study") };
+    if (JSON.stringify(days[dsk]) !== JSON.stringify(rec)){ days[dsk] = rec; changed = true; }
+  });
+  var lg = Array.isArray(obj(moneyDoc).log) ? obj(moneyDoc).log : [];
+  lg.forEach(function(x){
+    if (!x || typeof x !== "object") return;
+    var parts = String(x.rid == null ? "" : x.rid).split("|");
+    if (parts[0] !== "padstudy" || parts[2] !== "all1000") return;
+    var dsk = parts[1]; if (!/^\d{4}-\d{2}-\d{2}$/.test(dsk)) return;
+    if (days[dsk] && days[dsk].done) return;
+    var m = String(x.at || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    var at = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])).getTime() : 0;
+    days[dsk] = { done:true, at:at, total:20, first:-1, wd:-1, by:"money" };
+    changed = true;
+  });
+  var ks = Object.keys(days).sort();
+  while (ks.length > 60){ delete days[ks.shift()]; changed = true; }
+  if (changed) wr(K.pads, { v:1, days:days, at:Date.now() });
+  return changed;
+}
+function padDoneLabel(p){
+  if (!p || !p.done) return "아직 완료 전";
+  var t = "완료 · " + (p.total > 0 ? p.total : 20) + "문제";
+  if (p.first >= 0) t += "(한번에 " + p.first + "개)";
+  if (p.at){
+    var dd = new Date(p.at);
+    if (!isNaN(dd.getTime())) t += " · " + pad2(dd.getHours()) + ":" + pad2(dd.getMinutes());
+  }
+  return t;
+}
 /* 감정·출석도 가족 코드(대시보드 문서 haeyuli-dash-<코드>)로 오간다 */
 function mergeMoodLocal(cloud){
   var m = mergeMood(moodData(), cloud);
@@ -10099,6 +10178,18 @@ function markHeardClick(kind){
   try { render(); renderHomeToday(); } catch(e){}
 }
 
+/* 📚 오늘의 학습지 (3D 패드학습 · haeyuli-pad-study.html) 완료 상태 — 가족 문서 simpleHw.days[today] 기준
+   기존 오늘의 숙제(hwplan)와 별개 줄로 공존한다 */
+function padStudyRowHTML(ds){
+  var p = null;
+  try { p = (window.HWPLAN && HWPLAN.padStudyOf) ? HWPLAN.padStudyOf(ds || iso()) : null; } catch(e){ p = null; }
+  if (!p) return "";
+  var lb = "아직 완료 전";
+  if (p.done) lb = (window.HWPLAN && HWPLAN.padDoneLabel) ? HWPLAN.padDoneLabel(p) : "완료";
+  return '<div class="hw-padst' + (p.done ? " ok" : "") + '" role="status">' +
+    '<span class="em" aria-hidden="true">📚</span><b>오늘의 학습지</b>' +
+    '<span class="tx">' + esc(lb) + '</span></div>';
+}
 function render(){
   var box = $("pane-homework");
   if (!box) return;
@@ -10119,6 +10210,7 @@ function render(){
         shelfHTML(st) +
         '<div class="hw-card hw-listbox"><div class="hw-pethd"><b>☀️🌙 오늘의 숙제</b>' +
           '<span class="hw-hint">' + st.n + "/" + st.total + ' 완료</span></div>' +
+          padStudyRowHTML() +
           slotRowsHTML(st, "am", "☀️", "오전") + slotRowsHTML(st, "pm", "🌙", "오후") +
         "</div>" +
       "</div>" +
@@ -10218,6 +10310,13 @@ function renderHomeToday(){
         var ms = momSayLines();
         if (ms.length) return '<button class="htt mom" type="button" data-htgo="homework" title="' + esc(ms[0].em + " " + ms[0].tag + " " + ms[0].tx) + '">' +
           '<span class="hem">💬</span><b>엄마 한마디</b><em>' + esc(ms[0].tx) + '</em></button>';
+      } catch(e){}
+      return "";
+    })() +
+    (function(){
+      try {
+        var pad = (window.HWPLAN && HWPLAN.padStudyOf) ? HWPLAN.padStudyOf(t) : null;
+        if (pad && pad.done) return '<button class="htt done" type="button" data-htgo="homework" title="오늘의 학습지 (3D 패드학습) — ' + esc(HWPLAN.padDoneLabel ? HWPLAN.padDoneLabel(pad) : "완료") + '"><span class="hem">📚</span><b>학습지</b><em>완료</em></button>';
       } catch(e){}
       return "";
     })();
@@ -10856,6 +10955,7 @@ else start();
 return {
   render: render, renderAttend: renderAttend, refresh: refresh, bind: bind,
   renderHomeToday: renderHomeToday,
+  padStudyOf: padStudyOf, cachePadStudy: cachePadStudy, padDoneLabel: padDoneLabel,
   status: status, items: items, toggle: toggle, postpone: postpone,
   mergePlanLocal: mergePlanLocal, mergeAttend: mergeAttend, mergeMood: mergeMood,
   mergeAttendLocal: mergeAttendLocal, mergeMoodLocal: mergeMoodLocal,
@@ -12219,6 +12319,15 @@ body.pop1217-open{overflow:hidden}
   #pane-homework .shw-book-nm{font-size:max(calc(12.5px*var(--tf)),calc(1.35vh*var(--tx)));}
   #pane-homework .shw-book-pg{font-size:max(calc(11.5px*var(--tf)),calc(1.2vh*var(--tx)));}
 }
+/* 📚 오늘의 학습지(3D 패드학습) 완료 상태 줄 — 오늘의 숙제(hwplan)와 별도 줄로 공존 */
+#pane-homework .hw-padst{ display:flex; align-items:center; gap:.55vh; flex:0 0 auto; margin:0 0 .45vh;
+  padding:.55vh .75vh; border-radius:1vh; background:#F8F9FA; box-shadow:inset 0 0 0 .12vh #E5E7EB; min-width:0; }
+#pane-homework .hw-padst.ok{ background:#ECFDF3; box-shadow:inset 0 0 0 .12vh #BFE8D2; }
+#pane-homework .hw-padst .em{ font-size:1.55vh; flex:0 0 auto; }
+#pane-homework .hw-padst b{ font-size:1.3vh; font-weight:900; color:#1F2937; white-space:nowrap; flex:0 0 auto; }
+#pane-homework .hw-padst .tx{ margin-left:auto; min-width:0; font-size:1.2vh; font-weight:900; color:#6B7280;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#pane-homework .hw-padst.ok .tx{ color:#157347; }
 </style>
 <script id="popup1217js">
 /* =====================================================================
@@ -12240,8 +12349,17 @@ var S = { busy:false, cur:null, ac:null, poll:0, sounds:0, lastErr:"" };
 
 function $(id){ return document.getElementById(id); }
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
+/* popup.at · popup.ackAt 은 Date.now() ms 숫자가 기본 — ISO8601 문자열도 읽는다 (pad-study·family-dashboard 와 같은 규칙) */
+function ts(v){
+  if (v === null || v === undefined || v === "") return 0;
+  if (typeof v === "number") return isFinite(v) && v > 0 ? v : 0;
+  var st = String(v).trim();
+  if (/^\d+$/.test(st)){ var n = Number(st); return isFinite(n) ? n : 0; }
+  var t = Date.parse(st);
+  return isFinite(t) && t > 0 ? t : 0;
+}
 function pad2(n){ return n < 10 ? "0" + n : "" + n; }
-function hhmm(at){ var d = new Date(num(at)); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
+function hhmm(at){ var d = new Date(ts(at)); if (isNaN(d.getTime())) return ""; return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); }
 function rd(k, fb){ try { var v = localStorage.getItem(k); return v === null ? fb : JSON.parse(v); } catch(e){ return fb; } }
 function wr(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
 
@@ -12262,8 +12380,17 @@ function famCode(){
   return String(c || "").toUpperCase();
 }
 function nsOf(code){ return "haeyuli-" + String(code || "").toLowerCase(); }
+/* 응답이 오지 않는 연결에서도 S.busy 가 영영 묶이지 않게 7초 안에 끊는다 */
+function fetchT(url, opts, ms){
+  opts = opts || {};
+  var ctl = null;
+  try { if (window.AbortController){ ctl = new AbortController(); opts.signal = ctl.signal; } } catch(e){ ctl = null; }
+  var timer = ctl ? setTimeout(function(){ try { ctl.abort(); } catch(e){} }, ms || 7000) : 0;
+  return fetch(url, opts).then(function(r){ if (timer) clearTimeout(timer); return r; },
+                              function(e){ if (timer) clearTimeout(timer); throw e; });
+}
 function mbGet(code){
-  return fetch(MB + encodeURIComponent(nsOf(code)) + "/data?t=" + Date.now(), { cache:"no-store", mode:"cors" })
+  return fetchT(MB + encodeURIComponent(nsOf(code)) + "/data?t=" + Date.now(), { cache:"no-store", mode:"cors" }, 7000)
     .then(function(r){
       if (r.status === 404) return null;
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -12271,9 +12398,9 @@ function mbGet(code){
     });
 }
 function mbPut(code, doc){
-  return fetch(MB + encodeURIComponent(nsOf(code)) + "/data", {
+  return fetchT(MB + encodeURIComponent(nsOf(code)) + "/data", {
     method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(doc)
-  }).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return true; });
+  }, 7000).then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return true; });
 }
 
 /* ---------- 이 기기 확인 기록 ---------- */
@@ -12383,7 +12510,7 @@ function show(p){
   if (tt) tt.textContent = "엄마가 " + hhmm(p.at) + "에 보냈어요";
   el.classList.add("on");
   try { document.body.classList.add("pop1217-open"); } catch(e){}
-  S.cur = { id:String(p.id || ""), msg:String(p.msg || ""), at:num(p.at) };
+  S.cur = { id:String(p.id || ""), msg:String(p.msg || ""), at:ts(p.at) };
   sound(false);
 }
 function hide(){
@@ -12401,7 +12528,7 @@ function pushAck(id, at){
     if (!doc || typeof doc !== "object") return false;
     var p = (doc.popup && typeof doc.popup === "object") ? doc.popup : null;
     if (!p || String(p.id || "") !== String(id)) return false;   /* 그새 새 팝업으로 바뀌었으면 그대로 */
-    p.ackAt = Math.max(num(p.ackAt), num(at));
+    p.ackAt = Math.max(ts(p.ackAt), ts(at));
     p.ackBy = "pad";
     doc.popup = p;
     doc.v = doc.v || 1;
@@ -12429,7 +12556,7 @@ function check(){
     S.busy = false;
     var p = (doc && typeof doc.popup === "object" && doc.popup) ? doc.popup : null;
     if (!p || !p.id || !p.msg) return false;
-    var id = String(p.id), at = num(p.at), ackAt = num(p.ackAt);
+    var id = String(p.id), at = ts(p.at), ackAt = ts(p.ackAt);
     var local = num(ackMap()[id]);
     if (S.cur && S.cur.id === id) return true;                 /* 이미 떠 있음 */
     if (local && !ackAt){ pushAck(id, local); return false; }   /* 확인은 했는데 클라우드에 아직 → 다시 올린다 */
@@ -12456,6 +12583,11 @@ document.addEventListener("pointerdown", function(){
 document.addEventListener("visibilitychange", function(){ if (!document.hidden){ check(); startPoll(); } });
 window.addEventListener("focus", function(){ check(); });
 window.addEventListener("online", function(){ check(); });
+/* 이 기기의 다른 탭에서 확인(🙋)을 눌렀으면 여기 떠 있는 팝업도 닫는다 — 같은 팝업이 두 탭에 남지 않게 */
+window.addEventListener("storage", function(e){
+  if (!e || e.key !== ACK_KEY || !S.cur) return;
+  if (num(ackMap()[S.cur.id])) hide();
+});
 
 setTimeout(check, 1200);
 startPoll();
