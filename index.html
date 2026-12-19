@@ -9800,10 +9800,16 @@ function padStudyOf(ds){
 }
 function cachePadStudy(simpleHw, moneyDoc){
   var cur = padCacheLoad(), days = cur.days, changed = false;
-  var sh = obj(simpleHw), sd = obj(sh.days);
+  var sh = obj(simpleHw), sd = obj(sh.days), offDays = {};
   Object.keys(sd).forEach(function(dsk){
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dsk)) return;
     var x = obj(sd[dsk]);
+    if (x.padDone === false || x.padDone === 0){
+      /* 패드학습이 완료를 되돌렸으면(padDone:false) 캐시도 지우고 용돈 기록 폴백도 쓰지 않는다 */
+      offDays[dsk] = 1;
+      if (days[dsk]){ delete days[dsk]; changed = true; }
+      return;
+    }
     var on = (x.padDone === true || x.padDone === 1 || (typeof x.padDone === "number" && x.padDone > 0));
     if (!on) return;
     var rec = { done:true, at:padTsMs(x.padAt), total:Math.round(num(x.padTotal, 20)) || 20,
@@ -9818,7 +9824,7 @@ function cachePadStudy(simpleHw, moneyDoc){
     var parts = String(x.rid == null ? "" : x.rid).split("|");
     if (parts[0] !== "padstudy" || parts[2] !== "all1000") return;
     var dsk = parts[1]; if (!/^\d{4}-\d{2}-\d{2}$/.test(dsk)) return;
-    if (days[dsk] && days[dsk].done) return;
+    if (offDays[dsk] || (days[dsk] && days[dsk].done)) return;
     var m = String(x.at || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
     var at = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5])).getTime() : 0;
     days[dsk] = { done:true, at:at, total:20, first:-1, wd:-1, by:"money" };
