@@ -800,6 +800,24 @@ main{ padding:12px 10px 46px; }
 .books .bk{ font-size:.8rem; padding:8px 10px; }
 .row, .money-log .ml{ font-size:.84rem; padding:9px 10px; }
 footer a{ font-size:.8rem; }
+/* 📚 오늘의 학습지(3D 패드학습) 완료 상태 줄 */
+#hwBody .hw-padst{ display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 12px; border-radius:13px;
+  background:#F8F9FA; border:1px solid #E5E7EB; }
+#hwBody .hw-padst.ok{ background:var(--mint-soft); border-color:#BFE8D2; }
+#hwBody .hw-padst .em{ font-size:1.05rem; flex:0 0 auto; }
+#hwBody .hw-padst .tx{ flex:1; min-width:0; font-size:.86rem; font-weight:900; line-height:1.35; }
+#hwBody .hw-padst .tx .sub{ font-size:.7rem; font-weight:800; color:var(--muted); margin-left:2px; }
+#hwBody .hw-padst .tx small{ display:block; font-size:.72rem; color:var(--muted); font-weight:700; margin-top:1px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#hwBody .hw-padst.ok .tx small{ color:#157347; }
+#hwBody .hw-padst .st{ flex:0 0 auto; font-size:.76rem; font-weight:900; color:#6B7280; white-space:nowrap; }
+#hwBody .hw-padst.ok .st{ color:#157347; }
+@media(max-width:420px){
+  #hwBody .hw-padst{ padding:9px 10px; gap:8px; align-items:flex-start; }
+  #hwBody .hw-padst .tx{ font-size:.82rem; }
+  #hwBody .hw-padst .tx small{ white-space:normal; overflow:visible; text-overflow:clip; line-height:1.35; }
+  #hwBody .hw-padst .st{ font-size:.72rem; margin-top:1px; }
+}
 </style>
 </head>
 <body>
@@ -1188,6 +1206,8 @@ function trimFamilyDoc(doc, opts){
   }
   trimDays(doc.hwplan, hard ? 14 : 30);
   trimDays(doc.hwplanUn, hard ? 14 : 30);
+  /* 📚 3D 학습지 완료(simpleHw.days — haeyuli-pad-study.html 이 merge-POST)도 오래된 날짜부터 정리 */
+  try { trimDays(doc.simpleHw && typeof doc.simpleHw === "object" ? doc.simpleHw.days : null, hard ? 30 : 60); } catch(e){}
   if (doc.hwphoto && Array.isArray(doc.hwphoto.list) && doc.hwphoto.list.length > (hard ? 12 : 24)){
     var sortedP = doc.hwphoto.list.slice().sort(function(x, y){ return num(y.at) - num(x.at); });
     dropPhoto = sortedP.slice(hard ? 12 : 24);
@@ -3013,6 +3033,121 @@ function shelfMap(k){
 function cnt(o){ var n = 0; for (var k in (o || {})) if (o[k]) n++; return n; }
 function money(){ var m = pick(cloud().money, lsGet(K.money, null)); return (m && typeof m === "object") ? m : { piggy:0, bank:[], log:[] }; }
 function stars(){ var s = pick(cloud().stars, lsGet(K.stars, null)); return (s && typeof s === "object") ? num(s.total, 0) : 0; }
+
+/* =====================================================================
+   📚 3D 학습지(haeyuli-pad-study.html) 완료 상태 — 가족 문서(haeyuli-<코드>)에서 읽는다
+   · 합의한 공용 필드: simpleHw.days[YYYY-MM-DD].padDone = true
+     (패드학습이 오늘 학습을 끝내면 merge-POST 로 올린다)
+   · 지금 패드학습이 실제로 남기는 기록: money.log 의
+       rid "padstudy|YYYY-MM-DD|all1000"  (why "패드 학습지 · 오늘 학습지 모두 완료")
+     · 주간 개근 보너스는 "padstudy|week|YYYY-MM-DD|1000" (토요일 날짜)
+   · padDone[날짜] · padStudy[날짜] · simpleHw.padDone[날짜] 처럼 올라와도 함께 읽는다
+   · 둘 중 하나라도 있으면 완료 — 패드학습이 padDone 을 붙이기 전에도 바로 보인다
+   ===================================================================== */
+function padHHMM(ts){
+  var d = new Date(num(ts));
+  if (isNaN(d.getTime())) return "";
+  return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function padStudyOf(ds){
+  ds = String(ds || todayIso());
+  var c = cloud(), done = false, at = "", reward = 0, src = "";
+  var total = 0, first = -1, wd = -1, by = "";
+  function noteTime(v){
+    if (at || v === null || v === undefined) return;
+    if (typeof v === "number" && v > 1000000000){ at = padHHMM(v); return; }
+    var m = String(v).match(/(\d{1,2}):(\d{2})/);
+    if (m) at = (m[1].length < 2 ? "0" + m[1] : m[1]) + ":" + m[2];
+  }
+  function hit(v, s){
+    if (done || v === undefined || v === null) return;
+    var yes = false, t = null, mo = null;
+    if (v === true || v === 1) yes = true;
+    else if (typeof v === "number" && v > 0){ yes = true; t = v; }
+    else if (typeof v === "object" && !Array.isArray(v)){
+      var pd = v.padDone;
+      yes = (pd === true || (typeof pd === "number" && pd > 0));
+      if (yes){
+        t = (v.padAt !== undefined ? v.padAt : (v.at !== undefined ? v.at : null));
+        mo = (v.padMoney !== undefined ? v.padMoney : (v.money !== undefined ? v.money : null));
+      }
+    }
+    if (!yes) return;
+    done = true; src = s;
+    noteTime(t);
+    if (mo !== null && !isNaN(Number(mo))) reward = Math.round(Number(mo) || 0);
+  }
+  /* 최우선: 합의한 simpleHw.days[YYYY-MM-DD] = { padDone, padAt, padTotal, padFirst, padWd, padBy } */
+  try {
+    var sh = (c.simpleHw && typeof c.simpleHw === "object") ? c.simpleHw : null;
+    if (sh){
+      var days = (sh.days && typeof sh.days === "object") ? sh.days : null;
+      if (days && days[ds] !== undefined){
+        var dv = days[ds];
+        if (dv === true || typeof dv === "number") hit(dv, "simpleHw");
+        else if (dv && typeof dv === "object" && !Array.isArray(dv)){
+          var on = (dv.padDone === true || (typeof dv.padDone === "number" && dv.padDone > 0) || dv.padStudy === true || dv.padstudy === true || dv.pad === true);
+          if (on){
+            done = true; src = "simpleHw";
+            noteTime(dv.padAt !== undefined ? dv.padAt : dv.at);
+            total = Math.round(num(dv.padTotal, 20)) || 20;
+            if (dv.padFirst !== undefined && dv.padFirst !== null && isFinite(Number(dv.padFirst))) first = Math.max(0, Math.round(Number(dv.padFirst)));
+            if (dv.padWd !== undefined && dv.padWd !== null && isFinite(Number(dv.padWd))) wd = Number(dv.padWd);
+            by = String(dv.padBy || "");
+            if (dv.padMoney !== undefined && !isNaN(Number(dv.padMoney))) reward = Math.round(Number(dv.padMoney) || 0);
+            if (dv.padReward !== undefined && !reward && !isNaN(Number(dv.padReward))) reward = Math.round(Number(dv.padReward) || 0);
+          }
+        }
+      }
+      if (!done && sh.padDone && typeof sh.padDone === "object") hit(sh.padDone[ds], "simpleHw");
+      if (!done && sh.padStudy && typeof sh.padStudy === "object") hit(sh.padStudy[ds], "simpleHw");
+    }
+    if (!done && c.padDone && typeof c.padDone === "object") hit(c.padDone[ds], "padDone");
+    if (!done && c.padStudy && typeof c.padStudy === "object") hit(c.padStudy[ds], "padStudy");
+    if (!done && c.padstudy && typeof c.padstudy === "object") hit(c.padstudy[ds], "padstudy");
+  } catch(e){}
+  /* 실제 패드학습 기록(용돈 내역)에서도 찾는다 — 패드학습이 padDone 을 올리기 전에도 바로 보이게
+     rid "padstudy|YYYY-MM-DD|all1000" 만 하루 전체 완료 (주간 개근 "padstudy|week|토|1000" 은 제외) */
+  try {
+    var lg = money().log;
+    if (Array.isArray(lg)){
+      for (var i = 0; i < lg.length; i++){
+        var x = lg[i]; if (!x || typeof x !== "object") continue;
+        var rid = (x.rid == null ? "" : String(x.rid));
+        var parts = rid.split("|");
+        var isPad = (parts[0] === "padstudy");
+        var isDay = isPad && parts[1] === ds && parts[2] === "all1000";
+        if (!isDay && !isPad){
+          /* rid 가 없는 예전 기록은 사유·시각으로 한 번 더 확인 */
+          var why = String(x.why || "");
+          if (why.indexOf("패드 학습지") === 0 && why.indexOf("모두 완료") >= 0 && String(x.at || "").slice(0, 10) === ds) isDay = true;
+        }
+        if (!isDay) continue;
+        if (!done){ done = true; src = src || "money"; total = 20; }
+        if (!at) noteTime(x.at);
+        if (!reward && x.amt !== undefined && x.amt !== null && !isNaN(Number(x.amt))) reward = Math.round(Number(x.amt) || 0);
+        break;
+      }
+    }
+  } catch(e){}
+  return { ds:ds, done:done, at:at, reward:reward, src:src, total:total, first:first, wd:wd, by:by };
+}
+function padStudyText(ps){
+  if (!ps || !ps.done) return "아직 완료 전";
+  var t = "완료";
+  if (ps.total > 0) t += " · " + ps.total + "문제" + (ps.first >= 0 ? "(한번에 " + ps.first + "개)" : "");
+  if (ps.at) t += " · " + ps.at;
+  if (ps.reward > 0) t += " · 용돈 +" + ps.reward.toLocaleString("ko-KR") + "원";
+  return t;
+}
+function padStudyLineHTML(ds){
+  var ps = padStudyOf(ds || todayIso());
+  var sub = padStudyText(ps);
+  return '<div class="hw-padst' + (ps.done ? " ok" : "") + '" role="status">' +
+    '<span class="em" aria-hidden="true">📚</span>' +
+    '<span class="tx"><b>오늘의 학습지</b> <span class="sub">3D 패드학습</span><small>' + esc(sub) + '</small></span>' +
+    '<span class="st">' + (ps.done ? "✅ 완료" : "⏳ 대기") + '</span></div>';
+}
 function wbData(){
   /* 클라우드 + 이 기기 저장소를 합친다 — 이 기기에서 방금 추가해 아직 못 올린 문제집도 보이고,
      지운 문제집(del)은 어느 쪽에 남아 있어도 다시 보이지 않는다 */
@@ -3576,7 +3711,7 @@ function renderCheck(){
   } else {
     list = '<div class="empty">오늘은 등록된 숙제가 없어요</div>';
   }
-  $("hwBody").innerHTML = head + list;
+  $("hwBody").innerHTML = head + list + padStudyLineHTML(t);
 
   /* 수치 카드 */
   var si = streakInfo(), att = attendInfo(), mny = money(), st = stars();
@@ -5516,6 +5651,21 @@ paintSync();
 autoSync();
 if (famCode()) setTimeout(function(){ pull(false).then(function(){ wbFlush(); }); }, 250);
 
+/* 자정(KST)이 지나 날짜가 바뀌면 오늘 숙제·요일별 패드학습·패드학습 완료 상태를 새 날짜로 다시 그린다
+   (가족 코드가 없어도, 잠깐 화면이 멈춰 있어도 날짜가 넘어가면 바로) */
+var DAYWATCH = todayIso();
+function dayWatchTick(){
+  var t0 = todayIso();
+  if (t0 === DAYWATCH) return;
+  var prev0 = DAYWATCH;
+  DAYWATCH = t0;
+  if (SHW_DAY === prev0) SHW_DAY = t0;
+  try { renderAll(); } catch(e){}
+}
+setInterval(dayWatchTick, 15000);
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) dayWatchTick(); });
+window.addEventListener("focus", dayWatchTick);
+
 /* =====================================================================
    🎒 심플 숙제 2026-12-15 — 표지 사진 · 푼 페이지 인증 · 엄마 도장/코멘트 · 칭찬 목소리
    ===================================================================== */
@@ -5830,10 +5980,12 @@ function shwItemInfo(id, wid){
   return { em:"📌", sub:"", nm:id || "숙제" };
 }
 function renderShwDateBar(){
+  /* SHW_DAY 가 아직 자리 잡기 전(스크립트 첫 렌더)에도 오늘 날짜로 — input[type=date] 에 undefined 가 들어가 경고가 나던 것 */
+  var ds = SHW_DAY || todayIso();
   var inp = $("shwDatePick");
-  if (inp && inp.value !== SHW_DAY) inp.value = SHW_DAY;
+  if (inp && inp.value !== ds) inp.value = ds;
   var lbl = $("shwDayNow");
-  if (lbl) lbl.textContent = SHW_DAY === todayIso() ? "오늘" : shwDayLbl(SHW_DAY);
+  if (lbl) lbl.textContent = ds === todayIso() ? "오늘" : shwDayLbl(ds);
 }
 function shwSetDay(ds){
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ds || ""))) return;
@@ -5863,15 +6015,16 @@ function daySummaryOf(ds){
   var phs = 0, recs = 0;
   try { phs = SHW ? SHW.photosOn(ds).length : 0; } catch(e){}
   try { recs = SHW ? SHW.kidrecOn(ds).length : 0; } catch(e){}
-  return { ds:ds, total:total, done:done, pct:(total > 0 ? Math.round(done / total * 100) : 0), books:books, photos:phs, recs:recs };
+  var pds = padStudyOf(ds);       /* 📚 3D 패드학습 완료 여부 (가족 문서 기준) */
+  return { ds:ds, total:total, done:done, pct:(total > 0 ? Math.round(done / total * 100) : 0), books:books, photos:phs, recs:recs, pad:!!pds.done };
 }
 function renderShwWeek(){
   var host = $("shwWeek"); if (!host) return;
   if (!SHW){ host.innerHTML = ''; return; }
   var t = todayIso(), days = [], i;
   for (i = 6; i >= 0; i--) days.push(daySummaryOf(shwShift(t, -i)));
-  var sum = { done:0, total:0, photos:0, recs:0, books:0 };
-  days.forEach(function(x){ sum.done += x.done; sum.total += x.total; sum.photos += x.photos; sum.recs += x.recs; sum.books += x.books; });
+  var sum = { done:0, total:0, photos:0, recs:0, books:0, pad:0 };
+  days.forEach(function(x){ sum.done += x.done; sum.total += x.total; sum.photos += x.photos; sum.recs += x.recs; sum.books += x.books; if (x.pad) sum.pad++; });
   var rate = sum.total > 0 ? Math.round(sum.done / sum.total * 100) : 0;
   var cards = days.map(function(x){
     var d = new Date(x.ds + "T00:00:00");
@@ -5881,7 +6034,7 @@ function renderShwWeek(){
       '<span class="wd-d">' + (d.getMonth() + 1) + '/' + d.getDate() + ' <i>' + dow + '</i></span>' +
       '<b class="wd-p">' + (x.total > 0 ? (x.done + '<em>/' + x.total + '</em>') : '—') + '</b>' +
       '<span class="wd-bar"><i style="width:' + (x.total > 0 ? x.pct : 0) + '%"></i></span>' +
-      '<span class="wd-meta">' + (x.books ? '📖' + x.books + ' ' : '') + (x.photos ? '📷' + x.photos + ' ' : '') + (x.recs ? '🎙' + x.recs : '') + '</span>' +
+      '<span class="wd-meta">' + (x.pad ? '📚 ' : '') + (x.books ? '📖' + x.books + ' ' : '') + (x.photos ? '📷' + x.photos + ' ' : '') + (x.recs ? '🎙' + x.recs : '') + '</span>' +
     '</button>';
   }).join("");
   var photos = [], recs = [];
@@ -5901,7 +6054,8 @@ function renderShwWeek(){
   }).join("") + '</div>' : "";
   host.innerHTML =
     '<div class="shw-week-sum"><span><b>' + rate + '%</b> 완료율</span><span><b>' + sum.done + '</b>/' + sum.total + ' 숙제</span>' +
-      '<span><b>' + sum.books + '</b>권</span><span><b>' + sum.photos + '</b>장 사진</span><span><b>' + sum.recs + '</b>개 녹음</span></div>' +
+      '<span><b>' + sum.books + '</b>권</span><span><b>' + sum.photos + '</b>장 사진</span><span><b>' + sum.recs + '</b>개 녹음</span>' +
+      '<span><b>' + sum.pad + '</b>일 패드학습</span></div>' +
     '<div class="shw-week-grid">' + cards + '</div>' +
     '<div class="shw-week-h">📷 이번 주 사진 모아보기 <span>' + photos.length + '장</span></div>' + strip + recStrip;
   if ($("shwWeekSub")) $("shwWeekSub").textContent = "최근 7일 · 완료율 " + rate + "%";
@@ -6189,14 +6343,25 @@ function shvNav(dir){
    ===================================================================== */
 var POP = { busy:false };
 
+/* popup.at · popup.ackAt 은 Date.now() ms 숫자가 기본이지만 ISO8601 문자열도 읽는다
+   (해율이네 피클 pad-study·family-dashboard 와 같은 규칙) */
+function popTsMs(v){
+  if (v === null || v === undefined || v === "") return 0;
+  if (typeof v === "number") return isFinite(v) && v > 0 ? v : 0;
+  var s = String(v).trim();
+  if (/^\d+$/.test(s)){ var n = Number(s); return isFinite(n) ? n : 0; }
+  var t = Date.parse(s);
+  return isFinite(t) && t > 0 ? t : 0;
+}
 function popDoc(){
   var d = (CLOUD && typeof CLOUD === "object" && CLOUD.popup && typeof CLOUD.popup === "object") ? CLOUD.popup : null;
   if (!d) return { id:"", msg:"", at:0, ackAt:0 };
-  return { id:String(d.id || ""), msg:String(d.msg == null ? "" : d.msg).slice(0, 60), at:num(d.at), ackAt:num(d.ackAt) };
+  return { id:String(d.id || ""), msg:String(d.msg == null ? "" : d.msg).slice(0, 60), at:popTsMs(d.at), ackAt:popTsMs(d.ackAt) };
 }
 function popHJ(at){
+  at = popTsMs(at);
   if (!at) return "";
-  var d = new Date(num(at));
+  var d = new Date(at);
   return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
 }
 /* famMerge 는 SIMPLE_HW 모듈 안에 있다 — 가족 문서의 popup 키만 읽어 그 자리만 바꿔 올린다 */
@@ -6212,8 +6377,14 @@ function popRender(){
   if (sub) sub.textContent = p.at ? ("마지막 " + popHJ(p.at)) : "";
   if (now){
     if (p.at){
+      var acked = !!p.ackAt && p.ackAt >= p.at;
+      var stale = !acked && (Date.now() - p.at) > 8 * 60 * 60 * 1000;   /* 패드는 8시간 지난 팝업을 띄우지 않는다 */
       now.hidden = false;
-      now.innerHTML = "지금 패드에 떠 있는 팝업 — <b>" + esc(p.msg) + "</b> · " + popHJ(p.at) + " 보냄";
+      now.innerHTML = (acked
+          ? ("마지막 팝업 — <b>" + esc(p.msg) + "</b> · " + popHJ(p.at) + " 보냄 · 🙋 해율이가 확인했어요")
+          : stale
+            ? ("지난 팝업 (8시간이 지나 패드에는 안 떠요) — <b>" + esc(p.msg) + "</b> · " + popHJ(p.at) + " 보냄")
+            : ("지금 패드에 떠 있는 팝업 — <b>" + esc(p.msg) + "</b> · " + popHJ(p.at) + " 보냄"));
     } else {
       now.hidden = true;
       now.innerHTML = "";
