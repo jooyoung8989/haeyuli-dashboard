@@ -900,6 +900,7 @@ button, input, select{ font-family:inherit; }
   var GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta';
   var GEMINI_FOUND_LS = 'charm.gemini.model.v1';
   var GEMINI_FOUND_TTL = 24 * 60 * 60 * 1000;   /* 자동 선택한 모델 24시간 캐시 */
+  var GEMINI_TRY_MAX = 5;   /* 404(종료)·503/429/500(과부하) 때 다음 순위까지 시도할 모델 수 */
   var GEMINI_EXCLUDE = /(tts|image|thinking|embed|aqa|live|audio|transcribe|nano-banana|omni|vision|learnlm|robotics|computer-use|deep-research|veo|imagen|lyria|guard)/i;
   var AIH_MAX = 24;   /* 최근 12턴 (user/assistant 교대) */
 
@@ -1828,14 +1829,33 @@ button, input, select{ font-family:inherit; }
     for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
     return 'k' + (h >>> 0).toString(36) + '.' + s.length;
   }
-  function geminiCachedModel(key){
+  /* 캐시에 저장된 모델 목록(1순위부터). 예전 형식({model}만 있음)도 1개짜리 목록으로 읽는다 */
+  function geminiCachedModels(key){
     var c = lsJson(GEMINI_FOUND_LS, null);
-    if (!c || !c.model || c.fp !== geminiKeyFp(key)) return '';
-    if (!c.at || (Date.now() - c.at) > GEMINI_FOUND_TTL) return '';
-    return normalizeGeminiModel(c.model);
+    if (!c || !c.model || c.fp !== geminiKeyFp(key)) return [];
+    if (!c.at || (Date.now() - c.at) > GEMINI_FOUND_TTL) return [];
+    var raw = [c.model].concat(Array.isArray(c.models) ? c.models : []);
+    var out = [];
+    raw.forEach(function(x){ var n = normalizeGeminiModel(x); if (n && out.indexOf(n) < 0) out.push(n); });
+    return out;
   }
-  function geminiRemember(key, model){
-    lsJsonSet(GEMINI_FOUND_LS, { fp: geminiKeyFp(key), model: model, at: Date.now() });
+  function geminiCachedModel(key){
+    var a = geminiCachedModels(key);
+    return a.length ? a[0] : '';
+  }
+  /* 성공한 모델을 1순위로, 탐색 목록의 나머지 모델도 함께 캐시 — 다음에 1순위가 503이면 2·3순위로 바로 우회 */
+  function geminiRemember(key, model, list){
+    var raw = [model].concat(Array.isArray(list) ? list : []);
+    var out = [];
+    raw.forEach(function(x){ var n = normalizeGeminiModel(x); if (n && out.indexOf(n) < 0) out.push(n); });
+    if (!out.length) return;
+    lsJsonSet(GEMINI_FOUND_LS, { fp: geminiKeyFp(key), model: out[0], models: out.slice(0, GEMINI_TRY_MAX + 2), at: Date.now() });
+  }
+  /* 404(모델 종료) 말고도 503·429·500 등 서버 과부하·일시 장애도 다음 모델로 우회한다 */
+  function geminiIsBusy(r){
+    if (!r || r.ok) return false;
+    var st = Number(r.status) || 0;
+    return st === 429 || st === 500 || st === 502 || st === 503 || st === 504;
   }
   function geminiModelMeta(name){
     var n = String(name || '').replace(/^models\//, '').toLowerCase();
@@ -1896,7 +1916,7 @@ button, input, select{ font-family:inherit; }
       if (!names.length){
         return { ok:false, status:res.status || 200, models:[], model:'', error:'AI 연결 확인 필요 (사용 가능한 Gemini 모델이 목록에 없어 — 전체 ' + res.models.length + '개)', detail:'' };
       }
-      geminiRemember(key, names[0]);
+      geminiRemember(key, names[0], names);
       return { ok:true, status:res.status || 200, models:names, model:names[0], error:'', detail:'' };
     });
   }
@@ -1960,21 +1980,22 @@ button, input, select{ font-family:inherit; }
       function geminiRun(chain, auto, skip){
         var list = (chain || []).filter(function(m, i, a){ return m && a.indexOf(m) === i && !(skip && skip.indexOf(m) >= 0); });
         var idx = 0, tried = [];
+        function failOut(){
+          var last = tried[tried.length - 1] || { status:0, detail:'' };
+          var label = tried.length ? (tried[0].model + (tried.length > 1 ? ' 외 ' + (tried.length - 1) + '개' : '')) : 'gemini';
+          return { ok:false, text:'', status:last.status, model:tried.length ? tried[0].model : '', error:aiErrText(last.status, 'gemini · ' + label, last.detail), detail:last.detail,
+                   tried:tried.map(function(x){ return x.model; }), exhausted:(idx >= list.length) };
+        }
         function next(){
-          if (idx >= list.length){
-            var last = tried[tried.length - 1] || { status:0, detail:'' };
-            var label = tried.length ? (tried[0].model + (tried.length > 1 ? ' 외 ' + (tried.length - 1) + '개' : '')) : 'gemini';
-            return { ok:false, text:'', status:last.status, model:tried.length ? tried[0].model : '', error:aiErrText(last.status, 'gemini · ' + label, last.detail), detail:last.detail };
-          }
+          if (idx >= list.length) return failOut();
           var m = list[idx++];
           return geminiOnce(m, false).then(function(r){
-            if (r.ok){ r.auto = !!auto; if (auto){ try{ geminiRemember(gKey, m); }catch(e){} } return r; }
+            if (r.ok){ r.auto = !!auto; if (auto){ try{ geminiRemember(gKey, m, chain || list); }catch(e){} } return r; }
             tried.push(r);
             /* 타임아웃·네트워크 오류(status 0)는 최대 2개 모델까지만 시도 */
-            if (r.status === 0 && tried.length >= 2){
-              var label0 = tried[0].model + (tried.length > 1 ? ' 외 ' + (tried.length - 1) + '개' : '');
-              return { ok:false, text:'', status:0, model:tried[0].model, error:aiErrText(0, 'gemini · ' + label0, ''), detail:'' };
-            }
+            if (r.status === 0 && tried.length >= 2) return failOut();
+            /* 키·권한 오류(400/403 중 모델 문제가 아닌 것)는 다른 모델도 같으므로 바로 중단 */
+            if ((r.status === 400 || r.status === 403) && !geminiIsModelGone(r)) return failOut();
             return next();
           });
         }
@@ -1983,53 +2004,63 @@ button, input, select{ font-family:inherit; }
       function geminiIsModelGone(r){
         return !!r && !r.ok && (r.status === 404 || (r.status === 400 && /not found|no longer available|not supported|unknown model|invalid model/i.test(String(r.detail || ''))));
       }
-      function geminiTryStatic(prevErr){
-        return geminiRun(GEMINI_FALLBACKS.slice(0, 3), true, gUser ? [gUser] : []).then(function(r){
+      function geminiTryStatic(prevErr, skip){
+        var sk = (skip || []).slice();
+        if (gUser && sk.indexOf(gUser) < 0) sk.push(gUser);
+        return geminiRun(GEMINI_FALLBACKS.slice(0, GEMINI_TRY_MAX), true, sk).then(function(r){
           if (r.ok || r.model) return r;
           return prevErr || r;
         });
       }
       /* ListModels 로 사용자 키에 실제로 열린 최신 Flash 모델을 찾아 호출 */
-      function geminiDiscoverAndRun(prevErr){
+      function geminiDiscoverAndRun(prevErr, skip){
+        var sk = (skip || []).slice();
+        function staticFallback(d, pre){
+          return geminiTryStatic(pre, sk).then(function(r2){
+            if (r2.ok) return r2;
+            if (prevErr){
+              /* 사용자 모델이 404 였고 목록 조회도 키 오류(400/403)면 키 오류를 보고 */
+              if (r2.status === 404 && d && (d.status === 400 || d.status === 403)) return { ok:false, text:'', status:d.status, model:gUser || '', error:d.error, detail:d.detail };
+              return r2.status === 0 ? prevErr : r2;
+            }
+            return r2.model ? r2 : { ok:false, text:'', status:r2.status || (d && d.status) || 0, model:'', error:((d && d.error) || r2.error), detail:(r2.detail || (d && d.detail) || '') };
+          });
+        }
         return geminiDiscover(gKey).then(function(d){
           if (d.ok){
-            return geminiRun(d.models.slice(0, 3), true, gUser ? [gUser] : []).then(function(r){
-              return r.ok ? r : (r.model ? r : (prevErr || r));
+            return geminiRun(d.models.slice(0, GEMINI_TRY_MAX), true, sk).then(function(r){
+              if (r.ok || r.model) return r;
+              /* 탐색 목록의 모델을 이미 다 시도했으면 정적 폴백으로 한 번 더 */
+              return sk.length ? staticFallback(d, prevErr) : (prevErr || r);
             });
           }
           /* 목록 조회가 네트워크 오류면 더 시도하지 않는다 */
           if (d.status === 0) return prevErr || { ok:false, text:'', status:0, model:gUser || '', error:d.error, detail:'' };
           /* 목록 조회가 실패해도 정적 기본 목록으로 한 번 더 시도 */
-          return geminiTryStatic(prevErr).then(function(r2){
-            if (r2.ok) return r2;
-            if (prevErr){
-              /* 사용자 모델이 404 였고 목록 조회도 키 오류(400/403)면 키 오류를 보고 */
-              if (r2.status === 404 && (d.status === 400 || d.status === 403)) return { ok:false, text:'', status:d.status, model:gUser || '', error:d.error, detail:d.detail };
-              return r2.status === 0 ? prevErr : r2;
-            }
-            return r2.model ? r2 : { ok:false, text:'', status:r2.status || d.status, model:'', error:(d.error || r2.error), detail:(r2.detail || d.detail) };
-          });
+          return staticFallback(d, prevErr);
         });
       }
-      /* ① 사용자가 적은 모델 → 404면 자동 탐색으로 폴백 */
-      if (gUser){
-        return geminiOnce(gUser, false).then(function(r){
-          if (r.ok){ r.auto = false; return r; }
-          if (geminiIsModelGone(r)) return geminiDiscoverAndRun(r);
+      /* 404·503/429/500 이후: 새로 탐색한 목록 → 정적 폴백 순으로 아직 안 쓴 다음 모델을 시도 */
+      function geminiRecover(prev, triedModels){
+        var skip = (triedModels || []).slice();
+        return geminiDiscoverAndRun(prev, skip).then(function(r){
+          if (r && r.ok) return r;
+          if (r && r.model) return r;
+          return prev || r;
+        });
+      }
+      /* ① 사용자가 적은 모델, 없으면 캐시된 자동 선택 모델(목록 전체)부터 시도
+            → 404(종료) 또는 503/429/500(과부하·일시 장애)이면 다음 순위 모델로 자동 우회 */
+      var gChain = gUser ? [gUser] : geminiCachedModels(gKey).slice(0, GEMINI_TRY_MAX);
+      if (gChain.length){
+        return geminiRun(gChain, !gUser, []).then(function(r){
+          if (r.ok) return r;
+          if (r.exhausted && (geminiIsModelGone(r) || geminiIsBusy(r))) return geminiRecover(r, r.tried || gChain);
           return r;
         });
       }
-      /* ② 캐시된 자동 선택 모델 → 404면 다시 탐색 */
-      var gCached = geminiCachedModel(gKey);
-      if (gCached){
-        return geminiOnce(gCached, false).then(function(r){
-          if (r.ok){ r.auto = true; return r; }
-          if (geminiIsModelGone(r)) return geminiDiscoverAndRun(r);
-          return r;
-        });
-      }
-      /* ③ 처음부터 ListModels 로 탐색 */
-      return geminiDiscoverAndRun(null);
+      /* ② 처음부터 ListModels 로 탐색 */
+      return geminiDiscoverAndRun(null, []);
     }
     return Promise.resolve({ ok:false, text:'', status:-1, model:'', error:'알 수 없는 AI 제공자', detail:'' });
   }
@@ -2581,7 +2612,7 @@ button, input, select{ font-family:inherit; }
     paintHistStat();
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FOUND_LS:GEMINI_FOUND_LS, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.5' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.6' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
