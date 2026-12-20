@@ -853,9 +853,10 @@ button, input, select{ font-family:inherit; }
   var GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta';
   var GEMINI_FOUND_LS = 'charm.gemini.model.v1';
   var GEMINI_FOUND_TTL = 24 * 60 * 60 * 1000;   /* 자동 선택한 모델 24시간 캐시 */
-  var GEMINI_TRY_MAX = 5;   /* 404(종료)·503/429/500(과부하)·시간 초과 때 다음 순위까지 시도할 모델 수 */
+  var GEMINI_TRY_MAX = 5;   /* 404(종료)·503/429/500(과부하) 때 다음 순위까지 시도할 모델 수 */
+  var GEMINI_TIMEOUT_TRY_MAX = 3;   /* 타임아웃·네트워크 오류(status 0) 때 다음 모델까지 시도할 최대 모델 수 */
   var GEMINI_EXCLUDE = /(tts|image|thinking|embed|aqa|live|audio|transcribe|nano-banana|omni|vision|learnlm|robotics|computer-use|deep-research|veo|imagen|lyria|guard)/i;
-  var AI_TIMEOUT = 4500;      /* 모델 1개 호출 최대 대기(ms) — 넘으면 즉시 abort 하고 다음 모델로 넘어간다 */
+  var AI_TIMEOUT = 9500;      /* 모델 1개 호출 최대 대기(ms) — 모바일 5~8초 응답을 기다리고, 넘으면 abort 하고 다음 모델로 넘어간다 */
   var AI_LIST_TIMEOUT = 4500; /* ListModels 조회 최대 대기(ms) */
   var AIH_MAX = 16;           /* 로컬 저장: 최근 8턴 (user/assistant 교대) */
   var AIH_SEND_MAX = 12;      /* 요청 전송: 최근 6턴(12메시지)만 보내 두 번째 질문부터의 지연을 줄인다 */
@@ -2025,8 +2026,8 @@ button, input, select{ font-family:inherit; }
               return r;
             }
             tried.push(r);
-            /* 타임아웃·네트워크 오류(status 0)는 4.5초씩 빠르게 abort 하며 최대 2개 모델까지만 시도 */
-            if (r.status === 0 && tried.length >= 2) return failOut();
+            /* 타임아웃·네트워크 오류(status 0)는 9.5초씩 기다리다 abort 하며 최소 3개 모델까지 시도 */
+            if (r.status === 0 && tried.length >= GEMINI_TIMEOUT_TRY_MAX) return failOut();
             /* 키·권한 오류(400/403 중 모델 문제가 아닌 것)는 다른 모델도 같으므로 바로 중단 */
             if ((r.status === 400 || r.status === 403) && !geminiIsModelGone(r)) return failOut();
             return next();
@@ -2067,9 +2068,7 @@ button, input, select{ font-family:inherit; }
               return sk.length ? staticFallback(d, prevErr) : (prevErr || r);
             });
           }
-          /* 목록 조회가 네트워크 오류면 더 시도하지 않는다 */
-          if (d.status === 0) return prevErr || { ok:false, text:'', status:0, model:gUser || '', error:d.error, detail:'' };
-          /* 목록 조회가 실패해도 정적 기본 목록으로 한 번 더 시도 */
+          /* 목록 조회가 네트워크 오류·시간 초과여도 정적 기본 모델 목록으로 최소 3개까지 시도 */
           return staticFallback(d, prevErr);
         });
       }
@@ -2088,7 +2087,8 @@ button, input, select{ font-family:inherit; }
       if (gChain.length){
         return geminiRun(gChain, !gUser, []).then(function(r){
           if (r.ok) return r;
-          if (r.exhausted && (geminiIsModelGone(r) || geminiIsBusy(r))) return geminiRecover(r, r.tried || gChain);
+          var needMore = r.status === 0 && (!r.tried || r.tried.length < GEMINI_TIMEOUT_TRY_MAX);
+          if (r.exhausted && (geminiIsModelGone(r) || geminiIsBusy(r) || needMore)) return geminiRecover(r, r.tried || gChain);
           return r;
         });
       }
@@ -2645,7 +2645,7 @@ button, input, select{ font-family:inherit; }
     paintHistStat();
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.8' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.9' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
