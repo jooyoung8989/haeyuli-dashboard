@@ -20,8 +20,8 @@
   --accentDeep:#c95c7a;
   --accent2:#ffd47a;
   --glow:rgba(255,140,170,.5);
-  --screen1:#2a162c;
-  --screen2:#0c0813;
+  --screen1:#19263f;
+  --screen2:#060b16;
   --orb:min(70vw, 40vh, 300px);
   --talk:clamp(64px, 19vw, 80px);
   --safe-t:env(safe-area-inset-top, 0px);
@@ -348,6 +348,88 @@ button, input, select{ font-family:inherit; }
 #app[data-state="thinking"] .thdots{ display:flex; }
 @keyframes thd{ 0%,100%{ transform:translateY(0); opacity:.35; } 50%{ transform:translateY(-6px); opacity:1; } }
 
+/* ===== 3D cream retriever (참이) ===== */
+#charDog{
+  left:0; top:0; width:100%; height:100%;
+  transform:none; opacity:0; border-radius:50%; overflow:hidden;
+  filter:none; z-index:2; transition:opacity .3s ease;
+}
+#charDog.on{ opacity:1; transform:none; }
+#charDog.pet{ animation:none; }
+#app[data-mode="emma"] #charDog{ display:none; }
+#charDog .p3d-wrap{
+  position:absolute; left:0; top:0; right:0; bottom:0;
+  border-radius:50%; overflow:hidden;
+  transform-origin:50% 62%; will-change:transform;
+  animation:p3dbreathe 3.6s ease-in-out infinite;
+  transition:box-shadow .3s ease;
+}
+#charDog.vidon .p3d-wrap{ animation:none; }
+.p3d{
+  position:absolute; left:0; top:0; width:100%; height:100%;
+  display:block; border:0; outline:0;
+  object-fit:cover; object-position:50% 46%;
+  user-select:none; -webkit-user-select:none; -webkit-user-drag:none; -webkit-touch-callout:none;
+  pointer-events:none;
+}
+.p3d-img{ opacity:0; transition:opacity .32s ease; z-index:2; }
+.p3d-img[data-key="base"]{ opacity:1; z-index:0; }
+.p3d-vid{ opacity:0; transition:opacity .55s ease; z-index:1; background:#060b16; }
+#charDog.vidon .p3d-vid{ opacity:1; }
+#charDog[data-img="happy"] .p3d-img[data-key="happy"],
+#charDog[data-img="sleepy"] .p3d-img[data-key="sleepy"],
+#charDog[data-img="love"] .p3d-img[data-key="love"]{ opacity:1; }
+/* 가장자리 부드러운 비네팅 + 상단 상태칩 가독성 */
+.p3d-vig{
+  position:absolute; left:0; top:0; right:0; bottom:0; z-index:3; border-radius:50%; pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(4,8,18,.62) 0%, rgba(4,8,18,0) 17%, rgba(4,8,18,0) 82%, rgba(4,8,18,.5) 100%),
+    radial-gradient(circle at 50% 46%, rgba(5,9,20,0) 46%, rgba(5,9,20,.34) 72%, rgba(4,7,16,.82) 92%, rgba(3,5,12,.97) 100%);
+  box-shadow:inset 0 0 30px 10px rgba(3,6,15,.85);
+}
+.p3d-fx{ position:absolute; left:0; top:0; width:100%; height:100%; z-index:4; pointer-events:none; overflow:visible; }
+/* 상태·표정별 3D 모션 */
+@keyframes p3dbreathe{ 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(-1.5px) scale(1.024); } }
+@keyframes p3dlisten{ 0%,100%{ transform:scale(1.035); } 50%{ transform:scale(1.07); } }
+@keyframes p3dbounce{ from{ transform:translateY(0) scale(1); } to{ transform:translateY(-4px) scale(1.035); } }
+@keyframes p3dthink{ 0%,100%{ transform:rotate(0deg) translateY(0) scale(1.02); } 35%{ transform:rotate(-2.6deg) translateY(-1px) scale(1.03); } 70%{ transform:rotate(2.2deg) translateY(0) scale(1.03); } }
+@keyframes p3dhappy{ from{ transform:translateY(0) scale(1.01); } to{ transform:translateY(-3px) scale(1.04); } }
+@keyframes p3dwink{ 0%,100%{ transform:rotate(0deg) scale(1.02); } 30%{ transform:rotate(-2.5deg) scale(1.035); } 60%{ transform:rotate(2.5deg) scale(1.035); } }
+@keyframes p3dstar{ 0%,100%{ transform:scale(1.015) rotate(-1deg); } 50%{ transform:scale(1.06) rotate(1.2deg); } }
+@keyframes p3dshy{ 0%,100%{ transform:translateY(0) rotate(0deg) scale(1.02); } 50%{ transform:translateY(1.5px) rotate(1.6deg) scale(1.03); } }
+@keyframes p3dsleep{ 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(2.5px) scale(1.03,.985); } }
+@keyframes p3dsad{ 0%,100%{ transform:translateY(2px) scale(1); } 50%{ transform:translateY(4px) scale(1.02,.99); } }
+@keyframes p3dcurious{ 0%,100%{ transform:rotate(-2deg) scale(1.01); } 50%{ transform:rotate(2.2deg) scale(1.02); } }
+@keyframes petpop3d{ 0%{ transform:scale(1); } 25%{ transform:scale(1.08,.93); } 55%{ transform:scale(.965,1.05); } 80%{ transform:scale(1.03,.99); } 100%{ transform:scale(1); } }
+#app[data-state="listening"] #charDog .p3d-wrap{ animation:p3dlisten 1.5s ease-in-out infinite; box-shadow:inset 0 0 0 2px rgba(255,160,182,.55), inset 0 0 34px 6px var(--glow); }
+#app[data-state="speaking"] #charDog .p3d-wrap{ animation:p3dbounce .36s ease-in-out infinite alternate; }
+#app[data-state="thinking"] #charDog .p3d-wrap{ animation:p3dthink 2.2s ease-in-out infinite; }
+#app[data-expr="happy"] #charDog .p3d-wrap{ animation:p3dhappy .52s ease-in-out infinite alternate; }
+#app[data-expr="wink"] #charDog .p3d-wrap{ animation:p3dwink 1.1s ease-in-out infinite; }
+#app[data-expr="star"] #charDog .p3d-wrap{ animation:p3dstar .82s ease-in-out infinite; }
+#app[data-expr="shy"] #charDog .p3d-wrap{ animation:p3dshy 2s ease-in-out infinite; }
+#app[data-expr="sleepy"] #charDog .p3d-wrap{ animation:p3dsleep 4.6s ease-in-out infinite; }
+#app[data-expr="sad"] #charDog .p3d-wrap{ animation:p3dsad 3.6s ease-in-out infinite; }
+#app[data-expr="sad"] #charDog .p3d{ filter:saturate(.8) brightness(.93); }
+#app[data-expr="curious"] #charDog .p3d-wrap{ animation:p3dcurious 1.8s ease-in-out infinite; }
+#charDog.pet .p3d-wrap{ animation:petpop3d .6s cubic-bezier(.34,1.56,.64,1) !important; }
+/* 3D 풀블리드 이미지 위로 링·반짝이·유리 반사를 올린다 */
+.rings{ z-index:3; }
+.spark{ z-index:3; }
+.scan{ z-index:4; }
+.statechip{ z-index:6; }
+.thdots{ z-index:6; }
+.glass{ z-index:5; }
+/* 말하는 중 오디오 링 (음파) */
+#app[data-state="speaking"] .rings i{ animation:ringpulse 1.15s ease-out infinite; }
+#app[data-state="speaking"] .rings i:nth-child(2){ animation-delay:.38s; }
+#app[data-state="speaking"] .rings i:nth-child(3){ animation-delay:.76s; }
+/* AI 연결 테스트 결과 */
+.fnote.ai-test{ margin-top:6px; font-weight:800; word-break:break-word; }
+.fnote.ai-test.ok{ color:#7ff0b6; }
+.fnote.ai-test.err{ color:#ff9d9d; }
+.mbtns .btn{ white-space:nowrap; }
+
 /* ---- caption (subtitle) ---- */
 .caption{
   position:relative; z-index:5;
@@ -564,143 +646,40 @@ button, input, select{ font-family:inherit; }
             <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
             <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
 
-            <!-- 강아지 (기본 캐릭터 · 참이) -->
-            <svg id="charDog" class="char dog on" viewBox="0 0 200 200" aria-hidden="true">
-              <defs>
-                <linearGradient id="dgFur" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#fffbf2"/><stop offset=".55" stop-color="#ffe9c7"/><stop offset="1" stop-color="#f8d09c"/>
-                </linearGradient>
-                <linearGradient id="dgBodyG" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#fff2dc"/><stop offset="1" stop-color="#f3c389"/>
-                </linearGradient>
-                <linearGradient id="dgEar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#e3a26a"/><stop offset="1" stop-color="#c67c45"/>
-                </linearGradient>
-                <linearGradient id="dgCollar" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#6fb0ff"/><stop offset="1" stop-color="#3f7fe0"/>
-                </linearGradient>
-                <radialGradient id="dgNose" cx=".35" cy=".3" r=".9">
-                  <stop offset="0" stop-color="#7d4c34"/><stop offset="1" stop-color="#3a2016"/>
-                </radialGradient>
-              </defs>
-              <ellipse cx="100" cy="184" rx="44" ry="7" fill="#000" opacity=".3"/>
-              <g id="dogBody">
-                <!-- tail -->
-                <g id="dogTail">
-                  <path d="M126 156 C144 152 158 142 160 124" fill="none" stroke="#6b3f22" stroke-width="15" stroke-linecap="round"/>
-                  <path d="M126 156 C144 152 158 142 160 124" fill="none" stroke="#efb67a" stroke-width="9.5" stroke-linecap="round"/>
-                  <path d="M156 133 C159 128 160 124 160 120" fill="none" stroke="#fff6e8" stroke-width="9.5" stroke-linecap="round"/>
+            <!-- 강아지 (3D 크림 리트리버 · 참이) -->
+            <div id="charDog" class="char dog on" data-img="base" aria-hidden="true">
+              <div class="p3d-wrap">
+                <img class="p3d p3d-img" data-key="base" src="assets/charm/puppy_3d_base.webp" alt="" draggable="false" decoding="async">
+                <video id="p3dVid" class="p3d p3d-vid" muted loop playsinline autoplay preload="auto" poster="assets/charm/puppy_3d_base.webp" disablepictureinpicture aria-hidden="true" tabindex="-1">
+                  <source src="assets/charm/puppy-musecharm-3d.mp4" type="video/mp4">
+                </video>
+                <img class="p3d p3d-img" data-key="happy" src="assets/charm/puppy_3d_happy.webp" alt="" draggable="false" decoding="async">
+                <img class="p3d p3d-img" data-key="sleepy" src="assets/charm/puppy_3d_sleepy.webp" alt="" draggable="false" decoding="async">
+                <img class="p3d p3d-img" data-key="love" src="assets/charm/puppy_3d_love.webp" alt="" draggable="false" decoding="async">
+                <div class="p3d-vig"></div>
+              </div>
+              <svg class="p3d-fx" viewBox="0 0 200 200" aria-hidden="true">
+                <g class="fx fx-hearts">
+                  <g transform="translate(26 52) rotate(-16) scale(1.05)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff6f93"/></g>
+                  <g transform="translate(154 46) rotate(14) scale(.95)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff8aa8"/></g>
+                  <g transform="translate(40 136) rotate(-12) scale(.85)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff7f9d"/></g>
                 </g>
-                <!-- body -->
-                <ellipse cx="100" cy="155" rx="43" ry="28" fill="url(#dgBodyG)" stroke="#6b3f22" stroke-width="3.2"/>
-                <ellipse cx="100" cy="161" rx="24" ry="17" fill="#fffaf0"/>
-                <!-- front paws -->
-                <ellipse cx="79" cy="177" rx="15" ry="9.5" fill="#fff7e8" stroke="#6b3f22" stroke-width="3"/>
-                <ellipse cx="121" cy="177" rx="15" ry="9.5" fill="#fff7e8" stroke="#6b3f22" stroke-width="3"/>
-                <path d="M74 179 v4 M79 179.5 v5 M84 179 v4" fill="none" stroke="#c99a6a" stroke-width="2" stroke-linecap="round"/>
-                <path d="M116 179 v4 M121 179.5 v5 M126 179 v4" fill="none" stroke="#c99a6a" stroke-width="2" stroke-linecap="round"/>
-                <!-- collar -->
-                <path d="M62 133 Q100 149 138 133" fill="none" stroke="#3a6fc4" stroke-width="10" stroke-linecap="round"/>
-                <path d="M62 133 Q100 149 138 133" fill="none" stroke="url(#dgCollar)" stroke-width="6.5" stroke-linecap="round"/>
-                <circle cx="100" cy="144" r="6.5" fill="#ffd45e" stroke="#a8741f" stroke-width="2"/>
-                <circle cx="98" cy="142" r="1.8" fill="#fff" opacity=".8"/>
-                <!-- head -->
-                <g id="dogHead">
-                  <!-- ears -->
-                  <g id="dogEarL">
-                    <path d="M64 50 C42 42 22 60 22 86 C22 103 34 112 45 105 C56 98 62 76 64 50 Z" fill="url(#dgEar)" stroke="#6b3f22" stroke-width="3.2" stroke-linejoin="round"/>
-                    <path d="M57 58 C44 54 31 66 30 82" fill="none" stroke="#ffd9b0" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-                  </g>
-                  <g id="dogEarR">
-                    <path d="M136 50 C158 42 178 60 178 86 C178 103 166 112 155 105 C144 98 138 76 136 50 Z" fill="url(#dgEar)" stroke="#6b3f22" stroke-width="3.2" stroke-linejoin="round"/>
-                    <path d="M143 58 C156 54 169 66 170 82" fill="none" stroke="#ffd9b0" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-                  </g>
-                  <!-- head fur -->
-                  <circle cx="100" cy="86" r="46" fill="url(#dgFur)" stroke="#6b3f22" stroke-width="3.2"/>
-                  <!-- tan eye patch -->
-                  <ellipse cx="79" cy="85" rx="17" ry="18" fill="#f2bd84" opacity=".8"/>
-                  <!-- muzzle -->
-                  <ellipse cx="100" cy="108" rx="25" ry="19" fill="#fffaf2"/>
-                  <!-- brows -->
-                  <path class="brow brow-l" d="M72 71 Q80 67 88 71" fill="none" stroke="#9a6641" stroke-width="2.8" stroke-linecap="round"/>
-                  <path class="brow brow-r" d="M112 71 Q120 67 128 71" fill="none" stroke="#9a6641" stroke-width="2.8" stroke-linecap="round"/>
-                  <!-- eyes -->
-                  <g class="eyes">
-                    <g class="ex ex-normal">
-                      <g class="eye eye-l"><ellipse cx="80" cy="86" rx="9.5" ry="11.5" fill="#3b2118"/><circle cx="76.6" cy="81.5" r="3.6" fill="#fff"/><circle cx="84" cy="90.5" r="1.7" fill="#fff" opacity=".75"/></g>
-                      <g class="eye eye-r"><ellipse cx="120" cy="86" rx="9.5" ry="11.5" fill="#3b2118"/><circle cx="116.6" cy="81.5" r="3.6" fill="#fff"/><circle cx="124" cy="90.5" r="1.7" fill="#fff" opacity=".75"/></g>
-                    </g>
-                    <g class="ex ex-happy" fill="none" stroke="#3b2118" stroke-width="5" stroke-linecap="round">
-                      <path d="M70 90 Q80 76 90 90"/><path d="M110 90 Q120 76 130 90"/>
-                    </g>
-                    <g class="ex ex-star">
-                      <path d="M80 73 C82 82 84 84 93 86 C84 88 82 90 80 99 C78 90 76 88 67 86 C76 84 78 82 80 73 Z" fill="#ffd85e" stroke="#b07a2a" stroke-width="2.2" stroke-linejoin="round"/>
-                      <path d="M120 73 C122 82 124 84 133 86 C124 88 122 90 120 99 C118 90 116 88 107 86 C116 84 118 82 120 73 Z" fill="#ffd85e" stroke="#b07a2a" stroke-width="2.2" stroke-linejoin="round"/>
-                      <circle cx="77.6" cy="83" r="1.8" fill="#fff"/><circle cx="117.6" cy="83" r="1.8" fill="#fff"/>
-                    </g>
-                    <g class="ex ex-wink">
-                      <g class="eye eye-l"><ellipse cx="80" cy="86" rx="9.5" ry="11.5" fill="#3b2118"/><circle cx="76.6" cy="81.5" r="3.6" fill="#fff"/><circle cx="84" cy="90.5" r="1.7" fill="#fff" opacity=".75"/></g>
-                      <path d="M110 89 Q120 78 130 89" fill="none" stroke="#3b2118" stroke-width="5" stroke-linecap="round"/>
-                    </g>
-                    <g class="ex ex-curious">
-                      <g class="eye eye-l"><ellipse cx="83" cy="84" rx="9.5" ry="11.5" fill="#3b2118"/><circle cx="80.5" cy="79.5" r="3.6" fill="#fff"/><circle cx="87" cy="88.5" r="1.6" fill="#fff" opacity=".75"/></g>
-                      <g class="eye eye-r"><ellipse cx="121" cy="84" rx="9.5" ry="11.5" fill="#3b2118"/><circle cx="118.5" cy="79.5" r="3.6" fill="#fff"/><circle cx="125" cy="88.5" r="1.6" fill="#fff" opacity=".75"/></g>
-                    </g>
-                    <g class="ex ex-shy" fill="none" stroke="#3b2118" stroke-width="4.6" stroke-linecap="round">
-                      <path d="M72 89 Q80 82.5 88 89"/><path d="M112 89 Q120 82.5 128 89"/>
-                    </g>
-                    <g class="ex ex-sleepy">
-                      <path d="M70.5 86 A9.5 10 0 0 0 89.5 86 Z" fill="#3b2118"/>
-                      <path d="M110.5 86 A9.5 10 0 0 0 129.5 86 Z" fill="#3b2118"/>
-                      <path d="M69.5 86 H90.5 M109.5 86 H130.5" fill="none" stroke="#3b2118" stroke-width="3.4" stroke-linecap="round"/>
-                    </g>
-                    <g class="ex ex-sad">
-                      <g class="eye eye-l"><ellipse cx="80" cy="88" rx="9" ry="10.5" fill="#3b2118"/><circle cx="77" cy="84.5" r="3.2" fill="#fff"/></g>
-                      <g class="eye eye-r"><ellipse cx="120" cy="88" rx="9" ry="10.5" fill="#3b2118"/><circle cx="117" cy="84.5" r="3.2" fill="#fff"/></g>
-                    </g>
-                  </g>
-                  <!-- blush -->
-                  <ellipse class="dog-blush" cx="61" cy="107" rx="10" ry="6" fill="#ff7f9d"/>
-                  <ellipse class="dog-blush" cx="139" cy="107" rx="10" ry="6" fill="#ff7f9d"/>
-                  <!-- nose -->
-                  <ellipse cx="100" cy="99" rx="8.5" ry="6.6" fill="url(#dgNose)"/>
-                  <ellipse cx="97.2" cy="96.8" rx="2.6" ry="1.7" fill="#fff" opacity=".65"/>
-                  <!-- state mouths -->
-                  <path class="m-idle" d="M100 105 L100 110 M100 110 Q93 117 86 111 M100 110 Q107 117 114 111" fill="none" stroke="#6b3f22" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <g class="m-talk"><ellipse cx="100" cy="114" rx="9" ry="7.5" fill="#6b2f3a"/><ellipse cx="100" cy="118.5" rx="5" ry="3" fill="#ff8fa8"/></g>
-                  <circle class="m-listen" cx="100" cy="113" r="4" fill="#6b2f3a"/>
-                  <path class="m-think" d="M93 113 Q100 108 107 113" fill="none" stroke="#6b3f22" stroke-width="3.4" stroke-linecap="round"/>
-                  <!-- expression mouths -->
-                  <g class="em em-happy"><path d="M85 110 Q100 131 115 110 Z" fill="#6b2f3a" stroke="#6b3f22" stroke-width="2" stroke-linejoin="round"/><ellipse cx="100" cy="121" rx="5.5" ry="3.4" fill="#ff8fa8"/></g>
-                  <circle class="em em-star" cx="100" cy="114" r="5" fill="#6b2f3a"/>
-                  <g class="em em-wink"><path d="M87 111 Q100 126 113 111 Z" fill="#6b2f3a" stroke="#6b3f22" stroke-width="2" stroke-linejoin="round"/><ellipse cx="104" cy="118.5" rx="4.2" ry="2.8" fill="#ff8fa8"/></g>
-                  <circle class="em em-curious" cx="104" cy="113" r="3.8" fill="#6b2f3a"/>
-                  <path class="em em-shy" d="M91 114 Q95.5 110 100 114 Q104.5 118 109 114" fill="none" stroke="#6b3f22" stroke-width="3.4" stroke-linecap="round"/>
-                  <g class="em em-sleepy"><ellipse cx="100" cy="115" rx="8" ry="10.5" fill="#6b2f3a"/><ellipse cx="100" cy="121.5" rx="5" ry="3.2" fill="#ff8fa8"/></g>
-                  <path class="em em-sad" d="M92 117 Q100 109 108 117" fill="none" stroke="#6b3f22" stroke-width="3.4" stroke-linecap="round"/>
+                <g class="fx fx-sparkles">
+                  <g transform="translate(30 58)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
+                  <g transform="translate(170 52)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
+                  <g transform="translate(158 34)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
+                  <g transform="translate(48 30)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
                 </g>
-              </g>
-              <!-- fx -->
-              <g class="fx fx-hearts">
-                <g transform="translate(34 26) rotate(-16) scale(1.05)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff6f93"/></g>
-                <g transform="translate(146 16) rotate(14) scale(.95)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff8aa8"/></g>
-                <g transform="translate(34 124) rotate(-12) scale(.85)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff7f9d"/></g>
-              </g>
-              <g class="fx fx-sparkles">
-                <g transform="translate(34 46)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-                <g transform="translate(166 40)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-                <g transform="translate(154 22)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-                <g transform="translate(46 22)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-              </g>
-              <g class="fx fx-zzz" fill="#d6ebff" font-weight="900" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif">
-                <text x="136" y="44" font-size="15">Z</text>
-                <text x="150" y="32" font-size="12">Z</text>
-                <text x="161" y="22" font-size="10">Z</text>
-              </g>
-              <g class="fx fx-q" fill="#ffe38d" font-weight="900" font-size="30" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif" stroke="#8a5a1c" stroke-width="1.2">
-                <text x="28" y="50">?</text>
-              </g>
-            </svg>
+                <g class="fx fx-zzz" fill="#d6ebff" font-weight="900" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif">
+                  <text x="144" y="58" font-size="15">Z</text>
+                  <text x="156" y="46" font-size="12">Z</text>
+                  <text x="166" y="35" font-size="10">Z</text>
+                </g>
+                <g class="fx fx-q" fill="#ffe38d" font-weight="900" font-size="30" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif" stroke="#8a5a1c" stroke-width="1.2">
+                  <text x="26" y="64">?</text>
+                </g>
+              </svg>
+            </div>
 
             <!-- 엠마쌤 -->
             <svg id="charEmma" class="char emma" viewBox="0 0 200 200" aria-hidden="true">
@@ -880,9 +859,13 @@ button, input, select{ font-family:inherit; }
         <label class="fl" for="setModel">🧠 모델 (비워도 돼요)</label>
         <input id="setModel" type="text" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini">
         <div class="fnote">키는 이 기기에만 저장돼요. 켜 두면 말할 때 선택한 AI로 질문이 보내져요. 키가 없어도 기본 스마트 대화는 그대로 동작해요.</div>
+        <button class="btn ghost" id="aiTestBtn" type="button" style="width:100%;margin-top:10px">🔌 연결 테스트</button>
+        <div class="fnote ai-test" id="aiTestStat" role="status"></div>
       </div>
 
       <label class="check" for="setVoice"><input type="checkbox" id="setVoice"> 🔊 목소리로 읽어 주기</label>
+      <div class="fnote" id="histStat"></div>
+      <button class="btn ghost" id="histClear" type="button" style="margin-top:6px;height:30px;padding:0 12px;font-size:11.5px;white-space:nowrap">🧠 대화 기억 비우기</button>
 
       <div class="mbtns">
         <button class="btn ghost" id="gearCancel" type="button">닫기</button>
@@ -908,11 +891,12 @@ button, input, select{ font-family:inherit; }
   var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var DEFAULT_CODE = 'N4XBNC';
-  var LS = { code:'charm.code.v1', mode:'charm.mode.v1', ai:'charm.ai.v1', voice:'charm.voice.v1', emmaStep:'charm.emma.step.v1' };
+  var LS = { code:'charm.code.v1', mode:'charm.mode.v1', ai:'charm.ai.v1', voice:'charm.voice.v1', emmaStep:'charm.emma.step.v1', hist:'charm.hist.v1' };
   var MB_API = 'https://mantledb.sh/v2/';
   var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=35.6355&longitude=129.3418&current=temperature_2m,weather_code,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=1';
-  var GEMINI_DEFAULT = 'gemini-3.8-flash';
-  var GEMINI_FALLBACKS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+  var GEMINI_DEFAULT = 'gemini-2.5-flash';
+  var GEMINI_FALLBACKS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash-lite'];
+  var AIH_MAX = 24;   /* 최근 12턴 (user/assistant 교대) */
 
   var app = $('#app');
 
@@ -1003,6 +987,7 @@ button, input, select{ font-family:inherit; }
     var tb = $('#talkBtn');
     if (tb) tb.setAttribute('aria-pressed', st === 'listening' ? 'true' : 'false');
     if (st === 'thinking') setExpr('normal');
+    syncPuppy();
   }
 
   /* ---------------- expressions (감정 표정) ---------------- */
@@ -1018,8 +1003,39 @@ button, input, select{ font-family:inherit; }
     if (ms && name !== 'normal'){
       EXPR.timer = setTimeout(function(){ if (EXPR.cur === name) setExpr('normal'); }, ms);
     }
+    syncPuppy();
   }
-  var PET_POOL = ['happy', 'wink', 'shy', 'star', 'sleepy', 'curious'];
+
+  /* ---------------- 3D 리트리버 (이미지·영상 전환) ---------------- */
+  function puppyImgFor(){
+    if (S.mode !== 'chamoe') return 'base';
+    var ex = EXPR.cur;
+    if (ex === 'happy' || ex === 'wink') return 'happy';
+    if (ex === 'star' || ex === 'shy') return 'love';
+    if (ex === 'sleepy' || ex === 'sad') return 'sleepy';
+    if (ex === 'curious') return 'base';
+    if (S.state === 'speaking') return 'happy';
+    if (S.state === 'thinking') return 'sleepy';
+    return 'base';
+  }
+  function syncPuppy(){
+    var dog = $('#charDog');
+    if (!dog) return;
+    var img = puppyImgFor();
+    if (dog.getAttribute('data-img') !== img) dog.setAttribute('data-img', img);
+    var v = $('#p3dVid');
+    if (!v) return;
+    var wantVid = (S.mode === 'chamoe' && img === 'base' && S.state === 'idle' && EXPR.cur === 'normal');
+    if (wantVid){
+      if (v.paused){
+        try{ var p = v.play(); if (p && p.catch) p.catch(function(){}); }catch(e){}
+      }
+    } else {
+      if (!v.paused){ try{ v.pause(); }catch(e){} }
+      dog.classList.remove('vidon');
+    }
+  }
+  var PET_POOL = ['shy', 'star', 'happy', 'wink'];
   function petReact(){
     var pool = PET_POOL.filter(function(x){ return x !== EXPR.cur; });
     setExpr(pick(pool), 1900);
@@ -1090,8 +1106,34 @@ button, input, select{ font-family:inherit; }
 
   /* ---------------- TTS ---------------- */
   var VOICE = { list: [] };
-  function loadVoices(){ try{ VOICE.list = window.speechSynthesis ? (speechSynthesis.getVoices() || []) : []; }catch(e){ VOICE.list = []; } }
-  if (window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
+  function loadVoices(){ try{ VOICE.list = window.speechSynthesis ? (speechSynthesis.getVoices() || []) : []; }catch(e){ VOICE.list = []; } return VOICE.list; }
+  if (window.speechSynthesis){
+    loadVoices();
+    try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){}
+    try{ if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', loadVoices); }catch(e){}
+    /* iOS 사파리: getVoices()가 늦게 채워진다 → 지연 재조회 */
+    setTimeout(loadVoices, 400); setTimeout(loadVoices, 1500); setTimeout(loadVoices, 4000);
+  }
+  /* iOS 사파리 TTS: 사용자 터치(제스처) 안에서 cancel() 후 공백 utterance(volume 0)를 1회 재생해 발화 권한을 연다 */
+  var SPEECH_PRIMED = 0;
+  function primeSpeech(force){
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    var now = Date.now();
+    if (!force && now - SPEECH_PRIMED < 600) return;
+    SPEECH_PRIMED = now;
+    loadVoices();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    try{
+      var u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; u.rate = 1; u.pitch = 1; u.lang = (S.mode === 'emma') ? 'en-US' : 'ko-KR';
+      u.onend = function(){}; u.onerror = function(){};
+      speechSynthesis.speak(u);
+      if (speechSynthesis.resume) speechSynthesis.resume();
+    }catch(e){}
+  }
+  function resumeSpeech(){
+    try{ if (window.speechSynthesis && speechSynthesis.paused && speechSynthesis.resume) speechSynthesis.resume(); }catch(e){}
+  }
 
   function pickVoice(lang){
     var list = VOICE.list || [];
@@ -1112,16 +1154,18 @@ button, input, select{ font-family:inherit; }
     return null;
   }
 
-  var SPEAK = { token:0, timer:0, fallback:0, utter:null };
+  var SPEAK = { token:0, timer:0, fallback:0, utter:null, keep:0 };
   function stopSpeak(){
     SPEAK.token++;
     clearTimeout(SPEAK.timer); clearTimeout(SPEAK.fallback);
+    if (SPEAK.keep){ clearInterval(SPEAK.keep); SPEAK.keep = 0; }
     try{ if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); }catch(e){}
   }
 
   function say(opts){
     opts = opts || {};
     stopSpeak();
+    loadVoices();
     var my = ++SPEAK.token;
     var modeLang = S.mode === 'emma' ? 'en-US' : 'ko-KR';
     showCaption(opts.main || '', opts.sub || '', { type:true, interval: opts.interval });
@@ -1132,6 +1176,7 @@ button, input, select{ font-family:inherit; }
     var hasTTS = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
     function finishSpeak(){
       if (my !== SPEAK.token) return;
+      if (SPEAK.keep){ clearInterval(SPEAK.keep); SPEAK.keep = 0; }
       finishTyping();
       if (opts.after){ try{ opts.after(); }catch(e){} }
       if (my === SPEAK.token && S.state === 'speaking') setState('idle');
@@ -1164,6 +1209,11 @@ button, input, select{ font-family:inherit; }
         SPEAK.utter = u;
         SPEAK.fallback = setTimeout(partDone, Math.min(5200, Math.max(1400, text.length * 95)));
         window.speechSynthesis.speak(u);
+        resumeSpeech();
+        if (!SPEAK.keep) SPEAK.keep = setInterval(function(){
+          if (my !== SPEAK.token){ return; }
+          try{ if (window.speechSynthesis && speechSynthesis.speaking && speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
+        }, 900);
       }catch(e){ nextPart(); }
     }
     nextPart();
@@ -1178,18 +1228,20 @@ button, input, select{ font-family:inherit; }
       if (!audioCtx && AC) audioCtx = new AC();
       if (audioCtx && audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
     }catch(e){}
-    if (!unlocked && window.speechSynthesis){
-      try{ var u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'ko-KR'; speechSynthesis.speak(u); }catch(e){}
-      unlocked = true;
-    }
+    loadVoices();
+    primeSpeech();
     unlocked = true;
+    try{ syncPuppy(); }catch(e){}
   }
   document.addEventListener('pointerdown', function(){ unlockAudio(); }, true);
   document.addEventListener('touchstart', function(){ unlockAudio(); }, { passive:true, capture:true });
+  document.addEventListener('touchend', function(){ resumeSpeech(); }, { passive:true, capture:true });
+  window.addEventListener('focus', resumeSpeech);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) resumeSpeech(); });
 
   /* ---------------- STT (voice) ---------------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  var REC = null;
+  var REC = null, RECTOK = 0;
 
   function toggleListen(){
     if (S.listen) { stopListen(); return; }
@@ -1200,7 +1252,15 @@ button, input, select{ font-family:inherit; }
     if (!SR){ toast('이 브라우저는 음성 인식이 안 돼요. ⌨️ 버튼으로 입력해 주세요!'); toggleKb(true); return; }
     REQ++; THINKING = false;
     if (S.state === 'speaking' || S.state === 'thinking') stopSpeak();
-    var finalText = '';
+    var finalText = '', lastTranscript = '', sent = false;
+    var myTok = ++RECTOK;
+    function sendVoice(t){
+      t = String(t || '').trim();
+      if (sent || !t || myTok !== RECTOK) return;
+      sent = true;
+      S.listen = false;
+      handleUser(t, 'voice');
+    }
     try{
       if (!REC) REC = new SR();
       try{ REC.abort(); }catch(e){}
@@ -1208,8 +1268,9 @@ button, input, select{ font-family:inherit; }
       REC.continuous = false;
       REC.interimResults = true;
       REC.maxAlternatives = 1;
-      REC.onstart = function(){ S.listen = true; setState('listening'); };
+      REC.onstart = function(){ if (myTok !== RECTOK) return; S.listen = true; setState('listening'); };
       REC.onresult = function(ev){
+        if (myTok !== RECTOK) return;
         var fin = '', interim = '';
         try{
           for (var i = ev.resultIndex; i < ev.results.length; i++){
@@ -1218,37 +1279,49 @@ button, input, select{ font-family:inherit; }
           }
         }catch(e){}
         var shown = (fin || interim).trim();
-        if (shown) showCaption(shown, '', { type:false });
+        if (shown){ lastTranscript = shown; showCaption(shown, '', { type:false }); }
         if (fin.trim()) finalText = fin.trim();
       };
       REC.onerror = function(ev){
+        if (myTok !== RECTOK) return;
         var code = (ev && ev.error) || '';
         S.listen = false;
         if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture'){
-          setState('idle');
+          sent = true; setState('idle');
           toast('마이크 권한이 없어요. ⌨️ 버튼으로 입력해 주세요!');
           toggleKb(true);
         } else if (code === 'no-speech'){
-          setState('idle');
+          sent = true; setState('idle');
           setExpr('sad', 2200);
           showCaption('잘 안 들렸어요. 한 번 더 말해 줄래?', '', { type:false });
         } else if (code === 'aborted'){
+          sent = true;
           if (S.state === 'listening') setState('idle');
         } else {
-          setState('idle');
-          toast('음성 인식 오류 (' + code + ') — ⌨️로도 입력할 수 있어요');
+          /* 오류가 나도 이미 들린 말이 있으면 그 말로 대답한다 */
+          if (lastTranscript && !finalText){
+            toast('음성 인식이 잠깐 끊겼어 — 들린 말로 대답할게!');
+            sendVoice(lastTranscript);
+          } else {
+            sent = true; setState('idle');
+            toast('음성 인식 오류 (' + code + ') — ⌨️로도 입력할 수 있어요');
+          }
         }
       };
       REC.onend = function(){
+        if (myTok !== RECTOK) return;
         S.listen = false;
-        if (finalText){ handleUser(finalText, 'voice'); }
+        /* iOS 사파리 등은 interim만 오고 isFinal 없이 onend가 오기도 한다 →
+           마지막으로 들린 문장(lastTranscript)이 있으면 자동으로 전송한다 */
+        var said = (finalText || lastTranscript || '').trim();
+        if (said && !sent){ sendVoice(said); }
         else if (S.state === 'listening'){ setState('idle'); setExpr('curious', 1600); }
       };
       REC.start();
       S.listen = true;
       setState('listening');
     }catch(e){
-      S.listen = false; setState('idle');
+      sent = true; S.listen = false; setState('idle');
       toast('음성 인식을 시작하지 못했어요. ⌨️로 입력해 주세요!');
       toggleKb(true);
     }
@@ -1635,7 +1708,7 @@ button, input, select{ font-family:inherit; }
     return msg(FALLBACKS[FALLBACK_I], {expr:'shy'});
   }
 
-  var CHAMOE_SYS = "너는 '참이'야. 해율이(7살 남자아이)네 가족의 귀여운 강아지 친구야. 다정하고 귀여운 한국어 해요체로 한두 문장(최대 60자)으로 짧게 대답해. 이모지는 쓰지 마. 확인되지 않은 것은 지어내지 마. 가족 실제 데이터: ";
+  var CHAMOE_SYS = "너는 '참이'야. 해율이(7살 남자아이)네 가족의 귀여운 강아지 친구야. 다정하고 귀여운 한국어 해요체로 한두 문장(최대 70자)으로 짧게 대답해. 앞선 대화 내용을 기억하고 이어서 자연스럽게 대답해. 해율이 말에 먼저 반응하고, 대화를 이어 갈 짧은 질문을 한 가지 덧붙여도 좋아. 이모지는 쓰지 마. 확인되지 않은 것은 지어내지 마. 가족 실제 데이터: ";
 
   function contextSummary(){
     var p = [];
@@ -1652,56 +1725,200 @@ button, input, select{ font-family:inherit; }
 
   /* ---------------- 선택: OpenAI / Gemini ---------------- */
   function aiOn(){ return !!(S.ai && S.ai.provider && S.ai.provider !== 'none' && S.ai.key); }
-  function callAI(sys, userText){
-    var ai = S.ai || {};
-    if (!ai.provider || ai.provider === 'none' || !ai.key) return Promise.resolve('');
+
+  /* ---------------- AI 대화 문맥(히스토리) — 최근 12턴을 기억해 이어서 대화 ---------------- */
+  var AIH = { chamoe:[], emma:[] };
+  (function loadAIH(){
+    try{
+      var o = lsJson(LS.hist, null);
+      if (!o || typeof o !== 'object') return;
+      ['chamoe', 'emma'].forEach(function(k){
+        var a = (o && Array.isArray(o[k])) ? o[k] : [];
+        for (var i = 0; i < a.length; i++){
+          var m = a[i];
+          if (m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim()){
+            AIH[k].push({ role:m.role, content:String(m.content).trim().slice(0, 500) });
+          }
+        }
+        if (AIH[k].length > AIH_MAX) AIH[k] = AIH[k].slice(-AIH_MAX);
+      });
+    }catch(e){}
+  })();
+  function aihSave(){ try{ lsJsonSet(LS.hist, AIH); }catch(e){} }
+  function aihAdd(mode, userText, reply){
+    var a = AIH[mode] || AIH.chamoe;
+    var u = String(userText == null ? '' : userText).trim(), r = String(reply == null ? '' : reply).trim();
+    if (u) a.push({ role:'user', content:u.slice(0, 500) });
+    if (r) a.push({ role:'assistant', content:r.slice(0, 500) });
+    while (a.length > AIH_MAX) a.shift();
+    aihSave();
+  }
+  function aihClear(mode){
+    if (mode && AIH[mode]){ AIH[mode].length = 0; }
+    else { AIH.chamoe.length = 0; AIH.emma.length = 0; }
+    aihSave();
+  }
+  function aihFor(mode){
+    var a = (AIH[mode] || []).slice(-AIH_MAX), out = [], i;
+    /* user/assistant 역할 교대 보장 (같은 역할이 연달면 최신 것만 남김) */
+    for (i = 0; i < a.length; i++){
+      if (out.length && out[out.length - 1].role === a[i].role) out[out.length - 1] = a[i];
+      else out.push(a[i]);
+    }
+    while (out.length && out[0].role !== 'user') out.shift();
+    return out;
+  }
+  /* API 요청 본문(OpenAI messages / Gemini contents) 생성 — 테스트에서도 검증 */
+  function buildAIBody(provider, sys, userText, mode, model){
+    var hist = (mode === false) ? [] : aihFor(mode || 'chamoe');
+    if (provider === 'openai'){
+      var msgs = [{ role:'system', content:sys }];
+      hist.forEach(function(h){ msgs.push({ role: h.role === 'assistant' ? 'assistant' : 'user', content:h.content }); });
+      msgs.push({ role:'user', content:userText });
+      return { messages: msgs };
+    }
+    var contents = hist.map(function(h){ return { role: h.role === 'assistant' ? 'model' : 'user', parts:[{ text:h.content }] }; });
+    contents.push({ role:'user', parts:[{ text:userText }] });
+    var gen = { temperature:0.75, maxOutputTokens:620 };
+    if (/^gemini-2\.5-flash$/i.test(String(model || ''))) gen.thinkingConfig = { thinkingBudget: 0 };
+    return { systemInstruction:{ parts:[{ text:sys }] }, contents:contents, generationConfig:gen };
+  }
+  function aiDetail(body){
+    try{
+      var e = body && body.error;
+      var msg = (e && (e.message || e.status)) || (body && body.promptFeedback && body.promptFeedback.blockReason) || '';
+      return String(msg).replace(/\s+/g, ' ').slice(0, 90);
+    }catch(err){ return ''; }
+  }
+  function aiErrText(status, model, detail){
+    var m = model ? ' · ' + model : '';
+    var d = detail ? ' — ' + detail : '';
+    if (status === 0) return 'AI 연결 실패 (네트워크 또는 시간 초과' + m + ')';
+    if (status === 400) return 'AI 연결 확인 필요 (HTTP 400 · 키/모델 설정' + m + ')' + d;
+    if (status === 403) return 'AI 연결 확인 필요 (HTTP 403 · 키 권한·API 사용 설정' + m + ')' + d;
+    if (status === 404) return 'AI 연결 확인 필요 (HTTP 404 · 모델 없음' + m + ')' + d;
+    if (status === 429) return 'AI 사용 한도 초과 (HTTP 429 · 잠시 뒤 다시' + m + ')' + d;
+    if (status >= 500) return 'AI 서버 오류 (HTTP ' + status + m + ')' + d;
+    return 'AI 연결 확인 필요 (HTTP ' + status + m + ')' + d;
+  }
+
+  /* AI 호출 → 항상 { ok, text, status, model, error, detail } 로 resolve (조용히 실패하지 않는다) */
+  function callAI(sys, userText, mode, cfg){
+    var ai = cfg || S.ai || {};
+    if (!ai.provider || ai.provider === 'none' || !ai.key){
+      return Promise.resolve({ ok:false, text:'', status:-1, model:'', error:'AI 연결이 설정되지 않았어 (API 키 없음)', detail:'' });
+    }
     var maxTok = 320;
     if (ai.provider === 'openai'){
       var model = String(ai.model || '').trim() || 'gpt-4o-mini';
+      var bodyO = buildAIBody('openai', sys, userText, mode, model);
+      bodyO.model = model; bodyO.temperature = 0.75; bodyO.max_tokens = maxTok;
       return fetchJSON('https://api.openai.com/v1/chat/completions', {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + ai.key },
-        body: JSON.stringify({ model:model, temperature:0.7, max_tokens:maxTok,
-          messages:[{ role:'system', content:sys }, { role:'user', content:userText }] })
-      }, 14000).then(function(res){
-        if (!res.ok || !res.body) return '';
-        var c = res.body.choices && res.body.choices[0];
-        return (c && c.message && c.message.content) ? String(c.message.content) : '';
-      }).catch(function(){ return ''; });
+        body: JSON.stringify(bodyO)
+      }, 16000).then(function(res){
+        if (res.ok && res.body){
+          var c = res.body.choices && res.body.choices[0];
+          var txt = (c && c.message && c.message.content) ? String(c.message.content).trim() : '';
+          if (txt) return { ok:true, text:txt, status:res.status || 200, model:model, error:'', detail:'' };
+          return { ok:false, text:'', status:res.status || 200, model:model, error:'AI 응답이 비어 있어 (OpenAI · ' + model + ')', detail:'' };
+        }
+        var detO = aiDetail(res.body);
+        return { ok:false, text:'', status:res.status || 0, model:model, error:aiErrText(res.status || 0, 'OpenAI · ' + model, detO), detail:detO };
+      }).catch(function(){
+        return { ok:false, text:'', status:0, model:model, error:aiErrText(0, 'OpenAI · ' + model, ''), detail:'' };
+      });
     }
     if (ai.provider === 'gemini'){
       var mdl = String(ai.model || '').trim();
-      if (!mdl || /^gemini-2\.0-flash/i.test(mdl)) mdl = GEMINI_DEFAULT;
+      if (!mdl || !/^gemini-2(\.5|\.0)-/i.test(mdl)) mdl = GEMINI_DEFAULT;
       var chain = [mdl];
       GEMINI_FALLBACKS.forEach(function(m){ if (chain.indexOf(m) < 0) chain.push(m); });
       function tryAt(i){
-        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(chain[i]) + ':generateContent';
+        var mdlNow = chain[i];
+        var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(mdlNow) + ':generateContent';
         return fetchJSON(url, {
           method:'POST',
           headers:{ 'Content-Type':'application/json', 'x-goog-api-key':ai.key },
-          body: JSON.stringify({ systemInstruction:{ parts:[{ text:sys }] }, contents:[{ role:'user', parts:[{ text:userText }] }], generationConfig:{ temperature:0.7, maxOutputTokens:maxTok + 300 } })
-        }, 14000).then(function(res){
-          if (res.ok && res.body) return res;
-          if ((res.status === 400 || res.status === 403 || res.status === 404) && i + 1 < chain.length) return tryAt(i + 1);
-          return res;
-        }).catch(function(){ return { ok:false, status:0, body:null }; });
+          body: JSON.stringify(buildAIBody('gemini', sys, userText, mode, mdlNow))
+        }, 10000).then(function(res){
+          if (res.ok && res.body){
+            var cand = res.body.candidates && res.body.candidates[0];
+            var parts = (cand && cand.content && cand.content.parts) || [];
+            var txt = parts.map(function(x){ return x.text || ''; }).join('').trim();
+            if (txt) return { ok:true, text:txt, status:res.status || 200, model:mdlNow, error:'', detail:'' };
+            if (i + 1 < chain.length) return tryAt(i + 1);
+            return { ok:false, text:'', status:res.status || 200, model:mdlNow, error:'AI 응답이 비어 있어 (gemini · ' + mdlNow + ')', detail:aiDetail(res.body) };
+          }
+          var st = res.status || 0, det = aiDetail(res.body);
+          if (i + 1 < chain.length){
+            /* 타임아웃·네트워크 오류(status 0)는 최대 2개 모델까지만, HTTP 오류는 모든 모델 시도 */
+            if (st !== 0 || i < 1) return tryAt(i + 1);
+          }
+          return { ok:false, text:'', status:st, model:mdlNow, error:aiErrText(st, 'gemini · ' + mdlNow, det), detail:det };
+        }).catch(function(){
+          if (i + 1 < Math.min(2, chain.length)) return tryAt(i + 1);
+          return { ok:false, text:'', status:0, model:mdlNow, error:aiErrText(0, 'gemini · ' + mdlNow, ''), detail:'' };
+        });
       }
-      return tryAt(0).then(function(res){
-        if (!res || !res.ok || !res.body) return '';
-        var cand = res.body.candidates && res.body.candidates[0];
-        var parts = (cand && cand.content && cand.content.parts) || [];
-        return parts.map(function(x){ return x.text || ''; }).join('');
-      });
+      return tryAt(0);
     }
-    return Promise.resolve('');
+    return Promise.resolve({ ok:false, text:'', status:-1, model:'', error:'알 수 없는 AI 제공자', detail:'' });
+  }
+  function aiErrLine(r){
+    if (!r || r.ok) return '';
+    return '⚠️ ' + (r.error || 'AI 연결 확인 필요') + ' — 기본 대화로 대답했어!';
+  }
+
+  /* ---------------- 설정: AI 연결 테스트 ---------------- */
+  var AITEST = { busy:false };
+  function testAIConnect(){
+    if (AITEST.busy) return;
+    var prov = $('#setProvider').value || 'none';
+    var key = String($('#setKey').value || '').trim();
+    var model = String($('#setModel').value || '').trim();
+    var stat = $('#aiTestStat'), btn = $('#aiTestBtn');
+    function show(msg, cls){
+      if (!stat) return;
+      stat.textContent = msg;
+      stat.className = 'fnote ai-test' + (cls ? ' ' + cls : '');
+    }
+    if (prov === 'none'){ show('AI 연결이 "사용 안 함"이에요. OpenAI 또는 Gemini를 골라 주세요.', 'err'); return; }
+    if (!key){ show('API 키를 먼저 넣어 주세요.', 'err'); return; }
+    AITEST.busy = true;
+    if (btn){ btn.disabled = true; btn.textContent = '⏳ 연결 테스트 중…'; }
+    show('연결을 확인하고 있어요…', '');
+    callAI('You are a connection test. Reply with exactly: OK', 'ping', false, { provider:prov, key:key, model:model }).then(function(r){
+      AITEST.busy = false;
+      if (btn){ btn.disabled = false; btn.textContent = '🔌 연결 테스트'; }
+      if (r && r.ok){
+        show('✅ 연결 성공! (' + r.model + ')', 'ok');
+        toast('연결 성공! (' + r.model + ')');
+      } else {
+        show('❌ 연결 실패 — ' + ((r && r.error) || '알 수 없는 오류'), 'err');
+        toast('연결 실패 — 설정을 확인해 주세요');
+      }
+    });
   }
 
   function chamoeRoute(text, t){
     if (!aiOn()) return chamoeBuiltin(text, t);
-    return callAI(CHAMOE_SYS + contextSummary(), text).then(function(out){
-      out = String(out || '').trim().replace(/^["']+|["']+$/g, '');
-      if (out) return { main:out, sub:'', parts:[{ text:stripEmoji(out), lang:'ko-KR' }], minThink:700 };
-      return chamoeBuiltin(text, t);
+    return callAI(CHAMOE_SYS + contextSummary(), text, 'chamoe').then(function(r){
+      var out = String((r && r.text) || '').trim().replace(/^["']+|["']+$/g, '');
+      if (out){
+        aihAdd('chamoe', text, out);
+        return { main:out, sub:'', parts:[{ text:stripEmoji(out), lang:'ko-KR' }], minThink:700 };
+      }
+      var fb = chamoeBuiltin(text, t);
+      var note = aiErrLine(r);
+      function finishFb(o){
+        if (o && o.main) aihAdd('chamoe', text, o.main);
+        if (o && note) o.sub = o.sub ? (o.sub + ' ' + note) : note;
+        return o;
+      }
+      /* 숙제·날씨 답변은 Promise(가족 데이터 조회)를 돌려줄 수 있다 */
+      return (fb && typeof fb.then === 'function') ? fb.then(finishFb) : finishFb(fb);
     });
   }
 
@@ -1863,18 +2080,26 @@ button, input, select{ font-family:inherit; }
     return teachReply(cur, "Let's say it together. Say it with me: " + cur.teach, cur.teachKo + ' 따라 해 봐!', false);
   }
 
-  var EMMA_SYS = 'You are Emma, a warm and cheerful English teacher for a 7-year-old Korean boy named Haeyul (a beginner). Keep English very simple and short. Reply with EXACTLY two lines and nothing else.\nLine 1: short easy English (max 12 words), a natural reply or question.\nLine 2: its Korean translation.\nCurrent lesson topic: ';
+  var EMMA_SYS = 'You are Emma, a warm and cheerful English teacher for Haeyul, a 7-year-old Korean boy who is a beginner. Keep a natural, playful English conversation going and remember what Haeyul said earlier so your replies connect smoothly. Always reply with EXACTLY two lines and nothing else.\nLine 1: short, easy English (max 16 words): react to what Haeyul actually said, give quick specific praise, gently correct or model his sentence when needed, then ask ONE simple follow-up question so he can keep talking.\nLine 2: natural Korean translation of Line 1.\nRules: use very easy words and short sentences; no emojis; do not write "Emma:" or quotes. If Haeyul says he does not know or is stuck, say it is okay, slowly say the suggested answer, and ask him to say it with you.\nCurrent lesson focus: ';
   function emmaRoute(text){
     if (!aiOn()) return emmaBuiltin(text);
     var cur = emmaCur();
-    var sys = EMMA_SYS + cur.q + ' (' + cur.ko + ') Suggested answer: ' + cur.teach;
-    return callAI(sys, text).then(function(out){
-      out = String(out || '').trim();
-      if (!out) return emmaBuiltin(text);
-      var lines = out.split(/\r?\n/).map(function(x){ return x.replace(/^\s*[-*0-9.)]+\s*/, '').trim(); }).filter(function(x){ return !!x; });
+    var sys = EMMA_SYS + cur.q + ' (' + cur.ko + ') Suggested answer: ' + cur.teach + ' (meaning: ' + cur.teachKo + ')';
+    return callAI(sys, text, 'emma').then(function(r){
+      var out = String((r && r.text) || '').trim();
+      if (!out){
+        var fb = emmaBuiltin(text);
+        if (fb && fb.main) aihAdd('emma', text, fb.main);
+        if (fb){ var note = aiErrLine(r); fb.sub = [fb.sub, note].filter(Boolean).join(' '); }
+        return fb;
+      }
+      var lines = out.split(/\r?\n/).map(function(x){
+        return x.replace(/^\s*[-*0-9.)]+\s*/, '').replace(/^\s*(Emma|Line\s*\d)\s*[:.)-]\s*/i, '').replace(/^["']+|["']+$/g, '').trim();
+      }).filter(function(x){ return !!x; });
       var main = lines[0] || out;
-      var sub = lines.slice(1).join(' ') || ('엠마쌤: ' + cur.ko);
-      return { main:main, sub:sub, parts:[{ text:stripEmoji(main), lang:'en-US', rate:0.86 }], minThink:600 };
+      var sub = lines.length > 1 ? lines.slice(1).join(' ') : '';
+      aihAdd('emma', text, main);
+      return { main:main, sub:sub, expr: /[?？]\s*$/.test(main) ? 'curious' : 'happy', parts:[{ text:stripEmoji(main), lang:'en-US', rate:0.86 }], minThink:600 };
     });
   }
 
@@ -1903,7 +2128,11 @@ button, input, select{ font-family:inherit; }
       setTimeout(function(){
         if (myReq !== REQ) return;
         THINKING = false;
-        if (!res.main){ setState('idle'); return; }
+        if (!res.main){
+          showCaption('앗, 대답을 만들지 못했어. 다시 한 번 말해 줄래?', '', { type:false });
+          setState('idle'); setExpr('sad', 2000);
+          return;
+        }
         deliver(res);
       }, wait);
     }).catch(function(){
@@ -2005,6 +2234,7 @@ button, input, select{ font-family:inherit; }
     else { try{ $('#kbInput').blur(); }catch(e){} }
   }
   function sendKb(){
+    primeSpeech(true);
     var inp = $('#kbInput'); if (!inp) return;
     var v = String(inp.value || '').trim();
     if (!v) return;
@@ -2029,7 +2259,7 @@ button, input, select{ font-family:inherit; }
     lsSet(LS.voice, S.voiceOn ? '1' : '0');
     paintMute();
     if (!S.voiceOn){ stopSpeak(); toast('소리를 껐어요 — 자막으로 대답할게!'); if (S.state === 'speaking') setState('idle'); }
-    else toast('소리를 켰어요!');
+    else { primeSpeech(true); resumeSpeech(); toast('소리를 켰어요!'); }
   }
 
   /* ================= settings modal ================= */
@@ -2041,6 +2271,8 @@ button, input, select{ font-family:inherit; }
     if (m) m.setAttribute('placeholder', p === 'gemini' ? GEMINI_DEFAULT : 'gpt-4o-mini');
     var k = $('#setKey');
     if (k) k.setAttribute('placeholder', p === 'gemini' ? 'AQ.… 또는 AIza…' : 'sk-…');
+    var ts = $('#aiTestStat'); if (ts){ ts.textContent = ''; ts.className = 'fnote ai-test'; }
+    var atb = $('#aiTestBtn'); if (atb && !AITEST.busy){ atb.disabled = false; atb.textContent = '🔌 연결 테스트'; }
   }
   function openGear(){
     $('#setCode').value = S.code;
@@ -2050,7 +2282,14 @@ button, input, select{ font-family:inherit; }
     $('#setVoice').checked = !!S.voiceOn;
     syncAiBox();
     $('#famStat').textContent = familyStatLine();
+    paintHistStat();
     $('#gearModal').hidden = false;
+  }
+  function paintHistStat(){
+    var el = $('#histStat');
+    if (!el) return;
+    var c = Math.floor(AIH.chamoe.length / 2), e = Math.floor(AIH.emma.length / 2);
+    el.textContent = '🧠 AI 대화 기억: 강아지 ' + c + '턴 · 엠마쌤 ' + e + '턴 — 최근 12턴을 함께 보내 이어서 대화해요.';
   }
   function closeGear(){ $('#gearModal').hidden = true; }
   function saveGear(){
@@ -2093,14 +2332,24 @@ button, input, select{ font-family:inherit; }
     while (el && el !== box && !(el.classList && el.classList.contains('chip'))) el = el.parentNode;
     if (!el || el === box) return;
     var send = el.getAttribute('data-send');
-    if (send != null) handleUser(send, 'chip');
+    if (send != null){ primeSpeech(true); handleUser(send, 'chip'); }
   }
   function bindEvents(){
-    var tb = $('#talkBtn'); if (tb) tb.addEventListener('click', function(){ toggleListen(); });
+    var tb = $('#talkBtn'); if (tb) tb.addEventListener('click', function(){ primeSpeech(true); toggleListen(); });
+    var pv = $('#p3dVid');
+    if (pv){
+      try{ pv.muted = true; pv.defaultMuted = true; }catch(e){}
+      pv.addEventListener('playing', function(){ var d = $('#charDog'); if (d) d.classList.add('vidon'); });
+      pv.addEventListener('pause', function(){ var d = $('#charDog'); if (d) d.classList.remove('vidon'); });
+      pv.addEventListener('ended', function(){ var d = $('#charDog'); if (d) d.classList.remove('vidon'); });
+      pv.addEventListener('error', function(){ var d = $('#charDog'); if (d) d.classList.remove('vidon'); });
+      pv.addEventListener('loadeddata', function(){ syncPuppy(); });
+      if (!pv.paused){ var d0 = $('#charDog'); if (d0) d0.classList.add('vidon'); }
+    }
     var ol = $('#oled');
     if (ol){
       ol.addEventListener('pointerdown', function(){ if (S.state !== 'listening') petReact(); });
-      ol.addEventListener('click', function(){ toggleListen(); });
+      ol.addEventListener('click', function(){ primeSpeech(true); toggleListen(); });
       ol.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32){ e.preventDefault(); toggleListen(); } });
     }
     var kbt = $('#kbToggle'); if (kbt) kbt.addEventListener('click', function(){ toggleKb(); });
@@ -2117,6 +2366,8 @@ button, input, select{ font-family:inherit; }
     var gc = $('#gearClose'); if (gc) gc.addEventListener('click', closeGear);
     var ga = $('#gearCancel'); if (ga) ga.addEventListener('click', closeGear);
     var gs = $('#gearSave'); if (gs) gs.addEventListener('click', saveGear);
+    var hc = $('#histClear'); if (hc) hc.addEventListener('click', function(){ aihClear(); paintHistStat(); toast('AI 대화 기억을 비웠어요'); });
+    var atb = $('#aiTestBtn'); if (atb) atb.addEventListener('click', testAIConnect);
     var gm = $('#gearModal'); if (gm) gm.addEventListener('click', function(e){ if (e.target === gm) closeGear(); });
     var sp = $('#setProvider'); if (sp) sp.addEventListener('change', syncAiBox);
     document.addEventListener('keydown', function(e){ if ((e.key === 'Escape' || e.keyCode === 27) && gm && !gm.hidden) closeGear(); });
@@ -2158,9 +2409,11 @@ button, input, select{ font-family:inherit; }
 
     fetchFamily(true);
     fetchWeather();
+    syncPuppy();
+    paintHistStat();
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setExpr:setExpr, petReact:petReact, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.0' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.4' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
