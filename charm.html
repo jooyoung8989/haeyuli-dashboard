@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="뮤즈참 강아지">
+<meta name="apple-mobile-web-app-title" content="뀽뀽이">
 <meta name="format-detection" content="telephone=no">
-<title>뮤즈참 강아지 🐶</title>
+<title>뀽뀽이 · 뮤즈참 🐶</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='14' cy='20' rx='9' ry='14' fill='%23d9955c'/%3E%3Cellipse cx='50' cy='20' rx='9' ry='14' fill='%23d9955c'/%3E%3Ccircle cx='32' cy='36' r='24' fill='%23ffe6c2'/%3E%3Ccircle cx='23' cy='32' r='4' fill='%233b2118'/%3E%3Ccircle cx='41' cy='32' r='4' fill='%233b2118'/%3E%3Cellipse cx='32' cy='42' rx='5' ry='4' fill='%234a2a1e'/%3E%3Cpath d='M32 46 Q32 50 26 50 M32 46 Q32 50 38 50' stroke='%236b3f22' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -348,7 +348,7 @@ button, input, select{ font-family:inherit; }
 #app[data-state="thinking"] .thdots{ display:flex; }
 @keyframes thd{ 0%,100%{ transform:translateY(0); opacity:.35; } 50%{ transform:translateY(-6px); opacity:1; } }
 
-/* ===== 3D cream retriever (참이) ===== */
+/* ===== 3D cream retriever (뀽뀽이) ===== */
 #charDog{
   left:0; top:0; width:100%; height:100%;
   transform:none; opacity:0; border-radius:50%; overflow:hidden;
@@ -607,7 +607,7 @@ button, input, select{ font-family:inherit; }
       <span id="dateMini">불러오는 중</span>
     </div>
     <div class="modeswitch" role="tablist" aria-label="모드 전환">
-      <button class="mbtn on" type="button" role="tab" aria-selected="true" data-mode="chamoe">🐶 강아지</button>
+      <button class="mbtn on" type="button" role="tab" aria-selected="true" data-mode="chamoe">🐶 뀽뀽이</button>
       <button class="mbtn" type="button" role="tab" aria-selected="false" data-mode="emma">👩‍🏫 엠마쌤</button>
     </div>
     <div class="rightbox">
@@ -646,7 +646,7 @@ button, input, select{ font-family:inherit; }
             <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
             <div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
 
-            <!-- 강아지 (3D 크림 리트리버 · 참이) -->
+            <!-- 뀽뀽이 (3D 크림 리트리버) -->
             <div id="charDog" class="char dog on" data-img="base" aria-hidden="true">
               <div class="p3d-wrap">
                 <img class="p3d p3d-img" data-key="base" src="assets/charm/puppy_3d_base.webp" alt="" draggable="false" decoding="async">
@@ -833,7 +833,7 @@ button, input, select{ font-family:inherit; }
   <div class="dock">
     <div class="chips" id="chips" aria-label="빠른 질문"></div>
     <div class="inputbar" id="inputbar">
-      <input id="kbInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="강아지에게 말 걸기…" aria-label="키보드로 입력">
+      <input id="kbInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="뀽뀽이에게 말 걸기…" aria-label="키보드로 입력">
       <button id="kbSend" type="button">보내기</button>
     </div>
   </div>
@@ -879,8 +879,8 @@ button, input, select{ font-family:inherit; }
 
 <script>
 /* =====================================================================
-   🔮 뮤즈참 강아지 (charm.html) — 작은 화면(3인치 미니폰·아이폰 사파리) 전용
-   · 원형 OLED + 키링 고리 + 푸시 말하기 버튼 / 강아지(한국어) ↔ 엠마쌤(영어)
+   🔮 뀽뀽이 · 뮤즈참 (charm.html) — 작은 화면(3인치 미니폰·아이폰 사파리) 전용
+   · 원형 OLED + 키링 고리 + 푸시 말하기 버튼 / 뀽뀽이(한국어) ↔ 엠마쌤(영어)
    · 가족 코드(N4XBNC) MantleDB(hwplan·done·simpleHw·money) · Open-Meteo 날씨
    · STT(SpeechRecognition) + TTS(speechSynthesis) · 선택: OpenAI/Gemini 키
    ===================================================================== */
@@ -895,14 +895,19 @@ button, input, select{ font-family:inherit; }
   var MB_API = 'https://mantledb.sh/v2/';
   var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=35.6355&longitude=129.3418&current=temperature_2m,weather_code,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=1';
   /* 2026-12 기준 Flash 계열 최신 모델. 실제로는 사용자 키로 ListModels 를 조회해 자동 선택·캐시한다 */
-  var GEMINI_DEFAULT = 'gemini-3.8-flash';
-  var GEMINI_FALLBACKS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview', 'gemini-2.5-flash-lite'];
+  var GEMINI_DEFAULT = 'gemini-3.5-flash-lite';
+  /* 7세 음성 대화는 응답이 빠른 모델이 먼저 — Flash-Lite 우선, 그다음 빠른 Flash 순 */
+  var GEMINI_FALLBACKS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+  var GEMINI_FAST_ORDER = GEMINI_FALLBACKS;   /* pickGeminiModels 정렬 기준 — 목록 앞이 빠른 모델 */
   var GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta';
   var GEMINI_FOUND_LS = 'charm.gemini.model.v1';
   var GEMINI_FOUND_TTL = 24 * 60 * 60 * 1000;   /* 자동 선택한 모델 24시간 캐시 */
-  var GEMINI_TRY_MAX = 5;   /* 404(종료)·503/429/500(과부하) 때 다음 순위까지 시도할 모델 수 */
+  var GEMINI_TRY_MAX = 5;   /* 404(종료)·503/429/500(과부하)·시간 초과 때 다음 순위까지 시도할 모델 수 */
   var GEMINI_EXCLUDE = /(tts|image|thinking|embed|aqa|live|audio|transcribe|nano-banana|omni|vision|learnlm|robotics|computer-use|deep-research|veo|imagen|lyria|guard)/i;
-  var AIH_MAX = 24;   /* 최근 12턴 (user/assistant 교대) */
+  var AI_TIMEOUT = 4500;      /* 모델 1개 호출 최대 대기(ms) — 넘으면 즉시 abort 하고 다음 모델로 넘어간다 */
+  var AI_LIST_TIMEOUT = 4500; /* ListModels 조회 최대 대기(ms) */
+  var AIH_MAX = 16;           /* 로컬 저장: 최근 8턴 (user/assistant 교대) */
+  var AIH_SEND_MAX = 12;      /* 요청 전송: 최근 6턴(12메시지)만 보내 두 번째 질문부터의 지연을 줄인다 */
 
   var app = $('#app');
 
@@ -1578,12 +1583,21 @@ button, input, select{ font-family:inherit; }
     return main + tip;
   }
 
-  /* ---------------- fetchJSON (timeout) ---------------- */
+  /* ---------------- fetchJSON (timeout + abort) ---------------- */
   function fetchJSON(url, opts, ms){
     return new Promise(function(resolve, reject){
-      var done = false;
-      var timer = setTimeout(function(){ if (!done){ done = true; reject(new Error('timeout')); } }, ms || 12000);
-      fetch(url, opts || {}).then(function(r){
+      var done = false, ctrl = null;
+      opts = opts || {};
+      /* 타임아웃 때 연결을 실제로 끊어(abort) 남은 응답을 버리고 바로 다음 모델로 넘어간다 */
+      if (typeof AbortController !== 'undefined' && !opts.signal){
+        ctrl = new AbortController();
+        var o2 = {};
+        for (var k in opts) o2[k] = opts[k];
+        o2.signal = ctrl.signal;
+        opts = o2;
+      }
+      var timer = setTimeout(function(){ if (!done){ done = true; try{ if (ctrl) ctrl.abort(); }catch(e){} reject(new Error('timeout')); } }, ms || 12000);
+      fetch(url, opts).then(function(r){
         return r.json().then(function(j){ return { ok:r.ok, status:r.status, body:j }; })
           .catch(function(){ return { ok:r.ok, status:r.status, body:null }; });
       }).then(function(x){ if (!done){ done = true; clearTimeout(timer); resolve(x); } })
@@ -1618,8 +1632,8 @@ button, input, select{ font-family:inherit; }
     ["Let's read a book!", '책 읽자!']
   ];
   var FALLBACKS = [
-    "멍… 참이는 아직 그 말을 잘 몰라. '오늘 숙제 뭐 남았어?', '용돈 얼마야?'처럼 물어봐 줄래?",
-    '히히, 그건 참이가 아직 배우는 중이야! 다른 것도 물어봐 줄래?',
+    "멍… 뀽뀽이는 아직 그 말을 잘 몰라. '오늘 숙제 뭐 남았어?', '용돈 얼마야?'처럼 물어봐 줄래?",
+    '히히, 그건 뀽뀽이가 아직 배우는 중이야! 다른 것도 물어봐 줄래?',
     '앗, 잘 이해하지 못했어. 조금만 더 쉽게 말해 줄래?'
   ];
   var FALLBACK_I = 0;
@@ -1631,12 +1645,12 @@ button, input, select{ font-family:inherit; }
   }
   function chamoeGreeting(){
     var h = new Date().getHours();
-    if (h < 5) return pick(['멍멍! 아직 깊은 밤이야. 나는 해율이의 강아지 친구야. 무슨 일이야?', '이 시간에 깨어 있었네? 멍! 나는 해율이의 강아지 친구야.']);
-    if (h < 9) return pick(['멍멍! 좋은 아침이야! 나는 해율이의 강아지 친구야. 오늘도 신나게 시작해 보자!', '안녕! 아침이야. 강아지 친구가 멍멍! 하고 왔어!']);
-    if (h < 12) return pick(['안녕! 나는 해율이의 강아지 친구야! 오전도 파이팅이야!', '멍멍! 반가워! 나는 강아지 친구야. 오늘 기분은 어때?']);
-    if (h < 18) return pick(['안녕! 나는 해율이의 강아지 친구야! 오늘 오후도 즐겁게 보내자!', '멍멍! 강아지 친구가 왔어! 뭐 궁금한 거 있어?']);
-    if (h < 22) return pick(['안녕! 나는 해율이의 강아지 친구야! 오늘 저녁은 어땠어?', '멍멍! 오늘 하루 수고 많았어! 강아지 친구가 왔어!']);
-    return pick(['안녕! 나는 해율이의 강아지 친구야. 오늘 하루 정말 수고 많았어!', '멍멍! 강아지 친구가 왔어! 밤늦게까지 뭐 하고 있어?']);
+    if (h < 5) return pick(['멍멍! 아직 깊은 밤이야. 나는 해율이의 강아지 친구 뀽뀽이야. 무슨 일이야?', '이 시간에 깨어 있었네? 멍! 나는 해율이의 강아지 친구 뀽뀽이야.']);
+    if (h < 9) return pick(['멍멍! 좋은 아침이야! 나는 해율이의 강아지 친구 뀽뀽이야. 오늘도 신나게 시작해 보자!', '안녕! 아침이야. 뀽뀽이가 멍멍! 하고 왔어!']);
+    if (h < 12) return pick(['안녕! 나는 해율이의 강아지 친구 뀽뀽이야! 오전도 파이팅이야!', '멍멍! 반가워! 나는 뀽뀽이야. 오늘 기분은 어때?']);
+    if (h < 18) return pick(['안녕! 나는 해율이의 강아지 친구 뀽뀽이야! 오늘 오후도 즐겁게 보내자!', '멍멍! 뀽뀽이가 왔어! 뭐 궁금한 거 있어?']);
+    if (h < 22) return pick(['안녕! 나는 해율이의 강아지 친구 뀽뀽이야! 오늘 저녁은 어땠어?', '멍멍! 오늘 하루 수고 많았어! 뀽뀽이가 왔어!']);
+    return pick(['안녕! 나는 해율이의 강아지 친구 뀽뀽이야. 오늘 하루 정말 수고 많았어!', '멍멍! 뀽뀽이가 왔어! 밤늦게까지 뭐 하고 있어?']);
   }
 
   function timeReply(){
@@ -1694,30 +1708,30 @@ button, input, select{ font-family:inherit; }
   function chamoeBuiltin(text, t){
     var raw = String(text || '');
     if (/안녕|반가워|하이|헬로|좋은아침|하잉/.test(t)) return msg(chamoeGreeting(), {expr:'happy'});
-    if (/뭐할수있|무엇을할수|도움말|기능|사용법|어떻게써|뭐할줄|뭘할수/.test(t)) return msg("나는 숙제, 용돈, 시간, 날씨, 농담까지 대답할 수 있어! '오늘 숙제 뭐 남았어?' 하고 물어봐!", {expr:'happy'});
-    if (/누구야|누구니|정체|이름이뭐|너이름|뭐야너|너뭐야|참외야|강아지야|멍멍/.test(t)) return msg('멍멍! 나는 해율이의 강아지 친구, 참이야! 꼬리를 살랑살랑 흔들며 말을 걸어 주면 바로 대답할게!', {expr:'happy'});
+    if (/뭐할수있|무엇을할수|도움말|기능|사용법|어떻게써|뭐할줄|뭘할수/.test(t)) return msg("나는 뀽뀽이야! 숙제, 용돈, 시간, 날씨, 농담까지 대답할 수 있어! '오늘 숙제 뭐 남았어?' 하고 물어봐!", {expr:'happy'});
+    if (/누구야|누구니|정체|이름이뭐|너이름|뭐야너|너뭐야|참외야|강아지야|뀽뀽|멍멍/.test(t)) return msg('멍멍! 나는 해율이의 강아지 친구, 뀽뀽이야! 꼬리를 살랑살랑 흔들며 말을 걸어 주면 바로 대답할게!', {expr:'happy'});
     if (/몇시|지금시간|시간이야|무슨시|시계|몇시야|날짜|며칠|무슨요일|요일이/.test(t)) return timeReply();
     if (/날씨|추워|더워|비와|비가와|눈와|눈이와|바람|미세먼지|공기|우산/.test(t)) return weatherReply();
     if (/영어한문장|영어로|영어|english/.test(t)) return englishBite();
     if (/숙제|과제|할거|해야할|해야돼|남았|남은거|다했|다끝|끝냈|문제집|학습지|공부|study/.test(t)) return homeworkReply();
     if (/용돈|저금|저금통|잔액|돈얼마|돈은|돈이|돈좀|돈있|돈모|별몇|별은|별이|포인트|얼마있|얼마야/.test(t)) return moneyReply();
     if (/농담|웃긴|개그|웃겨|재밌는얘기/.test(t)) return msg(pick(JOKES), {expr:'happy'});
-    if (/힘들|힘내|응원|잘할수|잘하고|칭찬|예뻐|귀여워|최고야/.test(t)) return msg(pick(['해율아, 넌 정말 잘하고 있어! 하나씩 차근차근 하면 다 할 수 있어. 참이가 꼬리 흔들며 응원할게!', '멍멍! 최고야! 해율이의 노력은 반짝반짝 빛나고 있어!']), {expr:'happy'});
+    if (/힘들|힘내|응원|잘할수|잘하고|칭찬|예뻐|귀여워|최고야/.test(t)) return msg(pick(['해율아, 넌 정말 잘하고 있어! 하나씩 차근차근 하면 다 할 수 있어. 뀽뀽이가 꼬리 흔들며 응원할게!', '멍멍! 최고야! 해율이의 노력은 반짝반짝 빛나고 있어!']), {expr:'happy'});
     if (/사랑해|좋아해/.test(t)) return msg(pick(['나도 해율이 많이 좋아해! 히히. 멍멍!', '나도 사랑해! 해율이가 최고야!']), {expr:'happy'});
     if (/고마워|고맙|감사|땡큐/.test(t)) return msg(pick(['천만에! 언제든지 불러 줘! 멍!', '내가 더 고마워! 히히.']), {expr:'happy'});
     if (/심심|놀자|놀아|지루|뭐하고놀|뭐할까/.test(t)) return msg(pick(['심심할 땐 책을 펼쳐 봐! 주인공이랑 모험을 떠날 수 있어!', '같이 숫자 세기 놀이 어때? 하나, 둘, 셋! 아니면 블록으로 높은 탑도 쌓아 보자!']), {expr:'curious'});
     if (/배고|밥먹|간식|먹고싶|뭐먹/.test(t)) return msg(pick(['배고프면 따뜻한 우유나 과일 하나 어때? 엄마 아빠한테 물어봐!', '맛있는 간식은 먹고 나서 꼭 양치하기! 히히.']), {expr:'curious'});
-    if (/졸려|잘자|자야|잠와|굿나잇|자자/.test(t)) return msg(pick(['오늘 하루도 정말 수고했어! 내일 또 만나. 잘 자, 꿈나라에서 놀자!', '폭 안고 자렴! 참이가 내일 또 기다릴게.']), {expr:'sleepy'});
+    if (/졸려|잘자|자야|잠와|굿나잇|자자/.test(t)) return msg(pick(['오늘 하루도 정말 수고했어! 내일 또 만나. 잘 자, 꿈나라에서 놀자!', '폭 안고 자렴! 뀽뀽이가 내일 또 기다릴게.']), {expr:'sleepy'});
     if (/잘가|바이|안녕히|빠이|또봐/.test(t)) return msg(pick(['잘 가! 또 불러 줘! 멍멍!', '다음에 또 만나! 바이바이!']), {expr:'wink'});
     if (/엄마/.test(t)) return msg(pick(['엄마는 해율이를 제일 많이 사랑해! 가서 안아 달라고 해 봐!', "엄마한테 '사랑해요'라고 말해 보면 엄마가 엄청 좋아할 거야!"]), {expr:'happy'});
     if (/아빠/.test(t)) return msg(pick(['아빠는 해율이의 든든한 영웅이야! 언제나 응원할 거야!', '아빠가 숙제도 같이 봐 줄 거야. 파이팅!']), {expr:'happy'});
     if (/기분|어때|잘지내|무슨생각|뭐해|뭐하고있/.test(t)) return msg(pick(['나는 지금 해율이랑 이야기해서 신나! 해율이 기분은 어때?', '난 아주 좋아! 해율이랑 놀아서 꼬리가 저절로 흔들려!']), {expr:'happy'});
-    if (/오늘|무슨일|어땠/.test(t)) return msg(pick(['오늘 하루 어땠어? 재밌었던 일이 있으면 참이한테 들려줘!', '오늘도 해율이가 열심히 보내서 참이는 기뻐!']), {expr:'curious'});
+    if (/오늘|무슨일|어땠/.test(t)) return msg(pick(['오늘 하루 어땠어? 재밌었던 일이 있으면 뀽뀽이한테 들려줘!', '오늘도 해율이가 열심히 보내서 뀽뀽이는 기뻐!']), {expr:'curious'});
     FALLBACK_I = (FALLBACK_I + 1) % FALLBACKS.length;
     return msg(FALLBACKS[FALLBACK_I], {expr:'shy'});
   }
 
-  var CHAMOE_SYS = "너는 '참이'야. 해율이(7살 남자아이)네 가족의 귀여운 강아지 친구야. 다정하고 귀여운 한국어 해요체로 한두 문장(최대 70자)으로 짧게 대답해. 앞선 대화 내용을 기억하고 이어서 자연스럽게 대답해. 해율이 말에 먼저 반응하고, 대화를 이어 갈 짧은 질문을 한 가지 덧붙여도 좋아. 이모지는 쓰지 마. 확인되지 않은 것은 지어내지 마. 가족 실제 데이터: ";
+  var CHAMOE_SYS = "너는 해율이(7살 남자아이)의 귀여운 강아지 친구 '뀽뀽이'야. 이름을 부르면 반갑게 '뀽뀽!' 하고 대답해. 다정하고 귀여운 한국어 해요체로 두세 문장(최대 90자)으로 짧게 대답해. 앞선 대화 내용을 기억하고 이어서 자연스럽게 대답해. 해율이 말에 먼저 반응하고, 대화를 이어 갈 짧은 질문을 한 가지 덧붙여도 좋아. 이모지는 쓰지 마. 확인되지 않은 것은 지어내지 마. 가족 실제 데이터: ";
 
   function contextSummary(){
     var p = [];
@@ -1735,7 +1749,7 @@ button, input, select{ font-family:inherit; }
   /* ---------------- 선택: OpenAI / Gemini ---------------- */
   function aiOn(){ return !!(S.ai && S.ai.provider && S.ai.provider !== 'none' && S.ai.key); }
 
-  /* ---------------- AI 대화 문맥(히스토리) — 최근 12턴을 기억해 이어서 대화 ---------------- */
+  /* ---------------- AI 대화 문맥(히스토리) — 8턴 저장, 요청에는 최근 6턴(12메시지)만 전송 ---------------- */
   var AIH = { chamoe:[], emma:[] };
   (function loadAIH(){
     try{
@@ -1768,7 +1782,7 @@ button, input, select{ font-family:inherit; }
     aihSave();
   }
   function aihFor(mode){
-    var a = (AIH[mode] || []).slice(-AIH_MAX), out = [], i;
+    var a = (AIH[mode] || []).slice(-AIH_SEND_MAX), out = [], i;
     /* user/assistant 역할 교대 보장 (같은 역할이 연달면 최신 것만 남김) */
     for (i = 0; i < a.length; i++){
       if (out.length && out[out.length - 1].role === a[i].role) out[out.length - 1] = a[i];
@@ -1788,7 +1802,7 @@ button, input, select{ font-family:inherit; }
     }
     var contents = hist.map(function(h){ return { role: h.role === 'assistant' ? 'model' : 'user', parts:[{ text:h.content }] }; });
     contents.push({ role:'user', parts:[{ text:userText }] });
-    var gen = { temperature:0.75, maxOutputTokens:620 };
+    var gen = { temperature:0.75, maxOutputTokens:320 };
     var mstr = String(model || '');
     var mv = /^gemini-(\d+(?:\.\d+)?)/i.exec(mstr);
     var mver = mv ? parseFloat(mv[1]) : 0;
@@ -1796,7 +1810,7 @@ button, input, select{ font-family:inherit; }
     else if (mver >= 3){
       /* Gemini 3.x Flash: 짧은 말 걸기 대답에 맞게 생각을 최소(low)로 — 생각 토큰이 답을 먹지 않게 */
       gen.thinkingConfig = { thinkingLevel: 'low' };
-      gen.maxOutputTokens = 1024;
+      gen.maxOutputTokens = 384;   /* 생각 토큰(low) 몫을 조금 남기고 2~3문장 자막 상한 */
     }
     return { systemInstruction:{ parts:[{ text:sys }] }, contents:contents, generationConfig:gen };
   }
@@ -1843,11 +1857,31 @@ button, input, select{ font-family:inherit; }
     var a = geminiCachedModels(key);
     return a.length ? a[0] : '';
   }
-  /* 성공한 모델을 1순위로, 탐색 목록의 나머지 모델도 함께 캐시 — 다음에 1순위가 503이면 2·3순위로 바로 우회 */
-  function geminiRemember(key, model, list){
+  /* 성공한 모델을 1순위로, 탐색 목록의 나머지 모델도 함께 캐시 — 다음에 1순위가 503이면 2·3순위로 바로 우회
+     failed(503·타임아웃으로 실패한 모델)는 목록 뒤로 내려 다음 요청에서 먼저 붙들지 않게 한다 */
+  function geminiRemember(key, model, list, failed){
+    var fail = Array.isArray(failed) ? failed : [];
     var raw = [model].concat(Array.isArray(list) ? list : []);
     var out = [];
-    raw.forEach(function(x){ var n = normalizeGeminiModel(x); if (n && out.indexOf(n) < 0) out.push(n); });
+    raw.forEach(function(x){
+      var n = normalizeGeminiModel(x);
+      if (n && fail.indexOf(n) < 0 && out.indexOf(n) < 0) out.push(n);
+    });
+    raw.forEach(function(x){
+      var n = normalizeGeminiModel(x);
+      if (n && fail.indexOf(n) >= 0 && out.indexOf(n) < 0) out.push(n);
+    });
+    if (!out.length) return;
+    lsJsonSet(GEMINI_FOUND_LS, { fp: geminiKeyFp(key), model: out[0], models: out.slice(0, GEMINI_TRY_MAX + 2), at: Date.now() });
+  }
+  /* 모두 실패했을 때도 503·타임아웃이 난 모델을 캐시 뒤로 내려 다음 요청이 다른 모델부터 붙도록 */
+  function geminiDemote(key, failed, base){
+    var pool = geminiCachedModels(key);
+    if (!pool.length && Array.isArray(base)) pool = base.map(normalizeGeminiModel).filter(Boolean);
+    if (!pool.length) return;
+    var fail = Array.isArray(failed) ? failed : [];
+    var out = pool.filter(function(x){ return fail.indexOf(x) < 0; })
+      .concat(pool.filter(function(x){ return fail.indexOf(x) >= 0; }));
     if (!out.length) return;
     lsJsonSet(GEMINI_FOUND_LS, { fp: geminiKeyFp(key), model: out[0], models: out.slice(0, GEMINI_TRY_MAX + 2), at: Date.now() });
   }
@@ -1862,12 +1896,25 @@ button, input, select{ font-family:inherit; }
     var m = /^gemini-(\d+(?:\.\d+)?)/.exec(n);
     return { name:n, ver:m ? parseFloat(m[1]) : 0, gemini:/^gemini-/.test(n), flash:/flash/.test(n), lite:/lite/.test(n), preview:/(preview|exp)/.test(n) };
   }
+  /* 7세 음성 대화 응답 속도 기준 순위 — 목록(GEMINI_FAST_ORDER)에 있으면 그 순서,
+     새 모델은 Flash-Lite(지연 최소) → Flash 순, 같은 계열이면 최신 버전 먼저 */
+  function geminiFastRank(name){
+    var n = String(name || '').replace(/^models\//, '').trim().toLowerCase();
+    var i = GEMINI_FAST_ORDER.indexOf(n);
+    var m = geminiModelMeta(n);
+    var ver = Math.max(0, Math.min(20, m.ver));
+    if (m.lite) return i >= 0 ? i : (20 + (20 - ver));      /* Flash-Lite 는 항상 일반 Flash 보다 먼저 */
+    if (m.flash) return i >= 0 ? (100 + i) : (120 + (20 - ver));
+    return 200 + (20 - ver);
+  }
   function geminiModelCmp(a, b){
     var pa = geminiModelMeta(a), pb = geminiModelMeta(b);
     if (pa.gemini !== pb.gemini) return pa.gemini ? -1 : 1;
     if (pa.flash !== pb.flash) return pa.flash ? -1 : 1;        /* Flash 계열 먼저 */
-    if (pa.ver !== pb.ver) return pb.ver - pa.ver;              /* 최신 버전 먼저 */
-    if (pa.lite !== pb.lite) return pa.lite ? 1 : -1;           /* 같은 버전이면 일반 Flash > Flash-Lite */
+    var ra = geminiFastRank(a), rb = geminiFastRank(b);
+    if (ra !== rb) return ra - rb;                              /* 빠른 모델(Flash-Lite) 먼저 */
+    if (pa.ver !== pb.ver) return pb.ver - pa.ver;              /* 같은 순위면 최신 버전 먼저 */
+    if (pa.lite !== pb.lite) return pa.lite ? 1 : -1;
     if (pa.preview !== pb.preview) return pa.preview ? 1 : -1;  /* 같은 조건이면 정식 > preview */
     if (pa.name.length !== pb.name.length) return pa.name.length - pb.name.length;
     return pa.name < pb.name ? -1 : (pa.name > pb.name ? 1 : 0);
@@ -1893,7 +1940,7 @@ button, input, select{ font-family:inherit; }
     var all = [], pages = 0;
     function one(tok){
       var url = GEMINI_API + '/models?key=' + encodeURIComponent(key) + '&pageSize=1000' + (tok ? '&pageToken=' + encodeURIComponent(tok) : '');
-      return fetchJSON(url, { method:'GET' }, 10000).then(function(res){
+      return fetchJSON(url, { method:'GET' }, AI_LIST_TIMEOUT).then(function(res){
         if (!res.ok || !res.body || !Array.isArray(res.body.models)){
           var det = aiDetail(res.body);
           return { ok:false, status:res.status || 0, models:[], error:aiErrText(res.status || 0, 'gemini · 모델 목록', det), detail:det };
@@ -1936,7 +1983,7 @@ button, input, select{ font-family:inherit; }
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + ai.key },
         body: JSON.stringify(bodyO)
-      }, 16000).then(function(res){
+      }, AI_TIMEOUT).then(function(res){
         if (res.ok && res.body){
           var c = res.body.choices && res.body.choices[0];
           var txt = (c && c.message && c.message.content) ? String(c.message.content).trim() : '';
@@ -1960,7 +2007,7 @@ button, input, select{ font-family:inherit; }
           method:'POST',
           headers:{ 'Content-Type':'application/json', 'x-goog-api-key':gKey },
           body: JSON.stringify(body)
-        }, 10000).then(function(res){
+        }, AI_TIMEOUT).then(function(res){
           if (res.ok && res.body){
             var cand = res.body.candidates && res.body.candidates[0];
             var parts = (cand && cand.content && cand.content.parts) || [];
@@ -1973,8 +2020,9 @@ button, input, select{ font-family:inherit; }
           /* 모델이 thinkingConfig 를 안 받으면(HTTP 400) 한 번은 빼고 다시 시도 */
           if (!noThink && st === 400 && /thinking/i.test(det) && body.generationConfig && body.generationConfig.thinkingConfig){ return geminiOnce(mdlNow, true); }
           return { ok:false, text:'', status:st, model:mdlNow, error:aiErrText(st, 'gemini · ' + mdlNow, det), detail:det };
-        }).catch(function(){
-          return { ok:false, text:'', status:0, model:mdlNow, error:aiErrText(0, 'gemini · ' + mdlNow, ''), detail:'' };
+        }).catch(function(err){
+          var to = !!(err && err.message === 'timeout');
+          return { ok:false, text:'', status:0, model:mdlNow, error:aiErrText(0, 'gemini · ' + mdlNow, to ? (AI_TIMEOUT / 1000) + '초 시간 초과' : ''), detail: to ? 'timeout' : '', timedOut: to };
         });
       }
       function geminiRun(chain, auto, skip){
@@ -1983,6 +2031,12 @@ button, input, select{ font-family:inherit; }
         function failOut(){
           var last = tried[tried.length - 1] || { status:0, detail:'' };
           var label = tried.length ? (tried[0].model + (tried.length > 1 ? ' 외 ' + (tried.length - 1) + '개' : '')) : 'gemini';
+          /* 503·타임아웃·404(모델 종료)가 난 모델만 캐시 뒤로 내려 다음 요청이 다른 모델부터 붙게 한다.
+             400/403(키·권한)은 모델 문제가 아니므로 캐시 순서를 바꾸지 않는다 */
+          if (auto && tried.length){
+            var dem = tried.filter(function(x){ return x && (x.status === 0 || geminiIsBusy(x) || geminiIsModelGone(x)); }).map(function(x){ return x.model; });
+            if (dem.length){ try{ geminiDemote(gKey, dem, chain || list); }catch(e){} }
+          }
           return { ok:false, text:'', status:last.status, model:tried.length ? tried[0].model : '', error:aiErrText(last.status, 'gemini · ' + label, last.detail), detail:last.detail,
                    tried:tried.map(function(x){ return x.model; }), exhausted:(idx >= list.length) };
         }
@@ -1990,9 +2044,16 @@ button, input, select{ font-family:inherit; }
           if (idx >= list.length) return failOut();
           var m = list[idx++];
           return geminiOnce(m, false).then(function(r){
-            if (r.ok){ r.auto = !!auto; if (auto){ try{ geminiRemember(gKey, m, chain || list); }catch(e){} } return r; }
+            if (r.ok){
+              r.auto = !!auto;
+              if (auto){
+                var failed = tried.filter(function(x){ return x && (x.status === 0 || geminiIsBusy(x) || geminiIsModelGone(x)); }).map(function(x){ return x.model; });
+                try{ geminiRemember(gKey, m, chain || list, failed); }catch(e){}
+              }
+              return r;
+            }
             tried.push(r);
-            /* 타임아웃·네트워크 오류(status 0)는 최대 2개 모델까지만 시도 */
+            /* 타임아웃·네트워크 오류(status 0)는 4.5초씩 빠르게 abort 하며 최대 2개 모델까지만 시도 */
             if (r.status === 0 && tried.length >= 2) return failOut();
             /* 키·권한 오류(400/403 중 모델 문제가 아닌 것)는 다른 모델도 같으므로 바로 중단 */
             if ((r.status === 400 || r.status === 403) && !geminiIsModelGone(r)) return failOut();
@@ -2312,7 +2373,7 @@ button, input, select{ font-family:inherit; }
     vibrate(6);
     THINKING = true;
     var myReq = ++REQ;                /* 새 말이 들어오면 아직 안 나간 이전 대답은 버린다 */
-    showCaption(text, S.mode === 'emma' ? 'Emma is thinking…' : '강아지가 생각 중…', { type:false });
+    showCaption(text, S.mode === 'emma' ? 'Emma is thinking…' : '뀽뀽이가 생각 중…', { type:false });
     setState('thinking');
     var t0 = Date.now();
     var p;
@@ -2405,7 +2466,7 @@ button, input, select{ font-family:inherit; }
     if (cc) { if (mode === 'chamoe') cc.classList.add('on'); else cc.classList.remove('on'); }
     if (ce) { if (mode === 'emma') ce.classList.add('on'); else ce.classList.remove('on'); }
     var kin = $('#kbInput');
-    if (kin) kin.setAttribute('placeholder', mode === 'emma' ? 'Say something to Emma…' : '강아지에게 말 걸기…');
+    if (kin) kin.setAttribute('placeholder', mode === 'emma' ? 'Say something to Emma…' : '뀽뀽이에게 말 걸기…');
     REQ++; THINKING = false;
     stopSpeak(); finishTyping();
     S.listen = false;
@@ -2488,7 +2549,7 @@ button, input, select{ font-family:inherit; }
     var el = $('#histStat');
     if (!el) return;
     var c = Math.floor(AIH.chamoe.length / 2), e = Math.floor(AIH.emma.length / 2);
-    el.textContent = '🧠 AI 대화 기억: 강아지 ' + c + '턴 · 엠마쌤 ' + e + '턴 — 최근 12턴을 함께 보내 이어서 대화해요.';
+    el.textContent = '🧠 AI 대화 기억: 뀽뀽이 ' + c + '턴 · 엠마쌤 ' + e + '턴 — 최근 6턴을 함께 보내 이어서 대화해요.';
   }
   function closeGear(){ $('#gearModal').hidden = true; }
   function saveGear(){
@@ -2612,7 +2673,7 @@ button, input, select{ font-family:inherit; }
     paintHistStat();
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.6' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.7' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
