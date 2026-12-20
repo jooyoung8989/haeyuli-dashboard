@@ -1315,7 +1315,10 @@ button, input, select{ font-family:inherit; }
            마지막으로 들린 문장(lastTranscript)이 있으면 자동으로 전송한다 */
         var said = (finalText || lastTranscript || '').trim();
         if (said && !sent){ sendVoice(said); }
-        else if (S.state === 'listening'){ setState('idle'); setExpr('curious', 1600); }
+        else if (S.state === 'listening'){
+          setState('idle'); setExpr('curious', 1600);
+          showCaption('앗, 잘 안 들렸어. 한 번 더 말해 줄래?', '', { type:false });
+        }
       };
       REC.start();
       S.listen = true;
