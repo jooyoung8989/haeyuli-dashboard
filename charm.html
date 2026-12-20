@@ -2364,13 +2364,20 @@ button, input, select{ font-family:inherit; }
 
   function emmaBegin(speak){
     EMMA.pending = null; EMMA.repeatTeach = 0; EMMA.finished = false;
-    var st = num(lsGet(LS.emmaStep, '0'), 0);
-    if (!(st >= 0 && st < EMMA_STEPS.length)) st = 0;
+    var last = num(lsGet(LS.emmaStep, '-1'), -1);
+    var pool = [];
+    for (var pi = 0; pi < EMMA_STEPS.length; pi++){ if (pi !== last) pool.push(pi); }
+    if (!pool.length) pool.push(0);
+    var st = pool[Math.floor(Math.random() * pool.length)];
+    lsSet(LS.emmaStep, String(st));
     EMMA.step = st;
     var cur = emmaCur();
     var main, sub;
     if (st === 0){ main = "Hello! I'm Emma. How are you today?"; sub = '안녕! 나는 엠마쌤이야. 오늘 기분이 어때?'; }
-    else { main = 'Hello again! ' + cur.q; sub = '다시 만났어! ' + cur.ko; }
+    else {
+      var hiEn = (Math.random() < 0.5) ? 'Hi Haeyul! ' : 'Hello! ';
+      main = hiEn + cur.q; sub = '안녕 해율아! ' + cur.ko;
+    }
     setEmmaChips('ask');
     if (speak){ deliver({ main:main, sub:sub, expr:'happy', parts:[{ text:main, lang:'en-US', rate:0.85 }] }); }
     else { stopSpeak(); showCaption(main, sub, { type:false }); setState('idle'); setExpr('happy', 2600); }
@@ -3461,7 +3468,7 @@ button, input, select{ font-family:inherit; }
     setTimeout(function(){ loadBookIndex(); }, 300);
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, version:'3.2' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, version:'3.3' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
