@@ -614,6 +614,98 @@ button, input, select{ font-family:inherit; }
 }
 .toast.show{ opacity:1; transform:translate(-50%, 0); }
 
+/* ================= 📚 책 이야기 (책장 연동) ================= */
+.bookrow{ flex:0 0 auto; width:100%; max-width:440px; display:flex; justify-content:center; align-items:center; margin:0 0 4px; min-height:30px; box-sizing:border-box; }
+.bookopen{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.08);
+  color:#f6efff; font-weight:800; font-size:clamp(11px,3vw,12.5px);
+  height:30px; padding:0 14px; border-radius:999px; cursor:pointer;
+  box-shadow:0 3px 10px -6px rgba(0,0,0,.7); white-space:nowrap;
+}
+.bookopen[hidden]{ display:none; }
+.bookopen:active{ transform:scale(.96); background:var(--accent); color:#1c1016; }
+.bookbadge{
+  display:flex; align-items:center; gap:5px; max-width:100%; min-width:0;
+  background:linear-gradient(160deg, rgba(255,212,122,.20), rgba(255,160,182,.14));
+  border:1px solid rgba(255,212,122,.42); border-radius:999px;
+  padding:2px 4px 2px 10px; height:32px; box-sizing:border-box;
+  box-shadow:0 4px 14px -8px rgba(0,0,0,.8);
+}
+.bookbadge[hidden]{ display:none; }
+.bb-ico{ flex:0 0 auto; font-size:13px; }
+.bb-title{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:clamp(11px,3vw,12.5px); font-weight:800; color:#fff7e6; }
+.bb-b{ flex:0 0 auto; border:0; height:24px; padding:0 9px; border-radius:999px;
+  background:rgba(255,255,255,.12); color:#fff3d6; font-weight:800; font-size:11px; cursor:pointer; white-space:nowrap; }
+.bb-b:active{ transform:scale(.95); }
+.bb-b.x{ background:rgba(255,255,255,.09); color:#ffd9e2; padding:0 8px; }
+
+/* 책 선택 모달 (아래에서 올라오는 시트) */
+.bmodal{ position:fixed; left:0; top:0; right:0; bottom:0; z-index:70;
+  display:flex; align-items:flex-end; justify-content:center;
+  background:rgba(3,3,8,.72); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px);
+  padding:0; box-sizing:border-box; }
+.bmodal[hidden]{ display:none; }
+.bsheet{ width:min(100%, 460px); height:min(88dvh, 720px);
+  display:flex; flex-direction:column; box-sizing:border-box;
+  border-radius:22px 22px 0 0; padding:12px 12px calc(10px + var(--safe-b));
+  background:linear-gradient(170deg, #262432 0%, #15141f 60%, #0f0e17 100%);
+  border:1px solid rgba(255,255,255,.12); border-bottom:0;
+  box-shadow:0 -20px 50px -20px #000, inset 0 1px 0 rgba(255,255,255,.1); }
+.bhead{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.bhead b{ font-size:15px; font-weight:800; letter-spacing:-.01em; color:#fff; }
+.bsearch{ flex:0 0 auto; display:flex; gap:6px; margin-top:8px; }
+.bsearch input{ flex:1 1 auto; min-width:0; height:44px; box-sizing:border-box;
+  border-radius:14px; border:1px solid rgba(255,255,255,.16); background:#0d0d16; color:#fff;
+  padding:0 14px; font-size:15px; font-weight:700; outline:none; user-select:text; -webkit-user-select:text; }
+.bsearch input:focus{ border-color:var(--accent2); }
+.bsearch input::placeholder{ color:#8e879c; }
+.bdice{ flex:0 0 auto; border:0; height:44px; padding:0 12px; border-radius:14px; cursor:pointer;
+  background:linear-gradient(160deg, #ffd47a 0%, #f0a63a 100%); color:#2a1a05; font-weight:900; font-size:13px; white-space:nowrap; }
+.bdice:active{ transform:scale(.96); }
+.bfilters{ flex:0 0 auto; display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+  padding:8px 1px 6px; -webkit-overflow-scrolling:touch; }
+.bfilters::-webkit-scrollbar{ display:none; }
+.fchip{ flex:0 0 auto; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.07);
+  color:#ece6f6; font-weight:800; font-size:12.5px; height:34px; padding:0 13px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+.fchip.on{ background:linear-gradient(160deg, var(--accent) 0%, var(--accentDeep) 100%); color:#1c1016; border-color:transparent; }
+.fchip:active{ transform:scale(.96); }
+.bcount{ flex:0 0 auto; font-size:11px; color:var(--muted); font-weight:700; padding:0 2px 5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.blist{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:6px; padding:1px 1px 6px; }
+.blist::-webkit-scrollbar{ width:5px; }
+.blist::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.18); border-radius:4px; }
+.bk-item{ flex:0 0 auto; display:flex; align-items:center; gap:9px; width:100%; text-align:left; box-sizing:border-box;
+  min-height:56px; padding:8px 10px; border-radius:14px; cursor:pointer;
+  border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.055); color:#f7f2ec; font-family:inherit; }
+.bk-item:active{ background:rgba(255,255,255,.14); transform:scale(.99); }
+.bk-item .bk-ico{ flex:0 0 auto; width:30px; height:30px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:rgba(255,212,122,.16); border:1px solid rgba(255,212,122,.25); font-size:15px; }
+.bk-item .bk-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.bk-item .bk-t{ font-size:14px; font-weight:800; line-height:1.25; color:#fffaf2; word-break:keep-all; overflow-wrap:anywhere; }
+.bk-item .bk-m{ font-size:11px; color:#a9a2ba; line-height:1.3; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bk-item .bk-tag{ font-size:10.5px; color:#8f88a0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bk-badge{ flex:0 0 auto; font-size:10.5px; font-weight:800; color:#8ff0c0; background:rgba(95,227,161,.12);
+  border:1px solid rgba(95,227,161,.34); border-radius:999px; padding:3px 7px; white-space:nowrap; }
+.bk-more{ flex:0 0 auto; height:42px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06);
+  color:#e9e3f3; font-weight:800; font-size:12.5px; cursor:pointer; margin:4px 0 2px; }
+.bk-empty{ padding:26px 10px; text-align:center; color:#a9a2ba; font-size:12.5px; font-weight:700; line-height:1.6; }
+.bk-load{ padding:26px 10px; text-align:center; color:#cfc8dc; font-size:12.5px; font-weight:700; }
+#app[data-book="1"] .caption{ border-color:rgba(255,212,122,.35); }
+@media (max-width: 350px){
+  .bsheet{ padding:10px 8px calc(8px + var(--safe-b)); }
+  .bhead b{ font-size:14px; }
+  .bdice{ padding:0 9px; font-size:12px; }
+  .bk-item .bk-t{ font-size:13.5px; }
+  .bk-item{ gap:7px; padding:7px 8px; }
+}
+@media (max-height: 600px){
+  .bsheet{ height:92dvh; }
+  .bsearch input, .bdice{ height:40px; }
+  .bfilters{ padding:6px 1px 5px; }
+  .bk-item{ min-height:50px; padding:6px 9px; }
+  .bookrow{ margin-bottom:2px; }
+}
 /* very small / short screens */
 @media (max-height: 600px){
   :root{ --orb:min(66vw, 39vh, 240px); }
@@ -782,6 +874,15 @@ button, input, select{ font-family:inherit; }
 
   <!-- ================= DOCK ================= -->
   <div class="dock">
+    <div class="bookrow" id="bookRow">
+      <button id="bookBtn" class="bookopen" type="button" aria-label="책 고르고 뀽뀽이와 책 이야기 하기">📚 책 질문</button>
+      <div id="bookBadge" class="bookbadge" hidden>
+        <span class="bb-ico" aria-hidden="true">📖</span>
+        <span class="bb-title" id="bbTitle"></span>
+        <button class="bb-b" id="bbChange" type="button">바꾸기</button>
+        <button class="bb-b x" id="bbStop" type="button" aria-label="책 이야기 그만하기" title="그만하기">✕</button>
+      </div>
+    </div>
     <div class="chips" id="chips" aria-label="빠른 질문"></div>
     <div class="inputbar" id="inputbar">
       <input id="kbInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="뀽뀽이에게 말 걸기…" aria-label="키보드로 입력">
@@ -822,6 +923,23 @@ button, input, select{ font-family:inherit; }
         <button class="btn ghost" id="gearCancel" type="button">닫기</button>
         <button class="btn primary" id="gearSave" type="button">저장</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= BOOK PICKER MODAL ================= -->
+  <div class="bmodal" id="bookModal" hidden>
+    <div class="bsheet" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+      <div class="bhead">
+        <b id="bookModalTitle">📚 어떤 책으로 이야기할까?</b>
+        <button class="xbtn" id="bookClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="bsearch">
+        <input id="bookSearch" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="책 제목·키워드로 찾기" aria-label="책 검색">
+        <button class="bdice" id="bookDice" type="button" title="아무 책이나 질문해줘" aria-label="아무 책이나 골라 질문하기">🎲 아무 책</button>
+      </div>
+      <div class="bfilters" id="bookFilters" role="tablist" aria-label="책 분류"></div>
+      <div class="bcount" id="bookCount"></div>
+      <div class="blist" id="bookList" aria-live="polite"></div>
     </div>
   </div>
 
@@ -940,7 +1058,7 @@ button, input, select{ font-family:inherit; }
     var hint = $('#talkHint');
     if (hint){
       var H = {
-        idle: '눌러서 말하기 · 원형 화면도 탭!',
+        idle: (BOOK.sel ? '눌러서 대답하기 · 원형 화면도 탭!' : '눌러서 말하기 · 원형 화면도 탭!'),
         listening: '듣고 있어요… 다시 누르면 멈춰요',
         thinking: '생각하는 중…',
         speaking: '말하는 중… 화면을 누르면 끊고 말할 수 있어요'
@@ -1723,7 +1841,7 @@ button, input, select{ font-family:inherit; }
   function aiOn(){ return !!(S.ai && S.ai.provider && S.ai.provider !== 'none' && S.ai.key); }
 
   /* ---------------- AI 대화 문맥(히스토리) — 8턴 저장, 요청에는 최근 6턴(12메시지)만 전송 ---------------- */
-  var AIH = { chamoe:[], emma:[] };
+  var AIH = { chamoe:[], emma:[], book:[] };
   (function loadAIH(){
     try{
       var o = lsJson(LS.hist, null);
@@ -1751,11 +1869,11 @@ button, input, select{ font-family:inherit; }
   }
   function aihClear(mode){
     if (mode && AIH[mode]){ AIH[mode].length = 0; }
-    else { AIH.chamoe.length = 0; AIH.emma.length = 0; }
+    else { AIH.chamoe.length = 0; AIH.emma.length = 0; AIH.book.length = 0; }
     aihSave();
   }
-  function aihFor(mode){
-    var a = (AIH[mode] || []).slice(-AIH_SEND_MAX), out = [], i;
+  function aihFor(mode, sendMax){
+    var a = (AIH[mode] || []).slice(-(sendMax || AIH_SEND_MAX)), out = [], i;
     /* user/assistant 역할 교대 보장 (같은 역할이 연달면 최신 것만 남김) */
     for (i = 0; i < a.length; i++){
       if (out.length && out[out.length - 1].role === a[i].role) out[out.length - 1] = a[i];
@@ -1766,7 +1884,7 @@ button, input, select{ font-family:inherit; }
   }
   /* API 요청 본문(OpenAI messages / Gemini contents) 생성 — 테스트에서도 검증 */
   function buildAIBody(provider, sys, userText, mode, model){
-    var hist = (mode === false) ? [] : aihFor(mode || 'chamoe');
+    var hist = (mode === false) ? [] : aihFor(mode || 'chamoe', mode === 'book' ? AIH_SEND_MAX + 4 : AIH_SEND_MAX);
     if (provider === 'openai'){
       var msgs = [{ role:'system', content:sys }];
       hist.forEach(function(h){ msgs.push({ role: h.role === 'assistant' ? 'assistant' : 'user', content:h.content }); });
@@ -1956,7 +2074,7 @@ button, input, select{ font-family:inherit; }
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + ai.key },
         body: JSON.stringify(bodyO)
-      }, AI_TIMEOUT).then(function(res){
+      }, (Number(ai.timeout) || AI_TIMEOUT)).then(function(res){
         if (res.ok && res.body){
           var c = res.body.choices && res.body.choices[0];
           var txt = (c && c.message && c.message.content) ? String(c.message.content).trim() : '';
@@ -1972,30 +2090,36 @@ button, input, select{ font-family:inherit; }
     if (ai.provider === 'gemini'){
       var gKey = ai.key;
       var gUser = normalizeGeminiModel(ai.model);
-      function geminiOnce(mdlNow, noThink){
+      var gGround = !!ai.ground;                       /* 📚 책 내용 찾아보기 — Google Search Grounding 시도 */
+      var gTo = Math.max(1000, Number(ai.timeout) || AI_TIMEOUT);
+      function geminiOnce(mdlNow, noThink, noGround){
         var url = GEMINI_API + '/models/' + encodeURIComponent(mdlNow) + ':generateContent';
         var body = buildAIBody('gemini', sys, userText, mode, mdlNow);
         if (noThink && body.generationConfig) delete body.generationConfig.thinkingConfig;
+        var useGround = gGround && !noGround;
+        if (useGround) body.tools = [{ google_search: {} }];
         return fetchJSON(url, {
           method:'POST',
           headers:{ 'Content-Type':'application/json', 'x-goog-api-key':gKey },
           body: JSON.stringify(body)
-        }, AI_TIMEOUT).then(function(res){
+        }, gTo).then(function(res){
           if (res.ok && res.body){
             var cand = res.body.candidates && res.body.candidates[0];
             var parts = (cand && cand.content && cand.content.parts) || [];
             /* Gemini 3.x 는 thought:true 인 생각 파트를 섞어 보내므로 답 파트만 읽는다 */
             var txt = parts.filter(function(x){ return x && !x.thought; }).map(function(x){ return x.text || ''; }).join('').trim();
-            if (txt) return { ok:true, text:txt, status:res.status || 200, model:mdlNow, error:'', detail:'' };
-            return { ok:false, text:'', status:res.status || 200, model:mdlNow, error:'AI 응답이 비어 있어 (gemini · ' + mdlNow + ')', detail:aiDetail(res.body) };
+            if (txt) return { ok:true, text:txt, status:res.status || 200, model:mdlNow, error:'', detail:'', grounded: useGround && !!(cand && cand.groundingMetadata) };
+            return { ok:false, text:'', status:res.status || 200, model:mdlNow, error:'AI 응답이 비어 있어 (gemini · ' + mdlNow + ')', detail:aiDetail(res.body), grounded: useGround };
           }
           var st = res.status || 0, det = aiDetail(res.body);
           /* 모델이 thinkingConfig 를 안 받으면(HTTP 400) 한 번은 빼고 다시 시도 */
-          if (!noThink && st === 400 && /thinking/i.test(det) && body.generationConfig && body.generationConfig.thinkingConfig){ return geminiOnce(mdlNow, true); }
+          if (!noThink && st === 400 && /thinking/i.test(det) && body.generationConfig && body.generationConfig.thinkingConfig){ return geminiOnce(mdlNow, true, noGround); }
+          /* google_search 툴을 안 받는 모델·키 설정(HTTP 400 등)이면 툴 없이 즉시 다시 시도 */
+          if (useGround && (st === 400 || st === 404 || st === 501)){ return geminiOnce(mdlNow, noThink, true); }
           return { ok:false, text:'', status:st, model:mdlNow, error:aiErrText(st, 'gemini · ' + mdlNow, det), detail:det };
         }).catch(function(err){
           var to = !!(err && err.message === 'timeout');
-          return { ok:false, text:'', status:0, model:mdlNow, error:aiErrText(0, 'gemini · ' + mdlNow, to ? (AI_TIMEOUT / 1000) + '초 시간 초과' : ''), detail: to ? 'timeout' : '', timedOut: to };
+          return { ok:false, text:'', status:0, model:mdlNow, error:aiErrText(0, 'gemini · ' + mdlNow, to ? (gTo / 1000) + '초 시간 초과' : ''), detail: to ? 'timeout' : '', timedOut: to };
         });
       }
       function geminiRun(chain, auto, skip){
@@ -2337,20 +2461,82 @@ button, input, select{ font-family:inherit; }
 
   /* ================= handleUser → reply ================= */
   var THINKING = false, REQ = 0;
-  function handleUser(text, source){
+  function handleUser(text, source, retried){
     text = String(text == null ? '' : text).trim();
     if (!text) return;
     if (S.state === 'speaking') stopSpeak();
     if (S.state === 'listening') stopListen();
     vibrate(6);
+
+    /* 📚 책 명령 (그만하기·다른 책·랜덤) */
+    var bcmd = bookCmdOf(text);
+    if (bcmd){ runBookCmd(bcmd); return; }
+
+    /* 📚 책 제목을 말(음성·텍스트)로 말하면 자동 매칭 — 책장 인덱스가 아직 없으면 먼저 불러온다 */
+    if (!BOOK.sel && bookExplicitIntent(text) && !BKI.data && !retried){
+      var lreq = ++REQ; THINKING = true;
+      showCaption(text, '📚 책장을 불러오는 중…', { type:false });
+      setState('thinking');
+      loadBookIndex().then(function(){
+        if (lreq !== REQ) return;
+        THINKING = false;
+        handleUser(text, source, true);
+      });
+      return;
+    }
+    var bm = null;
+    if (BKI.data && (!BOOK.sel || bookExplicitIntent(text))) bm = matchBookText(text);
+
+    if (bm && bm.status === 'many'){
+      var mreq = ++REQ; THINKING = true;
+      showCaption(text, '📖 어떤 책인지 찾아보는 중…', { type:false });
+      setState('thinking'); setExpr('curious');
+      var resM = bookManyReply(bm);
+      setTimeout(function(){
+        if (mreq !== REQ) return;
+        THINKING = false;
+        deliver(resM);
+        openBookModal(bm.query || bm.q.cleaned || '', { via:'match' });
+      }, 360);
+      return;
+    }
+    if (bm && bm.status === 'none' && bookExplicitIntent(text) && !BOOK.sel){
+      var nreq = ++REQ; THINKING = true;
+      showCaption(text, '📖 어떤 책인지 찾아보는 중…', { type:false });
+      setState('thinking'); setExpr('curious');
+      var nMain = '어떤 책인지 뀽뽀이가 못 찾았어. 책 제목을 조금 더 정확히 말해 주거나, 화면에서 골라 줘!';
+      var resN = { main:nMain, sub:'📚 책 찾기', expr:'curious', parts:[{ text:nMain, lang:'ko-KR' }] };
+      setTimeout(function(){
+        if (nreq !== REQ) return;
+        THINKING = false;
+        deliver(resN);
+        openBookModal(bm.q.cleaned || '', { via:'match' });
+      }, 360);
+      return;
+    }
+
     THINKING = true;
     var myReq = ++REQ;                /* 새 말이 들어오면 아직 안 나간 이전 대답은 버린다 */
-    showCaption(text, S.mode === 'emma' ? 'Emma is thinking…' : '뀽뀽이가 생각 중…', { type:false });
+    var isBookSel = false;
+    if (bm && bm.status === 'one'){
+      /* 한 권으로 확실히 잡힘 → 바로 그 책을 선택하고 뀽뽀이가 첫 질문 */
+      if (S.mode !== 'chamoe') setMode('chamoe', { silent:true });
+      BOOK.sel = bm.book; aihClear('book');
+      app.setAttribute('data-book', '1');
+      paintBookBar(); renderChips();
+      isBookSel = true;
+      showCaption(text, '📖 《' + bm.book.title + '》 이야기를 찾아보는 중…', { type:false });
+      toast('📖 《' + bm.book.title + '》 책 이야기 시작!');
+    } else {
+      showCaption(text, S.mode === 'emma' ? 'Emma is thinking…' : '뀽뽀이가 생각 중…', { type:false });
+    }
     setState('thinking');
     var t0 = Date.now();
     var p;
     try{
-      if (S.mode === 'emma') p = emmaRoute(text);
+      if (isBookSel) p = bookRoute(text, true);
+      else if (S.mode === 'emma') p = emmaRoute(text);
+      else if (BOOK.sel) p = bookRoute(text, false);
       else p = chamoeRoute(text, compact(text));
     }catch(e){ p = null; }
     Promise.resolve(p).then(function(res){
@@ -2416,7 +2602,7 @@ button, input, select{ font-family:inherit; }
   function renderChips(){
     var box = $('#chips'); if (!box) return;
     box.innerHTML = '';
-    var list = (S.mode === 'emma') ? (EMMA.chips || []) : CHAMOE_CHIPS;
+    var list = (S.mode === 'emma') ? (EMMA.chips || []) : (BOOK.sel ? BOOK_CHIPS : CHAMOE_CHIPS);
     for (var i = 0; i < list.length; i++) box.appendChild(chipEl(list[i]));
     try{ box.scrollLeft = 0; }catch(e){}
   }
@@ -2446,12 +2632,14 @@ button, input, select{ font-family:inherit; }
     if (mode === 'chamoe'){
       EMMA.pending = null;
       renderChips();
-      var greet = chamoeGreeting();
-      if (opts.initial) greet += ' 🐶 눌러서 말을 걸어 줘!';
-      if (opts.speak) deliver({ main:greet, sub:'', expr:'happy', parts:[{ text:stripEmoji(greet), lang:'ko-KR' }] });
-      else { showCaption(greet, '', { type:false }); setExpr('happy', 2600); }
+      if (!opts.silent){
+        var greet = chamoeGreeting();
+        if (opts.initial) greet += ' 🐶 눌러서 말을 걸어 줘!';
+        if (opts.speak) deliver({ main:greet, sub:'', expr:'happy', parts:[{ text:stripEmoji(greet), lang:'ko-KR' }] });
+        else { showCaption(greet, '', { type:false }); setExpr('happy', 2600); }
+      }
     } else {
-      emmaBegin(!!opts.speak);
+      if (!opts.silent) emmaBegin(!!opts.speak);
     }
   }
 
@@ -2564,7 +2752,11 @@ button, input, select{ font-family:inherit; }
     while (el && el !== box && !(el.classList && el.classList.contains('chip'))) el = el.parentNode;
     if (!el || el === box) return;
     var send = el.getAttribute('data-send');
-    if (send != null){ primeSpeech(true); handleUser(send, 'chip'); }
+    if (send != null){
+      primeSpeech(true);
+      if (send.indexOf('@@') === 0){ runBookCmd(bookCmdOf(send)); return; }
+      handleUser(send, 'chip');
+    }
   }
   function bindEvents(){
     var tb = $('#talkBtn'); if (tb) tb.addEventListener('click', function(){ primeSpeech(true); toggleListen(); });
@@ -2590,9 +2782,23 @@ button, input, select{ font-family:inherit; }
     var cd = $('#connDot'); if (cd) cd.addEventListener('click', function(){ toast('가족 데이터를 다시 불러올게!'); fetchFamily(true); });
     var mbs = $$('.mbtn');
     for (var i = 0; i < mbs.length; i++){
-      (function(btn){ btn.addEventListener('click', function(){ setMode(btn.getAttribute('data-mode'), { speak:true }); }); })(mbs[i]);
+      (function(btn){ btn.addEventListener('click', function(){ if (BOOK.sel) stopBookTalk(false); setMode(btn.getAttribute('data-mode'), { speak:true }); }); })(mbs[i]);
     }
     var chips = $('#chips'); if (chips) chips.addEventListener('click', onChipClick);
+    var bbk = $('#bookBtn'); if (bbk) bbk.addEventListener('click', function(){ primeSpeech(true); openBookModal('', { via:'button' }); });
+    var bch = $('#bbChange'); if (bch) bch.addEventListener('click', function(){ openBookModal('', { via:'change' }); });
+    var bst = $('#bbStop'); if (bst) bst.addEventListener('click', function(){ stopBookTalk(true); });
+    var bcx = $('#bookClose'); if (bcx) bcx.addEventListener('click', closeBookModal);
+    var bmd = $('#bookModal'); if (bmd) bmd.addEventListener('click', function(e){ if (e.target === bmd) closeBookModal(); });
+    var bin = $('#bookSearch'); if (bin) bin.addEventListener('input', function(){ BOOK.q = bin.value; BOOK.shown = 60; bookModalSearchLater(); });
+    var bdc = $('#bookDice'); if (bdc) bdc.addEventListener('click', function(){ primeSpeech(true); bookRandomPick(); });
+    var bft = $('#bookFilters'); if (bft) bft.addEventListener('click', function(e){ var el = e.target && e.target.closest ? e.target.closest('[data-bf]') : null; if (!el) return; BOOK.filter = el.getAttribute('data-bf') || ''; BOOK.shown = 60; renderBookFilters(); renderBookList(); });
+    var bls = $('#bookList'); if (bls) bls.addEventListener('click', function(e){
+      var more = e.target && e.target.closest ? e.target.closest('#bookMore') : null;
+      if (more){ BOOK.shown += 80; renderBookList(); return; }
+      var it = e.target && e.target.closest ? e.target.closest('[data-bk]') : null;
+      if (it){ primeSpeech(true); selectBook(it.getAttribute('data-bk')); }
+    });
     var ks = $('#kbSend'); if (ks) ks.addEventListener('click', sendKb);
     var ki = $('#kbInput'); if (ki) ki.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); sendKb(); } });
     var gc = $('#gearClose'); if (gc) gc.addEventListener('click', closeGear);
@@ -2602,12 +2808,577 @@ button, input, select{ font-family:inherit; }
     var atb = $('#aiTestBtn'); if (atb) atb.addEventListener('click', testAIConnect);
     var gm = $('#gearModal'); if (gm) gm.addEventListener('click', function(e){ if (e.target === gm) closeGear(); });
     var sp = $('#setProvider'); if (sp) sp.addEventListener('change', syncAiBox);
-    document.addEventListener('keydown', function(e){ if ((e.key === 'Escape' || e.keyCode === 27) && gm && !gm.hidden) closeGear(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' || e.keyCode === 27){ if (gm && !gm.hidden) closeGear(); if (BOOK.modal) closeBookModal(); } });
     window.addEventListener('pagehide', function(){ try{ if (window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} });
     document.addEventListener('visibilitychange', function(){
       if (!document.hidden && Date.now() - (FAM.at || 0) > 60000) fetchFamily(true);
     });
     window.addEventListener('online', function(){ if (FAM.status !== 'ok') fetchFamily(true); });
+  }
+
+  /* ================= 📚 책 이야기 (해율이 책장 연동 · v3.0) =================
+     · assets/charm/books-index.json(경량 책장 인덱스)을 지연 로드해 책을 고르거나, 말(음성·텍스트)로 책 제목을 말하면 자동 매칭
+     · 가족코드 MantleDB 문서의 읽음 기록(rb·sg·fg·nir·ort·shelves)으로 완독 표시
+     · 책을 고르면 확인 단계 없이 바로 뀽뽀이가 첫 질문을 TTS+자막으로 건넨다
+       (Gemini + Google Search Grounding → 툴 미지원 400이면 즉시 툴 없이 폴백)
+     ================================================================= */
+  var BOOK_INDEX_URL = 'assets/charm/books-index.json';
+  var BOOK_AI_TIMEOUT = 13000;          /* 책 내용 찾아보기(검색 그라운딩) 1차 호출의 여유 시간 — 일반 AI_TIMEOUT(9500)은 그대로 */
+  var BOOK_CHIPS = [
+    { label:'🤔 잘 모르겠어', send:'잘 모르겠어' },
+    { label:'📚 다른 책', send:'@@book_open' },
+    { label:'🎲 아무 책', send:'@@book_random' },
+    { label:'✋ 그만하기', send:'@@book_stop' }
+  ];
+  var BKI = { data:null, series:{}, byKey:{}, pending:null, err:'' };
+  var BOOK = { sel:null, modal:false, filter:'', q:'', shown:60, tok:0 };
+  var BOOK_TAU = 0;
+
+  function bookEsc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function bookNorm(s){
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[\s\u00a0.,!?~…'"“”‘’()\[\]{}<>·•:;^*%$#@_\-+/\\|]+/g, '');
+  }
+  function bookTokens(s){
+    return String(s || '').toLowerCase().split(/[^0-9a-z\uac00-\ud7a3]+/i).filter(function(x){ return !!x; });
+  }
+  function isLatinTok(t){ return /^[0-9a-z]+$/.test(String(t || '')); }
+  var BOOK_STOP = { '나':1,'난':1,'나는':1,'내가':1,'오늘':1,'방금':1,'지금':1,'아까':1,'엄마':1,'아빠':1,'뀽뀽이':1,'뀽뀽아':1,'뀽뀽':1,'해율':1,'해율이':1,'해율아':1,'책':1,'읽었어':1,'읽었어요':1,'읽음':1,'읽었':1,'봤어':1,'봤어요':1,'봤음':1,'질문':1,'질문해':1,'질문해줘':1,'질문줄래':1,'이야기':1,'이야기하자':1,'얘기':1,'얘기하자':1,'해줘':1,'줘':1,'같이':1,'한번':1,'그거':1,'이거':1,'저거':1,'무슨':1,'어떤':1,'근데':1,'그리고':1,'있잖아':1,'읽었단다':1,'봤단다':1 };
+  var BOOK_INTENT_RE = /(읽었어요|읽었어|읽었음|읽었당|읽었단다|읽었|봤어요|봤어|봤음|봤당|봤단다|보고\s*왔어요?|질문해\s*줘|질문\s*해\s*줘|질문\s*해줘|질문해|질문\s*좀|질문\s*줄래|물어봐\s*줘|물어봐|이야기하자|얘기하자|이야기\s*해\s*줘|얘기\s*해\s*줘|이야기해|얘기해|이야기\s*해|얘기\s*해|대화하자|대화해|같이\s*이야기|해\s*줄래|해줘|할래|볼래)/g;
+  var BOOK_INTENT_TEST = /읽었|봤어|봤음|봤단다|보고\s*왔|질문|물어봐|이야기하자|얘기하자|이야기\s*해|얘기\s*해|대화하자|독후|줄거리|등장인물|책\s*제목|무슨\s*책|어떤\s*책/;
+  var BOOK_PARTICLE_RE = /(한테서|한테|에게서|에게|으로부터|부터|까지|에서|처럼|보다|으로|로|와|과|은|는|이|가|을|를|의|에|도|만|야|아)$/;
+
+  function bookExplicitIntent(t){ return BOOK_INTENT_TEST.test(String(t || '')); }
+  function koStem(tok){
+    var s = String(tok || '').replace(BOOK_PARTICLE_RE, '');
+    return (s && s.length >= 2) ? s : String(tok || '');
+  }
+
+  function bookCleanQuery(text){
+    var raw = String(text || '').trim();
+    var s = raw.replace(BOOK_INTENT_RE, ' ');
+    s = s.replace(/(^|\s)(나|난|나는|내가|오늘|방금|지금|아까|뀽뀽이한테|뀽뀽이에게|뀽뀽이|뀽뀽아|해율아|해율이가|해율이|엄마가|아빠가|같이|한번|좀|책)(?=\s|$)/g, ' ');
+    var vol = 0;
+    var mv = /(\d+)\s*(권|번)/.exec(raw);
+    if (mv) vol = parseInt(mv[1], 10) || 0;
+    s = s.replace(/(\d+)\s*(권|번)/g, ' ');
+    return { raw: raw, cleaned: s.replace(/\s+/g, ' ').trim(), vol: vol };
+  }
+  function bookQueryOf(text){
+    var cq = bookCleanQuery(text);
+    var toksAll = bookTokens(cq.cleaned);
+    var vol = cq.vol;
+    if (!vol){
+      var nums = toksAll.filter(function(t){ return /^\d+$/.test(t); });
+      if (nums.length === 1) vol = parseInt(nums[0], 10) || 0;
+    }
+    var toks = [], seen = {};
+    toksAll.forEach(function(t){
+      if (/^\d+$/.test(t) || BOOK_STOP[t]) return;
+      if (!seen[t]){ seen[t] = 1; toks.push(t); }
+    });
+    return { raw: cq.raw, cleaned: cq.cleaned, q0: bookNorm(text), qc: bookNorm(cq.cleaned), tokens: toks, vol: vol };
+  }
+
+  /* ---------------- 책장 인덱스 로드 (지연·캐시) ---------------- */
+  function loadBookIndex(){
+    if (BKI.data) return Promise.resolve(BKI.data);
+    if (BKI.pending) return BKI.pending;
+    BKI.pending = fetch(BOOK_INDEX_URL, { cache:'force-cache' }).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(j){
+      if (!j || !Array.isArray(j.books)) throw new Error('bad index');
+      var smap = {};
+      (j.series || []).forEach(function(s){ smap[s.k] = s; });
+      var bk = {};
+      j.books.forEach(function(b, i){
+        b.__i = i;
+        b.__tn = bookNorm(b.title);
+        var sm = smap[b.seriesKey] || {};
+        b.__sn = bookNorm((b.series || '') + ' ' + (sm.short || '') + ' ' + (sm.name || ''));
+        b.__kn = bookNorm(b.keywords || '');
+        b.__gn = bookNorm(b.grp || '');
+        b.__dn = bookNorm(b.desc || '');
+        b.__qn = bookNorm((b.qa || []).join(' '));
+        b.__hay = [b.__tn, b.__sn, b.__gn, b.__dn, bookNorm(b.cat || ''), b.__kn, b.__qn].join('|');
+        b.__tg = (b.tags && b.tags.length ? b.tags : String(b.keywords || '').split(/\s+/))
+          .map(bookNorm).filter(function(x){ return x.length >= 1; });
+        var wt = {};
+        bookTokens([b.title, b.series, sm.short || '', b.grp || '', b.desc || '', b.keywords || '', b.cat || '', (b.qa || []).join(' ')].join(' '))
+          .forEach(function(w){ wt[w] = 1; });
+        b.__wt = wt;
+        bk[b.key] = b;
+      });
+      BKI.data = j; BKI.series = smap; BKI.byKey = bk; BKI.err = '';
+      return j;
+    }).catch(function(err){
+      BKI.err = String((err && err.message) || err || 'load');
+      BKI.pending = null;
+      return null;
+    });
+    return BKI.pending;
+  }
+
+  /* ---------------- 말로 책 제목 말하기 → 자동 매칭 ---------------- */
+  function bookScore(b, Q){
+    var sc = 0, i, j;
+    var tn = b.__tn, sn = b.__sn, kn = b.__kn, hay = b.__hay, tg = b.__tg;
+    if (!Q.qc && !Q.tokens.length) return 0;
+    if (Q.qc){
+      if (tn === Q.qc){ sc += 1400; }
+      else if (tn.length >= 4 && Q.q0.indexOf(tn) >= 0){ sc += 1100 + Math.min(200, tn.length * 3); }
+      else if (tn.indexOf(Q.qc) >= 0 && Q.qc.length >= 2){ sc += 700 + Q.qc.length * 6 - Math.max(0, tn.length - Q.qc.length) * 3; }
+      else if (tn.length >= 4 && Q.qc.indexOf(tn) >= 0){ sc += 900 + tn.length * 3; }
+      if (sn.indexOf(Q.qc) >= 0 && Q.qc.length >= 2) sc += 320;
+      else if (sn.length >= 3 && Q.qc.indexOf(sn) >= 0) sc += 320;
+    }
+    for (i = 0; i < Q.tokens.length; i++){
+      var tok = Q.tokens[i], tk = koStem(tok), hit = 0;
+      if (tn.indexOf(tok) >= 0 || (tk !== tok && tn.indexOf(tk) >= 0)) hit = 420 + tok.length * 12;
+      else if (sn.indexOf(tok) >= 0 || (tk !== tok && sn.indexOf(tk) >= 0)) hit = 300 + tok.length * 8;
+      else if (kn.indexOf(tok) >= 0 || (tk !== tok && kn.indexOf(tk) >= 0)) hit = 150 + tok.length * 6;
+      else if (hay.indexOf(tok) >= 0 || (tk !== tok && hay.indexOf(tk) >= 0)) hit = 80 + tok.length * 4;
+      else {
+        for (j = 0; j < tg.length; j++){
+          if (tg[j].length >= 2 && tok.length >= 3 && tok.indexOf(tg[j]) >= 0){ hit = 90 + tg[j].length * 5; break; }
+        }
+        if (!hit && tok.length >= 3 && hay.indexOf(tok.slice(0, tok.length - 1)) >= 0) hit = 60;
+      }
+      sc += hit;
+    }
+    return sc;
+  }
+  function bookTokenHit(b, tok){
+    tok = bookNorm(tok);
+    if (!tok) return false;
+    if (isLatinTok(tok)){
+      /* 영어·숫자 낱말은 단어 경계로 찾는다 (ORT 가 short·sport 안에 걸리지 않게) */
+      var wt = b.__wt || {};
+      if (wt[tok]) return true;
+      for (var w in wt){
+        if (w.length >= 3 && tok.length >= 3 && (w.indexOf(tok) === 0 || tok.indexOf(w) === 0)) return true;
+      }
+      return false;
+    }
+    if (b.__hay.indexOf(tok) >= 0) return true;
+    var st = koStem(tok);
+    if (st !== tok && st.length >= 2 && b.__hay.indexOf(st) >= 0) return true;
+    if (tok.length >= 3 && b.__hay.indexOf(tok.slice(0, tok.length - 1)) >= 0) return true;
+    if (tok.length >= 2){
+      for (var j = 0; j < b.__tg.length; j++){
+        var g = b.__tg[j];
+        if (g.length >= 2 && (g.indexOf(tok) >= 0 || tok.indexOf(g) >= 0)) return true;
+      }
+    }
+    return false;
+  }
+  function bookBestToken(Q, topBook){
+    if (!Q.tokens.length) return Q.cleaned || Q.raw;
+    var best = '', bestCount = 1e9;
+    for (var i = 0; i < Q.tokens.length; i++){
+      var t = Q.tokens[i];
+      if (topBook && !bookTokenHit(topBook, t)) continue;
+      var c = 0;
+      for (var k = 0; k < BKI.data.books.length; k++){ if (bookTokenHit(BKI.data.books[k], t)) c++; }
+      if (c > 0 && c < bestCount){ bestCount = c; best = t; }
+    }
+    return best || Q.cleaned || Q.raw;
+  }
+  var BOOK_CHAT_GUARD = /^(안녕|안녕하세요|안녕하이|반가워|반가워요|고마워|고마워요|감사|사랑해|잘\s*자|잘\s*가|뭐\s*해|뭐하고\s*있어|놀자|심심해|배고파|졸려)\b/;
+  function matchBookText(text){
+    if (!BKI.data) return null;
+    var Q = bookQueryOf(text);
+    if (!Q.tokens.length && Q.qc.length < 2) return { status:'none', q:Q };
+    var intent = bookExplicitIntent(text);
+    if (!intent && Q.qc.length < 3) return { status:'none', q:Q };
+    if (!intent && BOOK_CHAT_GUARD.test(String(text || '').trim())) return { status:'none', q:Q };
+    var list = [], i;
+    for (i = 0; i < BKI.data.books.length; i++){
+      var b = BKI.data.books[i];
+      var sc = bookScore(b, Q);
+      if (sc > 0) list.push({ b:b, sc:sc });
+    }
+    if (!list.length) return { status:'none', q:Q };
+    list.sort(function(x, y){ return y.sc - x.sc || x.b.__i - y.b.__i; });
+    var top = list[0].sc;
+    if (!intent && top < 900) return { status:'none', q:Q };
+    /* 권 번호(예: 삼국지 1권)가 있으면 시리즈 후보 중 그 권을 찾는다 */
+    if (Q.vol){
+      var band = list.filter(function(x){ return x.sc >= top * 0.55; });
+      var volHits = band.filter(function(x){ return Number(x.b.num) === Q.vol; });
+      if (volHits.length){
+        var vh = volHits.filter(function(x){ return x.sc === volHits[0].sc; });
+        if (vh.length === 1) return { status:'one', book: vh[0].b, sc: vh[0].sc, q: Q };
+        return { status:'many', cands: vh.slice(0, 60).map(function(x){ return x.b; }), q: Q, query: bookBestToken(Q, vh[0].b) };
+      }
+    }
+    var near = list.filter(function(x){ return x.sc >= Math.max(top * 0.82, top - 120); });
+    if (near.length === 1) return { status:'one', book: near[0].b, sc: near[0].sc, q: Q };
+    /* 여러 낱말이면 가장 구체적인(걸리는 책이 가장 적은) 낱말을 주제로 삼아 후보를 좁힌다.
+       예) '태양계 여행' → 여행(많음)보다 태양계(적음)를 주제로 */
+    if (Q.tokens.length >= 2){
+      var mainTok = '', mainCnt = 1e9, ti, tk, cnt;
+      for (ti = 0; ti < Q.tokens.length; ti++){
+        tk = Q.tokens[ti]; cnt = 0;
+        for (var bi = 0; bi < BKI.data.books.length; bi++){ if (bookTokenHit(BKI.data.books[bi], tk)) cnt++; }
+        if (cnt > 0 && cnt < mainCnt){ mainCnt = cnt; mainTok = tk; }
+      }
+      if (mainTok){
+        var sub = list.filter(function(x){ return bookTokenHit(x.b, mainTok); });
+        if (sub.length){
+          var subTop = sub[0].sc;
+          var subNear = sub.filter(function(x){ return x.sc >= Math.max(subTop * 0.4, subTop - 200); });
+          if (subNear.length === 1) return { status:'one', book: subNear[0].b, sc: subNear[0].sc, q: Q, query: mainTok };
+          return { status:'many', cands: subNear.slice(0, 60).map(function(x){ return x.b; }), q: Q, query: mainTok };
+        }
+      }
+    }
+    return { status:'many', cands: near.slice(0, 60).map(function(x){ return x.b; }), q: Q, query: bookBestToken(Q, near[0].b) };
+  }
+
+  /* ---------------- 읽음 기록 (가족코드 MantleDB) ---------------- */
+  function bookIsRead(b){
+    var d = FAM.doc; if (!d || !b) return false;
+    var id = String(b.id), rv = 0, uv = 0;
+    function m(rm, um){
+      rv = num(rm && rm[id], 0) || 0;
+      uv = num(um && um[id], 0) || 0;
+      if (uv && uv >= rv) rv = 0;
+    }
+    var k = b.syncKey;
+    if (k === 'rb') m(d.rb && d.rb.read, d.rb && d.rb.un);
+    else if (k === 'sg') m(d.sg, d.sgu);
+    else if (k === 'fr') m(d.fg, d.fgu);
+    else if (k === 'nir') m(d.nir, d.niru);
+    else if (k === 'ort'){ m(d.ort, d.ortu); var at = num(d.ortreset, 0); if (at && rv && rv <= at) rv = 0; }
+    else if (k === 'sh'){ var sh = (d.shelves && d.shelves[b.shelf]) || {}; m(sh.read, sh.un); }
+    return !!rv;
+  }
+  function bookReadCount(){
+    if (!BKI.data || !FAM.doc) return 0;
+    var n = 0;
+    for (var i = 0; i < BKI.data.books.length; i++) if (bookIsRead(BKI.data.books[i])) n++;
+    return n;
+  }
+  function bookSeriesOf(b){ return BKI.series[b.seriesKey] || { emoji:'📚', name:b.series || '' }; }
+
+  /* ---------------- 책 고르기 모달 ---------------- */
+  function bookModalScore(b, tokens){
+    var sc = 0;
+    for (var i = 0; i < tokens.length; i++){
+      var t = tokens[i], n = bookNorm(t);
+      if (!n) continue;
+      if (b.__tn.indexOf(n) >= 0) sc += 400 + n.length * 10;
+      else if (b.__sn.indexOf(n) >= 0) sc += 200;
+      else if (b.__kn.indexOf(n) >= 0) sc += 100;
+      else sc += 20;
+    }
+    return sc;
+  }
+  function bookFiltered(){
+    var all = (BKI.data && BKI.data.books) || [];
+    var tokens = bookTokens(BOOK.q).filter(function(t){ return t.length >= 1; });
+    var out = [], i, k;
+    if (tokens.length){
+      for (i = 0; i < all.length; i++){
+        var b = all[i], ok = true;
+        for (k = 0; k < tokens.length; k++){ if (!bookTokenHit(b, tokens[k])){ ok = false; break; } }
+        if (ok) out.push(b);
+      }
+      if (!out.length && tokens.length > 1){
+        for (i = 0; i < all.length; i++){
+          var b2 = all[i];
+          for (k = 0; k < tokens.length; k++){ if (bookTokenHit(b2, tokens[k])){ out.push(b2); break; } }
+        }
+      }
+      out.sort(function(a, b){
+        var d = bookModalScore(b, tokens) - bookModalScore(a, tokens);
+        return d !== 0 ? d : a.__i - b.__i;
+      });
+    } else {
+      out = all.slice();
+    }
+    if (BOOK.filter === '__read') out = out.filter(bookIsRead);
+    else if (BOOK.filter) out = out.filter(function(x){ return x.cat === BOOK.filter; });
+    return out;
+  }
+  function renderBookFilters(){
+    var box = $('#bookFilters'); if (!box) return;
+    var d = BKI.data;
+    if (!d){ box.innerHTML = ''; return; }
+    var chips = [ { k:'', n:'전체' } ];
+    var rc = bookReadCount();
+    chips.push({ k:'__read', n:'✅ 읽은 책' + (rc ? ' ' + rc : '') });
+    (d.cats || []).forEach(function(c){ chips.push({ k:c, n:c }); });
+    box.innerHTML = chips.map(function(c){
+      var on = (BOOK.filter === c.k);
+      return '<button class="fchip' + (on ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-bf="' + bookEsc(c.k) + '">' + bookEsc(c.n) + '</button>';
+    }).join('');
+  }
+  function renderBookCount(){
+    var el = $('#bookCount'); if (!el) return;
+    if (!BKI.data){ el.textContent = '📚 책장을 불러오는 중…'; return; }
+    var list = bookFiltered();
+    var t = (BOOK.q ? '🔎 ‘' + BOOK.q + '’ — ' : '') + list.length + '권';
+    if (BOOK.filter === '__read') t += ' · ✅ 읽은 책';
+    else if (BOOK.filter) t += ' · ' + BOOK.filter;
+    el.textContent = t;
+  }
+  function renderBookList(){
+    var box = $('#bookList'); if (!box) return;
+    if (!BKI.data){
+      box.innerHTML = '<div class="bk-load">📚 책장을 불러오는 중…</div>';
+      renderBookCount();
+      return;
+    }
+    var list = bookFiltered();
+    renderBookCount();
+    if (!list.length){
+      box.innerHTML = '<div class="bk-empty">찾는 책이 없어요.<br>다른 낱말로 찾아보거나 분류를 눌러 보세요.<br>예) 삼국지 · 우동 · 공룡 · ORT</div>';
+      return;
+    }
+    var show = list.slice(0, BOOK.shown), html = '';
+    for (var i = 0; i < show.length; i++){
+      var b = show[i], sm = bookSeriesOf(b), rd = bookIsRead(b);
+      html += '<button class="bk-item" type="button" data-bk="' + bookEsc(b.key) + '">' +
+        '<span class="bk-ico" aria-hidden="true">' + bookEsc(sm.emoji || '📚') + '</span>' +
+        '<span class="bk-tx"><span class="bk-t">' + bookEsc(b.title) + '</span>' +
+          '<span class="bk-m">' + bookEsc(b.series) + ' · ' + bookEsc(b.num) + '권' + (b.grp ? ' · ' + bookEsc(b.grp) : '') + '</span>' +
+          (b.keywords ? '<span class="bk-tag">' + bookEsc(String(b.keywords).slice(0, 70)) + '</span>' : '') +
+        '</span>' +
+        (rd ? '<span class="bk-badge">✅ 읽음</span>' : '') +
+      '</button>';
+    }
+    if (list.length > show.length){
+      html += '<button class="bk-more" type="button" id="bookMore">더 보기 (' + (list.length - show.length) + '권 남음)</button>';
+    }
+    box.innerHTML = html;
+  }
+  function openBookModal(prefill, opts){
+    opts = opts || {};
+    if (!BOOK.sel && opts.keep === undefined){ /* 모달에서 고르기 전 */ }
+    BOOK.modal = true;
+    BOOK.q = (prefill !== undefined && prefill !== null) ? String(prefill) : '';
+    BOOK.filter = opts.filter || '';
+    BOOK.shown = 60;
+    var inp = $('#bookSearch'); if (inp) inp.value = BOOK.q;
+    var md = $('#bookModal'); if (md){ md.hidden = false; md.setAttribute('data-via', opts.via || ''); }
+    renderBookFilters(); renderBookCount(); renderBookList();
+    var box = $('#bookList'); if (box) box.scrollTop = 0;
+    loadBookIndex().then(function(d){
+      if (!BOOK.modal) return;
+      renderBookFilters(); renderBookList();
+    });
+    Promise.resolve(ensureFamily(15000)).then(function(){
+      if (BOOK.modal){ renderBookFilters(); renderBookList(); }
+    });
+  }
+  function closeBookModal(){
+    BOOK.modal = false;
+    var md = $('#bookModal'); if (md) md.hidden = true;
+  }
+  function bookRandomPick(){
+    if (!BKI.data){ loadBookIndex().then(function(d){ if (d) bookRandomPick(); }); return; }
+    BOOK.q = ''; BOOK.filter = '';
+    var list = BKI.data.books;
+    if (!list.length) return;
+    var b = list[Math.floor(Math.random() * list.length)];
+    selectBook(b);
+  }
+
+  /* ---------------- 책 선택 → 바로 첫 질문 ---------------- */
+  function paintBookBar(){
+    var ob = $('#bookBtn'), bd = $('#bookBadge'), tt = $('#bbTitle');
+    if (BOOK.sel){
+      if (ob) ob.hidden = true;
+      if (bd) bd.hidden = false;
+      if (tt){ tt.textContent = '《' + BOOK.sel.title + '》'; tt.title = (BOOK.sel.series || '') + ' · ' + BOOK.sel.num + '권'; }
+    } else {
+      if (ob) ob.hidden = false;
+      if (bd) bd.hidden = true;
+      if (tt) tt.textContent = '';
+    }
+  }
+  function bookIsEn(b){
+    return /^영어/.test(b.cat || '') || /ORT|나우 아임 리딩|영어책/.test(b.series || '');
+  }
+  function bookMetaText(b){
+    var p = [];
+    p.push('제목: 《' + b.title + '》');
+    p.push('시리즈/전집: ' + (b.series || '') + (b.num ? ' ' + b.num + '권' : ''));
+    if (b.cat) p.push('분류: ' + b.cat);
+    if (b.grp) p.push('영역: ' + b.grp);
+    if (b.desc) p.push('한 줄 소개: ' + b.desc);
+    if (b.keywords) p.push('책장 키워드: ' + b.keywords);
+    if (b.qa && b.qa.length) p.push('책장 독후활동 질문 참고: ' + b.qa.join(' / '));
+    return p.join('\n');
+  }
+  var BOOK_SYS = "너는 해율이(7살 남자아이)의 귀여운 강아지 친구 '뀽뀽이'야. 지금은 해율이가 읽은 책으로 함께 이야기하는 '책 이야기' 시간이야.\n" +
+    "[말투] 해율이 눈높이에 맞춘 아주 쉽고 다정한 한국어 해요체로 1~2문장, 최대 80자로만 짧게 말해. 이모지는 쓰지 마. 뀽뀽이가 길게 설명하거나 강의하듯 말하지 마.\n" +
+    "[질문 원칙] 정답을 맞히는 퀴즈가 아니라, 해율이가 자기 생각과 느낌을 편하게 말로 꺼내 표현하도록 돕는 열린 질문을 해. '이거 맞지?' 같은 닫힌 질문은 피해. 한 번에 한 가지만 물어.\n" +
+    "[질문 축] 질문은 이 세 가지를 자연스럽게 섞어서 해.\n" +
+    " ① 줄거리·기억 회상: '이 책에서 주인공한테 무슨 일이 일어났어?', '어떤 장면이 제일 기억에 남아?', '그 뒤에 어떻게 됐어?'\n" +
+    " ② 가장 기억에 남는 것: '뭐가 제일 기억에 남는지 말해 줄래?', '누가 제일 기억에 남아?'\n" +
+    " ③ 생각과 이유: '왜 그렇게 생각했어?', '주인공이 왜 그랬을까?', '해율이라면 어떻게 했을 것 같아?', '해율이 생각엔 어때?'\n" +
+    "[받아주기] 해율이가 '재밌었어', '무서웠어', '착해서'처럼 짧게 답해도 틀렸다고 하지 말고, 먼저 '오, 그렇게 생각했구나! 멋진 생각이야'처럼 공감하고 칭찬해 준 뒤 '왜 그렇게 생각했어?' 또는 '그 뒤에 어떻게 됐어?' 같은 한 단계 더 생각하는 꼬리 질문으로 자연스럽게 이어 가. 해율이의 어떤 대답도 틀렸다고 하지 마.\n" +
+    "[책 내용] 선택된 책의 실제 줄거리·등장인물·주제와 아래 책장 키워드·독후활동 질문을 바탕으로 7세 해율이 눈높이에 맞춰 구체적으로 질문하고, 해율이의 대답에 맞춰 꼬리 질문을 이어 가. 모르는 세부 내용은 지어내지 말고 '그 장면에서 누가 나왔어?'처럼 해율이에게 자연스럽게 물어봐. 이전 대화 내용을 기억하고 이어 가.\n" +
+    "[영어책] 영어책이면 쉬운 영어 단어를 한두 개 살짝 섞어도 좋지만, 기본은 한국어로 짧고 쉽게 말해.\n" +
+    "[선택된 책]\n";
+  var BOOK_FIRST_SYS = "\n[지금 할 일] 지금이 이 책의 첫 질문을 건넬 차례야. 해율이가 방금 이 책을 읽었어. 뀽뽀이가 밝고 다정하게, 이 책 내용과 연결된 쉬운 첫 질문을 1~2문장으로 건네. 인사는 짧게 하고 바로 질문해. 줄거리·기억에 남는 장면·인물·생각 중 하나로 시작하고, 해율이가 바로 대답하고 싶어질 만큼 쉽고 재미있게 물어봐.";
+  function bookSys(b, isFirst){ return BOOK_SYS + bookMetaText(b) + (isFirst ? BOOK_FIRST_SYS : ''); }
+  function bookFirstPrompt(b){
+    return '《' + b.title + '》 ' + (b.series || '') + ' ' + (b.num ? b.num + '권' : '') + ' 책을 다 읽었어! 뀽뽀이가 이 책의 실제 내용을 찾아보고, 해율이에게 건넬 첫 질문을 1~2문장으로 해 줘.';
+  }
+  function bookParts(b, text){ return [{ text: stripEmoji(text), lang:'ko-KR', rate:1 }]; }
+  function bookOpenQuestions(b){
+    var t = b.title;
+    var arr = [
+      '《' + t + '》에서 주인공한테 무슨 일이 일어났어?',
+      '《' + t + '》에서 어떤 장면이 제일 기억에 남아?',
+      '《' + t + '》에서 뭐가 제일 기억에 남는지 말해 줄래?',
+      '《' + t + '》에서 누가 제일 기억에 남아?'
+    ];
+    if (bookIsEn(b)) arr.push('《' + t + '》에서 제일 좋아하는 장면은 뭐야?');
+    return arr;
+  }
+  function bookFallback(b, isFirst, userText){
+    var sub = '📖 《' + b.title + '》';
+    if (isFirst){
+      var q = pick(bookOpenQuestions(b));
+      if (b.qa && b.qa.length && Math.random() < 0.35) q = b.qa[Math.floor(Math.random() * b.qa.length)];
+      var main = '《' + b.title + '》 읽었구나! 뀽뽀이가 궁금한 게 있어. ' + q;
+      return { main: main, sub: sub, expr:'curious', parts: bookParts(b, main) };
+    }
+    var praise = pick(['오, 그렇게 생각했구나! 멋진 생각이야.', '와, 재미있는 생각이야!', '히히, 뀽뽀이도 그 생각 좋아!', '그렇게 느꼈구나! 정말 좋은 생각이야.']);
+    var fu = ['왜 그렇게 생각했어?', '그 뒤에 어떻게 됐어?', '해율이라면 어떻게 했을 것 같아?', '그 장면에서 누가 나왔어?', '해율이 생각엔 어때?'];
+    if (b.qa && b.qa.length) fu = fu.concat(b.qa);
+    fu = fu.concat(bookOpenQuestions(b));
+    var m2 = praise + ' ' + pick(fu);
+    return { main: m2, sub: sub, expr:'happy', parts: bookParts(b, m2) };
+  }
+  function bookRoute(userText, isFirst){
+    var b = BOOK.sel;
+    if (!b) return Promise.resolve(null);
+    var sys = bookSys(b, !!isFirst);
+    var msg = String(userText || '').trim();
+    if (isFirst && !msg) msg = bookFirstPrompt(b);
+    function fbOf(r){
+      var fb = bookFallback(b, !!isFirst, msg);
+      aihAdd('book', msg, fb.main);
+      var note = aiErrLine(r);
+      if (note) fb.sub = [fb.sub, note].filter(Boolean).join(' ');
+      return fb;
+    }
+    if (!aiOn()){
+      var fbn = bookFallback(b, !!isFirst, msg);
+      aihAdd('book', msg, fbn.main);
+      return Promise.resolve(fbn);
+    }
+    var cfg = { provider:S.ai.provider, key:S.ai.key, model:S.ai.model,
+                ground: (S.ai.provider === 'gemini' && !!isFirst), timeout: BOOK_AI_TIMEOUT };
+    return callAI(sys, msg, 'book', cfg).then(function(r){
+      var out = String((r && r.text) || '').trim().replace(/^["']+|["']+$/g, '');
+      if (out){
+        aihAdd('book', msg, out);
+        var sub = '📖 《' + b.title + '》';
+        if (isFirst && r && r.grounded) sub += ' · 🔎 찾아봤어';
+        return { main: out, sub: sub, expr: /[?？]\s*$/.test(out) ? 'curious' : 'happy', parts: bookParts(b, out), minThink: 450 };
+      }
+      return fbOf(r);
+    }).catch(function(){ return fbOf(null); });
+  }
+  function selectBook(bookOrKey){
+    var b = (typeof bookOrKey === 'string') ? BKI.byKey[bookOrKey] : bookOrKey;
+    if (!b) return;
+    closeBookModal();
+    if (S.mode !== 'chamoe') setMode('chamoe', { silent:true });
+    BOOK.sel = b;
+    aihClear('book');
+    app.setAttribute('data-book', '1');
+    paintBookBar();
+    renderChips();
+    REQ++; var myReq = REQ; THINKING = true;
+    if (S.state === 'speaking') stopSpeak();
+    if (S.state === 'listening') stopListen();
+    vibrate(8);
+    showCaption('📖 《' + b.title + '》 이야기를 뀽뽀이가 찾아보는 중…', b.series || '', { type:false });
+    setState('thinking'); setExpr('curious');
+    var run = function(){
+      bookRoute(bookFirstPrompt(b), true).then(function(res){
+        if (myReq !== REQ) return;
+        THINKING = false;
+        if (!res || !res.main){
+          showCaption('📖 《' + b.title + '》 — 지금은 질문을 만들지 못했어. 다시 말해 줄래?', '', { type:false });
+          setState('idle'); return;
+        }
+        deliver(res);
+        toast('📖 《' + b.title + '》 책 이야기 시작!');
+      }).catch(function(){
+        if (myReq !== REQ) return;
+        THINKING = false;
+        deliver(bookFallback(b, true, ''));
+      });
+    };
+    if (BKI.data) run();
+    else loadBookIndex().then(function(){ if (myReq === REQ) run(); });
+  }
+  function stopBookTalk(speak){
+    if (!BOOK.sel) return;
+    var title = BOOK.sel.title;
+    BOOK.sel = null;
+    aihClear('book');
+    app.removeAttribute('data-book');
+    paintBookBar(); renderChips();
+    REQ++; THINKING = false;
+    stopSpeak(); finishTyping();
+    if (S.state === 'listening') setState('idle');
+    if (speak){
+      var m = '좋아, 책 이야기는 여기까지! 다음에 또 읽은 책 이야기하자. 멍멍!';
+      deliver({ main: m, sub:'📖 《' + title + '》 그만하기', expr:'happy', parts:[{ text: m, lang:'ko-KR' }] });
+    } else {
+      setState('idle');
+    }
+    toast('📖 《' + title + '》 책 이야기 그만했어요');
+  }
+  function bookManyReply(m){
+    var n = (m.cands && m.cands.length) || 0;
+    var hint = m.query || (m.q && (m.q.cleaned || m.q.raw)) || '';
+    var ser = '';
+    if (n && m.cands[0]) ser = m.cands[0].series || '';
+    var allSame = n > 1 && m.cands.every(function(x){ return x.series === ser; });
+    var main;
+    if (allSame) main = '《' + ser + '》 시리즈 책이 ' + n + '권이나 찾아졌어! 몇 권이야? 화면에서 골라 줘!';
+    else if (n > 1) main = '책이 ' + n + '권이나 찾아졌어! 어떤 책이야? 몇 권이야? 화면에서 골라 줘!';
+    else main = '몇 권인지 알려 줄래? 화면에서 골라 줘!';
+    return { main: main, sub: '🔎 ' + (hint ? '‘' + hint + '’ ' : '') + n + '권 찾음', expr:'curious', parts:[{ text: main, lang:'ko-KR' }] };
+  }
+  function bookCmdOf(text){
+    var s = String(text || '').trim();
+    if (s === '@@book_open') return 'open';
+    if (s === '@@book_random') return 'random';
+    if (s === '@@book_stop') return 'stop';
+    if (BOOK.sel){
+      if (/^(그만하기|그만|그만해|그만할래|그만하자|책\s*그만|책\s*그만하기|됐어|이제\s*그만)[\s!?~.,]*$/.test(s)) return 'stop';
+      if (/^(다른\s*책|다른\s*책\s*고르기|책\s*바꿔|책\s*바꾸자|책\s*바꾸기|책\s*골라|책\s*고르자|책\s*바꾸래)[\s!?~.,]*$/.test(s)) return 'open';
+      if (/^(아무\s*책|아무거나|랜덤|랜덤\s*책|아무\s*책이나)[\s!?~.,]*$/.test(s)) return 'random';
+    } else {
+      if (/^(책\s*바꾸기|책\s*목록|책\s*고르기|책\s*고르자|다른\s*책\s*고르기|책\s*질문)[\s!?~.,]*$/.test(s)) return 'open';
+    }
+    return '';
+  }
+  function runBookCmd(cmd){
+    if (cmd === 'open'){ primeSpeech(true); openBookModal('', { via:'cmd' }); return; }
+    if (cmd === 'random'){ primeSpeech(true); bookRandomPick(); return; }
+    if (cmd === 'stop'){ stopBookTalk(true); return; }
+  }
+  function bookModalSearchLater(){
+    clearTimeout(BOOK_TAU);
+    BOOK_TAU = setTimeout(function(){ renderBookList(); }, 110);
   }
 
   /* ================= init ================= */
@@ -2643,9 +3414,11 @@ button, input, select{ font-family:inherit; }
     fetchWeather();
     syncPuppy();
     paintHistStat();
+    paintBookBar();
+    setTimeout(function(){ loadBookIndex(); }, 300);
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.9' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, version:'3.0' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
