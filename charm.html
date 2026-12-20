@@ -1856,10 +1856,10 @@ button, input, select{ font-family:inherit; }
             /* 타임아웃·네트워크 오류(status 0)는 최대 2개 모델까지만, HTTP 오류는 모든 모델 시도 */
             if (st !== 0 || i < 1) return tryAt(i + 1);
           }
-          return { ok:false, text:'', status:st, model:mdlNow, error:aiErrText(st, 'gemini · ' + mdlNow, det), detail:det };
+          return { ok:false, text:'', status:st, model:mdlNow, error:aiErrText(st, 'gemini · ' + chain[0] + (i > 0 ? ' 외 ' + i + '개' : ''), det), detail:det };
         }).catch(function(){
           if (i + 1 < Math.min(2, chain.length)) return tryAt(i + 1);
-          return { ok:false, text:'', status:0, model:mdlNow, error:aiErrText(0, 'gemini · ' + mdlNow, ''), detail:'' };
+          return { ok:false, text:'', status:0, model:mdlNow, error:aiErrText(0, 'gemini · ' + chain[0], ''), detail:'' };
         });
       }
       return tryAt(0);
