@@ -1894,7 +1894,7 @@ button, input, select{ font-family:inherit; }
     }
     var contents = hist.map(function(h){ return { role: h.role === 'assistant' ? 'model' : 'user', parts:[{ text:h.content }] }; });
     contents.push({ role:'user', parts:[{ text:userText }] });
-    var gen = { temperature:0.75, maxOutputTokens:320 };
+    var gen = { temperature:0.75, maxOutputTokens:1024 };
     var mstr = String(model || '');
     var mv = /^gemini-(\d+(?:\.\d+)?)/i.exec(mstr);
     var mver = mv ? parseFloat(mv[1]) : 0;
@@ -1902,7 +1902,7 @@ button, input, select{ font-family:inherit; }
     else if (mver >= 3){
       /* Gemini 3.x Flash: 짧은 말 걸기 대답에 맞게 생각을 최소(low)로 — 생각 토큰이 답을 먹지 않게 */
       gen.thinkingConfig = { thinkingLevel: 'low' };
-      gen.maxOutputTokens = 384;   /* 생각 토큰(low) 몫을 조금 남기고 2~3문장 자막 상한 */
+      gen.maxOutputTokens = 1024;  /* 생각 토큰(low) 250~350이 답을 먹어 384에서는 문장 중간에 잘림(MAX_TOKENS) → 넉넉히 1024 */
     }
     return { systemInstruction:{ parts:[{ text:sys }] }, contents:contents, generationConfig:gen };
   }
@@ -2066,7 +2066,7 @@ button, input, select{ font-family:inherit; }
     if (!ai.provider || ai.provider === 'none' || !ai.key){
       return Promise.resolve({ ok:false, text:'', status:-1, model:'', error:'AI 연결이 설정되지 않았어 (API 키 없음)', detail:'' });
     }
-    var maxTok = 320;
+    var maxTok = 1024;
     if (ai.provider === 'openai'){
       var model = String(ai.model || '').trim() || 'gpt-4o-mini';
       var bodyO = buildAIBody('openai', sys, userText, mode, model);
@@ -3461,7 +3461,7 @@ button, input, select{ font-family:inherit; }
     setTimeout(function(){ loadBookIndex(); }, 300);
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, version:'3.1' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, version:'3.2' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
