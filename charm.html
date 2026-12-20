@@ -413,6 +413,45 @@ button, input, select{ font-family:inherit; }
 #app[data-expr="sad"] #charDog .p3d{ filter:saturate(.8) brightness(.93); }
 #app[data-expr="curious"] #charDog .p3d-wrap{ animation:p3dcurious 1.8s ease-in-out infinite; }
 #charDog.pet .p3d-wrap{ animation:petpop3d .6s cubic-bezier(.34,1.56,.64,1) !important; }
+
+/* ===== 실사풍 엠마쌤 (real-photo Emma) ===== */
+#charEmma{
+  left:0; top:0; width:100%; height:100%;
+  transform:none; opacity:0; border-radius:50%; overflow:hidden;
+  filter:none; z-index:2; transition:opacity .3s ease;
+  background:#060c12;
+}
+#charEmma.on{ opacity:1; transform:none; }
+#charEmma.pet{ animation:none; }
+#app[data-mode="chamoe"] #charEmma{ display:none; }
+#charEmma .p3d-wrap{
+  position:absolute; left:0; top:0; right:0; bottom:0;
+  border-radius:50%; overflow:hidden;
+  transform-origin:50% 60%; will-change:transform;
+  animation:p3dbreathe 3.6s ease-in-out infinite;
+  transition:box-shadow .3s ease;
+  background:#060c12;
+}
+#charEmma .e3d-img{
+  left:0; top:-.2%; width:100%; height:132%;
+  object-fit:cover; object-position:50% 25%;
+}
+#charEmma[data-img="happy"] .p3d-img[data-key="happy"],
+#charEmma[data-img="curious"] .p3d-img[data-key="curious"],
+#charEmma[data-img="love"] .p3d-img[data-key="love"]{ opacity:1; }
+/* 상태·표정별 실사 엠마쌤 모션 (뀽뀽이 p3d 모션 공유) */
+#app[data-state="listening"] #charEmma .p3d-wrap{ animation:p3dlisten 1.5s ease-in-out infinite; box-shadow:inset 0 0 0 2px rgba(127,230,210,.55), inset 0 0 34px 6px var(--glow); }
+#app[data-state="speaking"] #charEmma .p3d-wrap{ animation:p3dbounce .36s ease-in-out infinite alternate; }
+#app[data-state="thinking"] #charEmma .p3d-wrap{ animation:p3dthink 2.2s ease-in-out infinite; }
+#app[data-expr="happy"] #charEmma .p3d-wrap{ animation:p3dhappy .52s ease-in-out infinite alternate; }
+#app[data-expr="wink"] #charEmma .p3d-wrap{ animation:p3dwink 1.1s ease-in-out infinite; }
+#app[data-expr="star"] #charEmma .p3d-wrap{ animation:p3dstar .82s ease-in-out infinite; }
+#app[data-expr="shy"] #charEmma .p3d-wrap{ animation:p3dshy 2s ease-in-out infinite; }
+#app[data-expr="sleepy"] #charEmma .p3d-wrap{ animation:p3dsleep 4.6s ease-in-out infinite; }
+#app[data-expr="sad"] #charEmma .p3d-wrap{ animation:p3dsad 3.6s ease-in-out infinite; }
+#app[data-expr="sad"] #charEmma .p3d{ filter:saturate(.82) brightness(.94); }
+#app[data-expr="curious"] #charEmma .p3d-wrap{ animation:p3dcurious 1.8s ease-in-out infinite; }
+#charEmma.pet .p3d-wrap{ animation:petpop3d .6s cubic-bezier(.34,1.56,.64,1) !important; }
 /* 3D 풀블리드 이미지 위로 링·반짝이·유리 반사를 올린다 */
 .rings{ z-index:3; }
 .spark{ z-index:3; }
@@ -681,125 +720,37 @@ button, input, select{ font-family:inherit; }
               </svg>
             </div>
 
-            <!-- 엠마쌤 -->
-            <svg id="charEmma" class="char emma" viewBox="0 0 200 200" aria-hidden="true">
-              <defs>
-                <linearGradient id="egHair" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#9a5f38"/><stop offset="1" stop-color="#6a3d24"/>
-                </linearGradient>
-                <linearGradient id="egSkin" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ffeade"/><stop offset="1" stop-color="#ffd7bd"/>
-                </linearGradient>
-                <linearGradient id="egSweater" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#93e8d6"/><stop offset="1" stop-color="#4fbfa9"/>
-                </linearGradient>
-              </defs>
-              <ellipse cx="100" cy="185" rx="46" ry="6.5" fill="#000" opacity=".28"/>
-              <g id="emmaBody">
-                <!-- back hair -->
-                <path d="M50 100 C42 58 68 28 100 28 C132 28 158 58 150 100 C152 120 140 134 128 134 L72 134 C60 134 48 120 50 100 Z" fill="url(#egHair)"/>
-                <!-- bun -->
-                <circle cx="147" cy="46" r="17" fill="url(#egHair)"/>
-                <path d="M138 36 Q147 28 157 37" fill="none" stroke="#c98a5b" stroke-width="3" stroke-linecap="round" opacity=".7"/>
-                <rect x="131" y="56" width="22" height="9" rx="4.5" fill="#ff9db5" transform="rotate(-32 142 60)"/>
-                <!-- shoulders / sweater -->
-                <path d="M40 200 C42 162 66 142 100 142 C134 142 158 162 160 200 Z" fill="url(#egSweater)"/>
-                <path d="M40 200 C42 162 66 142 100 142 C134 142 158 162 160 200 Z" fill="none" stroke="#2e8c7b" stroke-width="3"/>
-                <path d="M84 146 L100 166 L116 146 L100 152 Z" fill="#fff8f0" stroke="#e7d9c8" stroke-width="1.5"/>
-                <circle cx="100" cy="176" r="3" fill="#fff8f0"/>
-                <circle cx="100" cy="188" r="3" fill="#fff8f0"/>
-                <!-- neck -->
-                <rect x="91" y="124" width="18" height="24" rx="9" fill="#f2bfa3"/>
-                <!-- head group -->
-                <g id="emmaHead">
-                  <circle cx="57" cy="98" r="9" fill="#ffd7bd"/>
-                  <circle cx="143" cy="98" r="9" fill="#ffd7bd"/>
-                  <ellipse cx="100" cy="92" rx="43" ry="45" fill="url(#egSkin)"/>
-                  <!-- bangs -->
-                  <path d="M56 84 C54 48 78 30 104 30 C132 30 148 54 144 86 C133 68 120 61 103 58 C86 63 70 70 56 84 Z" fill="url(#egHair)"/>
-                  <path d="M64 58 C76 44 92 38 108 38" fill="none" stroke="#c98a5b" stroke-width="3.5" stroke-linecap="round" opacity=".7"/>
-                  <!-- star hairpin -->
-                  <path d="M128 50 l3.2 6.4 7 1 -5 4.9 1.2 7 -6.4 -3.4 -6.4 3.4 1.2 -7 -5 -4.9 7 -1 z" fill="#ffd85e" stroke="#c99a20" stroke-width="1.6" stroke-linejoin="round"/>
-                  <!-- brows -->
-                  <path class="brow brow-l" d="M73 77 Q82 73 91 77" fill="none" stroke="#6a3d24" stroke-width="2.8" stroke-linecap="round"/>
-                  <path class="brow brow-r" d="M109 77 Q118 73 127 77" fill="none" stroke="#6a3d24" stroke-width="2.8" stroke-linecap="round"/>
-                  <!-- eyes -->
-                  <g class="eyes">
-                    <g class="ex ex-normal">
-                      <g class="eye eye-l"><ellipse cx="82" cy="92" rx="7.5" ry="9.5" fill="#3a2417"/><circle cx="79.2" cy="88.5" r="2.8" fill="#fff"/><circle cx="85" cy="96" r="1.3" fill="#fff" opacity=".7"/></g>
-                      <g class="eye eye-r"><ellipse cx="118" cy="92" rx="7.5" ry="9.5" fill="#3a2417"/><circle cx="115.2" cy="88.5" r="2.8" fill="#fff"/><circle cx="121" cy="96" r="1.3" fill="#fff" opacity=".7"/></g>
-                    </g>
-                    <g class="ex ex-happy" fill="none" stroke="#3a2417" stroke-width="4.6" stroke-linecap="round">
-                      <path d="M73 95 Q82 83 91 95"/><path d="M109 95 Q118 83 127 95"/>
-                    </g>
-                    <g class="ex ex-star">
-                      <path d="M82 80 C83.8 88 85.5 90 93.5 92 C85.5 94 83.8 96 82 104 C80.2 96 78.5 94 70.5 92 C78.5 90 80.2 88 82 80 Z" fill="#ffd85e" stroke="#b07a2a" stroke-width="2" stroke-linejoin="round"/>
-                      <path d="M118 80 C119.8 88 121.5 90 129.5 92 C121.5 94 119.8 96 118 104 C116.2 96 114.5 94 106.5 92 C114.5 90 116.2 88 118 80 Z" fill="#ffd85e" stroke="#b07a2a" stroke-width="2" stroke-linejoin="round"/>
-                      <circle cx="79.8" cy="89.2" r="1.5" fill="#fff"/><circle cx="115.8" cy="89.2" r="1.5" fill="#fff"/>
-                    </g>
-                    <g class="ex ex-wink">
-                      <g class="eye eye-l"><ellipse cx="82" cy="92" rx="7.5" ry="9.5" fill="#3a2417"/><circle cx="79.2" cy="88.5" r="2.8" fill="#fff"/><circle cx="85" cy="96" r="1.3" fill="#fff" opacity=".7"/></g>
-                      <path d="M109 95 Q118 85 127 95" fill="none" stroke="#3a2417" stroke-width="4.6" stroke-linecap="round"/>
-                    </g>
-                    <g class="ex ex-curious">
-                      <g class="eye eye-l"><ellipse cx="84" cy="90" rx="7.5" ry="9.5" fill="#3a2417"/><circle cx="81.8" cy="86.5" r="2.8" fill="#fff"/><circle cx="87" cy="94" r="1.3" fill="#fff" opacity=".7"/></g>
-                      <g class="eye eye-r"><ellipse cx="120" cy="90" rx="7.5" ry="9.5" fill="#3a2417"/><circle cx="117.8" cy="86.5" r="2.8" fill="#fff"/><circle cx="123" cy="94" r="1.3" fill="#fff" opacity=".7"/></g>
-                    </g>
-                    <g class="ex ex-shy" fill="none" stroke="#3a2417" stroke-width="4.2" stroke-linecap="round">
-                      <path d="M75 94 Q82 88.5 89 94"/><path d="M111 94 Q118 88.5 125 94"/>
-                    </g>
-                    <g class="ex ex-sleepy">
-                      <path d="M74.5 92 A7.5 9 0 0 0 89.5 92 Z" fill="#3a2417"/>
-                      <path d="M110.5 92 A7.5 9 0 0 0 125.5 92 Z" fill="#3a2417"/>
-                      <path d="M73.5 92 H90.5 M109.5 92 H126.5" fill="none" stroke="#3a2417" stroke-width="3" stroke-linecap="round"/>
-                    </g>
-                    <g class="ex ex-sad">
-                      <g class="eye eye-l"><ellipse cx="82" cy="95" rx="7" ry="8.5" fill="#3a2417"/><circle cx="79.6" cy="92" r="2.4" fill="#fff"/></g>
-                      <g class="eye eye-r"><ellipse cx="118" cy="95" rx="7" ry="8.5" fill="#3a2417"/><circle cx="115.6" cy="92" r="2.4" fill="#fff"/></g>
-                    </g>
-                  </g>
-                  <ellipse class="emma-blush" cx="66" cy="106" rx="8" ry="4.8" fill="#ff8f9f"/>
-                  <ellipse class="emma-blush" cx="134" cy="106" rx="8" ry="4.8" fill="#ff8f9f"/>
-                  <path class="m-idle" d="M90 113 Q100 123 110 113" fill="none" stroke="#c95663" stroke-width="4" stroke-linecap="round"/>
-                  <ellipse class="m-talk" cx="100" cy="116" rx="8" ry="6.4" fill="#a33a48"/>
-                  <ellipse class="m-talk-t" cx="100" cy="119" rx="4.2" ry="2.4" fill="#ff8fa8"/>
-                  <circle class="m-listen" cx="100" cy="116" r="3.2" fill="#a33a48"/>
-                  <path class="m-think" d="M94 116 Q100 112.5 106 116" fill="none" stroke="#a33a48" stroke-width="4" stroke-linecap="round"/>
-                  <g class="em em-happy"><path d="M86 114 Q100 131 114 114 Z" fill="#a33a48" stroke="#7d2633" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="100" cy="124" rx="5" ry="3" fill="#ff8fa8"/></g>
-                  <circle class="em em-star" cx="100" cy="117" r="4.5" fill="#a33a48"/>
-                  <g class="em em-wink"><path d="M88 114 Q100 126 112 114 Z" fill="#a33a48" stroke="#7d2633" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="103.5" cy="121" rx="4" ry="2.6" fill="#ff8fa8"/></g>
-                  <circle class="em em-curious" cx="103" cy="117" r="3.6" fill="#a33a48"/>
-                  <path class="em em-shy" d="M91 118 Q95.5 114.5 100 118 Q104.5 121.5 109 118" fill="none" stroke="#a33a48" stroke-width="3.6" stroke-linecap="round"/>
-                  <g class="em em-sleepy"><ellipse cx="100" cy="119" rx="7" ry="9" fill="#a33a48"/><ellipse cx="100" cy="125" rx="4.4" ry="2.8" fill="#ff8fa8"/></g>
-                  <path class="em em-sad" d="M92 121 Q100 113.5 108 121" fill="none" stroke="#a33a48" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- 엠마쌤 (실사풍) -->
+            <div id="charEmma" class="char emma" data-img="base" aria-hidden="true">
+              <div class="p3d-wrap">
+                <img class="p3d p3d-img e3d-img" data-key="base" src="assets/charm/emma_base.webp" alt="" draggable="false" decoding="async">
+                <img class="p3d p3d-img e3d-img" data-key="happy" src="assets/charm/emma_happy.webp" alt="" draggable="false" decoding="async">
+                <img class="p3d p3d-img e3d-img" data-key="curious" src="assets/charm/emma_curious.webp" alt="" draggable="false" decoding="async">
+                <img class="p3d p3d-img e3d-img" data-key="love" src="assets/charm/emma_love.webp" alt="" draggable="false" decoding="async">
+                <div class="p3d-vig"></div>
+              </div>
+              <svg class="p3d-fx" viewBox="0 0 200 200" aria-hidden="true">
+                <g class="fx fx-hearts">
+                  <g transform="translate(26 52) rotate(-16) scale(1.05)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff6f93"/></g>
+                  <g transform="translate(154 46) rotate(14) scale(.95)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff8aa8"/></g>
+                  <g transform="translate(38 132) rotate(-12) scale(.85)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff7f9d"/></g>
                 </g>
-                <!-- waving arm -->
-                <g id="emmaArm">
-                  <path d="M140 170 C150 158 158 144 162 132" fill="none" stroke="#2e8c7b" stroke-width="19" stroke-linecap="round"/>
-                  <path d="M140 170 C150 158 158 144 162 132" fill="none" stroke="url(#egSweater)" stroke-width="14" stroke-linecap="round"/>
-                  <circle cx="164" cy="126" r="9.5" fill="#ffd7bd" stroke="#e0a98c" stroke-width="2"/>
+                <g class="fx fx-sparkles">
+                  <g transform="translate(34 50)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
+                  <g transform="translate(162 54)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
+                  <g transform="translate(150 36)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
+                  <g transform="translate(50 38)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
                 </g>
-              </g>
-              <g class="fx fx-hearts">
-                <g transform="translate(32 22) rotate(-16) scale(1.05)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff6f93"/></g>
-                <g transform="translate(146 16) rotate(14) scale(.95)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff8aa8"/></g>
-                <g transform="translate(34 124) rotate(-12) scale(.85)"><path class="heart" d="M9 15 C2 10 0 6 0 3.5 C0 .5 2.2 -1 4.6 -1 C6.6 -1 8.2 .2 9 2 C9.8 .2 11.4 -1 13.4 -1 C15.8 -1 18 .5 18 3.5 C18 6 16 10 9 15 Z" fill="#ff7f9d"/></g>
-              </g>
-              <g class="fx fx-sparkles">
-                <g transform="translate(32 46)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-                <g transform="translate(166 40)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-                <g transform="translate(154 22)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-                <g transform="translate(44 22)"><path class="spk" d="M0 -9 C1.2 -2.4 2.4 -1.2 9 0 C2.4 1.2 1.2 2.4 0 9 C-1.2 2.4 -2.4 1.2 -9 0 C-2.4 -1.2 -1.2 -2.4 0 -9 Z" fill="#ffe27a"/></g>
-              </g>
-              <g class="fx fx-zzz" fill="#d6ebff" font-weight="900" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif">
-                <text x="136" y="44" font-size="15">Z</text>
-                <text x="150" y="32" font-size="12">Z</text>
-                <text x="161" y="22" font-size="10">Z</text>
-              </g>
-              <g class="fx fx-q" fill="#ffe38d" font-weight="900" font-size="30" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif" stroke="#8a5a1c" stroke-width="1.2">
-                <text x="26" y="50">?</text>
-              </g>
-            </svg>
+                <g class="fx fx-zzz" fill="#d6ebff" font-weight="900" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif">
+                  <text x="132" y="48" font-size="15">Z</text>
+                  <text x="145" y="38" font-size="12">Z</text>
+                  <text x="156" y="29" font-size="10">Z</text>
+                </g>
+                <g class="fx fx-q" fill="#ffe38d" font-weight="900" font-size="30" font-family="-apple-system, 'Apple SD Gothic Neo', Arial, sans-serif" stroke="#8a5a1c" stroke-width="1.2">
+                  <text x="34" y="64">?</text>
+                </g>
+              </svg>
+            </div>
 
             <div class="statechip"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="stateLabel">대기 중</span></div>
             <div class="thdots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1029,26 +980,47 @@ button, input, select{ font-family:inherit; }
     if (S.state === 'thinking') return 'sleepy';
     return 'base';
   }
+  /* 엠마쌤 표정·상태 → 실사 이미지 매핑 */
+  function emmaImgFor(){
+    if (S.mode !== 'emma') return 'base';
+    if (S.state === 'listening') return 'base';
+    var ex = EXPR.cur;
+    if (ex === 'happy' || ex === 'wink') return 'happy';
+    if (ex === 'star' || ex === 'shy') return 'love';
+    if (ex === 'curious' || ex === 'sleepy' || ex === 'sad') return 'curious';
+    if (S.state === 'speaking') return 'happy';
+    if (S.state === 'thinking') return 'curious';
+    return 'base';
+  }
   function syncPuppy(){
     var dog = $('#charDog');
-    if (!dog) return;
-    var img = puppyImgFor();
-    if (dog.getAttribute('data-img') !== img) dog.setAttribute('data-img', img);
-    var v = $('#p3dVid');
-    if (!v) return;
-    var wantVid = (S.mode === 'chamoe' && img === 'base' && S.state === 'idle' && EXPR.cur === 'normal');
-    if (wantVid){
-      if (v.paused){
-        try{ var p = v.play(); if (p && p.catch) p.catch(function(){}); }catch(e){}
+    if (dog){
+      var img = puppyImgFor();
+      if (dog.getAttribute('data-img') !== img) dog.setAttribute('data-img', img);
+      var v = $('#p3dVid');
+      if (v){
+        var wantVid = (S.mode === 'chamoe' && img === 'base' && S.state === 'idle' && EXPR.cur === 'normal');
+        if (wantVid){
+          if (v.paused){
+            try{ var p = v.play(); if (p && p.catch) p.catch(function(){}); }catch(e){}
+          }
+        } else {
+          if (!v.paused){ try{ v.pause(); }catch(e){} }
+          dog.classList.remove('vidon');
+        }
       }
-    } else {
-      if (!v.paused){ try{ v.pause(); }catch(e){} }
-      dog.classList.remove('vidon');
+    }
+    var em = $('#charEmma');
+    if (em){
+      var eimg = emmaImgFor();
+      if (em.getAttribute('data-img') !== eimg) em.setAttribute('data-img', eimg);
     }
   }
   var PET_POOL = ['shy', 'star', 'happy', 'wink'];
   function petReact(){
-    var pool = PET_POOL.filter(function(x){ return x !== EXPR.cur; });
+    /* 엠마쌤은 터치하면 다정한 love(애교) 이미지로 반응 */
+    var basePool = (S.mode === 'emma') ? ['shy', 'star'] : PET_POOL;
+    var pool = basePool.filter(function(x){ return x !== EXPR.cur; });
     setExpr(pick(pool), 1900);
     var c = $(S.mode === 'emma' ? '#charEmma' : '#charDog');
     if (c){
@@ -2673,7 +2645,7 @@ button, input, select{ font-family:inherit; }
     paintHistStat();
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.7' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, version:'2.8' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
