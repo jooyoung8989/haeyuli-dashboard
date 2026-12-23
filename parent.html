@@ -837,6 +837,136 @@ footer a{ font-size:.8rem; }
   #hwBody .hw-padst .st{ font-size:.72rem; margin-top:1px; }
 }
 </style>
+<style id="wkmatrix1223css">
+/* =====================================================================
+   2026-12-23 · 📘 문제집 탭 — 📅 주간 한눈에 (월~일 가로 배정표)
+   ===================================================================== */
+.wkbar{ display:flex; align-items:center; gap:8px 10px; flex-wrap:wrap; }
+.wkseg{ flex:1 1 260px; display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#EEF0F3;
+  border:1px solid #E5E7EB; border-radius:15px; padding:4px; max-width:480px; }
+.wkseg-b{ height:42px; border-radius:11px; font-size:.88rem; font-weight:900; letter-spacing:-.02em; color:#6B7280;
+  display:flex; align-items:center; justify-content:center; gap:4px; white-space:nowrap; min-width:0; }
+.wkseg-b.on{ background:#111827; color:#fff; box-shadow:0 2px 8px rgba(15,23,42,.18); }
+.wkseg-b:active{ transform:scale(.98); }
+.wkbar-sub{ font-size:.76rem; font-weight:800; color:#6B7280; margin-left:auto; white-space:nowrap; }
+
+#wkCards{ display:flex; flex-direction:column; gap:14px; }
+
+/* 과목 필터 · 요약 */
+.wkf{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; padding:1px 0 2px; margin:0 -2px; }
+.wkf::-webkit-scrollbar{ display:none; }
+.wkf-c{ flex:0 0 auto; height:36px; padding:0 13px; border-radius:999px; border:1px solid #E5E7EB; background:#fff;
+  font-size:.82rem; font-weight:900; color:#4B5563; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; }
+.wkf-c b{ font-size:.7rem; font-weight:800; color:#9CA3AF; }
+.wkf-c.on{ background:#2D3748; border-color:#2D3748; color:#fff; }
+.wkf-c.on b{ color:rgba(255,255,255,.74); }
+.wkf-c:active{ transform:scale(.97); }
+.wksum{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:8px 0 0; }
+.wksum span{ display:inline-flex; align-items:center; gap:4px; font-size:.73rem; font-weight:800; color:#4B5563;
+  background:#F6F7F9; border:1px solid #EEF0F3; border-radius:9px; padding:4px 8px; }
+.wksum span b{ color:#111827; font-weight:900; }
+.wksum span.heavy{ background:#FFF4E5; border-color:#F3C68E; color:#9A4B00; }
+.wksum span.heavy b{ color:#9A4B00; }
+.wksum span.ok{ background:#EDF7F1; border-color:#C4E4CF; color:#1E6B45; }
+.wksum span.ok b{ color:#1E6B45; }
+
+/* 주간 매트릭스 공통 */
+.wkm-card{ padding-bottom:12px; }
+.wkm-scroll{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; margin:8px 0 0; padding:0 0 8px;
+  overscroll-behavior-x:contain; }
+.wkm{ --wkm-name:206px; --wkm-col:60px;
+  min-width:calc(var(--wkm-name) + (var(--wkm-col) * 7) + 10px); }
+.wkm-hd,.wkm-row{ display:grid; grid-template-columns:var(--wkm-name) repeat(7,minmax(var(--wkm-col),1fr)); min-width:0; }
+.wkm-hd{ align-items:stretch; margin-bottom:2px; }
+.wkm-hname{ position:sticky; left:0; z-index:3; background:#fff; padding:4px 6px 4px 0;
+  display:flex; flex-direction:column; justify-content:flex-end; gap:1px; }
+.wkm-hname b{ font-size:.78rem; font-weight:900; color:#374151; letter-spacing:-.02em; }
+.wkm-hname span{ font-size:.62rem; font-weight:800; color:#9CA3AF; }
+.wkm-dh{ margin:0 3px; border-radius:12px; border:1.5px solid #EEF0F3; background:#F8F9FA; padding:5px 2px 5px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:0; }
+.wkm-dh .d{ font-size:.86rem; font-weight:900; letter-spacing:-.02em; color:#374151; line-height:1.15; }
+.wkm-dh .t{ font-size:.7rem; font-weight:900; color:#374151; font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1.2; }
+.wkm-dh .sb{ font-size:.6rem; font-weight:800; color:#6B7280; white-space:nowrap; font-variant-numeric:tabular-nums; line-height:1.2; }
+.wkm-dh.today{ box-shadow:inset 0 0 0 1.5px #111827; }
+.wkm-dh.today .d{ color:#111827; }
+.wkm-dh.light{ background:#F0F8F3; border-color:#D4EBDD; }
+.wkm-dh.light .t{ color:#1E6B45; }
+.wkm-dh.heavy{ background:#FFF1E1; border-color:#F0B678; }
+.wkm-dh.heavy .d,.wkm-dh.heavy .t{ color:#9A4B00; }
+.wkm-dh.heavy .sb{ color:#B45309; }
+.wkm-dh .ov{ display:none; font-style:normal; font-size:.58rem; font-weight:900; color:#fff; background:#C2711A;
+  border-radius:999px; padding:1px 6px; margin-top:1px; line-height:1.3; }
+.wkm-dh.heavy .ov{ display:inline-block; }
+
+.wkm-sec{ padding:10px 2px 4px; }
+.wkm-secin{ position:sticky; left:0; z-index:2; display:inline-flex; align-items:center; gap:6px; background:#fff;
+  padding:2px 8px 2px 0; max-width:100%; }
+.wkm-secin .em{ font-size:.86rem; }
+.wkm-secin b{ font-size:.84rem; font-weight:900; letter-spacing:-.02em; color:#111827; white-space:nowrap; }
+.wkm-secin .n{ font-size:.68rem; font-weight:800; color:#9CA3AF; white-space:nowrap; }
+.wkm-secin .grow{ flex:1; min-width:6px; }
+.wkm-mini{ height:30px; padding:0 10px; border-radius:9px; border:1px solid #E5E7EB; background:#fff;
+  font-size:.72rem; font-weight:800; color:#374151; white-space:nowrap; }
+.wkm-mini:active{ transform:scale(.96); background:#F3F4F6; }
+.wkm-sectog{ border:0; background:#fff; cursor:pointer; font:inherit; }
+.wkm-sectog .car{ font-size:.72rem; width:12px; display:inline-block; text-align:center; color:#6B7280; }
+.wkm-rows{ border-bottom:1px solid #F0F2F5; }
+.wkm-row{ border-top:1px solid #F0F2F5; }
+.wkm-empty{ padding:12px 8px; font-size:.78rem; font-weight:800; color:#9CA3AF; border-top:1px solid #F0F2F5; border-bottom:1px solid #F0F2F5; }
+
+.wkm-name{ position:sticky; left:0; z-index:2; background:#fff; display:flex; flex-direction:column; justify-content:center; gap:2px;
+  padding:5px 7px 5px 0; min-width:0; box-shadow:8px 0 8px -8px rgba(15,23,42,.22); }
+.wkm-row.dim .wkm-name{ background:#FCFCFD; }
+.wkm-row.dim .wkm-nm{ color:#9CA3AF; }
+.wkm-l1{ display:flex; align-items:center; gap:5px; min-width:0; }
+.wkm-badge{ flex:0 0 auto; display:inline-flex; align-items:center; height:19px; padding:0 6px; border-radius:6px;
+  font-size:.62rem; font-weight:900; letter-spacing:-.02em; background:var(--accbg,#EEF0F3); color:var(--accink,#374151); }
+.wkm-nm{ flex:1; min-width:0; font-size:.84rem; font-weight:900; letter-spacing:-.02em; color:#1F2937;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wkm-l2{ display:flex; align-items:center; gap:4px; min-width:0; }
+.wkm-meta{ flex:1; min-width:0; font-size:.63rem; font-weight:800; color:#9CA3AF; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; font-variant-numeric:tabular-nums; }
+.wkm-slot{ flex:0 0 auto; width:32px; height:28px; border-radius:8px; border:1px solid #E5E7EB; background:#fff;
+  font-size:.74rem; line-height:1; display:grid; place-items:center; }
+.wkm-slot.am{ background:#FFF8E6; border-color:#F1D58E; }
+.wkm-slot.pm{ background:#F3F4F6; border-color:#E5E7EB; }
+.wkm-slot:active{ transform:scale(.94); }
+.wkm-edit{ flex:0 0 auto; width:32px; height:28px; border-radius:8px; border:1px solid #E5E7EB; background:#fff;
+  color:#374151; font-size:.82rem; display:grid; place-items:center; }
+.wkm-edit:active{ transform:scale(.94); background:#F3F4F6; }
+
+/* 요일 칸 — 큰 터치 영역 */
+.wkm-cell{ margin:5px 3px; min-height:46px; border-radius:11px; background:#FAFBFC; box-shadow:inset 0 0 0 1px #E9ECEF;
+  display:grid; place-items:center; font-size:1.05rem; font-weight:900; color:transparent; padding:0; min-width:0;
+  transition:transform .08s, background .12s, box-shadow .12s; }
+button.wkm-cell:active{ transform:scale(.93); }
+.wkm-cell.on{ background:var(--accbg,#EEF0F3); box-shadow:inset 0 0 0 1.5px var(--acc,#6B7280); color:var(--acc,#374151); }
+.wkm-cell.offitem.on{ background:#F3F4F6; box-shadow:inset 0 0 0 1.5px #CBD2D9; color:#9CA3AF; }
+.wkm-cell.static{ cursor:default; }
+
+/* 과목별 색 */
+.wk-s-kor{ --acc:#3B7DD8; --accbg:#E8F1FC; --accink:#1F4E8C; }
+.wk-s-math{ --acc:#C9772A; --accbg:#FDF0E1; --accink:#8A4512; }
+.wk-s-eng{ --acc:#2F8F5B; --accbg:#E8F6EE; --accink:#1B5C3A; }
+.wk-s-hanja{ --acc:#7A5AA6; --accbg:#F3ECFA; --accink:#4E3372; }
+.wk-s-cn{ --acc:#B4557A; --accbg:#FBEBF1; --accink:#7A2F4E; }
+.wk-s-etc{ --acc:#5B6472; --accbg:#EEF0F3; --accink:#374151; }
+.wk-s-pad{ --acc:#2B7F8F; --accbg:#E5F4F6; --accink:#175560; }
+.wk-s-book{ --acc:#8A6A2F; --accbg:#F7EFDD; --accink:#5E4717; }
+
+.wkhint{ margin-top:8px; font-size:.71rem; font-weight:700; color:#9CA3AF; line-height:1.55; word-break:keep-all; }
+.wk-flash{ box-shadow:0 0 0 2.5px #111827, var(--shadow-sm) !important; transition:box-shadow .3s; }
+
+@media(max-width:820px){
+  .wkm{ --wkm-name:184px; --wkm-col:56px; min-width:586px; }
+}
+@media(max-width:480px){
+  .wkm{ --wkm-name:156px; --wkm-col:52px; min-width:530px; }
+  .wkm-nm{ font-size:.8rem; }
+  .wkm-cell{ min-height:48px; }
+  .wkbar-sub{ margin-left:0; flex:1 1 100%; text-align:right; }
+}
+</style>
 </head>
 <body>
 
@@ -961,7 +1091,24 @@ footer a{ font-size:.8rem; }
   <!-- ============ 탭 2 ============ -->
   <section id="tab-wb" hidden>
     <div class="wrap">
-      <div class="card">
+      <div class="wkbar">
+        <div class="wkseg" id="wkSeg" role="tablist" aria-label="문제집 보기 방식">
+          <button type="button" class="wkseg-b on" data-wkview="week" role="tab" aria-selected="true">📅 주간 한눈에</button>
+          <button type="button" class="wkseg-b" data-wkview="cards" role="tab" aria-selected="false">🗂️ 상세 카드</button>
+        </div>
+        <span class="wkbar-sub" id="wkSub"></span>
+      </div>
+      <!-- 📅 주간 한눈에 — 월~일 가로 배정표 (기본 보기) -->
+      <div class="card wkm-card" id="wkCard">
+        <h3>📅 일주일 배정표 <span class="sub" id="wkCardSub"></span></h3>
+        <div class="wkf" id="wkFilters" role="group" aria-label="과목 필터"></div>
+        <div class="wksum" id="wkSum"></div>
+        <div id="wkMatrix"></div>
+        <div class="wkhint">칸을 누르면 그 요일 배정을 바로 켜고 꺼요 · ☀️/🌙를 누르면 오전·오후가 바뀌어요 · ✎는 자세히 고치기 · 폰에서는 옆으로 밀어 화~일까지 봐요</div>
+      </div>
+      <!-- 🗂️ 상세 카드 (기존 화면 그대로) -->
+      <div id="wkCards" hidden>
+      <div class="card" id="wbCard">
         <h3>📘 문제집 진행 상황 <span class="sub" id="wbSub"></span>
           <button class="btn sm pri" id="btnAddWb" type="button" style="margin-left:8px">➕ 문제집 추가</button>
         </h3>
@@ -984,6 +1131,7 @@ footer a{ font-size:.8rem; }
         <div class="hint">💻 온라인 학습 · 📞 전화영어 · 📚 책 읽기 · 🎥 영상처럼 <b>요일마다 고정으로 나오는 숙제</b>를 <b>☀️ 오전</b>과 <b>🌙 오후</b>로 나눠요. 여기서 바꾸면 해율이 스터디 보드의 <b>오늘의 숙제</b>와 <b>이번 주 시간표</b>가 그 자리에서 오전/오후 두 칸으로 나뉘어 보여요.</div>
         <div id="slotList"></div>
       </div>
+      </div><!-- /#wkCards -->
     </div>
   </section>
 
@@ -3286,6 +3434,7 @@ function slotListItems(){
   return out;
 }
 function renderSlot(){
+  try { renderWeek(); } catch(e){}        /* 📅 주간 배정표도 함께 갱신 */
   var host = $("slotList"); if (!host) return;
   var items = slotListItems(), am = 0;
   host.innerHTML = items.map(function(x){
@@ -3988,7 +4137,252 @@ function wbMonthSave(id){
   wbCommit(function(d){ putWbMonth(d, w, sm, em, auto); },
     "🗓️ " + w.nm + " · " + sm + "월~" + (auto ? (em + "월(자동)") : (em + "월")) + " · 연간 진도표에 반영");
 }
+/* =====================================================================
+   📅 주간 배정표 (2026-12-23) — 월~일 가로 한눈에
+   · 📘 지면 문제집 · 📱 패드 학습 · 📋 기본 숙제를 한 매트릭스로 펼친다
+   · 칸을 누르면 그 요일 배정을 켜고 끈다 — 저장·동기화는 기존 wbToggleDay · padToggleDay 그대로
+   · ☀️/🌙 칩은 wbSetSlot · padSetSlot · setHwSlot 그대로
+   · 보기 방식(주간/상세 카드)만 이 기기에 기억한다 (haeyuli.wkview.v1)
+   ===================================================================== */
+var WKVIEWK = "haeyuli.wkview.v1";
+var WKFILT = "전체";
+var WKOPEN = {};
+function wkView(){
+  var v = null;
+  try { v = localStorage.getItem(WKVIEWK); } catch(e){}
+  return v === "cards" ? "cards" : "week";
+}
+function wkSetView(v){
+  v = (v === "cards") ? "cards" : "week";
+  try { localStorage.setItem(WKVIEWK, v); } catch(e){}
+  wkApplyView();
+  if (v === "week"){ try { renderWeek(); } catch(e){} }
+  else { try { renderWB(); renderPad(); renderSlot(); } catch(e){} }
+}
+function wkApplyView(){
+  var v = wkView(), i;
+  var segs = document.querySelectorAll("#wkSeg [data-wkview]");
+  for (i = 0; i < segs.length; i++){
+    var on = segs[i].getAttribute("data-wkview") === v;
+    segs[i].classList.toggle("on", on);
+    segs[i].setAttribute("aria-selected", on ? "true" : "false");
+  }
+  var wc = $("wkCard"), cs = $("wkCards");
+  if (wc) wc.hidden = (v !== "week");
+  if (cs) cs.hidden = (v !== "cards");
+}
+function wkSubCls(sub){
+  sub = String(sub || "");
+  if (sub === "국어") return "wk-s-kor";
+  if (sub === "수학") return "wk-s-math";
+  if (sub === "영어") return "wk-s-eng";
+  if (sub === "한자") return "wk-s-hanja";
+  if (sub === "중국어") return "wk-s-cn";
+  if (sub === "패드") return "wk-s-pad";
+  if (sub === "책") return "wk-s-book";
+  return "wk-s-etc";
+}
+function wkBaseDays(id){
+  var out = [], d, i;
+  for (d = 0; d < 7; d++){
+    var arr = SCHED[d] || [];
+    for (i = 0; i < arr.length; i++) if (arr[i] && arr[i].id === id){ out.push(d); break; }
+  }
+  return out;
+}
+function wkRows(){
+  var rows = [], i;
+  var wbs = wbData().list;
+  for (i = 0; i < wbs.length; i++){
+    var w = wbs[i], o = SUBS.indexOf(w.sub);
+    rows.push({ kind:"wb", id:w.id, nm:w.nm, sub:w.sub, cls:wkSubCls(w.sub),
+      days:w.days.slice(), active:(w.hw !== 0), slot:(slotNorm(w.slot) || "pm"),
+      meta:(w.cur + "/" + w.total + "쪽 · 하루 " + w.daily + "쪽"),
+      filters:[w.sub], ord:(o < 0 ? 9 : o) });
+  }
+  var pads = padList();
+  for (i = 0; i < pads.length; i++){
+    var p = pads[i];
+    rows.push({ kind:"pad", id:p.id, nm:p.name, sub:p.subject, cls:wkSubCls(p.subject),
+      days:p.days.slice(), active:(p.on !== false), slot:(slotNorm(p.slot) || slotDef(p.id)),
+      meta:(p.builtIn ? "패드 학습" : "직접 추가 패드") + (p.on === false ? " · 숙제 꺼짐" : ""),
+      filters:["패드", p.subject], ord:0 });
+  }
+  var base = slotListItems();
+  for (i = 0; i < base.length; i++){
+    var b = base[i], bcat = (b.s === "책") ? "기타" : b.s;
+    rows.push({ kind:"base", id:b.id, nm:b.nm, sub:b.s, cls:wkSubCls(b.s),
+      days:wkBaseDays(b.id), active:true, slot:slotOf(b.id),
+      meta:"매일 고정", filters:[bcat], ord:0 });
+  }
+  return rows;
+}
+function wkCounts(rows){
+  var cnt = [0,0,0,0,0,0,0], am = [0,0,0,0,0,0,0], pm = [0,0,0,0,0,0,0];
+  for (var i = 0; i < rows.length; i++){
+    var r = rows[i], j;
+    if (!r.active) continue;
+    for (j = 0; j < r.days.length; j++){
+      var d = r.days[j];
+      if (d < 0 || d > 6) continue;
+      cnt[d]++;
+      if (r.slot === "am") am[d]++; else pm[d]++;
+    }
+  }
+  return { cnt:cnt, am:am, pm:pm };
+}
+function wkDayState(cnt, d){
+  var tot = 0, max = 0, i;
+  for (i = 0; i < 7; i++){ tot += cnt[i]; if (cnt[i] > max) max = cnt[i]; }
+  var avg = tot / 7, n = cnt[d];
+  if (n <= 0) return "none";
+  /* 평균보다 확실히 많은 날(차이 1.2개 이상, 평균의 20% 이상) 중 가장 많은 날 → 몰림
+     · 모든 날이 똑같으면 몰림 없음 · 평균보다 그만큼 적으면 여유 */
+  var gap = Math.max(1.2, avg * 0.2);
+  if (n === max && (n - avg) >= gap && n >= 4) return "heavy";
+  if (n >= 6 && (n - avg) >= gap) return "heavy";
+  if (n <= avg - gap) return "light";
+  return "normal";
+}
+function wkBaseOpen(){
+  if (WKOPEN.base === undefined || WKOPEN.base === null) return slotListItems().length <= 4;
+  return !!WKOPEN.base;
+}
+function wkRowHTML(r){
+  var cells = "", i, on, cls;
+  for (i = 0; i < 7; i++){
+    on = r.days.indexOf(i) >= 0;
+    cls = "wkm-cell" + (on ? " on" : "") + (r.active ? "" : " offitem");
+    if (r.kind === "wb" || r.kind === "pad"){
+      var attr = (r.kind === "wb") ? "data-wbday" : "data-padday";
+      cells += '<button type="button" class="' + cls + '" ' + attr + '="' + esc(r.id) + ':' + i +
+        '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(r.nm) + " · " + DAYN[i] + "요일 " +
+        (on ? "배정 빼기" : "배정 넣기") + '">' + (on ? "✓" : "") + '</button>';
+    } else {
+      cells += '<span class="' + cls + ' static" title="기본 숙제는 매일 고정이에요">' + (on ? "✓" : "") + '</span>';
+    }
+  }
+  var isAm = (r.slot === "am"), slotNext = isAm ? "pm" : "am";
+  var slotAttr, editAttr;
+  if (r.kind === "wb"){ slotAttr = ' data-wbslot="' + esc(r.id) + ':' + slotNext + '"'; editAttr = ' data-wbinfo="' + esc(r.id) + '"'; }
+  else if (r.kind === "pad"){ slotAttr = ' data-padslot="' + esc(r.id) + ':' + slotNext + '"'; editAttr = ' data-wkedit="pad:' + esc(r.id) + '"'; }
+  else { slotAttr = ' data-slot="' + esc(r.id) + ':' + slotNext + '"'; editAttr = ' data-wkedit="base:' + esc(r.id) + '"'; }
+  return '<div class="wkm-row ' + r.cls + (r.active ? "" : " dim") + '" data-wkrow="' + r.kind + ':' + esc(r.id) + '">' +
+    '<div class="wkm-name">' +
+      '<div class="wkm-l1"><span class="wkm-badge">' + esc(r.sub) + '</span>' +
+        '<b class="wkm-nm" title="' + esc(r.nm) + '">' + esc(r.nm) + '</b></div>' +
+      '<div class="wkm-l2"><span class="wkm-meta">' + esc(r.meta) + '</span>' +
+        '<button type="button" class="wkm-slot ' + (isAm ? "am" : "pm") + '"' + slotAttr + ' title="' +
+          (isAm ? "☀️ 오전 · 눌러서 🌙 오후로" : "🌙 오후 · 눌러서 ☀️ 오전으로") + '" aria-label="' +
+          (isAm ? "지금 ☀️ 오전 · 눌러서 🌙 오후로 바꾸기" : "지금 🌙 오후 · 눌러서 ☀️ 오전으로 바꾸기") + '">' + (isAm ? "☀️" : "🌙") + '</button>' +
+        '<button type="button" class="wkm-edit"' + editAttr + ' aria-label="' + esc(r.nm) + ' 자세히 고치기" title="자세히 고치기">✎</button>' +
+      '</div>' +
+    '</div>' + cells + '</div>';
+}
+function wkSecHTML(key, em, title, unit, list, actions){
+  var collapsed = (key === "base") && !wkBaseOpen();
+  var h = '<div class="wkm-sec" data-wksec="' + key + '">';
+  if (key === "base"){
+    h += '<button type="button" class="wkm-secin wkm-sectog" data-wktog="base" aria-expanded="' + (collapsed ? "false" : "true") + '">' +
+      '<span class="car">' + (collapsed ? "▸" : "▾") + '</span><span class="em">' + em + '</span><b>' + title + '</b>' +
+      '<span class="n">' + list.length + unit + (collapsed ? ' · 펼치기' : '') + '</span></button>';
+  } else {
+    h += '<div class="wkm-secin"><span class="em">' + em + '</span><b>' + title + '</b><span class="n">' + list.length + unit + '</span>' +
+      '<span class="grow"></span>' + (actions || "") + '</div>';
+  }
+  h += '</div>';
+  if (!collapsed){
+    h += list.length ? '<div class="wkm-rows">' + list.map(wkRowHTML).join("") + '</div>'
+      : '<div class="wkm-empty">' + (key === "wb" ? "이 과목에 등록된 문제집이 없어요 · ➕ 문제집으로 추가해 보세요" : "표시할 항목이 없어요") + '</div>';
+  }
+  return h;
+}
+function renderWeek(){
+  var host = $("wkMatrix"); if (!host) return;
+  var rows = wkRows(), di = dayIdxOf(todayIso());
+  var counts = wkCounts(rows), d;
+  var wbAll = rows.filter(function(r){ return r.kind === "wb"; });
+  var padAll = rows.filter(function(r){ return r.kind === "pad"; });
+  var baseAll = rows.filter(function(r){ return r.kind === "base"; });
+  if ($("wkSub")) $("wkSub").textContent = "문제집 " + wbAll.length + "권 · 패드 " + padAll.length + "개 · 기본 " + baseAll.length + "개";
+  if (wkView() !== "week"){ wkApplyView(); return; }
+
+  /* 과목 필터 칩 */
+  var have = {}, fh = $("wkFilters");
+  rows.forEach(function(r){ for (var j = 0; j < r.filters.length; j++) have[r.filters[j]] = 1; });
+  var cats = ["전체"], ORDER = ["국어","수학","영어","기타","패드","한자","중국어"];
+  ORDER.forEach(function(c){ if (have[c]) cats.push(c); });
+  if (WKFILT !== "전체" && !have[WKFILT]) WKFILT = "전체";
+  if (fh){
+    fh.innerHTML = cats.map(function(c){
+      var n = 0;
+      rows.forEach(function(r){ if (c === "전체" || r.filters.indexOf(c) >= 0) n++; });
+      return '<button type="button" class="wkf-c' + (WKFILT === c ? " on" : "") + '" data-wkf="' + esc(c) + '" aria-pressed="' + (WKFILT === c ? "true" : "false") + '">' +
+        esc(c) + ' <b>' + n + '</b></button>';
+    }).join("");
+  }
+  function vis(r){ return WKFILT === "전체" || r.filters.indexOf(WKFILT) >= 0; }
+  var wbRows = wbAll.filter(vis); wbRows.sort(function(a, b){ return (a.ord - b.ord) || String(a.nm).localeCompare(String(b.nm), "ko"); });
+  var pdRows = padAll.filter(vis);
+  var bsRows = baseAll.filter(vis);
+
+  /* 날짜 머리 + 하루 총 배정 · 몰림 표시 */
+  var head = '<div class="wkm-hd"><div class="wkm-hname"><b>과목 · 항목</b><span>하루 총 배정</span></div>';
+  var heavyDays = [], lightDays = [], totAll = 0, max = 0, maxd = 0;
+  for (d = 0; d < 7; d++){
+    var st = wkDayState(counts.cnt, d);
+    if (st === "heavy") heavyDays.push(DAYN[d]);
+    if (st === "light") lightDays.push(DAYN[d]);
+    totAll += counts.cnt[d];
+    if (counts.cnt[d] > max){ max = counts.cnt[d]; maxd = d; }
+    head += '<div class="wkm-dh ' + st + (d === di ? " today" : "") + '" data-wkdayh="' + d + '" title="' + DAYN[d] + '요일 · 총 ' + counts.cnt[d] + '개 (☀️ ' + counts.am[d] + ' · 🌙 ' + counts.pm[d] + ')' + (d === di ? ' · 오늘' : '') + '">' +
+      '<span class="d">' + DAYN[d] + '</span>' +
+      '<span class="t">총 ' + counts.cnt[d] + '</span>' +
+      '<span class="sb">☀️' + counts.am[d] + ' 🌙' + counts.pm[d] + '</span>' +
+      '<em class="ov">몰림</em></div>';
+  }
+  head += '</div>';
+
+  /* 요약 띠 */
+  var sum = '<span>총 배정 <b>' + totAll + '개</b></span><span>하루 평균 <b>' + (Math.round((totAll / 7) * 10) / 10) + '개</b></span>';
+  if (heavyDays.length) sum += '<span class="heavy">⚠️ 몰린 날 <b>' + heavyDays.join(" · ") + '</b></span>';
+  else if (totAll > 0) sum += '<span class="ok">✓ 일주일이 고르게 나뉘어 있어요</span>';
+  if (heavyDays.length && lightDays.length) sum += '<span class="ok">여유 있는 날 <b>' + lightDays.join(" · ") + '</b></span>';
+  if ($("wkSum")) $("wkSum").innerHTML = sum;
+
+  /* 섹션 3개 */
+  var body = '';
+  if (wbRows.length || WKFILT === "전체")
+    body += wkSecHTML("wb", "📘", "지면 문제집", "권", wbRows,
+      '<button type="button" class="wkm-mini" data-wkadd="wb">➕ 문제집</button>');
+  if (pdRows.length || WKFILT === "전체")
+    body += wkSecHTML("pad", "📱", "패드 학습", "개", pdRows,
+      '<button type="button" class="wkm-mini" data-wkadd="pad">➕ 패드 학습</button>');
+  if (bsRows.length || WKFILT === "전체")
+    body += wkSecHTML("base", "📋", "기본 숙제", "개", bsRows, "");
+  if (!body) body = '<div class="wkm-empty">‘' + esc(WKFILT) + '’에 해당하는 항목이 없어요</div>';
+
+  host.innerHTML = '<div class="wkm-scroll" id="wkmScroll"><div class="wkm" id="wkmGrid">' + head + body + '</div></div>';
+  if ($("wkCardSub")) $("wkCardSub").textContent = "오늘 " + DAYN[di] + "요일";
+  wkApplyView();
+}
+function wkOpenDetail(kind, id){
+  wkSetView("cards");
+  if (kind === "base"){
+    var sc = $("slotCard");
+    if (sc && sc.scrollIntoView){ try { sc.scrollIntoView({ block:"center", behavior:"smooth" }); } catch(e){} }
+    try { sc.classList.add("wk-flash"); setTimeout(function(){ sc.classList.remove("wk-flash"); }, 1600); } catch(e){}
+    return;
+  }
+  var sel = (kind === "pad") ? '[data-padcard="' + id + '"]' : '[data-card="' + id + '"]';
+  var el = document.querySelector(sel);
+  if (el){
+    if (el.scrollIntoView){ try { el.scrollIntoView({ block:"center", behavior:"smooth" }); } catch(e){} }
+    try { el.classList.add("wk-flash"); setTimeout(function(){ el.classList.remove("wk-flash"); }, 1600); } catch(e){}
+  }
+}
 function renderWB(){
+  try { renderWeek(); } catch(e){}        /* 📅 주간 배정표도 함께 갱신 */
   if (editingForm()) return;              /* 숫자를 입력 중이면 다시 그리지 않는다 */
   var list = wbItems();
   $("wbSub").textContent = list.length + "권";
@@ -4478,6 +4872,7 @@ function padEditing(){
   return !!(a && a.getAttribute && a.getAttribute("data-padnm") !== null);
 }
 function renderPad(){
+  try { renderWeek(); } catch(e){}        /* 📅 주간 배정표도 함께 갱신 */
   if (padEditing()) return;              /* 이름을 입력하는 동안에는 다시 그리지 않는다 (커서·포커스 유지) */
   var host = $("padList"); if (!host) return;
   var draft = padDraft();
@@ -5530,6 +5925,26 @@ document.addEventListener("click", function(e){
     return;
   }
 
+  /* 📅 주간 배정표 — 보기 방식 · 과목 필터 · 기본 숙제 접기 · 추가 · 자세히 고치기 */
+  var wkv = t.closest("[data-wkview]");
+  if (wkv){ wkSetView(wkv.getAttribute("data-wkview")); return; }
+  var wkf = t.closest("[data-wkf]");
+  if (wkf){ WKFILT = wkf.getAttribute("data-wkf") || "전체"; try { renderWeek(); } catch(e){} return; }
+  var wkt = t.closest("[data-wktog]");
+  if (wkt){
+    WKOPEN[wkt.getAttribute("data-wktog") || "base"] = !wkBaseOpen();
+    try { renderWeek(); } catch(e){}
+    return;
+  }
+  var wka = t.closest("[data-wkadd]");
+  if (wka){ if (wka.getAttribute("data-wkadd") === "pad") openAddPad(); else openAddWb(); return; }
+  var wke = t.closest("[data-wkedit]");
+  if (wke){
+    var wep = String(wke.getAttribute("data-wkedit") || "").split(":");
+    wkOpenDetail(wep[0], wep[1]);
+    return;
+  }
+
   /* 문제집 */
   if (t.closest("#btnAddWb")){ openAddWb(); return; }
   if (t.id === "dSave"){ addWbFromSheet(); return; }
@@ -5626,6 +6041,7 @@ document.addEventListener("click", function(e){
   if (t.closest("#wbGoTab")){
     var goId = WBSEL;
     closeSheet(); switchTab("wb");
+    try { wkSetView("cards"); } catch(e0){}
     var gc = goId ? document.querySelector('[data-card="' + goId + '"]') : null;
     if (gc && gc.scrollIntoView){ try { gc.scrollIntoView({ block:"center", behavior:"smooth" }); } catch(e2){} }
     return;
