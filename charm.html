@@ -564,6 +564,44 @@ button, input, select{ font-family:inherit; }
 }
 #kbSend:active{ transform:scale(.96); }
 
+/* ================= 엠마쌤 커리큘럼 배지·모달 (v3.4) ================= */
+.emmarow{ display:none; flex:0 0 auto; width:100%; max-width:440px; justify-content:center; align-items:center; margin:0 0 4px; }
+#app[data-mode="emma"] .emmarow{ display:flex; }
+.emmbadge{
+  display:inline-flex; align-items:center; gap:5px; max-width:100%;
+  height:32px; padding:0 5px 0 11px; border-radius:999px; cursor:pointer;
+  border:1px solid rgba(127,230,210,.42);
+  background:linear-gradient(160deg, rgba(127,230,210,.18), rgba(255,227,141,.10));
+  color:#eafff9; font-weight:800; font-size:clamp(11px,3vw,12.5px);
+  box-shadow:0 4px 14px -8px rgba(0,0,0,.8); white-space:nowrap;
+}
+.emmbadge:active{ transform:scale(.96); }
+.eb-ico{ flex:0 0 auto; font-size:13px; }
+.eb-title{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.eb-go{ flex:0 0 auto; height:22px; line-height:22px; padding:0 9px; border-radius:999px; background:rgba(255,255,255,.13); color:#fff3d6; font-size:11px; font-weight:800; }
+.emmacard{ width:min(100%, 420px); }
+.em-sub{ font-size:10.5px; color:var(--muted); margin:-2px 0 6px; font-weight:700; line-height:1.4; }
+.em-label{ font-size:11px; font-weight:800; color:#cfc8dc; margin:10px 0 5px; }
+.em-weeks{ display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+.em-wk{ min-height:48px; border-radius:14px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.06); color:#e9e3f3; font-weight:800; font-size:12px; line-height:1.2; padding:5px 4px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+.em-wk small{ font-weight:700; font-size:10px; color:#b9b2c9; }
+.em-wk.on{ border-color:var(--accent); background:linear-gradient(160deg, rgba(127,230,210,.28), rgba(47,156,136,.22)); color:#fff; box-shadow:inset 0 0 0 1px var(--accent); }
+.em-days{ display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; }
+.em-day{ min-height:56px; border-radius:14px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.06); color:#e9e3f3; font-weight:800; font-size:12px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; padding:4px 2px; }
+.em-day small{ font-size:10px; font-weight:700; color:#b9b2c9; display:block; margin-top:2px; }
+.em-day.on{ border-color:var(--accent2); background:linear-gradient(160deg, rgba(255,227,141,.26), rgba(255,160,182,.12)); color:#fff; box-shadow:inset 0 0 0 1px var(--accent2); }
+.em-info{ margin-top:10px; border-radius:14px; border:1px solid rgba(255,255,255,.1); background:rgba(0,0,0,.25); padding:9px 11px; font-size:11.5px; line-height:1.5; }
+.em-info b{ color:#fff; }
+.em-words{ display:flex; flex-wrap:wrap; gap:4px; margin:4px 0 6px; }
+.em-w{ background:rgba(255,255,255,.08); border-radius:999px; padding:2px 8px; font-size:10.5px; font-weight:700; color:#eaf9f4; }
+.em-sent{ margin:3px 0; color:#e9e3f3; }
+.em-sent.on{ color:#fff3b0; font-weight:800; }
+.em-ko{ color:#b9b2c9; font-weight:700; }
+.em-q{ color:#bfeade; font-weight:700; margin-top:5px; }
+.emicrow{ display:flex; align-items:center; gap:6px; margin-top:4px; }
+.emicrow button{ flex:1 1 0; min-height:40px; border-radius:12px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.06); color:#e9e3f3; font-weight:800; font-size:11.5px; cursor:pointer; }
+.emicrow button.on{ border-color:var(--accent); color:#fff; background:rgba(127,230,210,.18); }
+
 /* ================= MODAL ================= */
 .modal{
   position:fixed; left:0; top:0; right:0; bottom:0; z-index:60;
@@ -875,6 +913,13 @@ button, input, select{ font-family:inherit; }
 
   <!-- ================= DOCK ================= -->
   <div class="dock">
+    <div class="emmarow" id="emmaRow">
+      <button class="emmbadge" id="emmaBadge" type="button" aria-label="엠마쌤 커리큘럼 주차·일차 고르기">
+        <span class="eb-ico" aria-hidden="true">📅</span>
+        <span class="eb-title" id="emmaBadgeTitle">1주차 · Colors · Day 1</span>
+        <span class="eb-go" aria-hidden="true">고르기</span>
+      </button>
+    </div>
     <div class="bookrow" id="bookRow">
       <button id="bookBtn" class="bookopen" type="button" aria-label="책 고르고 뀽뀽이와 책 이야기 하기">📚 책 질문</button>
       <div id="bookBadge" class="bookbadge" hidden>
@@ -919,6 +964,8 @@ button, input, select{ font-family:inherit; }
       <label class="check" for="setVoice"><input type="checkbox" id="setVoice"> 🔊 목소리로 읽어 주기</label>
       <div class="fnote" id="histStat"></div>
       <button class="btn ghost" id="histClear" type="button" style="margin-top:6px;height:30px;padding:0 12px;font-size:11.5px;white-space:nowrap">🧠 대화 기억 비우기</button>
+      <div class="fnote" id="gearEmmaStat"></div>
+      <button class="btn ghost" id="gearEmmaBtn" type="button" style="margin-top:6px;height:30px;padding:0 12px;font-size:11.5px;white-space:nowrap">📅 엠마쌤 주차·일차 보기</button>
 
       <div class="mbtns">
         <button class="btn ghost" id="gearCancel" type="button">닫기</button>
@@ -944,6 +991,24 @@ button, input, select{ font-family:inherit; }
     </div>
   </div>
 
+  <!-- ================= EMMA CURRICULUM MODAL (v3.4) ================= -->
+  <div class="modal" id="emmaModal" hidden>
+    <div class="card emmacard" role="dialog" aria-modal="true" aria-labelledby="emmaModalTitle">
+      <div class="mhead"><b id="emmaModalTitle">📅 엠마쌤 12주 커리큘럼</b><button class="xbtn" id="emmaClose" type="button" aria-label="닫기">✕</button></div>
+      <div class="em-sub">1~12주차 · Day 1(짧게) → Day 5(두 문장 대화) — 고르면 첫 인사와 대화 주제가 바로 바뀌어요</div>
+      <div class="em-label">📚 주차 고르기</div>
+      <div class="em-weeks" id="emmaWeeks" role="group" aria-label="주차 선택"></div>
+      <div class="em-label">🎯 오늘의 일차 고르기 (문장이 점점 길어져요)</div>
+      <div class="em-days" id="emmaDays" role="group" aria-label="일차 선택"></div>
+      <div class="em-info" id="emmaInfo"></div>
+      <div class="em-label">🎤 마이크로 듣는 말</div>
+      <div class="emicrow" id="emmaMicRow" role="group" aria-label="마이크 언어">
+        <button type="button" data-mic="ko-KR">한국어·영어 (기본)</button>
+        <button type="button" data-mic="en-US">English only</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status"></div>
 </div>
 
@@ -961,7 +1026,7 @@ button, input, select{ font-family:inherit; }
   var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var DEFAULT_CODE = 'N4XBNC';
-  var LS = { code:'charm.code.v1', mode:'charm.mode.v1', ai:'charm.ai.v1', voice:'charm.voice.v1', emmaStep:'charm.emma.step.v1', hist:'charm.hist.v1' };
+  var LS = { code:'charm.code.v1', mode:'charm.mode.v1', ai:'charm.ai.v1', voice:'charm.voice.v1', emmaStep:'charm.emma.step.v1', hist:'charm.hist.v1', emmaWeek:'charm.emma.week', emmaDay:'charm.emma.day', emmaWeekStart:'charm.emma.weekStart', emmaDone:'charm.emma.done', emmaMic:'charm.emma.mic' };
   var MB_API = 'https://mantledb.sh/v2/';
   var WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=35.6355&longitude=129.3418&current=temperature_2m,weather_code,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=1';
   /* 2026-12 기준 Flash 계열 최신 모델. 실제로는 사용자 키로 ListModels 를 조회해 자동 선택·캐시한다 */
@@ -1367,7 +1432,7 @@ button, input, select{ font-family:inherit; }
     try{
       if (!REC) REC = new SR();
       try{ REC.abort(); }catch(e){}
-      REC.lang = (S.mode === 'emma') ? 'en-US' : 'ko-KR';
+      REC.lang = (S.mode === 'emma') ? (EMMA.mic || 'ko-KR') : 'ko-KR';
       REC.continuous = false;
       REC.interimResults = true;
       REC.maxAlternatives = 1;
@@ -2286,137 +2351,307 @@ button, input, select{ font-family:inherit; }
     });
   }
 
-  /* ================= 엠마쌤 (영어 7세 친구) ================= */
-  var EMMA_STEPS = [
-    { q:"How are you today?", ko:'오늘 기분이 어때?', teach:"I'm good!", teachKo:"'아임 굿'은 기분이 좋다는 뜻이야.",
-      keys:['good', 'happy', 'sleepy', 'tired', 'great', 'fine', 'sad', 'hungry', 'ok', 'okay', 'excited', 'so so', 'not bad'],
-      koKeys:['좋아', '행복', '졸려', '피곤', '괜찮', '배고', '슬퍼', '신나'],
-      quick:[['I\'m good!', '기분 좋아!'], ['I\'m happy!', '행복해!'], ['I\'m sleepy!', '졸려!']] },
-    { q:'What is your favorite color?', ko:'가장 좋아하는 색은 뭐야?', teach:'I like blue.', teachKo:"'아이 라이크 블루'는 파란색을 좋아한다는 뜻이야.",
-      keys:['red', 'blue', 'green', 'yellow', 'pink', 'purple', 'black', 'white', 'orange', 'brown', 'gold', 'silver', 'rainbow', 'color'],
-      koKeys:['빨간', '빨강', '파란', '파랑', '초록', '노란', '노랑', '분홍', '보라', '검정', '하양', '하얀', '주황'],
-      quick:[['Red!', '빨간색!'], ['Blue!', '파란색!'], ['I like green.', '초록색!']] },
-    { q:'Do you like apples?', ko:'사과 좋아해?', teach:'Yes, I do!', teachKo:"'예스 아이 두'는 응, 좋아한다는 뜻이야.",
-      keys:['yes', 'no', 'like', 'love', "don't", 'dont', 'yummy'],
-      koKeys:['응', '좋아', '싫어', '아니'],
-      quick:[['Yes, I do!', '응, 좋아해!'], ['No, I don\'t.', '아니, 안 좋아해!']] },
-    { q:'What animal do you like?', ko:'어떤 동물을 좋아해?', teach:'I like dogs.', teachKo:"'아이 라이크 독스'는 강아지를 좋아한다는 뜻이야.",
-      keys:['dog', 'cat', 'lion', 'tiger', 'dinosaur', 'rabbit', 'bear', 'bird', 'fish', 'elephant', 'monkey', 'penguin', 'dolphin', 'horse', 'turtle', 'unicorn', 'fox', 'wolf', 'hamster'],
-      koKeys:['강아지', '고양이', '사자', '호랑이', '공룡', '토끼', '곰', '새', '물고기', '코끼리', '원숭이', '펭귄', '돌고래', '거북', '유니콘', '여우'],
-      quick:[['I like dogs!', '강아지!'], ['I like cats!', '고양이!'], ['I like dinosaurs!', '공룡!']] },
-    { q:"Let's count! One, two, three... what comes next?", ko:'같이 세어 보자! 하나, 둘, 셋… 다음은 뭐야?', teach:'Four!', teachKo:"'포'는 넷이라는 뜻이야.",
-      keys:['four', 'five', '4', '5'],
-      koKeys:['넷', '다섯', '4', '5'],
-      quick:[['Four!', '넷!'], ['Five!', '다섯!']] },
-    { q:'What is the weather like today?', ko:'오늘 날씨는 어때?', teach:"It's cold!", teachKo:"'잇츠 콜드'는 추워! 라는 뜻이야.",
-      keys:['cold', 'hot', 'sunny', 'rainy', 'cloudy', 'snow', 'snowy', 'windy', 'warm', 'cool', 'weather'],
-      koKeys:['추워', '더워', '맑아', '흐려', '비', '눈', '바람', '시원', '따뜻'],
-      quick:[['It\'s cold!', '추워!'], ['It\'s sunny!', '맑아!'], ['It\'s cloudy!', '흐려!']] },
-    { q:'What did you eat for dinner?', ko:'저녁으로 뭐 먹었어?', teach:'I ate rice.', teachKo:"'아이 에이트 라이스'는 밥을 먹었다는 뜻이야.",
-      keys:['rice', 'kimchi', 'pizza', 'chicken', 'egg', 'soup', 'noodle', 'bread', 'milk', 'meat', 'pork', 'beef', 'apple', 'banana', 'fruit', 'fish', 'curry', 'dumpling', 'tofu', 'ate', 'eat'],
-      koKeys:['밥', '김치', '피자', '치킨', '계란', '달걀', '국', '라면', '빵', '우유', '고기', '사과', '바나나', '과일', '생선', '카레', '만두', '두부'],
-      quick:[['I ate rice.', '밥 먹었어!'], ['I ate pizza.', '피자!'], ['I ate chicken.', '치킨!']] },
-    { q:'Can you say this? I love you, Mom and Dad!', ko:'이렇게 말해 봐: 엄마 아빠 사랑해요!', teach:'I love you, Mom and Dad!', teachKo:"'아이 러브 유, 맘 앤 대드'는 엄마 아빠 사랑해요! 라는 뜻이야.",
-      keys:['love', 'mom', 'dad', 'mother', 'father'],
-      koKeys:['사랑', '엄마', '아빠'],
-      quick:[['I love you, Mom and Dad!', '사랑해요!'], ['I love you!', '사랑해!']] }
+  /* ================= 엠마쌤 (한국어·영어 가능한 7세 선생님 · 12주 커리큘럼 × Day 1~5 · v3.4) =================
+     · 1주차 Colors … 12주차 Making & Tamagotchi — 주차마다 핵심 단어 6개 · 완성 문장 5단계(Day 1 짧게 → Day 5 두 문장 대화)
+     · 매 턴: 따뜻한 반응 + 오늘 Day 길이의 쉬운 영어 문장 + 풍부한 열린 질문 + "해율아, 따라 말해 봐! [완성 문장]"
+     · 한국어로 말하면 공감 → 영어 완성 문장으로 연결 · "몰라"면 한국어로 쉽게 설명 + 고르기 예시 2개 → 가볍게 따라 말하기
+     · 다른 이야기(티키타카)도 끊지 않고 받아 준 뒤 현재 Day 문장으로 연결
+  ================================================================= */
+  var EMMA_CURR = [
+    { w:1, en:'Colors', ko:'색깔', emoji:'🎨',
+      words:[['red','빨간색'],['blue','파란색'],['yellow','노란색'],['green','초록색'],['pink','분홍색'],['purple','보라색']],
+      tmpl:["It's {w}!", "I like {w}.", "I like a big {w} car.", "I like {w} because it's cool!", "I like {w} because it's cool. What color do you like, Emma?"],
+      days:[
+        { ex:"It's red!", ko:'빨간색이야!' },
+        { ex:"I like red.", ko:'나는 빨간색을 좋아해.' },
+        { ex:"I like a big red car.", ko:'나는 크고 빨간 자동차를 좋아해.' },
+        { ex:"I like red because it's cool!", ko:'빨간색은 멋져서 좋아해!' },
+        { ex:"I like red because it's cool. What color do you like, Emma?", ko:'빨간색은 멋져서 좋아해. 엠마쌤은 무슨 색 좋아해?' }
+      ],
+      qs:[
+        ["What's your favorite color, and what would you make with it?", '제일 좋아하는 색은 뭐고, 그 색으로 뭐 만들고 싶어?'],
+        ["Which color makes you happiest, and why do you like it?", '어떤 색이 제일 기분 좋게 해? 왜 좋아하는지 말해 줘.']
+      ] },
+    { w:2, en:'Animals & Dogs', ko:'동물·강아지', emoji:'🐶',
+      words:[['dog','강아지'],['cat','고양이'],['rabbit','토끼'],['lion','사자'],['tiger','호랑이'],['penguin','펭귄']],
+      tmpl:["It's a {w}!", "I see a {w}.", "I see a big cute {w}.", "I like {w}s because they're so cute!", "I like {w}s because they're so cute. What animal do you like, Emma?"],
+      days:[
+        { ex:"It's a dog!", ko:'강아지야!' },
+        { ex:"I see a dog.", ko:'강아지가 보여.' },
+        { ex:"I see a big cute dog.", ko:'크고 귀여운 강아지가 보여.' },
+        { ex:"I like dogs because they're so cute!", ko:'강아지는 너무 귀여워서 좋아해!' },
+        { ex:"I like dogs because they're so cute. What animal do you like, Emma?", ko:'강아지는 너무 귀여워서 좋아해. 엠마쌤은 어떤 동물 좋아해?' }
+      ],
+      qs:[
+        ["What's your favorite animal, and why do you like it?", '제일 좋아하는 동물은 뭐고, 왜 좋아해?'],
+        ["If you had a pet dog, what would you name it and what would you play together?", '강아지를 키우면 이름을 뭐라고 지어 줄래? 같이 뭐 하고 놀고 싶어?']
+      ] },
+    { w:3, en:'Numbers & Shapes', ko:'숫자·모양', emoji:'🔢',
+      words:[['one','하나'],['two','둘'],['three','셋'],['circle','동그라미'],['square','네모'],['triangle','세모']],
+      days:[
+        { ex:"It's a circle!", ko:'동그라미야!' },
+        { ex:"I have three cars.", ko:'나는 자동차가 세 대 있어.' },
+        { ex:"I have three small blue cars.", ko:'나는 작고 파란 자동차가 세 대 있어.' },
+        { ex:"I have three cars because I love cars!", ko:'자동차를 정말 좋아해서 세 대나 있어!' },
+        { ex:"I have three cars because I love cars. How many cars do you have, Emma?", ko:'자동차를 정말 좋아해서 세 대나 있어. 엠마쌤은 자동차 몇 대 있어?' }
+      ],
+      qs:[
+        ["How many toys do you have, and which shape do you like best?", '장난감이 몇 개 있어? 어떤 모양을 제일 좋아해?'],
+        ["What could you make with three circles and one square?", '동그라미 세 개랑 네모 한 개로 뭘 만들 수 있을까?']
+      ] },
+    { w:4, en:'Food & Snacks', ko:'음식·간식', emoji:'🍕',
+      words:[['pizza','피자'],['apple','사과'],['banana','바나나'],['cookie','쿠키'],['egg','계란'],['hamburger','햄버거']],
+      tmpl:["It's {a} {w}!", "I want {a} {w}.", "I want a big yummy {w}!", "I want {a} {w} because it's so yummy!", "I want {a} {w} because it's so yummy. What snack do you like, Emma?"],
+      days:[
+        { ex:"It's a pizza!", ko:'피자야!' },
+        { ex:"I want a pizza.", ko:'피자 먹고 싶어.' },
+        { ex:"I want a big yummy pizza!", ko:'크고 맛있는 피자 먹고 싶어!' },
+        { ex:"I want a pizza because it's so yummy!", ko:'피자가 너무 맛있어서 먹고 싶어!' },
+        { ex:"I want a pizza because it's so yummy. What snack do you like, Emma?", ko:'피자가 너무 맛있어서 먹고 싶어. 엠마쌤은 무슨 간식 좋아해?' }
+      ],
+      qs:[
+        ["What's your favorite food, and what do you want to eat today?", '제일 좋아하는 음식은 뭐고, 오늘 뭐 먹고 싶어?'],
+        ["If you could make a funny snack, what would you put in it?", '재밌는 간식을 만든다면 뭐를 넣고 싶어?']
+      ] },
+    { w:5, en:'Toys & Vehicles', ko:'장난감·자동차', emoji:'🚗',
+      words:[['car','자동차'],['truck','트럭'],['bus','버스'],['train','기차'],['robot','로봇'],['plane','비행기']],
+      tmpl:["It's a {w}!", "Look at my {w}.", "Look at my big red {w}.", "I love my {w} because it goes so fast!", "I love my {w} because it goes so fast. What toy do you like, Emma?"],
+      days:[
+        { ex:"It's a truck!", ko:'트럭이야!' },
+        { ex:"Look at my truck.", ko:'내 트럭 좀 봐.' },
+        { ex:"Look at my big red truck.", ko:'내 크고 빨간 트럭 좀 봐.' },
+        { ex:"I love my truck because it goes so fast!", ko:'내 트럭은 엄청 빨라서 좋아!' },
+        { ex:"I love my truck because it goes so fast. What toy do you like, Emma?", ko:'내 트럭은 엄청 빨라서 좋아. 엠마쌤은 어떤 장난감 좋아해?' }
+      ],
+      qs:[
+        ["What's your favorite toy car or truck, and where would you drive it?", '어떤 장난감 자동차나 트럭을 제일 좋아해? 어디로 몰고 가고 싶어?'],
+        ["What kind of car or robot do you want to make?", '어떤 자동차나 로봇을 만들고 싶어?']
+      ] },
+    { w:6, en:'Family & Feelings', ko:'가족·기분', emoji:'💙',
+      words:[['mom','엄마'],['dad','아빠'],['family','가족'],['happy','행복해'],['sad','슬퍼'],['love','사랑']],
+      days:[
+        { ex:"I'm happy!", ko:'나 행복해!' },
+        { ex:"I'm happy today.", ko:'오늘 행복해.' },
+        { ex:"I'm happy to play with my mom.", ko:'엄마랑 놀아서 행복해.' },
+        { ex:"I'm happy because I love my mom and dad!", ko:'엄마 아빠를 사랑해서 행복해!' },
+        { ex:"I'm happy because I love my mom and dad. Who makes you happy, Emma?", ko:'엄마 아빠를 사랑해서 행복해. 엠마쌤은 누가 행복하게 해 줘?' }
+      ],
+      qs:[
+        ["What makes you happy today, and who do you want to play with?", '오늘 뭐가 제일 행복해? 누구랑 놀고 싶어?'],
+        ["Who in your family makes you laugh the most, and what do they do?", '우리 가족 중에 누가 제일 웃기게 해? 뭘 해서 웃겨?']
+      ] },
+    { w:7, en:'Body & Clothes', ko:'몸·옷', emoji:'🧢',
+      words:[['hat','모자'],['shirt','셔츠'],['shoe','신발'],['sock','양말'],['jacket','재킷'],['coat','코트']],
+      tmpl:["It's my {w}!", "Put on your {w}.", "Put on your warm {w}.", "I wear my {w} because it's cold outside!", "I wear my {w} because it's cold outside. What do you wear today, Emma?"],
+      days:[
+        { ex:"It's my hat!", ko:'내 모자야!' },
+        { ex:"Put on your hat.", ko:'모자 써.' },
+        { ex:"Put on your warm hat.", ko:'따뜻한 모자 써.' },
+        { ex:"I wear my hat because it's cold outside!", ko:'밖이 추워서 모자를 써!' },
+        { ex:"I wear my hat because it's cold outside. What do you wear today, Emma?", ko:'밖이 추워서 모자를 써. 엠마쌤은 오늘 뭐 입었어?' }
+      ],
+      qs:[
+        ["What do you wear when you go outside, and what is your favorite thing to wear?", '밖에 나갈 때 뭐 입어? 뭐 입는 게 제일 좋아?'],
+        ["What can you do with your two hands, and what do you do best with them?", '두 손으로 뭘 할 수 있어? 제일 잘하는 건 뭐야?']
+      ] },
+    { w:8, en:'Weather & Seasons', ko:'날씨·계절', emoji:'☀️',
+      words:[['sunny','맑은'],['rainy','비 오는'],['cloudy','흐린'],['snowy','눈 오는'],['hot','더운'],['cold','추운']],
+      tmpl:["It's {w}!", "It's {w} today.", "It's very {w} outside today.", "I like {w} days because I can play outside!", "I like {w} days because I can play outside. What weather do you like, Emma?"],
+      days:[
+        { ex:"It's sunny!", ko:'맑아!' },
+        { ex:"It's sunny today.", ko:'오늘 맑아.' },
+        { ex:"It's very sunny outside today.", ko:'오늘 밖이 아주 맑아.' },
+        { ex:"I like sunny days because I can play outside!", ko:'맑은 날은 밖에서 놀 수 있어서 좋아!' },
+        { ex:"I like sunny days because I can play outside. What weather do you like, Emma?", ko:'맑은 날은 밖에서 놀 수 있어서 좋아. 엠마쌤은 무슨 날씨 좋아해?' }
+      ],
+      qs:[
+        ["What is the weather like today, and what do you want to do in this weather?", '오늘 날씨는 어때? 이런 날씨에 뭐 하고 싶어?'],
+        ["Which season do you like best, and what do you like to do in it?", '어떤 계절이 제일 좋아? 그 계절에 뭐 하고 싶어?']
+      ] },
+    { w:9, en:'Home & Daily Routine', ko:'집·하루 일과', emoji:'🏠',
+      words:[['wake up','일어나'],['wash','씻어'],['brush','양치해'],['eat','먹어'],['sleep','자'],['bed','침대']],
+      days:[
+        { ex:"Wake up!", ko:'일어나!' },
+        { ex:"I wake up in the morning.", ko:'나 아침에 일어나.' },
+        { ex:"I brush my teeth and wash my face.", ko:'나 이 닦고 세수해.' },
+        { ex:"I brush my teeth because I want strong teeth!", ko:'이가 튼튼해지라고 양치해!' },
+        { ex:"I brush my teeth because I want strong teeth. What do you do before bed, Emma?", ko:'이가 튼튼해지라고 양치해. 엠마쌤은 자기 전에 뭐 해?' }
+      ],
+      qs:[
+        ["What do you do every morning, and what do you like to do before bed?", '아침마다 뭐 해? 자기 전에는 뭐 하고 싶어?'],
+        ["What is your favorite thing to do at home, and why?", '집에서 뭐 하는 게 제일 좋아? 왜 좋아?']
+      ] },
+    { w:10, en:'Space & Science', ko:'우주·과학', emoji:'🚀',
+      words:[['moon','달'],['star','별'],['sun','해'],['rocket','로켓'],['planet','행성'],['robot','로봇']],
+      days:[
+        { ex:"Stars are bright!", ko:'별이 반짝반짝!' },
+        { ex:"Let's go to the moon.", ko:'달에 가자.' },
+        { ex:"I want to ride a big rocket.", ko:'큰 로켓을 타고 싶어.' },
+        { ex:"I want to go to the moon because space is amazing!", ko:'우주가 멋져서 달에 가고 싶어!' },
+        { ex:"I want to go to the moon because space is amazing. Where do you want to go, Emma?", ko:'우주가 멋져서 달에 가고 싶어. 엠마쌤은 어디 가고 싶어?' }
+      ],
+      qs:[
+        ["If you go to space, what do you want to see first?", '우주에 가면 뭐를 제일 먼저 보고 싶어?'],
+        ["What would you take on a rocket trip, and why?", '로켓 여행에 뭘 가져가고 싶어? 왜?']
+      ] },
+    { w:11, en:'School & Friends', ko:'학교·친구', emoji:'🏫',
+      words:[['friend','친구'],['teacher','선생님'],['school','학교'],['play','놀아'],['share','나눠'],['book','책']],
+      days:[
+        { ex:"Let's play!", ko:'같이 놀자!' },
+        { ex:"Hi, I'm Haeyul!", ko:'안녕, 나 해율이야!' },
+        { ex:"Let's play together with my friends.", ko:'친구들이랑 같이 놀자.' },
+        { ex:"I like school because I can play with my friends!", ko:'친구들이랑 놀 수 있어서 학교가 좋아!' },
+        { ex:"I like school because I can play with my friends. What games do you like, Emma?", ko:'친구들이랑 놀 수 있어서 학교가 좋아. 엠마쌤은 무슨 놀이 좋아해?' }
+      ],
+      qs:[
+        ["Who is your best friend, and what do you like to play together?", '제일 친한 친구는 누구야? 같이 뭐 하고 놀고 싶어?'],
+        ["What do you want to learn at school, and why?", '학교에서 뭘 배우고 싶어? 왜?']
+      ] },
+    { w:12, en:'Making & Tamagotchi', ko:'만들기·펫 돌보기', emoji:'🤖',
+      words:[['make','만들어'],['robot','로봇'],['pet','펫'],['feed','먹이 줘'],['hungry','배고픈'],['happy','행복한']],
+      days:[
+        { ex:"My pet is hungry!", ko:'내 펫이 배고파!' },
+        { ex:"I made a robot.", ko:'나 로봇 만들었어.' },
+        { ex:"I made a cute robot with a box.", ko:'상자로 귀여운 로봇을 만들었어.' },
+        { ex:"I feed my pet because it's hungry!", ko:'펫이 배고파서 먹이를 줘!' },
+        { ex:"I feed my pet because it's hungry. What do you like to make, Emma?", ko:'펫이 배고파서 먹이를 줘. 엠마쌤은 뭐 만들기 좋아해?' }
+      ],
+      qs:[
+        ["What do you want to make today, and what will your pet do?", '오늘 뭐 만들고 싶어? 그 펫은 뭘 할까?'],
+        ["If you made a robot friend, what would it do with you?", '로봇 친구를 만든다면 너랑 뭘 같이 하고 싶어?']
+      ] }
   ];
-  var EMMA_PRAISE = ['Great job!', 'Awesome!', 'You did it!', 'Excellent!', 'Wonderful!', 'Super!'];
-  var EMMA_PRAISE_KO = ['잘했어!', '최고야!', '해냈어!', '훌륭해!', '멋지다!', '짱이야!'];
-  var EMMA = { step:0, pending:null, repeatTeach:0, finished:false, chips:[] };
+  var EMMA_PRAISE = ['Great job!', 'Awesome!', 'You did it!', 'Excellent!', 'Wonderful!', 'Super!', 'Amazing!'];
+  var EMMA_PRAISE_KO = ['잘했어!', '최고야!', '해냈어!', '훌륭해!', '멋지다!', '짱이야!', '정말 멋져!'];
+  var EMMA_DAY_HINTS = ['짧게', '한 문장', '더 길게', '이유까지', '대화 2문장'];
+  /* 다른 이야기(티키타카)용 짧은 문장 — 로컬 폴백에서 해율이 이야기를 영어 문장으로 바꿔 줄 때 쓴다 */
+  var EMMA_OFFTOPIC = [
+    { re:/배고|출출/, en:"I'm hungry!", ko:'배고프구나! 이렇게 말해 볼까?' },
+    { re:/공룡/, en:"I like dinosaurs!", ko:'공룡 좋아하는구나! 이렇게 말해 볼까?' },
+    { re:/유치원|어린이집/, en:'I go to kindergarten.', ko:'유치원 이야기구나! 이렇게 말해 볼까?' },
+    { re:/자동차|트럭|기차/, en:'I saw a cool car!', ko:'멋진 자동차를 봤구나! 이렇게 말해 볼까?' },
+    { re:/엄마|아빠|가족/, en:'I love my mom and dad!', ko:'가족 이야기구나! 이렇게 말해 볼까?' },
+    { re:/밥|먹었|먹어|간식/, en:'I ate yummy food!', ko:'맛있는 걸 먹었구나! 이렇게 말해 볼까?' },
+    { re:/졸려|잠|자고/, en:"I'm sleepy.", ko:'졸리구나! 이렇게 말해 볼까?' }
+  ];
+  var EMMA = { week:1, day:1, pending:null, say:'', sayDay:1, repeatTeach:0, qi:0, turns:0, chips:[], mic:'ko-KR' };
 
-  function emmaCur(){ return EMMA_STEPS[Math.min(Math.max(EMMA.step, 0), EMMA_STEPS.length - 1)]; }
-  function pickPraise(){ var i = Math.floor(Math.random() * EMMA_PRAISE.length); return { en:EMMA_PRAISE[i], ko:EMMA_PRAISE_KO[i] }; }
-  function escapeRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  function matchesKeys(norm, keys){
-    if (!keys) return false;
-    for (var i = 0; i < keys.length; i++){
-      var k = String(keys[i]).toLowerCase();
-      if (k.length <= 3){ if (norm.indexOf(' ' + k + ' ') >= 0) return true; }
-      else if (norm.indexOf(k) >= 0) return true;
-    }
-    return false;
+  function emmaWeekIdx(){ return Math.min(Math.max(num(EMMA.week, 1), 1), EMMA_CURR.length); }
+  function emmaWeek(){ return EMMA_CURR[emmaWeekIdx() - 1]; }
+  function emmaDayNum(){ return Math.min(Math.max(num(EMMA.day, 1), 1), 5); }
+  function emmaDayObj(wk, d){
+    wk = wk || emmaWeek();
+    d = Math.min(Math.max(num(d === undefined ? EMMA.day : d, 1), 1), 5);
+    return wk.days[d - 1];
   }
-  function matchesKo(raw, koKeys){
-    if (!koKeys) return false;
-    for (var i = 0; i < koKeys.length; i++){ if (raw.indexOf(koKeys[i]) >= 0) return true; }
-    return false;
+  function emmaArticle(w){ return /^[aeiou]/i.test(String(w || '')) ? 'an' : 'a'; }
+  function emmaSentence(wk, d, enWord){
+    wk = wk || emmaWeek();
+    d = Math.min(Math.max(num(d === undefined ? EMMA.day : d, 1), 1), 5);
+    if (enWord && wk.tmpl && wk.tmpl[d - 1]){
+      return wk.tmpl[d - 1].replace(/\{a\}/g, emmaArticle(enWord)).replace(/\{w\}/g, enWord);
+    }
+    return wk.days[d - 1].ex;
+  }
+  function emmaWordHit(wk, raw, norm){
+    var arr = (wk && wk.words) || [], i;
+    for (i = 0; i < arr.length; i++){
+      var en = String(arr[i][0] || ''), ko = String(arr[i][1] || '');
+      if (ko && raw.indexOf(ko) >= 0) return { en:en, ko:ko };
+      if (ko && ko.length >= 3 && raw.indexOf(ko.slice(0, ko.length - 1)) >= 0) return { en:en, ko:ko };
+      if (en){
+        var e = en.toLowerCase();
+        if (norm.indexOf(' ' + e + ' ') >= 0 || norm.indexOf(' ' + e + 's ') >= 0) return { en:en, ko:ko };
+      }
+    }
+    return null;
+  }
+  function emmaHangulEnglish(s){
+    return /(아이|잇츠|이츠|아임|마이|유어|왓|하우|캔|룩|렛츠|라이크|러브|해브|메이크|플레이|굿|그레이트|썸|베리|빅|스몰|해피|레드|블루|옐로우|그린|핑크|퍼플|독|캣|피자|쿠키|문|스타|로켓|로봇|펫|잡)/.test(s);
+  }
+  function emmaPickPraise(){ var i = Math.floor(Math.random() * EMMA_PRAISE.length); return { en:EMMA_PRAISE[i], ko:EMMA_PRAISE_KO[i] }; }
+  function emmaParts(ko, en, say, expr){
+    var parts = [];
+    if (ko) parts.push({ text:ko, lang:'ko-KR', rate:0.98 });
+    if (en) parts.push({ text:en, lang:'en-US', rate:0.86 });
+    if (say){
+      var invite = ko && /따라\s*말해|따라해/i.test(ko);
+      if (!invite) parts.push({ text:'해율아, 따라 말해 봐!', lang:'ko-KR', rate:0.98 });
+      parts.push({ text:say, lang:'en-US', rate:0.72 });
+    }
+    var sub = ko || '';
+    if (say && sub.indexOf('따라 말해') < 0 && sub.indexOf('따라해') < 0) sub = (sub ? sub + ' ' : '') + '해율아, 따라 말해 봐! ' + say;
+    return { main: en || ko || '', sub: sub, expr: expr || 'happy', parts: parts };
+  }
+  function emmaSetTeach(say, sayDay){
+    EMMA.pending = 'teach';
+    EMMA.say = say || '';
+    EMMA.sayDay = sayDay || emmaDayNum();
+  }
+  function emmaToday(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function emmaSetWeek(w){
+    var nw = Math.min(Math.max(num(w, 1), 1), EMMA_CURR.length);
+    var changed = (nw !== EMMA.week);
+    EMMA.week = nw;
+    lsSet(LS.emmaWeek, String(EMMA.week));
+    if (changed || !lsGet(LS.emmaWeekStart, '')) lsSet(LS.emmaWeekStart, emmaToday());
+    EMMA.pending = null; EMMA.repeatTeach = 0; EMMA.qi = 0;
+    paintEmmaBadge();
+  }
+  function emmaSetDay(d){
+    EMMA.day = Math.min(Math.max(num(d, 1), 1), 5);
+    lsSet(LS.emmaDay, String(EMMA.day));
+    EMMA.pending = null; EMMA.repeatTeach = 0;
+    paintEmmaBadge();
+  }
+  function emmaMarkDone(weekNo, dayNo){
+    try{
+      var o = lsJson(LS.emmaDone, {}) || {};
+      var k = String(weekNo);
+      if (!o[k] || num(o[k], 0) < dayNo) o[k] = dayNo;
+      lsJsonSet(LS.emmaDone, o);
+    }catch(e){}
+  }
+  function emmaLooksRepeat(text, say){
+    if (/[\uac00-\ud7a3]/.test(String(text || ''))) return false;
+    var a = String(text || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+    var b = String(say || '').toLowerCase().replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/).filter(Boolean);
+    if (a.length < 2 || !b.length) return false;
+    var hit = 0;
+    for (var i = 0; i < b.length; i++){ if (a.indexOf(b[i]) >= 0) hit++; }
+    return (hit / b.length) >= 0.6;
   }
 
   function setEmmaChips(kind){
-    var cur = emmaCur(), arr = [];
-    if (kind === 'end'){
-      arr = [ { label:'Bye, Emma!', send:'Bye, Emma!', sub:'안녕!' }, { label:"Let's do it again!", send:"Let's do it again!", sub:'처음부터 다시' } ];
-    } else if (kind === 'teach'){
-      arr.push({ label:cur.teach, send:cur.teach, sub:'따라 말하기' });
-      arr.push({ label:'🤔 몰라', send:'몰라' });
-      arr.push({ label:'🔄 다시 듣기', send:'다시' });
-    } else {
-      for (var i = 0; i < (cur.quick || []).length; i++){
-        arr.push({ label:cur.quick[i][0], send:cur.quick[i][0], sub:cur.quick[i][1] || '' });
-      }
-      arr.push({ label:'🤔 몰라', send:'몰라' });
-      arr.push({ label:'🔄 다시 듣기', send:'다시' });
+    var wk = emmaWeek(), arr = [];
+    var target = EMMA.say || emmaSentence(wk, EMMA.day);
+    arr.push({ label: target, send: target, sub: '따라 말하기' });
+    if (wk.tmpl && wk.words && wk.words[1]){
+      var alt = emmaSentence(wk, EMMA.sayDay || emmaDayNum(), wk.words[1][0]);
+      if (alt && alt !== target) arr.push({ label: alt, send: alt, sub: wk.words[1][1] });
     }
+    arr.push({ label:'🤔 몰라', send:'몰라' });
+    arr.push({ label:'🔄 다시 듣기', send:'다시' });
     EMMA.chips = arr;
     renderChips();
   }
 
+  function emmaGreetReply(){
+    var wk = emmaWeek(), dn = emmaDayNum(), day = emmaDayObj(wk, dn), q = wk.qs[0];
+    var en = "Hi Haeyul! I'm Emma! This week is " + wk.en + ". " + q[0] + " Let's say a full sentence together!";
+    var ko = '안녕, 해율아! 엠마쌤이야. 이번 주는 ' + wk.ko + ' 이야기야. ' + q[1] + ' 오늘은 Day ' + dn + '! ' + day.ko;
+    return emmaParts(ko, en, day.ex, 'happy');
+  }
   function emmaBegin(speak){
-    EMMA.pending = null; EMMA.repeatTeach = 0; EMMA.finished = false;
-    var last = num(lsGet(LS.emmaStep, '-1'), -1);
-    var pool = [];
-    for (var pi = 0; pi < EMMA_STEPS.length; pi++){ if (pi !== last) pool.push(pi); }
-    if (!pool.length) pool.push(0);
-    var st = pool[Math.floor(Math.random() * pool.length)];
-    lsSet(LS.emmaStep, String(st));
-    EMMA.step = st;
-    var cur = emmaCur();
-    var main, sub;
-    if (st === 0){ main = "Hello! I'm Emma. How are you today?"; sub = '안녕! 나는 엠마쌤이야. 오늘 기분이 어때?'; }
-    else {
-      var hiEn = (Math.random() < 0.5) ? 'Hi Haeyul! ' : 'Hello! ';
-      main = hiEn + cur.q; sub = '안녕 해율아! ' + cur.ko;
-    }
+    EMMA.repeatTeach = 0; EMMA.turns = 0; EMMA.qi = 0;
+    emmaSetTeach(emmaSentence(emmaWeek(), emmaDayNum()), emmaDayNum());
     setEmmaChips('ask');
-    if (speak){ deliver({ main:main, sub:sub, expr:'happy', parts:[{ text:main, lang:'en-US', rate:0.85 }] }); }
-    else { stopSpeak(); showCaption(main, sub, { type:false }); setState('idle'); setExpr('happy', 2600); }
-  }
-
-  function teachReply(cur, main, sub, isRepeat){
-    EMMA.pending = 'teach';
-    if (!isRepeat) EMMA.repeatTeach = 0;
-    setEmmaChips('teach');
-    return {
-      main: main, sub: sub, expr: 'curious',
-      parts: [ { text:'괜찮아, 이렇게 말해 봐!', lang:'ko-KR', rate:1 }, { text:cur.teach, lang:'en-US', rate:0.74 } ]
-    };
-  }
-  function emmaAdvance(praise, extraSub){
-    EMMA.pending = null; EMMA.repeatTeach = 0;
-    EMMA.step++;
-    if (EMMA.step >= EMMA_STEPS.length){
-      EMMA.finished = true; EMMA.step = 0; lsSet(LS.emmaStep, '0');
-      setEmmaChips('end');
-      var main = praise.en + ' You did great today! See you next time!';
-      var sub = praise.ko + (extraSub ? ' ' + extraSub : '') + ' 오늘 정말 잘했어! 다음에 또 만나!';
-      return { main:main, sub:sub, expr:'star', parts:[{ text:main, lang:'en-US', rate:0.86 }] };
-    }
-    lsSet(LS.emmaStep, String(EMMA.step));
-    var nx = emmaCur();
-    setEmmaChips('ask');
-    var m = praise.en + ' ' + nx.q;
-    var s = praise.ko + (extraSub ? ' ' + extraSub : '') + ' ' + nx.ko;
-    return { main:m, sub:s, expr:'happy', parts:[{ text:m, lang:'en-US', rate:0.86 }] };
-  }
-  function emmaRestart(){
-    EMMA.finished = false; EMMA.pending = null; EMMA.step = 0; EMMA.repeatTeach = 0;
-    lsSet(LS.emmaStep, '0');
-    setEmmaChips('ask');
-    var c0 = emmaCur();
-    var m = "Great! Let's start again. " + c0.q;
-    var s = '좋아! 처음부터 다시 하자. ' + c0.ko;
-    return { main:m, sub:s, expr:'happy', parts:[{ text:m, lang:'en-US', rate:0.85 }] };
+    var res = emmaGreetReply();
+    if (speak) deliver(res);
+    else { stopSpeak(); showCaption(res.main, res.sub, { type:false }); setState('idle'); setExpr('happy', 2600); }
   }
 
   function emmaBuiltin(text){
@@ -2424,38 +2659,176 @@ button, input, select{ font-family:inherit; }
     var low = raw.toLowerCase();
     var norm = ' ' + low.replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
     var hasHangul = /[\uac00-\ud7a3]/.test(raw);
-    var cur = emmaCur();
+    var wk = emmaWeek(), dn = emmaDayNum(), day = emmaDayObj(wk, dn);
+    var curSay = EMMA.say || day.ex;
+    var praise = emmaPickPraise();
+    var q = wk.qs[0], q2 = wk.qs[1] || wk.qs[0];
+
+    /* 🔄 다시 듣기 */
     if (/^(다시|다시\s*듣기|다시\s*들려|again|repeat|say it again|one more time)[\s!?~.,]*$/i.test(raw) ||
-        norm === ' again ' || norm === ' repeat ' || norm === ' say it again ' || norm === ' one more time '){
-      if (EMMA.pending === 'teach') return teachReply(cur, 'Listen and say it with me: ' + cur.teach, cur.teachKo, true);
-      if (EMMA.finished) return emmaRestart();
-      return { main:cur.q, sub:cur.ko, expr:'curious', parts:[{ text:cur.q, lang:'en-US', rate:0.85 }] };
+        norm === ' again ' || norm === ' repeat ' || norm === ' say it again ' || norm === ' one more time ' || norm === ' one more '){
+      emmaSetTeach(curSay, EMMA.sayDay || dn);
+      setEmmaChips('ask');
+      return emmaParts('다시 들려줄게! 천천히 따라 해 보자.', 'Okay! Listen again. ' + curSay, curSay, 'curious');
     }
-    if (EMMA.finished) return emmaRestart();
-    var dk = /몰라|모르겠|어려|뭐라고|무슨\s*뜻|패스|넘어|건너|help|don'?t know|dont know|no idea|skip/i.test(low) || norm === ' what ';
-    if (EMMA.pending === 'teach'){
-      if (dk){
-        if ((EMMA.repeatTeach || 0) < 1){
-          EMMA.repeatTeach = (EMMA.repeatTeach || 0) + 1;
-          return teachReply(cur, "It's okay! Slowly. Say it with me: " + cur.teach, '천천히 따라 해 봐! ' + cur.teachKo, true);
-        }
-        return emmaAdvance(pickPraise(), '괜찮아, 다음에 또 해 보자!');
+
+    /* 🤔 모르겠어 → 한국어로 먼저 쉽게 설명 + 고르기 예시 2개 → 가볍게 따라 말하기 */
+    var dk = /몰라|모르겠|못\s*하겠|어려|뭐라고|무슨\s*뜻|무슨\s*말|이해\s*안|헷갈|패스|넘어|건너|help|don'?t\s*know|dont\s*know|no\s*idea|skip/i.test(low) ||
+             norm === ' what ' || norm === ' huh ' || norm === ' hmm ';
+    if (dk){
+      EMMA.repeatTeach = (EMMA.repeatTeach || 0) + 1;
+      var c0 = (wk.words[0] || ['', ''])[1], c1 = (wk.words[1] || wk.words[0] || ['', ''])[1];
+      var gentle = EMMA.repeatTeach >= 2;
+      var koDk = (gentle ? '괜찮아, 해율아! 천천히 해도 정말 괜찮아. 엠마쌤이 또 쉽게 말해 줄게. ' : '괜찮아, 해율아! 엠마쌤이 한국어로 쉽게 말해 줄게. ') +
+                 q[1] + ' ' + c0 + ' 또는 ' + c1 + ' 중에 하나를 골라 봐. 이건 영어로 이렇게 말이야.';
+      var enDk = (gentle ? 'It is really okay, Haeyul! ' : 'It is okay, Haeyul! ') + q[0] + ' You can say it with me.';
+      emmaSetTeach(day.ex, dn);
+      setEmmaChips('teach');
+      return emmaParts(koDk, enDk, day.ex, 'love');
+    }
+
+    /* 🇰🇷 한국어로 말했을 때 — 공감 → 완성 문장 → 따라 말해 봐 */
+    if (hasHangul){
+      var hitK = emmaWordHit(wk, raw, norm);
+      if (hitK){
+        var sentK = emmaSentence(wk, dn, hitK.en);
+        var koK = hitK.ko + '! 정말 좋은 선택이야! 엠마쌤도 ' + hitK.ko + ' 좋아! 이걸 완성 문장으로 말해 볼까? 그리고 ' + q2[1];
+        var enK = 'Wow, ' + hitK.en + '! Great choice! Let\'s say a full sentence together. ' + q2[0];
+        emmaSetTeach(sentK, dn);
+        setEmmaChips('teach');
+        return emmaParts(koK, enK, sentK, 'happy');
       }
-      return emmaAdvance(pickPraise());
+      if (emmaHangulEnglish(raw)){
+        /* 영어 문장을 한글로 받아쓴 경우 — 따라 말한 걸로 보고 칭찬 + 한 단계 더 */
+        if (EMMA.pending === 'teach' && (EMMA.sayDay || dn) < 5){
+          var hd = (EMMA.sayDay || dn);
+          emmaMarkDone(wk.w, hd);
+          var hnd = hd + 1;
+          var hnext = emmaSentence(wk, hnd, null);
+          emmaSetDay(hnd); emmaSetTeach(hnext, hnd); setEmmaChips('teach');
+          return emmaParts(praise.ko + ' 이번엔 조금 더 길게 말해 볼까?', praise.en + ' You said it! Now let\'s make it a little longer!', hnext, 'star');
+        }
+        emmaSetTeach(day.ex, dn); setEmmaChips('teach');
+        return emmaParts(praise.ko + ' 멋진 문장이야! ' + q2[1], praise.en + ' Great sentence! ' + q2[0], day.ex, 'happy');
+      }
+      if (/^(응|웅|네|예|좋아|그래|맞아|오케이|ok|okay|yes)[\s!?~.,]*$/i.test(raw)){
+        emmaSetTeach(day.ex, dn); setEmmaChips('teach');
+        return emmaParts('좋아! 그럼 더 자세히 말해 줘. ' + q[1], 'Great! Tell me more. ' + q[0], day.ex, 'happy');
+      }
+      /* 다른 이야기(티키타카) — 끊지 않고 받아 준 뒤 오늘 Day 문장으로 연결 */
+      var shortRaw = raw.length > 24 ? raw.slice(0, 24) + '…' : raw;
+      var off = null;
+      for (var oi = 0; oi < EMMA_OFFTOPIC.length; oi++){ if (EMMA_OFFTOPIC[oi].re.test(raw)){ off = EMMA_OFFTOPIC[oi]; break; } }
+      var sentT = off ? off.en : emmaSentence(wk, dn, null);
+      var koT = '와, "' + shortRaw + '"! 정말 재밌겠다! 엠마쌤도 궁금해! 더 이야기해 줘. ' + (off ? off.ko : '그걸 영어로 이렇게 말해 볼까?') + ' 참, ' + wk.ko + ' 이야기도 하나만 더 해 볼까? ' + q[1];
+      var enT = 'Wow, that sounds so fun! Tell me more! What happened next?';
+      emmaSetTeach(sentT, dn);
+      setEmmaChips('teach');
+      return emmaParts(koT, enT, sentT, 'curious');
     }
-    if (dk) return teachReply(cur, "It's okay! Say it with me: " + cur.teach, cur.teachKo + ' 따라 해 봐!', false);
-    var hitEn = matchesKeys(norm, cur.keys);
-    var hitKo = hasHangul && matchesKo(raw, cur.koKeys);
-    if (hitEn || hitKo) return emmaAdvance(pickPraise(), hitKo ? ("영어로는 '" + cur.teach + "'라고 해!") : '');
-    if (!hasHangul) return emmaAdvance(pickPraise());
-    return teachReply(cur, "Let's say it together. Say it with me: " + cur.teach, cur.teachKo + ' 따라 해 봐!', false);
+
+    /* 🇬🇧 영어로 말했을 때 — 따라 말했으면 크게 칭찬하고 한 단계 더 길게 */
+    var hitE = emmaWordHit(wk, raw, norm);
+    var saidDay = EMMA.sayDay || dn;
+    if (EMMA.pending === 'teach' && saidDay >= 5){
+      EMMA.pending = null; EMMA.repeatTeach = 0;
+      emmaMarkDone(wk.w, 5);
+      setEmmaChips('ask');
+      return emmaParts(praise.ko + ' Day 5 문장까지 해냈어! 정말 최고야! 다른 주차를 골라도 좋아. ' + q[1],
+                       praise.en + ' You finished Day 5! You are an English star! ' + q[0], null, 'star');
+    }
+    if (EMMA.pending === 'teach'){
+      emmaMarkDone(wk.w, saidDay);
+      var nd = Math.min(saidDay + 1, 5);
+      var nextEx = emmaSentence(wk, nd, hitE ? hitE.en : null);
+      emmaSetDay(nd);
+      emmaSetTeach(nextEx, nd);
+      setEmmaChips('teach');
+      return emmaParts(praise.ko + ' 이번엔 조금 더 길게 말해 볼까?',
+                       praise.en + ' You said it! Now let\'s make it a little longer!', nextEx, 'star');
+    }
+    var sentE = emmaSentence(wk, dn, hitE ? hitE.en : null);
+    emmaSetTeach(sentE, dn);
+    setEmmaChips('teach');
+    return emmaParts(praise.ko + ' ' + q[1], praise.en + ' ' + q[0], sentE, 'happy');
   }
 
-  var EMMA_SYS = 'You are Emma, a warm and cheerful English teacher for Haeyul, a 7-year-old Korean boy who is a beginner. Keep a natural, playful English conversation going and remember what Haeyul said earlier so your replies connect smoothly. Always reply with EXACTLY two lines and nothing else.\nLine 1: short, easy English (max 16 words): react to what Haeyul actually said, give quick specific praise, gently correct or model his sentence when needed, then ask ONE simple follow-up question so he can keep talking.\nLine 2: natural Korean translation of Line 1.\nRules: use very easy words and short sentences; no emojis; do not write "Emma:" or quotes. If Haeyul says he does not know or is stuck, say it is okay, slowly say the suggested answer, and ask him to say it with you.\nCurrent lesson focus: ';
+  function emmaSystemPrompt(){
+    var wk = emmaWeek(), dn = emmaDayNum(), day = emmaDayObj(wk, dn);
+    var words = wk.words.map(function(w){ return w[0] + ' (' + w[1] + ')'; }).join(', ');
+    var pats = wk.days.map(function(d, i){ return 'Day ' + (i + 1) + ': ' + d.ex; }).join(' / ');
+    var dayGuide = [
+      'Day 1 — the shortest complete sentence (3–5 words).',
+      'Day 2 — a short basic sentence (4–6 words).',
+      'Day 3 — add one adjective or object to make it a little longer (6–9 words).',
+      'Day 4 — add a reason or feeling with "because ..." (8–12 words).',
+      'Day 5 — a two-sentence mini dialogue (your idea + a question back to Emma).'
+    ][dn - 1];
+    return 'You are Emma (엠마쌤), a warm, cheerful bilingual English teacher for Haeyul (해율), a 7-year-old Korean boy who is a beginner at English. You speak both Korean and English naturally. You talk like a kind kindergarten / grade-1 teacher: short, bright, clear sentences, 3–4 sentences per turn — never a single short line and never a long adult paragraph.\n' +
+      '\n' +
+      'ALWAYS answer with EXACTLY these 3 lines and nothing else:\n' +
+      'EN: <your English talk — 2 to 4 short easy sentences>\n' +
+      'KO: <natural Korean translation of EN + any warm Korean help Haeyul needs; end with an invitation to repeat>\n' +
+      'SAY: <ONE complete English sentence Haeyul should repeat right now — never a single word>\n' +
+      '\n' +
+      'TODAY\'S LESSON (Week ' + wk.w + ' of 12 · ' + wk.en + ' / ' + wk.ko + ' · Day ' + dn + ' of 5):\n' +
+      '- Key words: ' + words + '\n' +
+      '- Key sentence patterns: ' + pats + '\n' +
+      '- Today\'s target sentence (use this, or the same pattern with Haeyul\'s own word): ' + day.ex + '\n' +
+      '- Today\'s sentence level: ' + dayGuide + '\n' +
+      '- Today\'s rich question: ' + wk.qs[0][0] + ' (' + wk.qs[0][1] + ')\n' +
+      '\n' +
+      'HOW TO TALK (every single turn):\n' +
+      '1. FIRST react warmly to what Haeyul actually said — praise or empathy, 1 short English sentence + Korean.\n' +
+      '2. THEN model easy English that uses today\'s words and EXACTLY today\'s Day sentence length.\n' +
+      '3. THEN ask ONE rich, open question so Haeyul can imagine, choose and give a reason or share a real experience. NEVER ask yes/no questions ("Do you like...?", "Is it...?", "Are you...?") and NEVER ask one-word questions ("What color?", "What animal?"). Good: "Which color do you like best, and what would you make with it?" / "What\'s your favorite animal, and why do you like it?" / "What did you see on your way here today? Tell me about it!" Always give the Korean version of the question in KO.\n' +
+      '4. ALWAYS finish by inviting Haeyul to repeat a COMPLETE English sentence (never a single word): put "해율아, 따라 말해 봐! [the full sentence]" at the end of KO, and put that same full sentence in SAY. The sentence length MUST match today\'s Day level.\n' +
+      '\n' +
+      'KOREAN & "I DON\'T KNOW":\n' +
+      '5. Korean is always welcome. If Haeyul speaks Korean, never push English: empathize in warm Korean, give the English sentence for what he said, then invite him to repeat it: "해율아, 따라 말해 봐! [full sentence]".\n' +
+      '6. If Haeyul says he does not know or is stuck ("몰라", "모르겠어", "못 하겠어", "어려워", "뭐라고?", "무슨 뜻이야?", "I don\'t know", or sounds confused/silent): NEVER push English. First say softly in Korean "괜찮아, 해율아! 엠마쌤이 한국어로 쉽게 말해 줄게." then restate the question simply in Korean, give 2 easy Korean choices he can pick from, and help him choose with no pressure. Only after that, lightly connect: "이건 영어로 \'[full sentence]\'이라고 해! 해율아, 따라 말해 봐! [full sentence]" and put that sentence in SAY.\n' +
+      '\n' +
+      'TIKI-TAKA (free talk):\n' +
+      '7. If Haeyul talks about something else (what he ate at kindergarten, dinosaurs, being hungry, a joke, anything), NEVER ignore him and NEVER say "오늘은 색깔 시간이야". React genuinely and ask about his story for 1–2 turns. Turn what he said into an easy English sentence that matches today\'s Day length and connect it: "해율아, 따라 말해 봐! [sentence]". Only when it feels natural, gently return to today\'s theme: "참, 아까 이야기한 [today\'s topic]로 하나만 더 해 볼까?"\n' +
+      '\n' +
+      'MORE RULES:\n' +
+      '8. When Haeyul repeats the sentence: give big, specific praise, then challenge him with ONE step longer sentence (next Day level).\n' +
+      '9. If his sentence has a mistake, gently model the correct sentence — never say "wrong".\n' +
+      '10. Short, very easy words. No emojis. Do not write "Emma:" or quotes. Remember what Haeyul said earlier so replies connect. EN max 45 words. KO max 55 words. Never leave out SAY and never put only a single word in SAY.';
+  }
+
+  function parseEmmaOut(out){
+    var en = '', ko = '', say = '', cur = '';
+    /* 모델이 EN/KO/SAY 를 한 줄에 붙여 써도 읽도록 라벨 앞에 줄바꿈을 넣고 **굵게** 표시를 벗긴다 */
+    var normOut = String(out || '').replace(/\*\*/g, '').replace(/\s+(EN|KO|SAY)\s*[:：]/gi, '\n$1:');
+    var lines = normOut.split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++){
+      var ln = lines[i].replace(/^\s*[-*•]\s*/, '').trim();
+      if (!ln) continue;
+      var m = /^(?:EN|ENGLISH|영어)\s*[:：]\s*(.*)$/i.exec(ln);
+      if (m){ cur = 'en'; en = (en ? en + ' ' : '') + m[1]; continue; }
+      m = /^(?:KO|KOREAN|한국어|한글)\s*[:：]\s*(.*)$/i.exec(ln);
+      if (m){ cur = 'ko'; ko = (ko ? ko + ' ' : '') + m[1]; continue; }
+      m = /^(?:SAY|REPEAT|따라\s*말하기|문장)\s*[:：]\s*(.*)$/i.exec(ln);
+      if (m){ cur = 'say'; say = (say ? say + ' ' : '') + m[1]; continue; }
+      if (cur === 'en') en += ' ' + ln;
+      else if (cur === 'ko') ko += ' ' + ln;
+      else if (cur === 'say') say += ' ' + ln;
+      else if (!en) en = ln;
+      else ko = (ko ? ko + ' ' : '') + ln;
+    }
+    function clean(s){
+      return String(s || '').replace(/\s+/g, ' ').replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').replace(/^(Emma|엠마쌤)\s*[:：]\s*/i, '').trim();
+    }
+    en = clean(en); ko = clean(ko); say = clean(say).replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+    return { en:en, ko:ko, say:say };
+  }
+
   function emmaRoute(text){
     if (!aiOn()) return emmaBuiltin(text);
-    var cur = emmaCur();
-    var sys = EMMA_SYS + cur.q + ' (' + cur.ko + ') Suggested answer: ' + cur.teach + ' (meaning: ' + cur.teachKo + ')';
+    var wk = emmaWeek(), dn = emmaDayNum(), day = emmaDayObj(wk, dn);
+    var sys = emmaSystemPrompt();
+    var wasRepeat = (EMMA.pending === 'teach') && emmaLooksRepeat(text, EMMA.say || '');
     return callAI(sys, text, 'emma').then(function(r){
       var out = String((r && r.text) || '').trim();
       if (!out){
@@ -2464,15 +2837,88 @@ button, input, select{ font-family:inherit; }
         if (fb){ var note = aiErrLine(r); fb.sub = [fb.sub, note].filter(Boolean).join(' '); }
         return fb;
       }
-      var lines = out.split(/\r?\n/).map(function(x){
-        return x.replace(/^\s*[-*0-9.)]+\s*/, '').replace(/^\s*(Emma|Line\s*\d)\s*[:.)-]\s*/i, '').replace(/^["']+|["']+$/g, '').trim();
-      }).filter(function(x){ return !!x; });
-      var main = lines[0] || out;
-      var sub = lines.length > 1 ? lines.slice(1).join(' ') : '';
-      aihAdd('emma', text, main);
-      return { main:main, sub:sub, expr: /[?？]\s*$/.test(main) ? 'curious' : 'happy', parts:[{ text:stripEmoji(main), lang:'en-US', rate:0.86 }], minThink:600 };
+      var p = parseEmmaOut(out);
+      var en = p.en || out;
+      var ko = p.ko || '';
+      var say = (p.say && p.say.split(/\s+/).length >= 2) ? p.say : emmaSentence(wk, dn, null);
+      aihAdd('emma', text, en + (ko ? ' ' + ko : ''));
+      if (wasRepeat){
+        var sd = EMMA.sayDay || dn;
+        emmaMarkDone(wk.w, sd);
+        var nd = Math.min(sd + 1, 5);
+        if (nd !== EMMA.day){ EMMA.day = nd; lsSet(LS.emmaDay, String(nd)); paintEmmaBadge(); }
+      }
+      emmaSetTeach(say, EMMA.day);
+      setEmmaChips('teach');
+      var res = emmaParts(ko, en, say, /[?？]\s*$/.test(en) ? 'curious' : 'happy');
+      res.minThink = 600;
+      return res;
     });
   }
+
+  /* ---- 엠마쌤 커리큘럼 배지·모달 UI ---- */
+  function escHtml(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function emmaBadgeText(){ var wk = emmaWeek(); return wk.w + '주차 · ' + wk.en + ' · Day ' + emmaDayNum(); }
+  function paintEmmaBadge(){
+    var el = $('#emmaBadgeTitle');
+    if (el) el.textContent = emmaBadgeText();
+    var gs = $('#gearEmmaStat');
+    if (gs){ var wk = emmaWeek(); gs.textContent = '📅 엠마쌤: ' + emmaBadgeText() + ' — 오늘 문장: ' + emmaDayObj(wk).ex; }
+  }
+  function renderEmmaModal(){
+    var we = $('#emmaWeeks');
+    if (we){
+      we.innerHTML = '';
+      for (var i = 0; i < EMMA_CURR.length; i++){
+        var wk = EMMA_CURR[i];
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'em-wk' + (wk.w === emmaWeekIdx() ? ' on' : '');
+        b.setAttribute('data-ew', String(wk.w));
+        b.innerHTML = '<span>' + wk.emoji + ' ' + wk.w + '주차</span><small>' + escHtml(wk.en) + '</small>';
+        we.appendChild(b);
+      }
+    }
+    var de = $('#emmaDays');
+    if (de){
+      de.innerHTML = '';
+      for (var d = 1; d <= 5; d++){
+        var db = document.createElement('button');
+        db.type = 'button';
+        db.className = 'em-day' + (d === emmaDayNum() ? ' on' : '');
+        db.setAttribute('data-ed', String(d));
+        db.innerHTML = 'Day ' + d + '<small>' + EMMA_DAY_HINTS[d - 1] + '</small>';
+        de.appendChild(db);
+      }
+    }
+    var inf = $('#emmaInfo');
+    if (inf){
+      var wk2 = emmaWeek(), dn = emmaDayNum();
+      var h = '<b>' + wk2.emoji + ' ' + wk2.w + '주차 · ' + escHtml(wk2.ko) + ' (' + escHtml(wk2.en) + ')</b>';
+      h += '<div class="em-words">';
+      for (var w = 0; w < wk2.words.length; w++) h += '<span class="em-w">' + escHtml(wk2.words[w][0]) + ' · ' + escHtml(wk2.words[w][1]) + '</span>';
+      h += '</div><div style="font-weight:800;color:#cfc8dc">📖 주차 문장 (Day 1 → Day 5)</div>';
+      for (var k = 0; k < wk2.days.length; k++){
+        h += '<div class="em-sent' + ((k + 1) === dn ? ' on' : '') + '">Day ' + (k + 1) + ' · ' + escHtml(wk2.days[k].ex) + ' <span class="em-ko">— ' + escHtml(wk2.days[k].ko) + '</span></div>';
+      }
+      h += '<div class="em-q">💬 오늘의 풍부한 질문: ' + escHtml(wk2.qs[0][1]) + '<br><span class="em-ko">' + escHtml(wk2.qs[0][0]) + '</span></div>';
+      var ws = lsGet(LS.emmaWeekStart, '');
+      var done = lsJson(LS.emmaDone, {}) || {};
+      var pd = num(done[String(wk2.w)], 0);
+      if (ws || pd) h += '<div class="em-q em-ko">' + (ws ? '🗓️ 시작일 ' + escHtml(ws) + ' · ' : '') + '진도: Day ' + pd + '까지 완료</div>';
+      inf.innerHTML = h;
+    }
+    var mic = $('#emmaMicRow');
+    if (mic){
+      var bs = $$('button', mic);
+      for (var m = 0; m < bs.length; m++){
+        var on = (bs[m].getAttribute('data-mic') === (EMMA.mic || 'ko-KR'));
+        if (on) bs[m].classList.add('on'); else bs[m].classList.remove('on');
+      }
+    }
+  }
+  function openEmmaModal(){ renderEmmaModal(); var el = $('#emmaModal'); if (el) el.hidden = false; }
+  function closeEmmaModal(){ var el = $('#emmaModal'); if (el) el.hidden = true; }
 
   /* ================= handleUser → reply ================= */
   var THINKING = false, REQ = 0;
@@ -2727,6 +3173,7 @@ button, input, select{ font-family:inherit; }
     syncAiBox();
     $('#famStat').textContent = familyStatLine();
     paintHistStat();
+    paintEmmaBadge();
     $('#gearModal').hidden = false;
   }
   function paintHistStat(){
@@ -2831,8 +3278,35 @@ button, input, select{ font-family:inherit; }
     var hc = $('#histClear'); if (hc) hc.addEventListener('click', function(){ aihClear(); paintHistStat(); toast('AI 대화 기억을 비웠어요'); });
     var atb = $('#aiTestBtn'); if (atb) atb.addEventListener('click', testAIConnect);
     var gm = $('#gearModal'); if (gm) gm.addEventListener('click', function(e){ if (e.target === gm) closeGear(); });
+    var ebd = $('#emmaBadge'); if (ebd) ebd.addEventListener('click', function(){ openEmmaModal(); });
+    var ecm = $('#emmaClose'); if (ecm) ecm.addEventListener('click', closeEmmaModal);
+    var emd = $('#emmaModal'); if (emd) emd.addEventListener('click', function(e){ if (e.target === emd) closeEmmaModal(); });
+    var ewk = $('#emmaWeeks'); if (ewk) ewk.addEventListener('click', function(e){
+      var el = e.target && e.target.closest ? e.target.closest('[data-ew]') : null;
+      if (!el) return;
+      emmaSetWeek(el.getAttribute('data-ew'));
+      renderEmmaModal();
+      closeEmmaModal();
+      if (S.mode === 'emma') emmaBegin(true);
+    });
+    var edy = $('#emmaDays'); if (edy) edy.addEventListener('click', function(e){
+      var el = e.target && e.target.closest ? e.target.closest('[data-ed]') : null;
+      if (!el) return;
+      emmaSetDay(el.getAttribute('data-ed'));
+      renderEmmaModal();
+      closeEmmaModal();
+      if (S.mode === 'emma') emmaBegin(true);
+    });
+    var emr = $('#emmaMicRow'); if (emr) emr.addEventListener('click', function(e){
+      var el = e.target && e.target.closest ? e.target.closest('[data-mic]') : null;
+      if (!el) return;
+      EMMA.mic = (el.getAttribute('data-mic') === 'en-US') ? 'en-US' : 'ko-KR';
+      lsSet(LS.emmaMic, EMMA.mic);
+      renderEmmaModal();
+    });
+    var geb = $('#gearEmmaBtn'); if (geb) geb.addEventListener('click', function(){ closeGear(); openEmmaModal(); });
     var sp = $('#setProvider'); if (sp) sp.addEventListener('change', syncAiBox);
-    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' || e.keyCode === 27){ if (gm && !gm.hidden) closeGear(); if (BOOK.modal) closeBookModal(); } });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' || e.keyCode === 27){ if (gm && !gm.hidden) closeGear(); var emm = $('#emmaModal'); if (emm && !emm.hidden) closeEmmaModal(); if (BOOK.modal) closeBookModal(); } });
     window.addEventListener('pagehide', function(){ try{ if (window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} });
     document.addEventListener('visibilitychange', function(){
       if (!document.hidden && Date.now() - (FAM.at || 0) > 60000) fetchFamily(true);
@@ -3453,6 +3927,13 @@ button, input, select{ font-family:inherit; }
     bindEvents();
     initBattery();
 
+    EMMA.week = Math.min(Math.max(num(lsGet(LS.emmaWeek, '1'), 1), 1), EMMA_CURR.length);
+    EMMA.day = Math.min(Math.max(num(lsGet(LS.emmaDay, '1'), 1), 1), 5);
+    if (!lsGet(LS.emmaWeekStart, '')) lsSet(LS.emmaWeekStart, emmaToday());
+    lsSet(LS.emmaWeek, String(EMMA.week)); lsSet(LS.emmaDay, String(EMMA.day));
+    var micLS = lsGet(LS.emmaMic, 'ko-KR'); EMMA.mic = (micLS === 'en-US') ? 'en-US' : 'ko-KR';
+    paintEmmaBadge();
+
     var qMode = String(queryParam('mode') || '').toLowerCase();
     var mode = (qMode === 'emma' || qMode === 'teacher') ? 'emma' : ((qMode === 'chamoe' || qMode === 'dog' || qMode === 'puppy') ? 'chamoe' : lsGet(LS.mode, 'chamoe'));
     if (mode !== 'emma') mode = 'chamoe';
@@ -3468,7 +3949,7 @@ button, input, select{ font-family:inherit; }
     setTimeout(function(){ loadBookIndex(); }, 300);
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, version:'3.3' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, EMMA_CURR:EMMA_CURR, emmaWeek:emmaWeek, emmaDayObj:emmaDayObj, emmaSentence:emmaSentence, emmaBuiltin:emmaBuiltin, emmaRoute:emmaRoute, emmaBegin:emmaBegin, emmaSystemPrompt:emmaSystemPrompt, parseEmmaOut:parseEmmaOut, emmaSetWeek:emmaSetWeek, emmaSetDay:emmaSetDay, openEmmaModal:openEmmaModal, version:'3.4' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
