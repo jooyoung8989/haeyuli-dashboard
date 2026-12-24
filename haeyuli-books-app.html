@@ -7525,15 +7525,16 @@ body.mob .searchview>#bkPickWrap{overflow:visible;flex:0 0 auto;}
     <section class="view searchview" id="viewSearch" data-view="bsearch" hidden>
       <div id="bkPickWrap" class="bkpc"></div>
       <!-- 💮 2026-12-04 — 📕 전집 안에 있던 50·100권 목표 도장판을 이쪽(빈 공간)으로 옮겼다.
-           도장판 본체는 STK 모듈이 #rbStampWrap 에 그린다. -->
+           도장판 본체는 STK 모듈이 #rbStampWrap 에 그린다.
+           💮 2026-12-24 — 목표 권수 기본값을 50권 → 100권으로 올렸다(패드학습 독서 마라톤과 동일). 50권 도장판은 보조 탭으로 남긴다. -->
       <div class="bs-goal" id="bsGoalBox">
-        <div class="bs-goal-tabs" role="tablist" aria-label="독서 목표 도장판">
+        <div class="bs-goal-tabs" role="tablist" aria-label="독서 목표 도장판 — 100권 목표">
           <span class="bs-goal-h">📕 독서 목표</span>
-          <button class="bs-goal-tab on" type="button" data-stkk="50" role="tab" aria-pressed="true">🎯 50권 목표<b id="stkTabN50"></b></button>
-          <button class="bs-goal-tab" type="button" data-stkk="100" role="tab" aria-pressed="false">🏆 100권 목표<b id="stkTabN100"></b></button>
+          <button class="bs-goal-tab on" type="button" data-stkk="100" role="tab" aria-pressed="true">🏆 100권 목표<b id="stkTabN100"></b></button>
+          <button class="bs-goal-tab" type="button" data-stkk="50" role="tab" aria-pressed="false">🎯 50권 목표<b id="stkTabN50"></b></button>
           <span class="bs-goal-stat" id="bsGoalStat" aria-live="polite">총 누적 <b id="bsGoalAll">0</b>권 · 이번 달 <b id="bsGoalMonth">0</b>권</span>
         </div>
-        <div id="rbStampWrap" class="stk-view" aria-label="책 도장판 — 50권 목표 · 100권 목표"></div>
+        <div id="rbStampWrap" class="stk-view" aria-label="책 도장판 — 100권 목표 · 50권 목표"></div>
       </div>
     </section>
 
@@ -34505,7 +34506,7 @@ function $(id){ return document.getElementById(id); }
 var KEY  = { 50:"haeyuli.stamp.board50.v1", 100:"haeyuli.stamp.board100.v1" };
 var GOAL = { 50:50, 100:100 };
 var INKS = ["#e8463f","#ef7a1f","#d9a01a","#22a06a","#2f7fd6","#8b55d6","#e0508f"];
-var S = { k:50, st:null, nodes:[] };
+var S = { k:100, st:null, nodes:[] };   /* 💮 2026-12-24 기본 목표 50 → 100 */
 
 /* ---------- 저장 ---------- */
 function blank(){ return { v:1, on:[], at:{} }; }
@@ -34558,10 +34559,10 @@ function html(){
   + '<div class="stk-head" id="stkHead">'
   +   '<div class="stk-goal">'
   +     '<span class="stk-em" id="stkEm">🎯</span>'
-  +     '<div class="stk-goal-t"><b id="stkGoalT">50권 목표</b>'
+  +     '<div class="stk-goal-t"><b id="stkGoalT">100권 목표</b>'
   +       '<span id="stkGoalS">빈 칸을 콕 누르면 도장이 쾅!</span></div>'
   +   '</div>'
-  +   '<div class="stk-num"><b id="stkNum">0</b><i id="stkOf">/ 50권</i></div>'
+  +   '<div class="stk-num"><b id="stkNum">0</b><i id="stkOf">/ 100권</i></div>'
   +   '<div class="stk-bar"><span id="stkFill"></span></div>'
   +   '<div class="stk-chips">'
   +     '<span class="stk-chip hot" id="stkStreakChip">🔥 0일 연속</span>'
@@ -34650,7 +34651,7 @@ function refresh(){
 }
 
 function show(k){
-  k = (k === 100) ? 100 : 50;
+  k = (Number(k) === 50) ? 50 : 100;   /* 2026-12-24 기본 100권(50권은 명시적으로 고를 때만) */
   var grid = $("stkGrid");
   var same = (S.k === k) && grid && grid.getAttribute("data-goal") === String(GOAL[k]);
   S.k = k; S.st = load(k);
@@ -34962,7 +34963,7 @@ function init(){
   var el = $("rbStampWrap");
   if (!el) return false;
   mount(el);
-  if (!S.st) show(50);
+  if (!S.st) show(100);
   return true;
 }
 
@@ -34986,13 +34987,16 @@ SB.stamp = window.STK;
 /* =====================================================================
    💮 2026-12-04 — 🔍 통합 검색 아래 독서 목표 도장판의 🎯 50권 / 🏆 100권 전환
    · 도장 기록 키(haeyuli.stamp.board50.v1·board100.v1)는 그대로 쓴다.
-   · 마지막으로 보던 목표만 이 기기에 기억한다(haeyuli.stamp.goalView.v1).
+   · 마지막으로 보던 목표만 이 기기에 기억한다(haeyuli.stamp.goalView.v2).
+   · 💮 2026-12-24 — 기본 목표를 50권 → 100권으로 변경. 구 키(v1)에 남은 "50"은
+     무시하고 새 키(v2)가 없으면 100권 목표로 시작한다(50권 도장 데이터는 그대로).
    ===================================================================== */
 (function(){
 "use strict";
-var KEY = "haeyuli.stamp.goalView.v1";
+var KEY = "haeyuli.stamp.goalView.v2";
+var OLD = "haeyuli.stamp.goalView.v1";
 function $(id){ return document.getElementById(id); }
-function savedK(){ try { return localStorage.getItem(KEY) === "100" ? 100 : 50; } catch(e){ return 50; } }
+function savedK(){ try { var v = localStorage.getItem(KEY); return v === "50" ? 50 : 100; } catch(e){ return 100; } }
 function paintTabs(k){
   var t = document.querySelectorAll("#bsGoalBox .bs-goal-tab"), i, on;
   for (i = 0; i < t.length; i++){
@@ -35002,10 +35006,10 @@ function paintTabs(k){
   }
 }
 function show(k){
-  k = (Number(k) === 100) ? 100 : 50;
+  k = (Number(k) === 50) ? 50 : 100;
   paintTabs(k);
   try { if (window.STK) STK.show(k); } catch(e){}
-  try { localStorage.setItem(KEY, String(k)); } catch(e){}
+  try { localStorage.setItem(KEY, String(k)); localStorage.setItem(OLD, String(k)); } catch(e){}
 }
 /* 📚 총 누적·이번 달 권수 — 독서 장부(study.readlog.v1)와 책나무를 같은 규칙으로 센다 */
 function stat(){
