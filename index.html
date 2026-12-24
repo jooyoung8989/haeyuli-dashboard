@@ -9718,6 +9718,32 @@ function wbLoad(){
 }
 function wbSave(d){ wr(K.wb, { v:1, list:d.list.map(wbNorm), del:obj(d.del) }); }
 function wbFind(d, id){ for (var i = 0; i < d.list.length; i++) if (d.list[i].id === id) return d.list[i]; return null; }
+/* 마지막으로 클라우드에서 받아 온 문제집 목록(부모 페이지가 고친 쪽수 포함) —
+   화면·진도 계산은 이 기기 저장소와 합친 값으로 한다 */
+var WB_CLOUD = null;
+function wbMerged(){
+  var cur = wbLoad();
+  if (!WB_CLOUD || typeof WB_CLOUD !== "object") return cur;
+  var map = {}, order = [];
+  cur.list.forEach(function(w){ map[w.id] = w; order.push(w.id); });
+  var cl = Array.isArray(WB_CLOUD.list) ? WB_CLOUD.list : [];
+  for (var i = 0; i < cl.length; i++){
+    var w = wbNorm(cl[i]), prev = map[w.id];
+    if (!prev){ map[w.id] = w; order.push(w.id); }
+    else if (num(w.at) > num(prev.at)) map[w.id] = w;
+  }
+  var del = {}, k;
+  for (k in cur.del) del[k] = num(cur.del[k]);
+  var cd = obj(WB_CLOUD.del);
+  for (k in cd) del[k] = Math.max(num(del[k]), num(cd[k]));
+  var out = [];
+  order.forEach(function(id){
+    var w = map[id]; if (!w) return;
+    if (del[id] && del[id] >= num(w.at)) return;
+    out.push(w);
+  });
+  return { v:1, list:out, del:del };
+}
 function wbRange(w, ds, base){
   if (base === null || base === undefined) base = w.cur;
   if (base >= w.total) return null;
@@ -9733,16 +9759,19 @@ function wbRange(w, ds, base){
   return { start:start, end:Math.min(start + w.daily - 1, w.total) };
 }
 function wbItemsFor(di, ds){
-  var d = wbLoad(), out = [], today = iso(), dayKey = ds || today;
+  var d = wbMerged(), out = [], today = iso(), dayKey = ds || today;
   var target = (di === null || di === undefined) ? (ds ? dayIdx(new Date(String(ds) + "T00:00:00")) : dayIdx()) : num(di, dayIdx());
   for (var i = 0; i < d.list.length; i++){
     var w = d.list[i];
     if (!w.hw || w.days.indexOf(target) < 0) continue;
     if (startsAfter(w.startDate, dayKey)) continue;   /* 등록일보다 앞선 날짜에는 안 나온다 */
-    var base = w.cur;
+    var base = w.cur, advTo = -1;
     var a = (w.adv && w.adv[today]) ? w.adv[today] : null;
-    if (dayKey === today && a && typeof a.from === "number") base = a.from;
+    /* 오늘 체크로 올라간 몫(adv[오늘])은 cur 가 그 값(to) 그대로일 때만 '그날 푼 쪽'으로 보여 준다.
+       부모가 쪽수를 직접 고치면 adv 는 지워지고, 여기서도 곧바로 cur 기준(다음 쪽부터)으로 바뀐다 */
+    if (dayKey === today && a && typeof a.from === "number" && num(a.to, -1) === w.cur){ base = a.from; advTo = num(a.to, -1); }
     var r = wbRange(w, dayKey, base), txt;
+    if (r && !r.past && advTo >= r.start && w.total > 0) r = { start:r.start, end:Math.min(advTo, w.total) };   /* 그날 실제로 배정된 쪽 그대로 */
     if (!r) txt = w.nm + " · 다 풀었어요 🎉";
     else if (r.past) txt = w.nm;
     else txt = w.nm + " · p." + r.start + "~" + r.end + " (" + (r.end - r.start + 1) + "쪽)";
@@ -9751,7 +9780,9 @@ function wbItemsFor(di, ds){
   return out;
 }
 function wbAdvance(id, dateKey){
-  var d = wbLoad(), w = wbFind(d, id); if (!w) return false;
+  var d = wbMerged(), w = wbFind(d, id); if (!w) return false;
+  if (w.adv && w.adv[dateKey]) return false;        /* 오늘 몫은 이미 올라가 있다 — 두 번 오르지 않는다 */
+  if (w.cur >= w.total) return false;               /* 다 풀었으면 더 오르지 않는다 */
   var from = w.cur, to = Math.min(w.total, w.cur + w.daily);
   w.cur = to; w.at = Date.now();
   if (!w.adv) w.adv = {};
@@ -9760,9 +9791,11 @@ function wbAdvance(id, dateKey){
   wbSave(d); return true;
 }
 function wbRollback(id, dateKey){
-  var d = wbLoad(), w = wbFind(d, id); if (!w) return false;
+  var d = wbMerged(), w = wbFind(d, id); if (!w) return false;
   var a = (w.adv && w.adv[dateKey]) ? w.adv[dateKey] : null;
-  w.cur = (a && typeof a.from === "number") ? Math.max(0, Math.min(w.total, a.from)) : Math.max(0, w.cur - w.daily);
+  if (!a) return false;                              /* 올린 기록이 없으면 쪽수를 건드리지 않는다 */
+  /* 그 뒤 부모가 쪽수를 직접 고쳤으면(cur !== to) 되돌리지 않고 기록만 지운다 */
+  if (typeof a.from === "number" && num(a.to, -1) === w.cur) w.cur = Math.max(0, Math.min(w.total, a.from));
   if (w.adv) delete w.adv[dateKey];
   w.at = Date.now(); wbSave(d); return true;
 }
@@ -10210,7 +10243,8 @@ function mergePlanLocal(cloudPlan, cloudUn){
 /* 📘 문제집·📱 패드 학습 목록을 구름과 합친다 — 부모 페이지에서 표지를 올리거나 요일을 바꾸면
    대시보드에도 그대로 보이게 (id 별로 마지막 수정 at 이 최신인 쪽, 삭제 표시가 더 최근이면 지운다) */
 function mergeWbCloud(cloudWb){
-  if (!cloudWb || typeof cloudWb !== "object") return false;
+  if (!cloudWb || typeof cloudWb !== "object"){ WB_CLOUD = null; return false; }
+  WB_CLOUD = cloudWb;
   var cur = wbLoad(), curRaw = { v:1, list:cur.list, del:cur.del };
   var map = {}, order = [];
   cur.list.forEach(function(w){ map[w.id] = w; order.push(w.id); });

@@ -1510,43 +1510,36 @@ button, input, select{ font-family:inherit; }
     doc = doc || {};
     var d = new Date();
     var today = todayStr || isoOf(d);
-    var di = (d.getDay() + 6) % 7;             /* 0=월 … 6=일 (스터디 보드와 같은 기준) */
+    var _td = new Date(String(today) + 'T00:00:00');
+    var di = (isNaN(_td.getTime()) ? ((d.getDay() + 6) % 7) : ((_td.getDay() + 6) % 7));   /* 0=월 … 6=일 */
     var out = { date:today, src:'derived', items:[], total:0, doneCount:0, moved:0, all:false, padStudy:null };
     var shDay = doc.simpleHw && doc.simpleHw.days && doc.simpleHw.days[today];
     if (shDay && (shDay.padDone === true || shDay.padDone === 1 || (typeof shDay.padDone === 'number' && shDay.padDone > 0))){
       out.padStudy = { done:true, at:num(shDay.padAt, 0), total:num(shDay.padTotal, 20) };
     }
-    var hd = doc.hwday;
-    if (hd && hd.date === today && Array.isArray(hd.items) && hd.items.length){
-      out.src = 'hwday';
-      out.items = hd.items.map(function(x){
-        return { id:String(x.id || ''), s:String(x.s || ''), t:String(x.t || ''), g:String(x.g || ''), ok:!!x.ok, moved:!!x.m };
-      });
-      out.total = num(hd.total, out.items.length);
-      out.doneCount = num(hd.done, 0);
-      out.all = !!hd.all;
-      out.moved = 0;
-      out.items.forEach(function(it){ if (it.moved) out.moved++; });
-      if (!out.total){ out.total = out.items.length; out.doneCount = out.items.filter(function(x){ return x.ok; }).length; out.all = out.total > 0 && out.doneCount === out.total; }
-      return out;
-    }
-    /* ---- 파생(스터디 보드 hw5 로직과 같은 규칙) ---- */
+    /* 2026-12-24 — 옛 스터디보드가 올리던 doc.hwday 요약은 쓰지 않는다.
+       그 요약은 그 기기의 옛 문제집 쪽수로 계산된 스냅샷이라 대시보드·부모 페이지와 어긋났다.
+       대시보드(index.html)와 똑같이 가족 문서의 문제집(doc.wb)·패드(doc.padplan)·체크(doc.hwplan)에서 직접 센다. */
     var items = [];
     var wbDel = (doc.wb && doc.wb.del) || {};
     var wbList = (doc.wb && Array.isArray(doc.wb.list)) ? doc.wb.list : [];
     wbList.forEach(function(w){
       if (!w || !w.hw) return;
-      if (!Array.isArray(w.days) || w.days.indexOf(di) < 0) return;
+      /* 대시보드 wbNorm 과 같은 기본 요일(월~금) — days 가 비어 있으면 평일로 본다 */
+      var wd = (Array.isArray(w.days) && w.days.length) ? w.days.map(function(x){ return num(x, -1); }) : [0,1,2,3,4];
+      if (wd.indexOf(di) < 0) return;
       if (w.startDate && String(w.startDate) > today) return;
       if (wbDel[w.id] && num(wbDel[w.id]) >= num(w.at)) return;
       var cur = num(w.cur, 0), total = num(w.total, 0), daily = num(w.daily, 1) || 1;
-      var adv = w.adv && w.adv[today];
-      if (adv && typeof adv.from === 'number') cur = adv.from;
+      /* 오늘 체크로 올라간 몫(adv[오늘])은 cur 가 그 값(to) 그대로일 때만 '그날 푼 쪽'으로 보여 준다.
+         부모가 쪽수를 직접 고치면 adv 는 지워지고 곧바로 cur 기준(다음 쪽부터)으로 바뀐다 */
+      var adv = w.adv && w.adv[today], advTo = -1;
+      if (adv && typeof adv.from === 'number' && num(adv.to, -1) === cur){ cur = adv.from; advTo = num(adv.to, -1); }
       var txt;
       if (total > 0 && cur >= total) txt = (w.nm || w.id) + ' · 다 풀었어요 🎉';
       else {
         var st = cur + 1;
-        var en = Math.min(st + daily - 1, total || (st + daily - 1));
+        var en = (advTo >= st) ? Math.min(advTo, total || advTo) : Math.min(st + daily - 1, total || (st + daily - 1));
         txt = (w.nm || w.id) + ' · p.' + st + '~' + en + ' (' + (en - st + 1) + '쪽)';
       }
       items.push({ id:'wb:' + w.id, s:w.sub || '', t:txt, g:'p', ok:false });
@@ -1584,9 +1577,8 @@ button, input, select{ font-family:inherit; }
     });
     var act = 0, n = 0, mv = 0;
     items.forEach(function(it){ if (it.moved){ mv++; return; } act++; if (it.ok) n++; });
-    var doneDay = !!(doc.done && doc.done[today] && doc.done[today].d);
-    if (doneDay && act > 0){ out.all = true; n = act; }
-    else out.all = (act > 0 && n === act);
+    /* 완료 수는 대시보드와 같은 규칙(hwplan[오늘] vs hwplanUn)으로만 센다 — 옛 done 맵으로 덮어쓰지 않는다 */
+    out.all = (act > 0 && n === act);
     out.items = items; out.total = act; out.doneCount = n; out.moved = mv;
     return out;
   }
@@ -1763,7 +1755,7 @@ button, input, select{ font-family:inherit; }
   }
 
   function homeworkReply(){
-    return ensureFamily(15000).then(function(doc){
+    return ensureFamily(0).then(function(doc){      /* 물을 때마다 클라우드에서 새로 받는다 — 부모가 방금 고친 쪽수까지 */
       if (!doc) return msg('가족 숙제 데이터를 불러오지 못했어. 인터넷 연결을 확인하거나 ⚙️ 설정에서 가족 코드를 다시 확인해 줄래?', {expr:'sad'});
       var hw = computeToday(doc);
       return msg(hwSummary(hw), {expr: (hw.all || hw.total === 0) ? 'happy' : 'curious'});
@@ -2268,7 +2260,7 @@ button, input, select{ font-family:inherit; }
 
   function chamoeRoute(text, t){
     if (!aiOn()) return chamoeBuiltin(text, t);
-    return callAI(CHAMOE_SYS + contextSummary(), text, 'chamoe').then(function(r){
+    return ensureFamily(5000).then(function(){ return callAI(CHAMOE_SYS + contextSummary(), text, 'chamoe'); }).then(function(r){
       var out = String((r && r.text) || '').trim().replace(/^["']+|["']+$/g, '');
       if (out){
         aihAdd('chamoe', text, out);
@@ -2835,7 +2827,7 @@ button, input, select{ font-family:inherit; }
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape' || e.keyCode === 27){ if (gm && !gm.hidden) closeGear(); if (BOOK.modal) closeBookModal(); } });
     window.addEventListener('pagehide', function(){ try{ if (window.speechSynthesis) speechSynthesis.cancel(); }catch(e){} });
     document.addEventListener('visibilitychange', function(){
-      if (!document.hidden && Date.now() - (FAM.at || 0) > 60000) fetchFamily(true);
+      if (!document.hidden && Date.now() - (FAM.at || 0) > 15000) fetchFamily(true);
     });
     window.addEventListener('online', function(){ if (FAM.status !== 'ok') fetchFamily(true); });
   }

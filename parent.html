@@ -3686,10 +3686,13 @@ function wbItemsFor(di, ds){
     if (!w.hw) continue;
     if (w.days.indexOf(di) < 0) continue;
     if (startsAfter(w.startDate, ds || today)) continue;   /* 등록일보다 앞선 날짜에는 안 나온다 */
-    var base = w.cur;
+    var base = w.cur, advTo = -1;
     var a = (w.adv && w.adv[today]) ? w.adv[today] : null;
-    if (ds === today && a && typeof a.from === "number") base = a.from;
+    /* 오늘 체크로 올라간 몫(adv[오늘])은 cur 가 그 값(to) 그대로일 때만 '그날 푼 쪽'으로 보여 준다.
+       부모가 쪽수를 직접 고치면 adv 는 지워지고, 여기서도 곧바로 cur 기준(다음 쪽부터)으로 바뀐다 */
+    if (ds === today && a && typeof a.from === "number" && num(a.to, -1) === w.cur){ base = a.from; advTo = num(a.to, -1); }
     var r = wbRange(w, ds, base), txt;
+    if (r && !r.past && advTo >= r.start && w.total > 0) r = { start:r.start, end:Math.min(advTo, w.total) };   /* 그날 실제로 배정된 쪽 그대로 */
     if (!r) txt = w.nm + " · 다 풀었어요 🎉";
     else if (r.past) txt = w.nm;
     else txt = w.nm + " · p." + r.start + "~" + r.end + " (" + (r.end - r.start + 1) + "쪽)";
@@ -4483,153 +4486,136 @@ function shwPaintCovers(){
     })(box, w);
   }
 }
-/* 카드에 적힌 숫자를 먼저 읽는다 (요일 칩을 눌러 다시 그릴 때 입력이 날아가지 않게) */
+/* 카드에 적힌 숫자 중 '사용자가 실제로 고친 칸'만 읽는다 (요일 칩을 눌러 다시 그릴 때 입력이 날아가지 않게)
+   · 렌더할 때 넣은 value 속성(getAttribute)과 지금 칸 값(el.value)을 비교 — 안 고친 칸은 싣지 않는다
+   · 그래서 다른 기기(대시보드)가 그 사이 올려 둔 쪽수·진도를 옛 화면 값으로 덮어쓰지 않는다 */
 function readWBInputs(){
   var els = document.querySelectorAll("#wbList [data-wbf]"), out = {};
   for (var i = 0; i < els.length; i++){
     var m = String(els[i].getAttribute("data-wbf") || "").split(":");
     if (!m[0]) continue;
+    var v = num(els[i].value, null), was = num(els[i].getAttribute("value"), null);
+    if (v === null || v === was) continue;
     if (!out[m[0]]) out[m[0]] = {};
-    var v = num(els[i].value, null);
-    if (v !== null) out[m[0]][m[1]] = v;
+    out[m[0]][m[1]] = v;
   }
   return out;
+}
+/* 클라우드에서 막 받아 온 최신 문제집에 바뀐 칸만 적용한다 — 옛 스냅샷으로 통째로 덮어쓰지 않게 */
+function wbEditIn(d, id, fn){
+  var list = wbListOf(d.wb), w = null;
+  for (var i = 0; i < list.length; i++) if (list[i].id === id){ w = list[i]; break; }
+  if (!w) return null;
+  fn(w);
+  w.at = Date.now();
+  d.wb = { v:1, list:list };
+  return w;
+}
+/* 부모가 쪽수를 직접 고치면 '오늘 체크로 올라간 몫'(adv[오늘])은 더 이상 그 쪽수를 설명하지 못한다 → 지운다 */
+function wbDropAdvToday(w){
+  var td = todayIso();
+  if (w && w.adv && w.adv[td]) delete w.adv[td];
+}
+/* 바뀐 칸(e)만 반영 — 바뀐 cur 는 곧바로 대시보드·뀽뽽이 표시에 쓰인다 */
+function wbNumPatch(w, e){
+  e = e || {};
+  if (e.total !== undefined && e.total > 0){ w.total = e.total; if (w.cur > w.total) w.cur = w.total; }
+  if (e.cur !== undefined){
+    var nc = Math.max(0, Math.min(e.cur, w.total > 0 ? w.total : e.cur));
+    if (nc !== w.cur){ w.cur = nc; wbDropAdvToday(w); }
+  }
+  if (e.daily !== undefined) w.daily = Math.max(1, e.daily);
+  if (!w.daily) w.daily = 1;
+  if (w.total > 0 && w.cur > w.total) w.cur = w.total;
 }
 function applyWBEdits(edits){
   var ids = Object.keys(edits || {});
   if (!ids.length) return;
   wbCommit(function(d){
-    var list = wbListOf(d.wb);
-    var changed = false;
-    ids.forEach(function(id){
-      for (var i = 0; i < list.length; i++){
-        if (list[i].id !== id) continue;
-        var e = edits[id], w = list[i];
-        if (e.total !== undefined){ w.total = e.total; if (w.cur > w.total) w.cur = w.total; }
-        if (e.cur !== undefined) w.cur = Math.min(e.cur, w.total);
-        if (e.daily !== undefined) w.daily = Math.max(1, e.daily);
-        w.at = Date.now();
-        changed = true;
-      }
-    });
-    if (changed) d.wb = { v:1, list:list };
+    ids.forEach(function(id){ wbEditIn(d, id, function(x){ wbNumPatch(x, edits[id]); }); });
   });
 }
 function wbSaveOne(id){
   var edits = readWBInputs();
   var e = edits[id] || {};
-  var card = document.querySelector('[data-card="' + id + '"]');
-  var w = null, list = wbData().list;
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
+  var w = wbById(id);
   if (!w){ toast("문제집을 찾지 못했어요"); return; }
+  if (!Object.keys(e).length){
+    toast("바뀐 쪽수가 없어요 · 지금 " + w.cur + "/" + w.total + "쪽");
+    try { renderWB(); } catch(e0){}
+    return;
+  }
   var total = (e.total !== undefined) ? e.total : w.total;
-  if (total <= 0){ toast("전체 쪽수를 1쪽 이상으로 적어 주세요"); return; }
-  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total,
-    cur:(e.cur !== undefined ? Math.min(e.cur, total) : Math.min(w.cur, total)),
-    daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
-    days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
+  if (!(total > 0)){ toast("전체 쪽수를 1쪽 이상으로 적어 주세요"); return; }
+  var shown = (e.cur !== undefined) ? Math.max(0, Math.min(e.cur, total)) : Math.min(w.cur, total);
   wbCommit(function(d){
-    var list2 = wbListOf(d.wb), found = false;
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id){ list2[j] = next; found = true; }
-    if (!found) list2.push(next);
-    d.wb = { v:1, list:list2 };
-    ensureWbAnnual(d, next);
-  }, "📘 " + next.nm + " 저장 · " + next.cur + "/" + next.total + "쪽");
+    var ww = wbEditIn(d, id, function(x){ wbNumPatch(x, e); });
+    if (!ww){                       /* 클라우드 목록에 아직 없는 문제집이면 이 기기 것으로 올린다 */
+      var nx = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total, cur:shown,
+        daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily), days:w.days, hw:w.hw, at:Date.now(),
+        alerted:w.alerted, dismissed:w.dismissed, adv:w.adv, cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
+      var l = wbListOf(d.wb); l.push(nx); d.wb = { v:1, list:l };
+      ww = nx;
+    }
+    ensureWbAnnual(d, ww);
+  }, "📘 " + w.nm + " 저장 · " + shown + "/" + total + "쪽");
 }
 function wbToggleDay(id, idx){
   var edits = readWBInputs(), e = edits[id] || {};
-  var list = wbData().list, w = null;
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
+  var w = wbById(id);
   if (!w) return;
   var days = w.days.slice(), at = days.indexOf(idx);
   if (at >= 0){ if (days.length === 1){ toast("요일은 하루 이상 있어야 해요"); return; } days.splice(at, 1); }
   else days.push(idx);
   days.sort();
-  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub,
-    total:(e.total !== undefined ? e.total : w.total),
-    cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
-    daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
-    days:days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, coverAsk:w.coverAsk, startDate:(w.startDate || todayIso()) });   /* 요일을 새로 정한 날부터 (처음 등록일이 있으면 그대로) */
-  var added = (next.days.indexOf(idx) >= 0);
+  var added = (days.indexOf(idx) >= 0);
   wbCommit(function(d){
-    var list2 = wbListOf(d.wb);
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
-    d.wb = { v:1, list:list2 };
-    ensureWbAnnual(d, next);
-  }, "📘 " + next.nm + " · " + dayLabel(next.days) + (next.hw ? (added ? " 추가 · 오늘의 숙제·시간표·연간 진도표에 바로 반영" : " 해제 · 오늘의 숙제·시간표·연간 진도표에 바로 반영") : ""));
+    var ww = wbEditIn(d, id, function(x){
+      wbNumPatch(x, e);
+      x.days = days;
+      if (!x.startDate) x.startDate = todayIso();   /* 요일을 새로 정한 날부터 (처음 등록일이 있으면 그대로) */
+    });
+    if (ww) ensureWbAnnual(d, ww);
+  }, "📘 " + w.nm + " · " + dayLabel(days) + (w.hw ? (added ? " 추가 · 오늘의 숙제·시간표·연간 진도표에 바로 반영" : " 해제 · 오늘의 숙제·시간표·연간 진도표에 바로 반영") : ""));
 }
 function wbPreset(id, key){
   var edits = readWBInputs(), e = edits[id] || {};
-  var list = wbData().list, w = null;
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
+  var w = wbById(id);
   if (!w) return;
   var days = (PRESET[key] || PRESET["5"]).slice();
-  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub,
-    total:(e.total !== undefined ? e.total : w.total),
-    cur:(e.cur !== undefined ? Math.min(e.cur, e.total !== undefined ? e.total : w.total) : w.cur),
-    daily:(e.daily !== undefined ? Math.max(1, e.daily) : w.daily),
-    days:days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, coverAsk:w.coverAsk, startDate:(w.startDate || todayIso()) });
   wbCommit(function(d){
-    var list2 = wbListOf(d.wb);
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
-    d.wb = { v:1, list:list2 };
-    ensureWbAnnual(d, next);
-  }, "📘 " + next.nm + " · " + dayLabel(next.days) + " · 학습계획에 바로 반영");
+    var ww = wbEditIn(d, id, function(x){
+      wbNumPatch(x, e);
+      x.days = days;
+      if (!x.startDate) x.startDate = todayIso();
+    });
+    if (ww) ensureWbAnnual(d, ww);
+  }, "📘 " + w.nm + " · " + dayLabel(days) + " · 학습계획에 바로 반영");
 }
 function wbToggleHW(id, on){
-  var list = wbData().list, w = null;
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
-  if (!w) return;
-  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
-    days:w.days, hw:(on ? 1 : 0), at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
+  var w = wbById(id); if (!w) return;
   wbCommit(function(d){
-    var list2 = wbListOf(d.wb);
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
-    d.wb = { v:1, list:list2 };
+    wbEditIn(d, id, function(x){ x.hw = on ? 1 : 0; });
   }, on ? "📘 오늘의 숙제에 넣었어요 · 시간표·연간 진도표에 바로 반영" : "📘 오늘의 숙제에서 뺐어요 (연간 진도표에는 남아요)");
 }
 function wbSetSlot(id, slot){
-  var list = wbData().list, w = null;
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
-  if (!w) return;
+  var w = wbById(id); if (!w) return;
   slot = slotNorm(slot) || "pm";
   if (slotNorm(w.slot) === slot){ renderWB(); return; }
-  var next = wbNorm({ id:w.id, slot:slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
-    days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv,
-    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   wbCommit(function(d){
-    var list2 = wbListOf(d.wb);
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
-    d.wb = { v:1, list:list2 };
-  }, "📘 " + next.nm + " · " + slotLabel(slot) + " 숙제로 바꿨어요");
+    wbEditIn(d, id, function(x){ x.slot = slot; });
+  }, "📘 " + w.nm + " · " + slotLabel(slot) + " 숙제로 바꿨어요");
 }
 function wbReset(id){
-  var list = wbData().list, w = null;
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
-  if (!w) return;
-  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:0, daily:w.daily,
-    days:w.days, hw:w.hw, at:Date.now(), alerted:0, dismissed:"", adv:{}, cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
+  var w = wbById(id); if (!w) return;
   wbCommit(function(d){
-    var list2 = wbListOf(d.wb);
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
-    d.wb = { v:1, list:list2 };
-  }, "📘 " + next.nm + " · 새 권(p.0)으로 시작해요");
+    wbEditIn(d, id, function(x){ x.cur = 0; x.alerted = 0; x.dismissed = ""; x.adv = {}; });
+  }, "📘 " + w.nm + " · 새 권(p.0)으로 시작해요");
 }
 function wbDismiss(id){
-  var list = wbData().list, w = null;
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) w = list[i];
-  if (!w) return;
-  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:w.total, cur:w.cur, daily:w.daily,
-    days:w.days, hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:todayIso(), adv:w.adv,
-    cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
+  var w = wbById(id); if (!w) return;
   wbCommit(function(d){
-    var list2 = wbListOf(d.wb);
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id) list2[j] = next;
-    d.wb = { v:1, list:list2 };
+    wbEditIn(d, id, function(x){ x.dismissed = todayIso(); });
   }, "🛒 알림은 내일 다시 보여 드릴게요");
 }
 function wbDelete(id){
@@ -4711,8 +4697,9 @@ function wbMarkSynced(ok){
   wbSyncSave(left.length > 0, left);
 }
 function wbCommit(mut, okMsg){
-  /* 1) 이 기기 저장소 — 인터넷이나 가족 코드가 없어도 바로 저장·표시 */
-  var lwb0 = lsGet(K.wb, null);
+  /* 1) 이 기기 저장소 — 클라우드 최신과 먼저 합친 목록에 적용한다
+        (옛 로컬 값이 at=지금 으로 되살아나 다른 기기의 진도를 덮어쓰지 않게) */
+  var lwb0 = mergeWb(lsGet(K.wb, null), cloud().wb || null);
   var ldoc = wbApplyToDoc({ wb:{ v:1, list: wbListOf(lwb0), del: wbDelMap(lwb0) },
                             annual: mergeAnnual(lsGet(K.annual, null), null) }, mut);
   lsSet(K.wb, ldoc.wb);
@@ -5035,19 +5022,25 @@ function wbAnnualSave(){
   var total = num(($("wbTotI") || {}).value, 0);
   if (total <= 0){ toast("전체 쪽수를 1쪽 이상으로 적어 주세요"); return; }
   var cur = Math.min(num(($("wbCurI") || {}).value, 0), total);
-  var next = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total, cur:cur, daily:w.daily, days:w.days,
-    hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv, cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
   var year = AN.year;
+  /* 옛 화면 값으로 통째로 덮지 않고, 클라우드 최신 값에 쪽수만 바꿔 넣는다 */
   commit(function(d){
-    var list2 = wbListOf(d.wb), found = false;
-    for (var j = 0; j < list2.length; j++) if (list2[j].id === next.id){ list2[j] = next; found = true; }
-    if (!found) list2.push(next);
-    d.wb = { v:1, list:list2 };
-    putWbMonth(d, next, sm, em, auto, year);
+    var ww = wbEditIn(d, WBSEL, function(x){
+      var oldCur = x.cur;
+      x.total = total;
+      x.cur = Math.min(cur, total);
+      if (x.cur !== oldCur) wbDropAdvToday(x);
+    });
+    if (!ww){
+      ww = wbNorm({ id:w.id, slot:w.slot, nm:w.nm, sub:w.sub, total:total, cur:cur, daily:w.daily, days:w.days,
+        hw:w.hw, at:Date.now(), alerted:w.alerted, dismissed:w.dismissed, adv:w.adv, cover:w.cover, coverAsk:w.coverAsk, startDate:w.startDate });
+      var l2 = wbListOf(d.wb); l2.push(ww); d.wb = { v:1, list:l2 };
+    }
+    putWbMonth(d, ww, sm, em, auto, year);
   }).then(function(ok){
     if (!ok) return;
     closeSheet();
-    toast("🗓️ " + next.nm + " · " + year + "년 " + sm + "~" + (auto ? (em + "월(자동)") : (em + "월")) + " · " + cur + "/" + total + "쪽");
+    toast("🗓️ " + w.nm + " · " + year + "년 " + sm + "~" + (auto ? (em + "월(자동)") : (em + "월")) + " · " + cur + "/" + total + "쪽");
   });
 }
 
