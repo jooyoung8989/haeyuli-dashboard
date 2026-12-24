@@ -9026,6 +9026,492 @@ return {
 
 </script>
 
+<style id="hwb1224css">
+/* =====================================================================
+   2026-12-24 · ⏰ 대시보드 『📝 숙제』 탭 — Beaverlab 시간관리기 스타일
+   왼쪽: 다크 LCD 디지털 시계 + 무지개 원형 타이머 / 오른쪽: 화이트 체크보드 + 노란 슬라이드 스위치
+   ※ 기존 숙제(문제집·패드·영어대화·책·녹음·도장·다마고치·감정)는 프레임 아래 카드로 그대로 유지
+   ===================================================================== */
+#pane-homework.active{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-right:.2vh;}
+#pane-homework.active::-webkit-scrollbar{display:none;}
+.hwb-page{display:flex;flex-direction:column;gap:1.1vh;min-width:0;width:100%;}
+
+/* ---------- 화이트 데스크 가젯 프레임 (2열) ---------- */
+.hwb-frame{
+  position:relative;flex:0 0 auto;display:grid;grid-template-columns:minmax(0,37.5%) minmax(0,62.5%);
+  gap:1.3vh;padding:1.3vh;min-width:0;border-radius:3vh;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FCFCFA 55%,#F0F1F3 100%);
+  box-shadow:0 1.6vh 3.6vh rgba(55,65,81,.17),inset 0 -.45vh .7vh rgba(156,163,175,.22),inset 0 .3vh 0 #FFFFFF,0 0 0 .18vh rgba(209,213,219,.55);
+  height:calc(100dvh - 16.4vh);min-height:480px;
+}
+
+/* ---------- 왼쪽: 다크 LCD 시계 + 무지개 타이머 ---------- */
+.hwb-lcd{
+  position:relative;display:flex;flex-direction:column;gap:.5vh;min-width:0;min-height:0;padding:1.05vh 1.15vh 1.1vh;
+  border-radius:2.3vh;color:#F8FAFC;overflow:hidden;
+  background:radial-gradient(130% 95% at 50% 0%,#1B2537 0%,#0C1322 52%,#05070C 100%);
+  box-shadow:inset 0 0 0 .38vh #05070C,0 0 0 .32vh #394354,inset 0 1vh 3vh rgba(0,0,0,.62);
+}
+.hwb-lcd::after{content:"";position:absolute;left:-20%;right:-20%;top:-42%;height:60%;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(148,197,255,.13),rgba(148,197,255,0) 70%);pointer-events:none;}
+.hwb-ltop{display:flex;align-items:center;justify-content:space-between;gap:.5vh;flex:0 0 auto;min-width:0;}
+.hwb-ldate{font-size:max(calc(11.5px*var(--tf)),calc(1.45vh*var(--tx)));font-weight:900;color:#CBD5E1;letter-spacing:.04em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hwb-wds{display:flex;align-items:center;gap:.22vh;flex:0 0 auto;}
+.hwb-wd{font-style:normal;font-size:max(calc(10.5px*var(--tf)),calc(1.28vh*var(--tx)));font-weight:900;color:#7C8BA3;
+  width:2.35em;height:2.1em;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;line-height:1;}
+.hwb-wd.on{background:#F5B700;color:#111827;box-shadow:0 0 1vh rgba(245,183,0,.55);}
+.hwb-clockrow{display:flex;align-items:baseline;justify-content:center;gap:.55vh;flex:0 0 auto;min-width:0;}
+.hwb-clock{display:inline-flex;align-items:baseline;font-family:"SF Pro Display","DIN Alternate","Menlo","Consolas",monospace;
+  font-size:calc(6.9vh*(.72 + .28*var(--tx)));font-weight:900;line-height:.95;letter-spacing:.01em;color:#FFFFFF;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 1.6vh rgba(147,197,253,.55),0 0 .3vh rgba(255,255,255,.4);}
+.hwb-colon{font-style:normal;display:inline-block;margin:0 .02em;animation:hwbBlink 1s steps(1,end) infinite;color:#93C5FD;}
+@keyframes hwbBlink{0%,55%{opacity:1;}56%,100%{opacity:.18;}}
+.hwb-ampm{font-size:max(calc(12px*var(--tf)),calc(1.7vh*var(--tx)));font-weight:900;color:#FDE68A;white-space:nowrap;}
+.hwb-ssec{font-size:max(calc(12px*var(--tf)),calc(1.7vh*var(--tx)));font-weight:900;color:#94A3B8;font-variant-numeric:tabular-nums;min-width:1.5em;}
+
+.hwb-ringwrap{position:relative;flex:1 1 auto;min-height:110px;min-width:0;width:100%;}
+.hwb-ring{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;}
+.hwb-seg{transition:opacity .28s ease;opacity:1;}
+.hwb-seg.off{opacity:.12;}
+.hwb-ringwrap.fin .hwb-ring{animation:hwbRingPulse .62s ease-in-out infinite;}
+@keyframes hwbRingPulse{0%,100%{filter:drop-shadow(0 0 .2vh rgba(253,224,71,.2));transform:scale(1);}50%{filter:drop-shadow(0 0 1.6vh rgba(253,224,71,.95));transform:scale(1.035);}}
+.hwb-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1vh;pointer-events:none;text-align:center;width:66%;}
+.hwb-cico{font-size:max(calc(13px*var(--tf)),calc(2.1vh*var(--tx)));line-height:1;}
+.hwb-ctime{font-family:"SF Pro Display","DIN Alternate","Menlo","Consolas",monospace;
+  font-size:calc(5.6vh*(.7 + .3*var(--tx)));font-weight:900;color:#FFFFFF;line-height:1.02;font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;text-shadow:0 0 1.4vh rgba(147,197,253,.5);white-space:nowrap;}
+.hwb-cstate{font-size:max(calc(11px*var(--tf)),calc(1.38vh*var(--tx)));font-weight:900;color:#FDE68A;letter-spacing:.02em;white-space:nowrap;}
+.hwb-lcd.fin .hwb-ctime{color:#FDE68A;text-shadow:0 0 1.8vh rgba(245,183,0,.8);}
+.hwb-done{flex:0 0 auto;align-self:center;padding:.4vh 1.5vh;border-radius:999px;background:#FDE68A;color:#78350F;
+  font-size:max(calc(13px*var(--tf)),calc(1.72vh*var(--tx)));font-weight:900;white-space:nowrap;
+  box-shadow:0 .4vh 1.4vh rgba(245,183,0,.45);animation:hwbDonePulse .9s ease-in-out infinite;}
+.hwb-done[hidden]{display:none;}
+@keyframes hwbDonePulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+
+.hwb-presets{flex:0 0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4vh;}
+.hwb-pre{min-height:clamp(42px,5.8vh,50px);border-radius:1.1vh;background:#1B2537;color:#E2E8F0;
+  box-shadow:inset 0 0 0 .14vh #334155;font-family:inherit;font-weight:900;
+  font-size:max(calc(11.5px*var(--tf)),calc(1.42vh*var(--tx)));white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,transform .1s;}
+.hwb-pre:active{transform:scale(.96);}
+.hwb-pre.on{background:linear-gradient(180deg,#FFD23F,#F5B700);color:#111827;box-shadow:0 .3vh .9vh rgba(245,183,0,.45);}
+.hwb-adjust{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:.4vh;}
+.hwb-btn{min-height:clamp(42px,5.6vh,48px);border-radius:1.15vh;background:#1B2537;color:#F1F5F9;box-shadow:inset 0 0 0 .14vh #334155;
+  font-family:inherit;font-weight:900;font-size:max(calc(12px*var(--tf)),calc(1.55vh*var(--tx)));white-space:nowrap;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:.35vh;transition:transform .1s,background .15s;}
+.hwb-btn:active{transform:scale(.97);}
+.hwb-ctrls{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:.45vh;}
+.hwb-main{min-height:clamp(48px,6.8vh,58px);border-radius:1.3vh;background:linear-gradient(180deg,#FFD84A,#F5B700);color:#111827;
+  box-shadow:0 .5vh 1.4vh rgba(245,183,0,.42),inset 0 .18vh 0 rgba(255,255,255,.45);
+  font-size:max(calc(14.5px*var(--tf)),calc(2.05vh*var(--tx)));}
+.hwb-reset{min-height:clamp(48px,6.8vh,58px);border-radius:1.3vh;}
+.hwb-mute[aria-pressed="true"]{background:#334155;color:#CBD5E1;}
+
+/* ---------- 오른쪽: 화이트 숙제 체크보드 ---------- */
+.hwb-board{display:flex;flex-direction:column;min-width:0;min-height:0;gap:.55vh;padding:1.05vh 1.15vh .95vh;border-radius:2.3vh;
+  background:#FFFFFF;box-shadow:inset 0 0 0 .22vh #E5E7EB,0 .5vh 1.4vh rgba(55,65,81,.07);}
+.hwb-bhead{flex:0 0 auto;display:flex;align-items:center;gap:.7vh;min-width:0;}
+.hwb-btitle{display:flex;align-items:baseline;gap:.5vh;min-width:0;flex:1 1 auto;flex-wrap:wrap;row-gap:0;}
+.hwb-bem{font-size:calc(1.9vh*var(--tx));line-height:1;}
+.hwb-btitle b{font-size:max(calc(15px*var(--tf)),calc(2.05vh*var(--tx)));font-weight:900;color:#111827;letter-spacing:-.01em;white-space:nowrap;}
+.hwb-bdate{font-size:max(calc(11px*var(--tf)),calc(1.35vh*var(--tx)));font-weight:900;color:#4B5563;white-space:nowrap;}
+.hwb-bprog{flex:0 0 auto;display:flex;align-items:baseline;gap:.25vh;padding:.25vh 1vh;border-radius:999px;background:#FFF7DC;
+  box-shadow:inset 0 0 0 .14vh #FDE68A;font-weight:900;color:#78350F;}
+.hwb-bprog b{font-size:max(calc(16px*var(--tf)),calc(2.3vh*var(--tx)));color:#92400E;}
+.hwb-bprog span{font-size:max(calc(12px*var(--tf)),calc(1.55vh*var(--tx)));}
+.hwb-bprog.all{background:#FEF3C7;}
+.hwb-bar{flex:0 0 auto;height:clamp(9px,1.35vh,14px);border-radius:999px;background:#F1F3F5;box-shadow:inset 0 0 0 .14vh #E5E7EB;overflow:hidden;}
+.hwb-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFD84A,#F5B700);transition:width .35s ease;}
+.hwb-pads{flex:0 0 auto;}
+.hwb-pads .hw-padst{margin:0;}
+.hwb-secs{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  display:flex;flex-direction:column;gap:.55vh;padding-right:.12vh;}
+.hwb-secs::-webkit-scrollbar{display:none;}
+.hwb-sec{flex:0 0 auto;display:flex;flex-direction:column;gap:.18vh;padding:.35vh .4vh .4vh;border-radius:1.7vh;background:#FFFFFF;
+  box-shadow:inset 0 0 0 .16vh #E5E7EB;}
+.hwb-sech{display:flex;align-items:center;gap:.55vh;padding:.32vh .65vh;border-radius:1.15vh;min-width:0;}
+.hwb-sec.am .hwb-sech{background:#FFF7DC;}
+.hwb-sec.pm .hwb-sech{background:#EEF2FF;}
+.hwb-sect{flex:1 1 auto;min-width:0;}
+.hwb-sect b{font-size:max(calc(14px*var(--tf)),calc(1.85vh*var(--tx)));font-weight:900;color:#111827;letter-spacing:-.01em;white-space:nowrap;}
+.hwb-sec-c{flex:0 0 auto;font-size:max(calc(12px*var(--tf)),calc(1.5vh*var(--tx)));font-weight:900;color:#374151;background:#FFFFFF;
+  border-radius:999px;padding:.1vh .75vh;box-shadow:inset 0 0 0 .14vh #D1D5DB;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hwb-sec-c.ok{background:#F5B700;color:#111827;box-shadow:none;}
+.hwb-empty{padding:.8vh;text-align:center;font-size:max(calc(12px*var(--tf)),calc(1.4vh*var(--tx)));font-weight:800;color:#6B7280;}
+
+.hwb-row{display:flex;align-items:center;gap:max(5px,.6vh);min-width:0;padding:.35vh .45vh;border-radius:1.1vh;background:#FFFFFF;
+  box-shadow:inset 0 0 0 .12vh #F1F3F5;transition:background .2s ease;}
+.hwb-row + .hwb-row{margin-top:.15vh;}
+.hwb-row.done{background:#FFFBEB;box-shadow:inset 0 0 0 .14vh #FDE68A;}
+.hwb-row.moved{background:#F8FAFC;opacity:.82;}
+.hwb-num{flex:0 0 auto;width:clamp(24px,3.2vh,30px);height:clamp(24px,3.2vh,30px);border-radius:.75vh;background:#E0EDFF;color:#1D4ED8;
+  font-size:max(calc(11.5px*var(--tf)),calc(1.42vh*var(--tx)));font-weight:900;display:grid;place-items:center;line-height:1;font-variant-numeric:tabular-nums;}
+.hwb-row.done .hwb-num{background:#FDE68A;color:#78350F;}
+.hwb-ico{flex:0 0 auto;font-size:calc(2.1vh*var(--tx));line-height:1;width:1.35em;text-align:center;}
+.hwb-rtx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:.05vh;}
+.hwb-rl{display:flex;align-items:center;gap:.4vh;min-width:0;flex-wrap:wrap;row-gap:.1vh;}
+.hwb-rt{font-size:max(calc(14.5px*var(--tf)),calc(1.92vh*var(--tx)));font-weight:900;color:#111827;line-height:1.22;word-break:keep-all;
+  letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.hwb-row.done .hwb-rt{color:#374151;}
+.hwb-sub{flex:0 0 auto;font-size:max(calc(10.5px*var(--tf)),calc(1.15vh*var(--tx)));font-weight:900;color:#374151;background:#F3F4F6;
+  border-radius:.6vh;padding:.1vh .45vh;white-space:nowrap;}
+.hwb-row.done .hwb-sub{background:#FEF3C7;color:#78350F;}
+.hwb-chip{flex:0 0 auto;font-size:max(calc(10px*var(--tf)),calc(1.1vh*var(--tx)));font-weight:900;border-radius:999px;padding:.05vh .5vh;white-space:nowrap;}
+.hwb-chip.mv{background:#E2E8F0;color:#334155;}
+.hwb-chip.cy{background:#FFE4B5;color:#7C2D12;}
+.hwb-rmeta{font-size:max(calc(11px*var(--tf)),calc(1.3vh*var(--tx)));font-weight:800;color:#4B5563;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hwb-rbadge{display:inline-flex;flex-wrap:wrap;gap:.25vh;min-width:0;}
+.hwb-rex{flex:0 0 auto;display:flex;align-items:center;gap:.3vh;}
+.hwb-mini{display:inline-flex;align-items:center;justify-content:center;gap:.25vh;min-height:clamp(36px,4.6vh,42px);padding:0 .65vh;
+  border-radius:.9vh;background:#F8FAFC;box-shadow:inset 0 0 0 .14vh #CBD5E1;color:#1F2937;font-family:inherit;font-weight:900;
+  font-size:max(calc(11px*var(--tf)),calc(1.3vh*var(--tx)));text-decoration:none;white-space:nowrap;cursor:pointer;}
+.hwb-mini:active{transform:scale(.96);}
+.hwb-photo{background:#FFF7DC;box-shadow:inset 0 0 0 .14vh #FDE68A;color:#78350F;}
+.hwb-mv{min-width:clamp(36px,4.6vh,42px);padding:0 .35vh;}
+.hwb-mvbtn{}
+.hwb-sw{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-width:clamp(58px,8vh,70px);min-height:clamp(46px,5.8vh,52px);
+  padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.hwb-rail{position:relative;display:block;width:clamp(52px,7.2vh,62px);height:clamp(30px,4.2vh,36px);border-radius:999px;
+  background:#DCE0E5;box-shadow:inset 0 .22vh .5vh rgba(31,41,55,.22),inset 0 0 0 .16vh #C9CED6;transition:background .2s ease,box-shadow .2s ease;}
+.hwb-knob{position:absolute;top:3px;left:3px;width:calc(clamp(30px,4.2vh,36px) - 6px);height:calc(clamp(30px,4.2vh,36px) - 6px);border-radius:50%;
+  background:#FFFFFF;box-shadow:0 .25vh .6vh rgba(31,41,55,.32),inset 0 -.15vh .2vh rgba(156,163,175,.35);
+  display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;color:#B45309;
+  font-size:max(calc(12px*var(--tf)),calc(1.5vh*var(--tx)));line-height:1;
+  transition:left .22s cubic-bezier(.3,1.35,.5,1),background .2s ease;}
+.hwb-sw[aria-checked="true"] .hwb-rail{background:linear-gradient(180deg,#FFD84A,#F5B700);box-shadow:inset 0 .22vh .5vh rgba(146,64,14,.28),0 .25vh .8vh rgba(245,183,0,.45);}
+.hwb-sw[aria-checked="true"] .hwb-knob{left:calc(100% - clamp(30px,4.2vh,36px) + 3px);background:#FFFBEB;}
+.hwb-sw:active .hwb-rail{transform:scale(.96);}
+
+.hwb-reward{flex:0 0 auto;display:flex;align-items:center;gap:.6vh;min-width:0;padding:.55vh .8vh;border-radius:1.4vh;background:#FFFBEB;
+  box-shadow:inset 0 0 0 .16vh #FDE68A;}
+.hwb-rw-h{flex:0 0 auto;font-size:max(calc(12.5px*var(--tf)),calc(1.55vh*var(--tx)));font-weight:900;color:#92400E;white-space:nowrap;}
+.hwb-rw-tx{flex:0 0 auto;font-size:max(calc(12px*var(--tf)),calc(1.45vh*var(--tx)));font-weight:800;color:#374151;white-space:nowrap;}
+.hwb-rw-tx b{font-weight:900;color:#111827;}
+.hwb-rw-all{flex:0 0 auto;font-size:max(calc(12.5px*var(--tf)),calc(1.55vh*var(--tx)));font-weight:900;color:#92400E;white-space:nowrap;}
+.hwb-rw-note{flex:1 1 auto;min-width:0;text-align:right;font-size:max(calc(11px*var(--tf)),calc(1.32vh*var(--tx)));font-weight:800;color:#6B7280;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---------- 프레임 아래: 🎙️ 책 읽기 녹음 (분리) · 기존 카드들 ---------- */
+.hwb-rec{flex:0 0 auto;}
+.hwb-rec .krec-wrap{margin-top:.6vh;}
+.hwb-page > .hw-momsay{flex:0 0 auto;}
+.hwb-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh;align-items:start;}
+.hwb-cards > .hw-card{min-width:0;flex:0 0 auto;}
+.hwb-cards > .hw-moodbox{grid-column:1 / -1;}
+
+/* ---------- 좁은 화면: 위(시계+타이머) → 아래(오전/오후 체크보드) 세로 스택 ---------- */
+@media (max-width:900px){
+  .hwb-frame{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;gap:.9vh;padding:1.1vh;border-radius:2.5vh;}
+  .hwb-lcd{padding:1.1vh 1.2vh 1.2vh;border-radius:2vh;}
+  .hwb-ringwrap{flex:0 0 auto;height:min(35vh,330px);}
+  .hwb-board{min-height:0;border-radius:2vh;padding:1vh 1.05vh .9vh;}
+  .hwb-secs{overflow:visible;}
+  .hwb-cards{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:640px){
+  .hwb-frame{padding:1vh;border-radius:2.2vh;}
+  .hwb-cards{grid-template-columns:minmax(0,1fr);}
+  .hwb-page{gap:.9vh;}
+  .hwb-row{flex-wrap:wrap;row-gap:.3vh;padding:.4vh .45vh;}
+  .hwb-rex{order:6;flex:1 1 100%;justify-content:flex-start;}
+  .hwb-row .hwb-sw{margin-left:auto;}
+  .hwb-rw-note{display:none;}
+}
+/* 아주 큰 글씨(아주 크게)에서도 왼쪽 패널이 넘치지 않게 */
+@media (min-width:901px) and (max-height:700px){
+  .hwb-ringwrap{min-height:90px;}
+  .hwb-ltop .hwb-wd{width:2.15em;}
+}
+</style>
+
+<script id="hwb1224js">
+/* =====================================================================
+   2026-12-24 · ⏰ Beaverlab 스타일 시간관리기 — 다크 LCD 시계 + 무지개 원형 타이머
+   · 기기별 임시 상태만 저장한다: localStorage "haeyuli.hwtimer.v1"
+     (가족 동기화 문서·기존 핵심 localStorage 키는 건드리지 않는다)
+   · 남은 시간은 Date.now() 기준(endAt)이라 탭을 옮겼다 돌아와도 정확하다
+   · setInterval 은 이 모듈에서 딱 하나만 돌린다 (누수 없음)
+   ===================================================================== */
+window.HWBM = (function(){
+"use strict";
+var KEY = "haeyuli.hwtimer.v1";
+var PRESETS = [10, 15, 20, 30, 45, 60];
+var DEF_MIN = 20;
+var S = { total: DEF_MIN * 60, remain: DEF_MIN * 60, endAt: 0, running: false, finished: false, muted: false };
+var TICK = 0, audioCtx = null, lastClock = "", lastWd = -1, lastTime = "", lastState = "__", lastSec = "";
+
+function num(v, fb){ var n = Number(v); return isFinite(n) ? n : fb; }
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmt(sec){
+  sec = Math.max(0, Math.round(num(sec, 0)));
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return (m < 10 ? "0" + m : "" + m) + ":" + pad2(s);
+}
+function load(){
+  try {
+    var v = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!v || typeof v !== "object") return;
+    var t = clamp(num(v.total, S.total), 60, 7200);
+    S.total = t; S.muted = !!v.muted;
+    if (v.running && num(v.endAt, 0) > 0){
+      S.running = true; S.endAt = num(v.endAt);
+      S.remain = Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000));
+      if (S.remain <= 0){ S.running = false; S.endAt = 0; S.remain = 0; S.finished = true; }
+    } else {
+      S.running = false; S.endAt = 0;
+      S.remain = clamp(num(v.remain, t), 0, t);
+      S.finished = S.remain <= 0;
+    }
+  } catch(e){}
+}
+function save(){
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v:1, total:S.total, remain:S.remain, endAt:S.endAt,
+      running:S.running, finished:S.finished, muted:S.muted }));
+  } catch(e){}
+}
+function remNow(){
+  if (S.running && S.endAt) return Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000));
+  return Math.max(0, S.remain);
+}
+function stateTxt(){
+  if (S.finished) return "시간 끝!";
+  if (S.running) return "집중 시간";
+  if (S.remain < S.total) return "멈췄어요";
+  return "준비됐어?";
+}
+function icoTxt(){
+  if (S.finished) return "⏰";
+  if (S.running) return "⏳";
+  return S.remain < S.total ? "⏸" : "⏳";
+}
+function litCount(rem){
+  if (S.finished || S.total <= 0) return 0;
+  return Math.floor(clamp(rem / S.total, 0, 1) * 60 + 1e-6);
+}
+
+/* 왼쪽 LCD 패널 마크업 — render() 안에서 HWPLAN 이 불러 쓴다 */
+function lcdHTML(){
+  var now = new Date();
+  var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  var h12 = h % 12; if (h12 === 0) h12 = 12;
+  var dd = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+  var wd = now.getDay(), WN = ["일","월","화","수","목","금","토"], chips = "";
+  for (var i = 0; i < 7; i++) chips += '<i class="hwb-wd' + (i === wd ? " on" : "") + '" data-wd="' + i + '">' + WN[i] + '</i>';
+  var rem = remNow(), lit = litCount(rem), segs = "";
+  for (i = 0; i < 60; i++){
+    segs += '<line class="hwb-seg' + (i >= lit ? " off" : "") + '" x1="100" y1="17" x2="100" y2="39" stroke="hsl(' +
+      Math.round(i * 6) + ',92%,61%)" stroke-width="10" stroke-linecap="round" transform="rotate(' + (i * 6) + ' 100 100)"/>';
+  }
+  var pre = "";
+  for (i = 0; i < PRESETS.length; i++){
+    var pm = PRESETS[i], on = S.total === pm * 60;
+    pre += '<button type="button" class="hwb-pre' + (on ? " on" : "") + '" data-hwbmin="' + pm + '" aria-pressed="' + (on ? "true" : "false") + '">' + pm + '분</button>';
+  }
+  return '<div class="hwb-lcd' + (S.finished ? " fin" : "") + '" id="hwbLcd" aria-label="시간관리기 시계와 타이머">' +
+      '<div class="hwb-ltop">' +
+        '<span class="hwb-ldate" id="hwbDate">' + dd + '</span>' +
+        '<span class="hwb-wds" id="hwbWds" role="group" aria-label="요일">' + chips + '</span>' +
+      '</div>' +
+      '<div class="hwb-clockrow">' +
+        '<span class="hwb-clock"><span id="hwbCh">' + h12 + '</span><i class="hwb-colon" aria-hidden="true">:</i><span id="hwbCm">' + pad2(m) + '</span></span>' +
+        '<span class="hwb-ampm" id="hwbAmpm">' + (h < 12 ? "오전" : "오후") + '</span>' +
+        '<span class="hwb-ssec" id="hwbSec" aria-label="초">' + pad2(s) + '</span>' +
+      '</div>' +
+      '<div class="hwb-ringwrap' + (S.finished ? " fin" : "") + '" id="hwbRingWrap">' +
+        '<svg class="hwb-ring" viewBox="0 0 200 200" role="img" aria-label="남은 시간 원형 타이머">' +
+          '<circle cx="100" cy="100" r="72" fill="none" stroke="#263248" stroke-width="1.2"/>' +
+          '<g id="hwbSegs">' + segs + '</g>' +
+        '</svg>' +
+        '<div class="hwb-center">' +
+          '<span class="hwb-cico" id="hwbCIco" aria-hidden="true">' + icoTxt() + '</span>' +
+          '<span class="hwb-ctime" id="hwbTTime">' + fmt(rem) + '</span>' +
+          '<span class="hwb-cstate" id="hwbTState">' + stateTxt() + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="hwb-done" id="hwbDone" role="status" aria-live="polite"' + (S.finished ? '' : ' hidden') + '>⏰ 시간 끝! 잘했어요!</div>' +
+      '<div class="hwb-presets" role="group" aria-label="시간 고르기">' + pre + '</div>' +
+      '<div class="hwb-adjust">' +
+        '<button type="button" class="hwb-btn" data-hwbadj="-5" aria-label="5분 줄이기">−5분</button>' +
+        '<button type="button" class="hwb-btn" data-hwbadj="5" aria-label="5분 늘리기">+5분</button>' +
+        '<button type="button" class="hwb-btn hwb-mute" id="hwbMute" data-hwbmute="1" aria-pressed="' + (S.muted ? "true" : "false") + '">' + (S.muted ? "🔇" : "🔊") + ' 소리</button>' +
+      '</div>' +
+      '<div class="hwb-ctrls">' +
+        '<button type="button" class="hwb-btn hwb-main" id="hwbMain" data-hwbtoggle="1">' + (S.running ? "⏸ 일시정지" : "▶ 시작") + '</button>' +
+        '<button type="button" class="hwb-btn hwb-reset" data-hwbreset="1">↺ 리셋</button>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ---------- 소리: 띵동 알람 (Web Audio · 음소거면 재생 안 함) ---------- */
+function unlock(){
+  try {
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    if (!audioCtx) audioCtx = new C();
+    if (audioCtx.state === "suspended"){ try { audioCtx.resume(); } catch(e){} }
+  } catch(e){}
+}
+function playAlarm(){
+  if (S.muted) return;
+  try {
+    unlock();
+    var ac = audioCtx; if (!ac) return;
+    var t0 = ac.currentTime + 0.06;
+    var seq = [[880, 0], [660, .26], [880, .62], [660, .88], [880, 1.24], [660, 1.5]];
+    for (var i = 0; i < seq.length; i++){
+      (function(fr, at){
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(fr, t0 + at);
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(0.3, t0 + at + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 0.24);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0 + at); o.stop(t0 + at + 0.27);
+      })(seq[i][0], seq[i][1]);
+    }
+  } catch(e){}
+}
+
+/* ---------- 그리기 갱신 ---------- */
+function update(){
+  var now = new Date();
+  var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  var h12 = h % 12; if (h12 === 0) h12 = 12;
+  var ck = h12 + ":" + pad2(m);
+  if (ck !== lastClock){
+    lastClock = ck;
+    var eh = document.getElementById("hwbCh"), em = document.getElementById("hwbCm"), ea = document.getElementById("hwbAmpm");
+    if (eh) eh.textContent = h12;
+    if (em) em.textContent = pad2(m);
+    if (ea) ea.textContent = h < 12 ? "오전" : "오후";
+  }
+  var ss = pad2(s);
+  if (ss !== lastSec){ lastSec = ss; var es = document.getElementById("hwbSec"); if (es) es.textContent = ss; }
+  var wd = now.getDay();
+  if (wd !== lastWd){
+    lastWd = wd;
+    var ed = document.getElementById("hwbDate");
+    if (ed) ed.textContent = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+    var wds = document.querySelectorAll("#hwbWds .hwb-wd");
+    for (var k = 0; k < wds.length; k++) wds[k].classList.toggle("on", Number(wds[k].getAttribute("data-wd")) === wd);
+  }
+  /* 타이머 — 백그라운드에서 돌아와도 endAt(Date.now) 기준이라 정확하다 */
+  var rem = remNow();
+  if (S.running && rem <= 0){
+    S.remain = 0; S.running = false; S.endAt = 0; S.finished = true; save();
+    playAlarm();
+    rem = 0;
+  }
+  var t = document.getElementById("hwbTTime"); if (!t) return;   /* 다른 탭을 보고 있으면 여기까지 */
+  var txt = fmt(rem);
+  if (txt !== lastTime){ lastTime = txt; t.textContent = txt; }
+  var stt = stateTxt();
+  if (stt !== lastState){
+    lastState = stt;
+    var stEl = document.getElementById("hwbTState"); if (stEl) stEl.textContent = stt;
+    var ic = document.getElementById("hwbCIco"); if (ic) ic.textContent = icoTxt();
+    var lcd = document.getElementById("hwbLcd"); if (lcd) lcd.classList.toggle("fin", S.finished);
+    var rw = document.getElementById("hwbRingWrap"); if (rw) rw.classList.toggle("fin", S.finished);
+    var dn = document.getElementById("hwbDone"); if (dn) dn.hidden = !S.finished;
+    var mb = document.getElementById("hwbMain"); if (mb) mb.textContent = S.running ? "⏸ 일시정지" : "▶ 시작";
+    var mu = document.getElementById("hwbMute");
+    if (mu){ mu.setAttribute("aria-pressed", S.muted ? "true" : "false"); mu.textContent = (S.muted ? "🔇" : "🔊") + " 소리"; }
+    var pr = document.querySelectorAll("#pane-homework .hwb-pre");
+    for (var j = 0; j < pr.length; j++){
+      var on = Number(pr[j].getAttribute("data-hwbmin")) * 60 === S.total;
+      pr[j].classList.toggle("on", on);
+      pr[j].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+  }
+  var g = document.getElementById("hwbSegs");
+  if (g){
+    var lit = litCount(rem), ch = g.children;
+    for (var i = 0; i < ch.length; i++){
+      var off = i >= lit;
+      if (ch[i].classList.contains("off") !== off) ch[i].classList.toggle("off", off);
+    }
+  }
+}
+function refresh(){
+  lastClock = ""; lastWd = -1; lastTime = ""; lastState = "__"; lastSec = "";
+  update();
+}
+
+/* ---------- 조작 ---------- */
+function setPreset(min){
+  S.total = clamp(Math.round(num(min, DEF_MIN)) * 60, 60, 7200);
+  S.remain = S.total; S.running = false; S.endAt = 0; S.finished = false;
+  save(); refresh();
+}
+function adjust(dm){
+  var d = num(dm, 0) * 60; if (!d) return;
+  if (S.running){
+    var nr = clamp(remNow() + d, 30, 7200);
+    S.endAt = Date.now() + nr * 1000;
+    S.remain = nr;
+    S.total = Math.max(nr, clamp(S.total + d, 60, 7200));
+  } else {
+    S.total = clamp(S.total + d, 60, 7200);
+    S.remain = clamp(S.remain + d, 30, S.total);
+    S.finished = false;
+  }
+  save(); refresh();
+}
+function toggleRun(){
+  if (S.running){
+    S.remain = remNow(); S.running = false; S.endAt = 0;
+    if (S.remain <= 0){ S.remain = S.total; }
+    S.finished = false; save(); refresh(); return;
+  }
+  if (S.finished || S.remain <= 0){ S.remain = S.total; S.finished = false; }
+  S.running = true; S.endAt = Date.now() + S.remain * 1000;
+  save(); refresh();
+}
+function reset(){
+  S.running = false; S.endAt = 0; S.remain = S.total; S.finished = false;
+  save(); refresh();
+}
+function onClick(e){
+  var t = e.target; if (!t || !t.closest) return;
+  var pm = t.closest("[data-hwbmin]");
+  if (pm){ e.preventDefault(); unlock(); setPreset(pm.getAttribute("data-hwbmin")); return; }
+  var adj = t.closest("[data-hwbadj]");
+  if (adj){ e.preventDefault(); unlock(); adjust(adj.getAttribute("data-hwbadj")); return; }
+  var tg = t.closest("[data-hwbtoggle]");
+  if (tg){ e.preventDefault(); unlock(); toggleRun(); return; }
+  var rs = t.closest("[data-hwbreset]");
+  if (rs){ e.preventDefault(); reset(); return; }
+  var mu = t.closest("[data-hwbmute]");
+  if (mu){ e.preventDefault(); S.muted = !S.muted; save(); refresh(); return; }
+}
+
+function init(){
+  load();
+  if (!TICK) TICK = setInterval(update, 250);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) update(); });
+  window.addEventListener("pagehide", save);
+  document.addEventListener("pointerdown", unlock, { passive:true });
+  document.addEventListener("touchstart", unlock, { passive:true });
+  document.addEventListener("keydown", unlock);
+  var pane = document.getElementById("pane-homework");
+  if (pane && !pane.__hwbB){ pane.__hwbB = 1; pane.addEventListener("click", onClick); }
+  update();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+
+return { lcdHTML: lcdHTML, refresh: refresh, update: update,
+  state: function(){ return { total:S.total, remain:remNow(), running:S.running, finished:S.finished, muted:S.muted }; },
+  setPreset: setPreset, toggle: toggleRun, reset: reset };
+})();
+</script>
+
 <script id="hw1126js">
 /* =====================================================================
    📝 숙제 · 📅 출석 — 해율이 스터디 보드(haeyuli-english-board.html)와 같은 기록
@@ -10100,7 +10586,6 @@ function bookCardHTML(st){
     '</div>' +
     '<div class="bkm-grid">' + cells + '</div>' +
     '<div class="shw-hint">' + bm.m + '월 ' + bm.y + ' · 진한 칸 = 두 권 읽은 날</div>' +
-    krecAreaHTML() +
     '</div>';
 }
 /* =====================================================================
@@ -10198,39 +10683,122 @@ function padStudyRowHTML(ds){
     '<span class="em" aria-hidden="true">📚</span><b>오늘의 학습지</b>' +
     '<span class="tx">' + esc(lb) + '</span></div>';
 }
+/* =====================================================================
+   2026-12-24 · ⏰ Beaverlab 시간관리기 스타일 숙제 화면
+   왼쪽: 다크 LCD 시계 + 무지개 원형 타이머 (window.HWBM)
+   오른쪽: ☀️ 오전 / 🌙 오후 숙제 체크보드 + 노란 슬라이드 스위치
+   · 항목·토글·사진·미루기·보드 열기·축하·알림은 모두 기존 로직(data-hwtog 등)을 그대로 쓴다
+   ===================================================================== */
+function hwbSecList(st, key){
+  var out = [], i;
+  for (i = 0; i < st.list.length; i++) if (shwSlotOf(st.list[i]) === key) out.push(st.list[i]);
+  return out;
+}
+function hwbGoOf(it){
+  return it.go && it.go.length ? (it.go[0] === "study" && it.go[1] ? it.go[1] : it.go[0]) : "home";
+}
+function hwbRowHTML(it, st, n){
+  var id = String(it.id), on = !!st.done[id], mv = !!it.moved, cy = !!it.carry;
+  var isWb = id.indexOf("wb:") === 0, wid = isWb ? id.slice(3) : "";
+  var book = isBookId(id);
+  var em = (SHW && SHW.subEm) ? SHW.subEm(it.s) : "📘";
+  var badge = "";
+  if (isWb && SHW && SHW.stampBadge) badge = SHW.stampBadge(id, st.date) || "";
+  var parts = String(it.t == null ? "" : it.t).split("·");
+  var nm = (parts[0] || "").trim() || String(it.t || "숙제");
+  var meta = parts.length > 1 ? parts.slice(1).join("·").trim() : "";
+  var extras = "";
+  if (isWb){
+    extras += '<button type="button" class="hwb-mini hwb-photo" data-shwphoto="' + esc(id) + '" data-shwwid="' + esc(wid) +
+      '" aria-label="' + esc(nm) + ' 푼 페이지 사진 올리기">📷 사진</button>';
+  } else {
+    extras += '<a class="hwb-mini hwb-open" href="' + BOARD + "#" + esc(hwbGoOf(it)) + '" aria-label="' + esc(nm) +
+      ' 스터디 보드로 열기">열기 ▶</a>';
+    if (!book) extras += '<button type="button" class="hwb-mini hwb-mv" data-hwmv="' + esc(id) +
+      '" aria-label="' + (mv ? "미루기 취소" : "내일로 미루기") + '">' + (mv ? "↩︎" : "➡️") + '</button>';
+  }
+  return '<div class="hwb-row' + (on ? " done" : "") + (mv ? " moved" : "") + '" data-hwbrow="' + esc(id) + '">' +
+      '<span class="hwb-num" aria-hidden="true">' + n + '</span>' +
+      '<span class="hwb-ico" aria-hidden="true">' + em + '</span>' +
+      '<div class="hwb-rtx">' +
+        '<div class="hwb-rl"><b class="hwb-rt">' + esc(nm) + '</b>' +
+          (it.s ? '<span class="hwb-sub">' + esc(it.s) + '</span>' : "") +
+          (mv ? '<span class="hwb-chip mv">내일로 미룸</span>' : "") +
+          (cy ? '<span class="hwb-chip cy">어제 미뤄 둔 숙제</span>' : "") + '</div>' +
+        (meta ? '<span class="hwb-rmeta">' + esc(meta) + '</span>' : "") +
+        (badge ? '<span class="hwb-rbadge">' + badge + '</span>' : "") +
+      '</div>' +
+      '<div class="hwb-rex">' + extras + '</div>' +
+      '<button type="button" class="hwb-sw" role="switch" aria-checked="' + (on ? "true" : "false") + '" data-hwtog="' + esc(id) +
+        '" aria-label="' + esc(nm) + (on ? " 완료 취소" : " 완료") + '"><span class="hwb-rail"><i class="hwb-knob" aria-hidden="true">' + (on ? "✓" : "") + '</i></span></button>' +
+    '</div>';
+}
+function hwbSlotHTML(st, key, em, nm){
+  var list = hwbSecList(st, key), act = 0, done = 0, i, rows = "";
+  for (i = 0; i < list.length; i++){
+    if (list[i].moved) continue;
+    act++;
+    if (st.done[list[i].id]) done++;
+  }
+  for (i = 0; i < list.length; i++) rows += hwbRowHTML(list[i], st, i + 1);
+  return '<section class="hwb-sec ' + key + '" aria-label="' + nm + ' 숙제">' +
+      '<div class="hwb-sech"><span class="hwb-sect"><b>' + em + " " + nm + ' 숙제</b></span>' +
+        '<span class="hwb-sec-c' + (act && done === act ? " ok" : "") + '">' + done + " / " + act + '</span></div>' +
+      (rows || '<div class="hwb-empty">' + em + " " + nm + ' 숙제는 없어요</div>') +
+    '</section>';
+}
+function hwbRewardHTML(st){
+  var l = [];
+  try { l = momSayLines(); } catch(e){ l = []; }
+  var msg = st.all ? '<b class="hwb-rw-all">🎉 전부 끝! +500원 🐷</b>'
+    : '<span class="hwb-rw-tx">오늘 <b>' + st.n + " / " + st.total + '</b> 완료 · 다 하면 <b>+500원 🐷</b></span>';
+  var extra = (l && l.length) ? '<span class="hwb-rw-note">' + l[0].em + " " + esc(l[0].tx) + '</span>'
+    : '<span class="hwb-rw-note">⭐ 별 ' + starTotal() + '개</span>';
+  return '<div class="hwb-reward" id="hwbReward"><b class="hwb-rw-h">🏆 오늘 보상</b>' + msg + extra + '</div>';
+}
+function hwbBoardHTML(st){
+  var pct = st.total ? Math.round(st.n / st.total * 100) : 0;
+  var d = new Date();
+  return '<div class="hwb-board">' +
+      '<div class="hwb-bhead">' +
+        '<div class="hwb-btitle"><span class="hwb-bem" aria-hidden="true">📋</span><b>' + esc(kidName()) + '의 오늘 숙제</b>' +
+          '<span class="hwb-bdate">' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DAYN[dayIdx()] + '요일</span></div>' +
+        '<div class="hwb-bprog' + (st.all ? " all" : "") + '"><b>' + st.n + "</b><span>/ " + st.total + "</span></div>" +
+      '</div>' +
+      '<div class="hwb-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="hwb-pads">' + padStudyRowHTML() + '</div>' +
+      '<div class="hwb-secs">' +
+        hwbSlotHTML(st, "am", "☀️", "오전") +
+        hwbSlotHTML(st, "pm", "🌙", "오후") +
+      '</div>' +
+      hwbRewardHTML(st) +
+    '</div>';
+}
+function hwbRecCardHTML(){
+  return '<div class="hw-card hwb-rec" id="hwRecCard">' +
+      '<div class="hw-pethd"><b>🎙️ 책 읽기 녹음</b><span class="hw-hint">책을 소리 내어 읽고 엄마한테 보내요</span></div>' +
+      krecAreaHTML() +
+    '</div>';
+}
 function render(){
   var box = $("pane-homework");
   if (!box) return;
-  var st = status(), d = new Date();
-  var pct = st.total ? Math.round(st.n / st.total * 100) : 0;
+  var st = status();
   var html =
-    '<div class="hw-wrap">' +
-      '<div class="hw-col">' +
-        '<div class="hw-card hw-banner">' +
-          '<div class="hw-bh"><b>✨ ' + esc(kidName()) + '의 오늘 네 가지</b>' +
-            '<span class="hw-date">' + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + DAYN[dayIdx()] + '요일</span></div>' +
-          '<div class="hw-sum"><span class="hw-num"><b>' + st.n + "</b> / " + st.total + ' 개 완료</span>' +
-            (st.all ? '<span class="hw-doneall">🎉 전부 끝! +500원 🐷</span>'
-              : (st.moved && st.n === st.total ? '<span class="hw-hint">➡️ ' + st.moved + "개는 내일로 미뤘어요</span>"
-                : '<span class="hw-hint">①문제집 ②패드 ③영어대화 ④책 2권</span>')) + "</div>" +
-          '<div class="hw-bar"><i style="width:' + pct + '%"></i></div>' +
-        "</div>" +
+    '<div class="hwb-page">' +
+      '<div class="hwb-frame">' + (window.HWBM ? HWBM.lcdHTML() : "") + hwbBoardHTML(st) + '</div>' +
+      hwbRecCardHTML() +
+      momSayHTML() +
+      '<div class="hwb-cards">' +
         shelfHTML(st) +
-        '<div class="hw-card hw-listbox"><div class="hw-pethd"><b>☀️🌙 오늘의 숙제</b>' +
-          '<span class="hw-hint">' + st.n + "/" + st.total + ' 완료</span></div>' +
-          padStudyRowHTML() +
-          slotRowsHTML(st, "am", "☀️", "오전") + slotRowsHTML(st, "pm", "🌙", "오후") +
-        "</div>" +
-      "</div>" +
-      '<div class="hw-col">' +
-        momSayHTML() +
         bookCardHTML(st) +
         petCardHTML(st) +
         moodHTML() +
-      "</div>" +
-    "</div>";
+      '</div>' +
+    '</div>';
   box.innerHTML = html;
   shwFillPhotos();
+  try { if (window.HWBM) HWBM.refresh(); } catch(e){}
 }
 /* 표지·사진 알맹이가 늦게 도착하면 — 전체 innerHTML 을 다시 그리지 않고 그 칸만 채운다
    (다시 그리면 아이가 누르던 버튼이 사라져 클릭이 씹혔다) */
