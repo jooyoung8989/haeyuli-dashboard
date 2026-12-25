@@ -692,6 +692,14 @@ button, input, select{ font-family:inherit; }
   color:#e9e3f3; font-weight:800; font-size:12.5px; cursor:pointer; margin:4px 0 2px; }
 .bk-empty{ padding:26px 10px; text-align:center; color:#a9a2ba; font-size:12.5px; font-weight:700; line-height:1.6; }
 .bk-load{ padding:26px 10px; text-align:center; color:#cfc8dc; font-size:12.5px; font-weight:700; }
+  .bk-err{ padding:24px 12px 26px; text-align:center; color:#cfc8dc; }
+  .bk-err-ico{ font-size:32px; line-height:1; margin-bottom:8px; }
+  .bk-err-t{ font-size:14px; font-weight:900; color:#fffaf2; margin-bottom:4px; }
+  .bk-err-s{ font-size:12px; font-weight:700; color:#a9a2ba; line-height:1.5; margin-bottom:14px; }
+  .bk-err-r{ font-size:11px; font-weight:700; color:#8f88a0; margin-top:-8px; margin-bottom:12px; }
+  .bk-retry{ display:inline-flex; align-items:center; justify-content:center; gap:6px; height:44px; padding:0 22px; border-radius:999px; border:0;
+    background:linear-gradient(135deg,#ffd166,#ffb347); color:#2a1d00; font-size:14px; font-weight:900; cursor:pointer; }
+  .bk-retry:active{ transform:scale(.97); }
 #app[data-book="1"] .caption{ border-color:rgba(255,212,122,.35); }
 @media (max-width: 350px){
   .bsheet{ padding:10px 8px calc(8px + var(--safe-b)); }
@@ -1015,7 +1023,7 @@ button, input, select{ font-family:inherit; }
     charging: false
   };
 
-  var FAM = { code:'', doc:null, at:0, status:'loading', err:'', inflight:null };
+  var FAM = { code:'', doc:null, at:0, status:'loading', err:'', inflight:null, inflightCode:null, seq:0 };
   var WTH = { data:null, at:0, inflight:null };
 
   /* ---------------- clock + battery ---------------- */
@@ -1257,12 +1265,21 @@ button, input, select{ font-family:inherit; }
     return null;
   }
 
-  var SPEAK = { token:0, timer:0, fallback:0, utter:null, keep:0 };
+  var SPEAK = { token:0, timer:0, fallback:0, utter:null, keep:0, last:null, blocked:false };
   function stopSpeak(){
     SPEAK.token++;
     clearTimeout(SPEAK.timer); clearTimeout(SPEAK.fallback);
     if (SPEAK.keep){ clearInterval(SPEAK.keep); SPEAK.keep = 0; }
     try{ if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); }catch(e){}
+  }
+
+  /* 마지막 문장 다시 듣기 — 소리가 잠겼을 때(not-allowed 등) 원형 화면을 톡 누르면 부른다.
+     사용자 탭(제스처) 안에서 호출해야 소리 권한이 열린다. */
+  function replaySpeak(){
+    var o = SPEAK.last;
+    if (!o || !o.main) return false;
+    say({ main:o.main, sub:o.sub || '', parts:(o.parts && o.parts.length) ? o.parts : null, replay:true });
+    return true;
   }
 
   function say(opts){
@@ -1271,6 +1288,8 @@ button, input, select{ font-family:inherit; }
     loadVoices();
     var my = ++SPEAK.token;
     var modeLang = S.mode === 'emma' ? 'en-US' : 'ko-KR';
+    SPEAK.blocked = false;
+    SPEAK.last = { main: opts.main || '', sub: opts.sub || '', parts: (opts.parts && opts.parts.length) ? opts.parts : null };
     showCaption(opts.main || '', opts.sub || '', { type:true, interval: opts.interval });
     setState('speaking');
     var parts = (opts.parts && opts.parts.length) ? opts.parts
@@ -1284,8 +1303,20 @@ button, input, select{ font-family:inherit; }
       if (opts.after){ try{ opts.after(); }catch(e){} }
       if (my === SPEAK.token && S.state === 'speaking') setState('idle');
     }
+    /* 소리가 잠겼을 때(not-allowed·security 등): 자막은 그대로 두고, 화면을 톡 누르면 '다시 듣기'하게 안내만 한다 */
+    function blockedSpeak(errName){
+      if (my !== SPEAK.token || SPEAK.blocked) return;
+      clearTimeout(SPEAK.timer); clearTimeout(SPEAK.fallback);
+      if (SPEAK.keep){ clearInterval(SPEAK.keep); SPEAK.keep = 0; }
+      SPEAK.blocked = true;
+      finishTyping();
+      if (S.state === 'speaking') setState('idle');
+      var hint = $('#talkHint');
+      if (hint) hint.textContent = '소리가 잠겼어요 — 화면을 톡 누르면 다시 들려줄게요';
+      toast('🔊 소리가 잠겼어요' + (errName ? ' (' + errName + ')' : '') + ' — 화면을 톡 누르면 다시 들려줄게요');
+    }
     function nextPart(){
-      if (my !== SPEAK.token) return;
+      if (my !== SPEAK.token || SPEAK.blocked) return;
       if (idx >= parts.length){ finishSpeak(); return; }
       var p = parts[idx++];
       var text = stripEmoji(p.text || '');
@@ -1294,6 +1325,13 @@ button, input, select{ font-family:inherit; }
         SPEAK.timer = setTimeout(nextPart, wait0);
         return;
       }
+      var donePart = false;
+      function partDone(){
+        if (donePart || my !== SPEAK.token) return;
+        donePart = true;
+        clearTimeout(SPEAK.fallback);
+        SPEAK.timer = setTimeout(nextPart, 130);
+      }
       try{
         var u = new SpeechSynthesisUtterance(text);
         u.lang = p.lang || modeLang;
@@ -1301,23 +1339,28 @@ button, input, select{ font-family:inherit; }
         u.pitch = (p.pitch !== undefined) ? p.pitch : (S.mode === 'emma' ? 1.04 : 1.22);
         u.volume = 1;
         var v = pickVoice(u.lang); if (v) u.voice = v;
-        var donePart = false;
-        function partDone(){
+        u.onend = partDone;
+        u.onerror = function(ev){
           if (donePart || my !== SPEAK.token) return;
-          donePart = true;
-          clearTimeout(SPEAK.fallback);
-          SPEAK.timer = setTimeout(nextPart, 130);
-        }
-        u.onend = partDone; u.onerror = partDone;
+          var er = String((ev && ev.error) || '');
+          if (er === 'not-allowed' || er === 'security' || er === 'NotAllowedError'){ donePart = true; blockedSpeak(er); return; }
+          partDone();
+        };
         SPEAK.utter = u;
-        SPEAK.fallback = setTimeout(partDone, Math.min(5200, Math.max(1400, text.length * 95)));
+        /* 안전 타임아웃: onend 가 오지 않아도 문장 길이에 비례해 다음으로 넘어간다.
+           (예전 5.2초 상한은 긴 한국어·영어 답변을 중간에 끊고 idle 로 되돌렸다) */
+        SPEAK.fallback = setTimeout(partDone, Math.min(24000, Math.max(2500, text.length * 140 + 1800)));
         window.speechSynthesis.speak(u);
         resumeSpeech();
         if (!SPEAK.keep) SPEAK.keep = setInterval(function(){
           if (my !== SPEAK.token){ return; }
           try{ if (window.speechSynthesis && speechSynthesis.speaking && speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
         }, 900);
-      }catch(e){ nextPart(); }
+      }catch(e){
+        /* TTS 예외를 조용히 삼키지 않는다 — 콘솔에 남기고 다음 문장(자막)으로 넘어간다 */
+        try{ if (window.console && console.warn) console.warn('[charm] TTS 예외', e); }catch(_){}
+        partDone();
+      }
     }
     nextPart();
   }
@@ -1454,43 +1497,49 @@ button, input, select{ font-family:inherit; }
 
   function fetchFamily(force){
     var now = Date.now();
-    if (!force && FAM.at && now - FAM.at < 20000) return Promise.resolve(FAM.doc);
-    if (FAM.inflight) return FAM.inflight;
     var code = S.code;
+    if (!force && FAM.at && now - FAM.at < 20000 && FAM.code === code) return Promise.resolve(FAM.doc);
+    /* 같은 가족 코드로 이미 받는 중일 때만 그 요청을 같이 쓴다 — 코드가 바뀌었으면 옛 요청을 재사용하지 않는다 */
+    if (FAM.inflight && FAM.inflightCode === code) return FAM.inflight;
     if (FAM.status !== 'ok' && FAM.status !== 'stale'){ FAM.status = 'loading'; paintConn(); }
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var to = setTimeout(function(){ try{ if (ctrl) ctrl.abort(); }catch(e){} }, 9000);
     var url = MB_API + encodeURIComponent('haeyuli-' + String(code).toLowerCase()) + '/data?t=' + Date.now();
     var opts = { cache:'no-store' };
     if (ctrl) opts.signal = ctrl.signal;
-    FAM.code = code;
-    FAM.inflight = fetch(url, opts).then(function(r){
+    var seq = ++FAM.seq;
+    FAM.code = code; FAM.inflightCode = code;
+    var p = fetch(url, opts).then(function(r){
       if (r.status === 404) return { __empty:true };
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function(doc){
-      clearTimeout(to); FAM.inflight = null;
+      clearTimeout(to);
+      /* 응답이 오는 사이 가족 코드가 바뀌었으면 옛 코드의 응답은 버린다 (새 코드 데이터를 덮어쓰지 않게) */
+      if (seq !== FAM.seq) return FAM.doc;
+      FAM.inflight = null; FAM.inflightCode = null;
       if (!doc || doc.__empty){ FAM.doc = null; FAM.at = Date.now(); FAM.status = 'empty'; }
       else { FAM.doc = doc; FAM.at = Date.now(); FAM.status = 'ok'; }
       paintConn(); renderFamilyStat();
       return FAM.doc;
     }).catch(function(err){
-      clearTimeout(to); FAM.inflight = null;
+      clearTimeout(to);
+      if (seq !== FAM.seq) return FAM.doc;
+      FAM.inflight = null; FAM.inflightCode = null;
       FAM.status = FAM.doc ? 'stale' : 'err';
       FAM.err = (err && err.name === 'AbortError') ? '시간 초과' : String((err && err.message) || err || '');
       paintConn(); renderFamilyStat();
       return FAM.doc;
     });
-    return FAM.inflight;
+    FAM.inflight = p;
+    return p;
   }
 
   function ensureFamily(maxAge){
     var age = Date.now() - (FAM.at || 0);
     var thr = (maxAge === undefined) ? 15000 : maxAge;
     if (FAM.doc && FAM.code === S.code && age < thr) return Promise.resolve(FAM.doc);
-    var p = fetchFamily(true);
-    if (FAM.doc && FAM.code === S.code) return p;
-    return p;
+    return fetchFamily(true);
   }
 
   function moneyInfo(doc){
@@ -1524,9 +1573,12 @@ button, input, select{ font-family:inherit; }
     var wbDel = (doc.wb && doc.wb.del) || {};
     var wbList = (doc.wb && Array.isArray(doc.wb.list)) ? doc.wb.list : [];
     wbList.forEach(function(w){
-      if (!w || !w.hw) return;
-      /* 대시보드 wbNorm 과 같은 기본 요일(월~금) — days 가 비어 있으면 평일로 본다 */
-      var wd = (Array.isArray(w.days) && w.days.length) ? w.days.map(function(x){ return num(x, -1); }) : [0,1,2,3,4];
+      if (!w) return;
+      /* 대시보드 wbNorm 과 같은 규칙 — hw 를 뺐다(0·false)고 표시한 것만 빼고, hw 값이 없는 옛 항목은 숙제로 본다 */
+      if (w.hw === 0 || w.hw === false) return;
+      /* 대시보드 wbNorm 과 같은 요일 정리 — null·빈값·범위 밖 값은 버리고, 남는 요일이 없으면 평일(월~금)로 본다 */
+      var wd = Array.isArray(w.days) ? w.days.filter(function(x){ return x !== null && x !== undefined && x !== ''; }).map(function(x){ return num(x, -1); }).filter(function(x){ return x >= 0 && x < 7; }) : [];
+      if (!wd.length) wd = [0,1,2,3,4];
       if (wd.indexOf(di) < 0) return;
       if (w.startDate && String(w.startDate) > today) return;
       if (wbDel[w.id] && num(wbDel[w.id]) >= num(w.at)) return;
@@ -1536,10 +1588,11 @@ button, input, select{ font-family:inherit; }
       var adv = w.adv && w.adv[today], advTo = -1;
       if (adv && typeof adv.from === 'number' && num(adv.to, -1) === cur){ cur = adv.from; advTo = num(adv.to, -1); }
       var txt;
-      if (total > 0 && cur >= total) txt = (w.nm || w.id) + ' · 다 풀었어요 🎉';
+      /* 대시보드와 같다 — total 이 0 이하이거나 다 풀었으면 '다 풀었어요 🎉' (0쪽 문제집에 p.1~2 가 뜨지 않게) */
+      if (total <= 0 || cur >= total) txt = (w.nm || w.id) + ' · 다 풀었어요 🎉';
       else {
         var st = cur + 1;
-        var en = (advTo >= st) ? Math.min(advTo, total || advTo) : Math.min(st + daily - 1, total || (st + daily - 1));
+        var en = (advTo >= st) ? Math.min(advTo, total) : Math.min(st + daily - 1, total);
         txt = (w.nm || w.id) + ' · p.' + st + '~' + en + ' (' + (en - st + 1) + '쪽)';
       }
       items.push({ id:'wb:' + w.id, s:w.sub || '', t:txt, g:'p', ok:false });
@@ -2789,8 +2842,8 @@ button, input, select{ font-family:inherit; }
     var ol = $('#oled');
     if (ol){
       ol.addEventListener('pointerdown', function(){ if (S.state !== 'listening') petReact(); });
-      ol.addEventListener('click', function(){ primeSpeech(true); toggleListen(); });
-      ol.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32){ e.preventDefault(); toggleListen(); } });
+      ol.addEventListener('click', function(){ primeSpeech(true); if (SPEAK.blocked && SPEAK.last && SPEAK.last.main && S.state !== 'speaking'){ replaySpeak(); return; } toggleListen(); });
+      ol.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32){ e.preventDefault(); if (SPEAK.blocked && SPEAK.last && SPEAK.last.main && S.state !== 'speaking'){ replaySpeak(); return; } toggleListen(); } });
     }
     var kbt = $('#kbToggle'); if (kbt) kbt.addEventListener('click', function(){ toggleKb(); });
     var mb = $('#muteBtn'); if (mb) mb.addEventListener('click', function(){ toggleVoice(); });
@@ -2810,6 +2863,8 @@ button, input, select{ font-family:inherit; }
     var bdc = $('#bookDice'); if (bdc) bdc.addEventListener('click', function(){ primeSpeech(true); bookRandomPick(); });
     var bft = $('#bookFilters'); if (bft) bft.addEventListener('click', function(e){ var el = e.target && e.target.closest ? e.target.closest('[data-bf]') : null; if (!el) return; BOOK.filter = el.getAttribute('data-bf') || ''; BOOK.shown = 60; renderBookFilters(); renderBookList(); });
     var bls = $('#bookList'); if (bls) bls.addEventListener('click', function(e){
+      var rt = e.target && e.target.closest ? e.target.closest('#bookRetry') : null;
+      if (rt){ retryBookIndex(); return; }
       var more = e.target && e.target.closest ? e.target.closest('#bookMore') : null;
       if (more){ BOOK.shown += 80; renderBookList(); return; }
       var it = e.target && e.target.closest ? e.target.closest('[data-bk]') : null;
@@ -2904,8 +2959,10 @@ button, input, select{ font-family:inherit; }
   function loadBookIndex(){
     if (BKI.data) return Promise.resolve(BKI.data);
     if (BKI.pending) return BKI.pending;
-    BKI.pending = fetch(BOOK_INDEX_URL, { cache:'force-cache' }).then(function(r){
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+    /* 실패 뒤 '다시 시도' 때는 브라우저 캐시를 건너뛰고 새로 받는다 */
+    var useUrl = BKI.err ? (BOOK_INDEX_URL + (BOOK_INDEX_URL.indexOf('?') < 0 ? '?' : '&') + 'retry=' + Date.now()) : BOOK_INDEX_URL;
+    BKI.pending = fetch(useUrl, { cache: BKI.err ? 'no-store' : 'force-cache' }).then(function(r){
+      if (!r.ok) throw new Error(r.status === 500 ? '서버 오류 (HTTP 500)' : 'HTTP ' + r.status);
       return r.json();
     }).then(function(j){
       if (!j || !Array.isArray(j.books)) throw new Error('bad index');
@@ -2930,14 +2987,25 @@ button, input, select{ font-family:inherit; }
         b.__wt = wt;
         bk[b.key] = b;
       });
-      BKI.data = j; BKI.series = smap; BKI.byKey = bk; BKI.err = '';
+      BKI.data = j; BKI.series = smap; BKI.byKey = bk; BKI.err = ''; BKI.pending = null;
       return j;
     }).catch(function(err){
       BKI.err = String((err && err.message) || err || 'load');
       BKI.pending = null;
+      try{ if (window.console && console.warn) console.warn('[charm] 책장 인덱스를 불러오지 못했어요:', BKI.err); }catch(_){}
       return null;
     });
     return BKI.pending;
+  }
+  /* 📚 책장 불러오기 실패 → '다시 시도' 버튼: 실패 표시를 지우고 다시 받아 목록을 그린다 */
+  function retryBookIndex(){
+    BKI.err = '';
+    BKI.pending = null;
+    renderBookCount(); renderBookList();
+    loadBookIndex().then(function(d){
+      if (!BOOK.modal) return;
+      renderBookFilters(); renderBookCount(); renderBookList();
+    });
   }
 
   /* ---------------- 말로 책 제목 말하기 → 자동 매칭 ---------------- */
@@ -3157,7 +3225,7 @@ button, input, select{ font-family:inherit; }
   }
   function renderBookCount(){
     var el = $('#bookCount'); if (!el) return;
-    if (!BKI.data){ el.textContent = '📚 책장을 불러오는 중…'; return; }
+    if (!BKI.data){ el.textContent = BKI.err ? '📚 책장을 불러오지 못했어요' : '📚 책장을 불러오는 중…'; return; }
     var list = bookFiltered();
     var t = (BOOK.q ? '🔎 ‘' + BOOK.q + '’ — ' : '') + list.length + '권';
     if (BOOK.filter === '__read') t += ' · ✅ 읽은 책';
@@ -3167,6 +3235,18 @@ button, input, select{ font-family:inherit; }
   function renderBookList(){
     var box = $('#bookList'); if (!box) return;
     if (!BKI.data){
+      /* 불러오기 실패 → 영원히 '불러오는 중…'을 보여 주지 않고 오류 안내 + '다시 시도' 버튼을 그린다 */
+      if (BKI.err){
+        box.innerHTML = '<div class="bk-err" role="alert">' +
+          '<div class="bk-err-ico" aria-hidden="true">📚</div>' +
+          '<div class="bk-err-t">책장을 불러오지 못했어요</div>' +
+          '<div class="bk-err-s">인터넷 연결을 확인하고 다시 시도해 주세요.</div>' +
+          '<div class="bk-err-r">오류: ' + bookEsc(BKI.err) + '</div>' +
+          '<button class="bk-retry" type="button" id="bookRetry">🔄 다시 시도</button>' +
+        '</div>';
+        renderBookCount();
+        return;
+      }
       box.innerHTML = '<div class="bk-load">📚 책장을 불러오는 중…</div>';
       renderBookCount();
       return;
@@ -3218,7 +3298,13 @@ button, input, select{ font-family:inherit; }
     var md = $('#bookModal'); if (md) md.hidden = true;
   }
   function bookRandomPick(){
-    if (!BKI.data){ loadBookIndex().then(function(d){ if (d) bookRandomPick(); }); return; }
+    if (!BKI.data){
+      loadBookIndex().then(function(d){
+        if (d) bookRandomPick();
+        else { toast('📚 책장을 불러오지 못했어요 — 다시 시도해 주세요'); openBookModal('', { via:'random' }); }
+      });
+      return;
+    }
     BOOK.q = ''; BOOK.filter = '';
     var list = BKI.data.books;
     if (!list.length) return;
@@ -3460,7 +3546,7 @@ button, input, select{ font-family:inherit; }
     setTimeout(function(){ loadBookIndex(); }, 300);
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, version:'3.3' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, retryBookIndex:retryBookIndex, replaySpeak:replaySpeak, SPEAK:SPEAK, version:'3.3.1' };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
