@@ -1024,6 +1024,57 @@ button.wkm-cell:active{ transform:scale(.93); }
   .pp-tbl tr.today td:first-of-type{ box-shadow:none; }
 }
 </style>
+
+<style id="buy1229css">
+/* ===== 🛒 살 문제집 리스트 (2026-12-29) ===== */
+.buycard{ border:1.5px solid #E5E7EB; }
+.buycard h3{ flex-wrap:wrap; row-gap:4px; }
+.buycard h3 .sub{ font-variant-numeric:tabular-nums; }
+.buyform{ display:flex; flex-direction:column; gap:7px; margin:2px 0 6px; }
+.buyrow{ display:grid; grid-template-columns:124px minmax(0,1fr); gap:7px; }
+.buyrow.buyrow2{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.buyform select,.buyform input[type=text]{
+  width:100%; min-width:0; height:42px; padding:0 11px; border:1px solid #D1D5DB; border-radius:12px;
+  background:#FFFFFF; color:#1F2937; font:inherit; font-size:.88rem; font-weight:800;
+}
+.buyform select{ padding-right:6px; }
+.buyform input::placeholder{ color:#9CA3AF; font-weight:600; }
+.buyform .btn{ height:42px; border-radius:12px; font-size:.9rem; }
+.buylist{ margin-top:4px; }
+.buy-item{ display:flex; align-items:flex-start; gap:9px; padding:11px 2px; border-top:1px solid #F1F3F5; }
+.buy-item:first-child{ border-top:0; }
+.buy-ck{ flex:0 0 auto; width:24px; height:24px; margin:1px 0 0; accent-color:#2D3748; cursor:pointer; }
+.buy-main{ flex:1 1 auto; min-width:0; }
+.buy-top{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.buy-badge{ flex:0 0 auto; display:inline-flex; align-items:center; height:21px; padding:0 7px; border-radius:6px;
+  font-size:.66rem; font-weight:900; letter-spacing:-.02em; background:var(--accbg,#EEF0F3); color:var(--accink,#374151); }
+.buy-nm{ font-size:.94rem; font-weight:900; letter-spacing:-.02em; color:#1F2937; word-break:keep-all; overflow-wrap:anywhere; }
+.buy-when{ font-size:.68rem; font-weight:800; color:#6B7280; white-space:nowrap; }
+.buy-meta{ margin-top:3px; font-size:.76rem; font-weight:700; color:#6B7280; line-height:1.45; word-break:keep-all; }
+.buy-meta b{ color:#4B5563; font-weight:800; }
+.buy-links{ display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.buy-lnk{ display:inline-flex; align-items:center; height:34px; padding:0 11px; border-radius:9px; border:1px solid #E5E7EB;
+  background:#FFFFFF; font-size:.76rem; font-weight:800; color:#374151; text-decoration:none; white-space:nowrap; }
+.buy-lnk:active{ transform:scale(.96); }
+.buy-lnk.y{ background:#FFF8E8; border-color:#F1D9A6; color:#8A5A00; }
+.buy-lnk.c{ background:#FDECEF; border-color:#F3C0CB; color:#B01E3C; }
+.buy-del{ flex:0 0 auto; height:34px; padding:0 10px; border-radius:9px; border:1px solid #E5E7EB; background:#FFFFFF;
+  font:inherit; font-size:.76rem; font-weight:800; color:#6B7280; cursor:pointer; }
+.buy-del[data-arm="1"]{ background:#FEE2E2; border-color:#FCA5A5; color:#B91C1C; }
+.buy-done-tog{ display:inline-flex; align-items:center; gap:5px; margin:9px 0 2px; padding:8px 11px; border-radius:10px;
+  border:1px solid #E5E7EB; background:#F8F9FA; font:inherit; font-size:.8rem; font-weight:800; color:#4B5563; cursor:pointer; }
+.buy-done .buy-item{ opacity:.72; }
+.buy-done .buy-nm{ color:#6B7280; text-decoration:line-through; }
+.buy-done .buy-meta{ color:#9CA3AF; }
+.wk-s-sci{ --acc:#2B7F8F; --accbg:#E5F4F6; --accink:#175560; }
+@media(max-width:480px){
+  .buyrow{ grid-template-columns:104px minmax(0,1fr); }
+  .buyrow.buyrow2{ grid-template-columns:minmax(0,1fr); }
+  .buy-item{ gap:7px; }
+  .buy-lnk{ height:36px; }
+  .buy-del{ height:36px; }
+}
+</style>
 </head>
 <body>
 
@@ -1220,6 +1271,31 @@ button.wkm-cell:active{ transform:scale(.93); }
   <!-- ============ 탭 2 ============ -->
   <section id="tab-wb" hidden>
     <div class="wrap">
+      <!-- 🛒 살 문제집 리스트 — 다음에 살 책을 담아 두고 예스24·쿠팡에서 바로 찾기 -->
+      <div class="card buycard" id="buyCard">
+        <h3>🛒 살 문제집 리스트 <span class="sub" id="buySub">살 것 0권</span></h3>
+        <div class="hint">다음에 살 문제집을 적어 두면 <b>예스24</b>·<b>쿠팡</b> 검색 링크로 바로 찾아 볼 수 있어요. 다 사면 왼쪽 체크로 <b>구매 완료</b>에 내려 주세요.</div>
+        <div class="buyform">
+          <div class="buyrow">
+            <select id="buySubSel" aria-label="과목">
+              <option value="수학">🔢 수학</option>
+              <option value="국어">📖 국어</option>
+              <option value="영어">🔤 영어</option>
+              <option value="한자">漢 한자</option>
+              <option value="사회·과학">🔬 사회·과학</option>
+              <option value="기타">📘 기타</option>
+            </select>
+            <input id="buyTitle" type="text" maxlength="60" placeholder="문제집 이름 / 권수 (예: 기적의 영어리딩 1-B)" aria-label="문제집 이름 / 권수">
+          </div>
+          <div class="buyrow buyrow2">
+            <input id="buyPub" type="text" maxlength="40" placeholder="출판사 / 단계 (선택)" aria-label="출판사 / 단계">
+            <input id="buyMemo" type="text" maxlength="60" placeholder="메모 / 시기 (예: 1-A 끝나면 구매)" aria-label="메모 / 시기">
+          </div>
+          <button class="btn pri" type="button" id="buyAdd">＋ 담기</button>
+        </div>
+        <div id="buyList" class="buylist" aria-live="polite"></div>
+        <div id="buyDoneWrap"></div>
+      </div>
       <div class="wkbar">
         <div class="wkseg" id="wkSeg" role="tablist" aria-label="문제집 보기 방식">
           <button type="button" class="wkseg-b on" data-wkview="week" role="tab" aria-selected="true">📅 주간 한눈에</button>
@@ -2905,7 +2981,8 @@ var K = {
   ort:"haeyuli.ort.read.v1", ortu:"haeyuli.ort.unread.v1",
   study:"haeyuli.studydays.v1", plan:"haeyuli.week.v1", hw:"haeyuli.homework.v1",
   coupons:"haeyuli.coupons.v1", mathset:"haeyuli.mathset.v1", curri:"haeyuli.call.curri.v1",
-  tama:"haeyuli.tama.v1", room:"haeyuli.room.v1", rides:"haeyuli.tama.rides.v1", rp:"haeyuli.readfolio.v1"
+  tama:"haeyuli.tama.v1", room:"haeyuli.room.v1", rides:"haeyuli.tama.rides.v1", rp:"haeyuli.readfolio.v1",
+  buy:"haeyuli.buylist.v1"            /* 🛒 살 문제집 리스트 (가족 문서의 buyList 키) */
 };
 /* 전집 책장 중 보드가 따로 동기화하던 8종 — 보드 문서의 shelves 에 담겨 온다 */
 var EXTRA_SHELVES = ["wjknow", "wjq", "econ", "alpha", "myth68", "munhae", "doyocn", "doyoen"];
@@ -3194,6 +3271,11 @@ function applyLocal(doc){
   if (doc.annual && typeof doc.annual === "object"){
     var acur = lsGet(K.annual, null), am = mergeAnnual(acur, doc.annual);
     if (am && JSON.stringify(am) !== JSON.stringify(acur)) lsSet(K.annual, am);
+  }
+  /* 🛒 살 문제집 리스트 — 다른 기기에서 담거나 구매 완료한 것을 합친다 */
+  if (doc.buyList && typeof doc.buyList === "object"){
+    var bcur = lsGet(K.buy, null), bm = mergeBuy(bcur, doc.buyList);
+    if (JSON.stringify(bm) !== JSON.stringify(bcur)) lsSet(K.buy, bm);
   }
   if (doc.shelves && typeof doc.shelves === "object"){
     EXTRA_SHELVES.forEach(function(k){
@@ -5887,6 +5969,242 @@ function closeSheet(){
   $("sheet").innerHTML = "";
   document.body.style.overflow = "";
 }
+/* =====================================================================
+   🛒 살 문제집 리스트 (2026-12-29)
+   · 다음에 살 문제집을 과목·출판사·메모와 함께 담아 둔다
+   · 이 기기 저장소 haeyuli.buylist.v1 · 가족 문서(haeyuli-<코드>)의 buyList 키
+       { v:1, list:[{ id, sub, nm, pub, memo, done, doneAt, at }], del:{ id: 지운 시각 } }
+   · 다른 화면(대시보드·보드)은 buyList 키를 읽지 않으므로 기존 키와 100% 따로 논다
+   ===================================================================== */
+var BUYSUBS = ["수학", "국어", "영어", "한자", "사회·과학", "기타"];
+var BUYK = "haeyuli.buylist.v1";
+var BUYSYNC = "haeyuli.buysync.v1";
+var BUYOPEN = false;              /* 구매 완료 목록 펼침 상태 */
+var BUYADDING = false;
+
+function buySubCls(sub){
+  if (sub === "수학") return "wk-s-math";
+  if (sub === "국어") return "wk-s-kor";
+  if (sub === "영어") return "wk-s-eng";
+  if (sub === "한자") return "wk-s-hanja";
+  if (sub === "사회·과학") return "wk-s-sci";
+  return "wk-s-etc";
+}
+function buyNorm(x){
+  x = (x && typeof x === "object") ? x : {};
+  var sub = (BUYSUBS.indexOf(x.sub) >= 0) ? x.sub : "기타";
+  return {
+    id: String(x.id || ("b" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36))),
+    sub: sub,
+    nm: String(x.nm == null ? "" : x.nm).trim().slice(0, 60),
+    pub: String(x.pub == null ? "" : x.pub).trim().slice(0, 40),
+    memo: String(x.memo == null ? "" : x.memo).trim().slice(0, 60),
+    done: x.done ? 1 : 0,
+    doneAt: num(x.doneAt, 0),
+    at: num(x.at, 0)
+  };
+}
+function buyDelMap(b){
+  var d = (b && typeof b === "object" && b.del && typeof b.del === "object" && !Array.isArray(b.del)) ? b.del : {};
+  var out = {}, t;
+  for (var k in d){ t = num(d[k]); if (t > 0) out[String(k)] = t; }
+  return out;
+}
+function mergeBuyDel(a, b){
+  var out = {};
+  [a, b].forEach(function(o){
+    var d = buyDelMap(o);
+    for (var kk in d) out[kk] = Math.max(num(out[kk]), num(d[kk]));
+  });
+  return out;
+}
+function buyListOf(b){
+  var raw = (b && typeof b === "object" && Array.isArray(b.list)) ? b.list : [];
+  var out = [], seen = {};
+  for (var i = 0; i < raw.length; i++){
+    var x = buyNorm(raw[i]);
+    if (!x.nm || seen[x.id]) continue;
+    seen[x.id] = 1;
+    out.push(x);
+  }
+  return out;
+}
+function buyLiveList(b, del){
+  var out = [], list = buyListOf(b);
+  del = del || buyDelMap(b);
+  for (var i = 0; i < list.length; i++){
+    var x = list[i], t = num(del[x.id]);
+    if (t > 0 && t >= num(x.at)) continue;      /* 지운 뒤 살아 돌아온 옛 항목 */
+    out.push(x);
+  }
+  return out;
+}
+function mergeBuy(l, c){
+  var lo = buyListOf(l), co = buyListOf(c), out = [], seen = {}, i, j;
+  for (i = 0; i < lo.length; i++){
+    var a = lo[i]; if (seen[a.id]) continue; seen[a.id] = 1;
+    var b = null;
+    for (j = 0; j < co.length; j++) if (co[j].id === a.id){ b = co[j]; break; }
+    out.push((b && num(b.at) > num(a.at)) ? b : a);
+  }
+  for (j = 0; j < co.length; j++){
+    var x = co[j]; if (seen[x.id]) continue; seen[x.id] = 1; out.push(x);
+  }
+  var del = mergeBuyDel(l, c);
+  return { v:1, list: buyLiveList({ list: out }, del), del: del };
+}
+function buyData(){
+  var m = mergeBuy(lsGet(BUYK, null), cloud().buyList || null);
+  return { v:1, list: m.list, del: m.del };
+}
+function buyApplyToDoc(doc, mut){
+  var box = (doc && typeof doc === "object") ? doc : {};
+  var prevDel = buyDelMap(box.buyList);
+  var inner = (box.buyList && typeof box.buyList === "object") ? box.buyList : {};
+  if (!Array.isArray(inner.list)) inner.list = [];
+  if (!inner.del || typeof inner.del !== "object" || Array.isArray(inner.del)) inner.del = {};
+  try { mut(inner); } catch(e){}       /* mut 는 buyList 상자({ list, del })를 직접 받는다 */
+  var del = mergeBuyDel({ del: prevDel }, inner);
+  box.buyList = { v:1, list: buyLiveList(inner, del), del: del };
+  return box;
+}
+function buySyncDirty(v){
+  if (v === undefined){
+    var s = lsGet(BUYSYNC, null);
+    return !!(s && typeof s === "object" && s.dirty);
+  }
+  if (v) lsSet(BUYSYNC, { v:1, dirty:true, at:Date.now() });
+  else { try { localStorage.removeItem(BUYSYNC); } catch(e){} }
+  return !!v;
+}
+function buyWhen(ts){
+  ts = num(ts, 0); if (!ts) return "";
+  var d = new Date(ts);
+  return (d.getMonth() + 1) + "/" + d.getDate();
+}
+function buyItemHTML(b){
+  var q = encodeURIComponent(b.nm);
+  var meta = "";
+  if (b.pub) meta += "<b>🏷️ " + esc(b.pub) + "</b>";
+  if (b.memo) meta += (meta ? " · " : "") + "📝 " + esc(b.memo);
+  return '<div class="buy-item">' +
+    '<input class="buy-ck" type="checkbox" data-buyck="' + esc(b.id) + '"' + (b.done ? " checked" : "") +
+      ' aria-label="' + esc(b.nm) + ' 구매 완료" title="구매 완료로 표시">' +
+    '<div class="buy-main">' +
+      '<div class="buy-top"><span class="buy-badge ' + buySubCls(b.sub) + '">' + esc(b.sub) + '</span>' +
+        '<span class="buy-nm">' + esc(b.nm) + '</span>' +
+        ((b.done && b.doneAt) ? '<span class="buy-when">✅ ' + esc(buyWhen(b.doneAt)) + ' 구매 완료</span>' : "") +
+      '</div>' +
+      (meta ? '<div class="buy-meta">' + meta + '</div>' : "") +
+      (b.done ? "" :
+        '<div class="buy-links">' +
+          '<a class="buy-lnk y" href="https://www.yes24.com/Product/Search?domain=ALL&query=' + q + '" target="_blank" rel="noopener noreferrer">예스24에서 찾기</a>' +
+          '<a class="buy-lnk c" href="https://www.coupang.com/np/search?q=' + q + '" target="_blank" rel="noopener noreferrer">쿠팡에서 찾기</a>' +
+        '</div>') +
+    '</div>' +
+    '<button class="buy-del" type="button" data-buydel="' + esc(b.id) + '" aria-label="' + esc(b.nm) + ' 삭제">삭제</button>' +
+  '</div>';
+}
+function renderBuy(){
+  var host = $("buyList"); if (!host) return;
+  var d = buyData();
+  var todo = [], done = [], i;
+  for (i = 0; i < d.list.length; i++){ (d.list[i].done ? done : todo).push(d.list[i]); }
+  todo.sort(function(a, b){ return num(a.at) - num(b.at); });
+  done.sort(function(a, b){ return num(b.doneAt || b.at) - num(a.doneAt || a.at); });
+  if ($("buySub")) $("buySub").textContent = "살 것 " + todo.length + "권" + (done.length ? " · 구매 완료 " + done.length + "권" : "");
+  var dw = $("buyDoneWrap");
+  if (!d.list.length){
+    host.innerHTML = '<div class="empty">아직 담은 문제집이 없어요 · 위 칸에 다음에 살 문제집을 적고 <b>＋ 담기</b>를 눌러 주세요</div>';
+    if (dw) dw.innerHTML = "";
+    return;
+  }
+  host.innerHTML = todo.length ? todo.map(buyItemHTML).join("")
+    : '<div class="empty">살 문제집이 모두 구매 완료됐어요 🎉</div>';
+  if (dw){
+    dw.innerHTML = !done.length ? "" :
+      '<button type="button" class="buy-done-tog" data-buytog="1" aria-expanded="' + (BUYOPEN ? "true" : "false") + '">' +
+        (BUYOPEN ? "▾ " : "▸ ") + "✅ 구매 완료 " + done.length + "권 " + (BUYOPEN ? "접기" : "펼치기") + '</button>' +
+      (BUYOPEN ? '<div class="buy-done">' + done.map(buyItemHTML).join("") + '</div>' : "");
+  }
+}
+function buyCommit(mut, okMsg){
+  var l0 = mergeBuy(lsGet(BUYK, null), cloud().buyList || null);
+  var doc = buyApplyToDoc({ buyList:{ v:1, list:buyListOf(l0), del:buyDelMap(l0) } }, mut);
+  lsSet(BUYK, doc.buyList);
+  if (CLOUD && typeof CLOUD === "object") CLOUD.buyList = mergeBuy(doc.buyList, CLOUD.buyList || null);
+  buySyncDirty(true);
+  try { renderBuy(); } catch(e){}
+  return new Promise(function(resolve){
+    if (!famCode()){
+      if (okMsg) toast(okMsg + " · 이 기기에 저장했어요 (가족 코드를 연결하면 엄마·아빠 화면에도 보여요)");
+      resolve(false); return;
+    }
+    commit(function(d){
+      d.buyList = mergeBuy(doc.buyList, d.buyList || null);
+    }).then(function(ok){
+      if (ok) buySyncDirty(false);
+      try { renderBuy(); } catch(e2){}
+      if (okMsg) toast(ok ? okMsg : okMsg + " · 이 기기에 저장했어요 (가족 기록은 조금 뒤 다시 맞춰요)");
+      resolve(ok);
+    });
+  });
+}
+/* 클라우드에 못 올린 살 문제집 변경을 다시 올린다 (10초 자동 동기화·새로고침 때) */
+function buyFlush(){
+  if (!buySyncDirty() || !famCode() || SYNC.busy) return Promise.resolve(false);
+  var doc = lsGet(BUYK, null);
+  if (!doc || ((doc.list || []).length === 0 && Object.keys(doc.del || {}).length === 0)){ buySyncDirty(false); return Promise.resolve(false); }
+  return commit(function(d){
+    d.buyList = mergeBuy(doc, d.buyList || null);
+  }).then(function(ok){ if (ok) buySyncDirty(false); return ok; });
+}
+function addBuyItem(){
+  if (BUYADDING) return;
+  var nmEl = $("buyTitle");
+  var nm = String(nmEl ? nmEl.value : "").trim();
+  if (!nm){ toast("문제집 이름을 적어 주세요"); if (nmEl){ try { nmEl.focus(); } catch(e){} } return; }
+  var sub = ($("buySubSel") && $("buySubSel").value) || "수학";
+  var pub = String(($("buyPub") || {}).value || "").trim();
+  var memo = String(($("buyMemo") || {}).value || "").trim();
+  var now = Date.now(), cur = buyData().list, i;
+  for (i = 0; i < cur.length; i++){
+    if (!cur[i].done && cur[i].nm === nm && cur[i].sub === sub && now - num(cur[i].at) < 5000){
+      toast("🛒 " + nm + " · 방금 담았어요"); return;
+    }
+  }
+  BUYADDING = true;
+  setTimeout(function(){ BUYADDING = false; }, 1200);
+  var b = buyNorm({ sub:sub, nm:nm, pub:pub, memo:memo, done:0, doneAt:0, at:now });
+  if (nmEl) nmEl.value = "";
+  var pubEl = $("buyPub"); if (pubEl) pubEl.value = "";
+  var memoEl = $("buyMemo"); if (memoEl) memoEl.value = "";
+  buyCommit(function(d){ d.list.push(b); }, "🛒 " + nm + " 담았어요").then(function(){ BUYADDING = false; });
+  if (nmEl){ try { nmEl.focus(); } catch(e){} }
+}
+function buyToggleDone(id, on){
+  var now = Date.now(), nm = "", l = buyData().list;
+  for (var i = 0; i < l.length; i++) if (l[i].id === id) nm = l[i].nm;
+  if (!nm) return;
+  buyCommit(function(d){
+    for (var j = 0; j < d.list.length; j++){
+      if (d.list[j].id === id){
+        d.list[j].done = on ? 1 : 0;
+        d.list[j].doneAt = on ? now : 0;
+        d.list[j].at = now;
+      }
+    }
+  }, on ? "✅ " + nm + " · 구매 완료" : "🛒 " + nm + " · 다시 살 것에 넣었어요");
+}
+function buyDelete(id){
+  var nm = "", l = buyData().list;
+  for (var i = 0; i < l.length; i++) if (l[i].id === id) nm = l[i].nm;
+  if (!nm) return;
+  buyCommit(function(d){
+    d.del[id] = Date.now();
+    d.list = d.list.filter(function(x){ return x.id !== id; });
+  }, "🗑️ " + nm + " 지웠어요");
+}
 function renderAll(){
   try { renderTodayChk(); } catch(e){}
   try { paintPadPlanToday(); } catch(e){}
@@ -5897,6 +6215,7 @@ function renderAll(){
   renderShwVoice();
   renderSeenBadges();
   renderWB();
+  renderBuy();
   renderPad();
   renderSlot();
   renderAnnual();
@@ -6197,6 +6516,21 @@ document.addEventListener("click", function(e){
   /* 문제집 */
   if (t.closest("#btnAddWb")){ openAddWb(); return; }
   if (t.id === "dSave"){ addWbFromSheet(); return; }
+
+  /* 🛒 살 문제집 리스트 */
+  if (t.closest("#buyAdd")){ addBuyItem(); return; }
+  var btog = t.closest("[data-buytog]");
+  if (btog){ BUYOPEN = !BUYOPEN; renderBuy(); return; }
+  var bdel = t.closest("[data-buydel]");
+  if (bdel){
+    var bid = bdel.getAttribute("data-buydel");
+    if (bdel.getAttribute("data-arm") === "1"){ buyDelete(bid); }
+    else {
+      bdel.setAttribute("data-arm", "1"); bdel.textContent = "정말 지울까요?";
+      setTimeout(function(){ try { bdel.removeAttribute("data-arm"); bdel.textContent = "삭제"; } catch(e){} }, 3200);
+    }
+    return;
+  }
   var dd = t.closest("[data-dday]");
   if (dd){
     var ix = num(dd.getAttribute("data-dday"), 0);
@@ -6319,6 +6653,10 @@ document.addEventListener("change", function(e){
   var t = e.target;
   if (!t || !t.getAttribute) return;
   if (t.id === "shwDatePick"){ shwSetDay(t.value); return; }
+  if (t.getAttribute("data-buyck")){
+    buyToggleDone(t.getAttribute("data-buyck"), !!t.checked);
+    return;
+  }
   if (t.getAttribute("data-wbtog")){
     wbToggleHW(t.getAttribute("data-wbtog"), !!t.checked);
     return;
@@ -6340,6 +6678,7 @@ document.addEventListener("keydown", function(e){
   if (e.key === "Escape" && !$("modal").hidden) closeSheet();
   if (e.key === "Enter" && e.target && e.target.id === "cvq"){ e.preventDefault(); cardCoverSearchGo(); return; }
   if (e.key === "Enter" && e.target && e.target.getAttribute && e.target.getAttribute("data-mom") !== null){ e.preventDefault(); saveMom(); return; }
+  if (e.key === "Enter" && e.target && e.target.id && (e.target.id === "buyTitle" || e.target.id === "buyPub" || e.target.id === "buyMemo")){ e.preventDefault(); addBuyItem(); return; }
   if (e.key === "Enter" && !$("modal").hidden && t_has(e.target)){ /* 폼 입력 중 Enter는 무시 */ }
 });
 function t_has(el){ return !!(el && (el.tagName === "INPUT" || el.tagName === "SELECT")); }
@@ -6349,7 +6688,7 @@ function autoSync(){
   clearInterval(SYNC.timer);
   SYNC.timer = setInterval(function(){
     if (document.hidden || !famCode() || SYNC.busy) return;
-    pull(false).then(function(){ wbFlush(); });
+    pull(false).then(function(){ wbFlush(); buyFlush(); });
   }, 10000);
 }
 document.addEventListener("visibilitychange", function(){ if (!document.hidden && famCode()) pull(false); });
@@ -6366,7 +6705,7 @@ renderAll();
 switchTab(CURTAB);
 paintSync();
 autoSync();
-if (famCode()) setTimeout(function(){ pull(false).then(function(){ wbFlush(); }); }, 250);
+if (famCode()) setTimeout(function(){ pull(false).then(function(){ wbFlush(); buyFlush(); }); }, 250);
 
 /* 자정(KST)이 지나 날짜가 바뀌면 오늘 숙제·요일별 패드학습·패드학습 완료 상태를 새 날짜로 다시 그린다
    (가족 코드가 없어도, 잠깐 화면이 멈춰 있어도 날짜가 넘어가면 바로) */
