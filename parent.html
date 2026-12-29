@@ -5981,6 +5981,7 @@ var BUYK = "haeyuli.buylist.v1";
 var BUYSYNC = "haeyuli.buysync.v1";
 var BUYOPEN = false;              /* 구매 완료 목록 펼침 상태 */
 var BUYADDING = false;
+var BUYARM = { id:"", until:0 };  /* 삭제 두 번 누르기 — 화면이 다시 그려져도 유지되게 변수에 둔다 */
 
 function buySubCls(sub){
   if (sub === "수학") return "wk-s-math";
@@ -6102,7 +6103,11 @@ function buyItemHTML(b){
           '<a class="buy-lnk c" href="https://www.coupang.com/np/search?q=' + q + '" target="_blank" rel="noopener noreferrer">쿠팡에서 찾기</a>' +
         '</div>') +
     '</div>' +
-    '<button class="buy-del" type="button" data-buydel="' + esc(b.id) + '" aria-label="' + esc(b.nm) + ' 삭제">삭제</button>' +
+    (function(){
+      var armed = (BUYARM.id === b.id && Date.now() < BUYARM.until);
+      return '<button class="buy-del" type="button" data-buydel="' + esc(b.id) + '"' + (armed ? ' data-arm="1"' : '') +
+        ' aria-label="' + esc(b.nm) + ' 삭제">' + (armed ? "정말 지울까요?" : "삭제") + '</button>';
+    })() +
   '</div>';
 }
 function renderBuy(){
@@ -6197,6 +6202,7 @@ function buyToggleDone(id, on){
   }, on ? "✅ " + nm + " · 구매 완료" : "🛒 " + nm + " · 다시 살 것에 넣었어요");
 }
 function buyDelete(id){
+  BUYARM.id = ""; BUYARM.until = 0;
   var nm = "", l = buyData().list;
   for (var i = 0; i < l.length; i++) if (l[i].id === id) nm = l[i].nm;
   if (!nm) return;
@@ -6524,10 +6530,18 @@ document.addEventListener("click", function(e){
   var bdel = t.closest("[data-buydel]");
   if (bdel){
     var bid = bdel.getAttribute("data-buydel");
-    if (bdel.getAttribute("data-arm") === "1"){ buyDelete(bid); }
-    else {
-      bdel.setAttribute("data-arm", "1"); bdel.textContent = "정말 지울까요?";
-      setTimeout(function(){ try { bdel.removeAttribute("data-arm"); bdel.textContent = "삭제"; } catch(e){} }, 3200);
+    if (BUYARM.id === bid && Date.now() < BUYARM.until){
+      BUYARM.id = ""; BUYARM.until = 0;
+      buyDelete(bid);
+    } else {
+      BUYARM.id = bid; BUYARM.until = Date.now() + 3200;
+      try { renderBuy(); } catch(e){}
+      setTimeout(function(){
+        if (BUYARM.id === bid && Date.now() >= BUYARM.until){
+          BUYARM.id = ""; BUYARM.until = 0;
+          try { renderBuy(); } catch(e2){}
+        }
+      }, 3300);
     }
     return;
   }
