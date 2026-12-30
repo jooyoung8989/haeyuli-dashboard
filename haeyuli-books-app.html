@@ -23554,8 +23554,271 @@ function mergeEngDone(l, c){
   return { v:1, done: canonObj(done) };
 }
 
+/* =====================================================================
+   📚 2026-12-30 · 다른 앱(패드학습·대시보드)의 독서·책 도장 기록 합치기 — 읽기·병합 전용
+   · padbooks  : { v:1, read:{ "솔루토이 과학|12": ts, … }, at }  — 패드학습이 올린 책 읽음(책장 키 형식)
+   · bookMarks : { "솔루토이 과학|12" | "sci:12" | "rb:…" | "sh:<책장>:<책id>" | "tg:<sg|fg|nir|ort>:<책id>" | "free:…": ts }
+   · bookStamps: { "YYYY-MM-DD": 1|2 }  — 날짜별 '책 도장' 수 (대시보드의 책 읽고 도장 hwplan.read·read2 에서도 센다)
+   · 세 키는 읽기만 한다. 클라우드에 있던 값은 buildDoc 이 그대로 다시 올린다(덮어쓰기·삭제 없음).
+   · 합친 기록은 이 앱의 기존 저장소(빨간펜 read/un · study.readlog.v1 days · 전집 책장 read)에만 더한다.
+     도장만 있고 책 기록이 없는 날에는 'stamp:<날짜>:<n>' 가상 기록을 이 기기에서만 만들어
+     연속 독서·총 누적·챌린지에 반영하고, 클라우드 문서에는 올리지 않는다. */
+var EX_PAD2RB = {
+  "솔루토이 과학":"sci", "솔루토이 수학":"math", "솔루토이 국어":"kor", "솔루토이 한국사":"hist",
+  "솔루토이 지리":"geo", "솔루토이 세계사":"world", "솔루토이 위인":"hero",
+  "조물조물 자연놀이":"jn", "조물조물 탐구놀이":"jt", "조물조물 역사놀이":"jh", "조물조물 창의놀이":"jc", "조물조물 사회놀이":"js",
+  "꼬잉꼬잉 이솝극장과 철학동화":"aes", "역사 챌린지 어린이 조선왕조실록":"csk",
+  "호야·토야의 옛날이야기":"hoy", "호야·토야의 세계 옛이야기":"how"
+};
+var EX_SHELVES = ["wjknow","wjq","econ","alpha","myth68","munhae","doyocn","doyoen","ort","nir"];
+var EX_TG = { sg:["haeyuli.samgukji.read.v1","haeyuli.samgukji.unread.v1"], fg:["haeyuli.froebel.read.v1","haeyuli.froebel.unread.v1"],
+              nir:[K.nir, K.niru], ort:[K.ort, K.ortu] };
+var EX_SYNTH = "stamp:";
+var EX_STAMP_KEY = "haeyuli.bookstamp.ext.v1";
+
+function exIsSynth(k){ return String(k == null ? "" : k).indexOf(EX_SYNTH) === 0; }
+function exDayOf(ts){
+  var n = num(ts); if (!isFinite(n) || n < 1200000000000) return "";
+  var d = new Date(n); if (!isFinite(d.getTime())) return "";
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+function exNoon(day){
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day || ""));
+  if (!m) return 0;
+  var t = new Date(+m[1], +m[2] - 1, +m[3], 12, 0, 0, 0).getTime();
+  return isFinite(t) ? t : 0;
+}
+/* 외부 책 키 → 이 앱이 쓰는 곳 (알 수 없는 모양이면 null) */
+function exTarget(raw){
+  var k = String(raw == null ? "" : raw).trim();
+  if (!k) return null;
+  if (k.indexOf("rb:") === 0) k = k.slice(3);
+  var m = /^([^|]+)\|(.+)$/.exec(k);
+  if (m && EX_PAD2RB[m[1]]){ var rk = EX_PAD2RB[m[1]] + ":" + m[2]; return { kind:"rb", rb:rk, log:rk }; }
+  if (k.indexOf("sh:") === 0){
+    var p = k.split(":");
+    if (p.length >= 3 && p[1] && p.slice(2).join(":")) return { kind:"shelf", readKey:"haeyuli." + p[1] + ".read.v1", id:p.slice(2).join(":"), log:k };
+  }
+  if (k.indexOf("tg:") === 0){
+    var q = k.split(":");
+    if (q.length >= 3 && EX_TG[q[1]] && q.slice(2).join(":")) return { kind:"tg", readKey:EX_TG[q[1]][0], id:q.slice(2).join(":"), log:k };
+  }
+  if (/^[a-z0-9]+:[0-9]+$/.test(k)) return { kind:"rb", rb:k, log:k };
+  return { kind:"other", log:k };
+}
+/* 클라우드에 올릴 때는 이 기기가 만든 가상 'stamp:' 기록을 뺀다 */
+function exNoSynthRb(rb){
+  rb = (rb && typeof rb === "object") ? rb : {};
+  var days = (rb.log && rb.log.days && typeof rb.log.days === "object") ? rb.log.days : {};
+  var nd = {};
+  Object.keys(days).forEach(function(d){
+    var b = days[d]; if (!b || typeof b !== "object") return;
+    var o = {}, any = false;
+    Object.keys(b).forEach(function(k){ if (exIsSynth(k)) return; o[k] = b[k]; any = true; });
+    if (any) nd[d] = o;
+  });
+  return { read: rb.read || {}, un: rb.un || {}, today: rb.today || null, log: { days: nd } };
+}
+/* applyDoc 이 클라우드의 rb.log.days 를 쓸 때, 이 기기에 이미 있던 가상 'stamp:' 기록은 남긴다 */
+function exWithSynth(dl, curDays){
+  var out = {};
+  Object.keys(dl || {}).forEach(function(d){
+    var b = dl[d]; if (!b || typeof b !== "object") return;
+    var o = {}; Object.keys(b).forEach(function(k){ o[k] = b[k]; }); out[d] = o;
+  });
+  Object.keys(curDays || {}).forEach(function(d){
+    var b = curDays[d]; if (!b || typeof b !== "object") return;
+    Object.keys(b).forEach(function(k){
+      if (!exIsSynth(k) || !b[k]) return;
+      if (!out[d]) out[d] = {};
+      if (!out[d][k]) out[d][k] = b[k];
+    });
+  });
+  return out;
+}
+/* padbooks · bookMarks → 평면 { 책키: 시각 } 맵 (read/marks 안쪽 형식 포함, 빈·손상 값은 버림) */
+function exFlatMarks(m){
+  var out = {};
+  if (!m || typeof m !== "object" || Array.isArray(m)) return out;
+  var src = m;
+  if (m.read && typeof m.read === "object" && !Array.isArray(m.read)) src = m.read;
+  else if (m.marks && typeof m.marks === "object" && !Array.isArray(m.marks)) src = m.marks;
+  Object.keys(src).forEach(function(k){
+    if (k === "v" || k === "at" || k === "un" || k === "days" || k === "list" || k === "read" || k === "marks" || k === "updatedAt" || k === "by") return;
+    var t = num(src[k]); if (t <= 0) return;
+    if (!out[k] || t > out[k]) out[k] = t;
+  });
+  return out;
+}
+function exFlatUn(m){
+  var out = {};
+  if (!m || typeof m !== "object" || Array.isArray(m)) return out;
+  var src = (m.un && typeof m.un === "object" && !Array.isArray(m.un)) ? m.un : null;
+  if (!src) return out;
+  Object.keys(src).forEach(function(k){ var t = num(src[k]); if (t > 0) out[k] = t; });
+  return out;
+}
+/* 대시보드의 '책 읽고 도장'(hwplan.read·read2) → 날짜별 책 도장 수 (하루 최대 2) */
+function exStampCounts(hw, un){
+  var out = {};
+  if (!hw || typeof hw !== "object" || Array.isArray(hw)) return out;
+  Object.keys(hw).forEach(function(d){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    var day = hw[d]; if (!day || typeof day !== "object") return;
+    var u = (un && un[d] && typeof un[d] === "object") ? un[d] : {};
+    var n = 0;
+    ["read", "read2"].forEach(function(id){
+      var t = num(day[id]);
+      if (t > 0 && !(num(u[id]) >= t)) n++;
+    });
+    if (n > 0) out[d] = Math.min(2, n);
+  });
+  return out;
+}
+function exSameStamp(a, b){
+  var ka = Object.keys(a || {}).sort(), kb = Object.keys(b || {}).sort();
+  if (ka.length !== kb.length) return false;
+  for (var i = 0; i < ka.length; i++){ if (ka[i] !== kb[i] || num(a[ka[i]]) !== num(b[kb[i]])) return false; }
+  return true;
+}
+/* pull 한 번마다: 클라우드 문서의 외부 기록을 이 기기 저장소에 비파괴적으로 합친다. 바뀌면 true */
+function mergeExternalBooks(doc){
+  var changed = false;
+  try {
+    doc = (doc && typeof doc === "object") ? doc : {};
+
+    /* ---- 1. 외부 읽음 표시 모으기 (padbooks · bookMarks) ---- */
+    var marks = {}, cancels = {};
+    function take(map, un){
+      Object.keys(map).forEach(function(k){ if (!marks[k] || map[k] > marks[k]) marks[k] = map[k]; });
+      Object.keys(un).forEach(function(k){ if (!cancels[k] || un[k] > cancels[k]) cancels[k] = un[k]; });
+    }
+    take(exFlatMarks(doc.padbooks), exFlatUn(doc.padbooks));
+    take(exFlatMarks(doc.bookMarks), exFlatUn(doc.bookMarks));
+
+    var rbUn = read(K.rbUn, {}) || {};
+    if (!rbUn || typeof rbUn !== "object" || Array.isArray(rbUn)) rbUn = {};
+    var rbRead = read(K.rbRead, {}) || {};
+    if (!rbRead || typeof rbRead !== "object" || Array.isArray(rbRead)) rbRead = {};
+    var logAll = read(K.rbLog, null);
+    if (!logAll || typeof logAll !== "object") logAll = { v:1, days:{} };
+    if (!logAll.days || typeof logAll.days !== "object" || Array.isArray(logAll.days)) logAll.days = {};
+    var logDays = logAll.days;
+
+    var rbAdd = {}, logAdd = {}, shelfAdd = {};
+    function putLog(day, key, t){
+      if (!day || !key) return;
+      if (!logAdd[day]) logAdd[day] = {};
+      if (!logAdd[day][key] || t > logAdd[day][key]) logAdd[day][key] = t;
+    }
+    Object.keys(marks).forEach(function(raw){
+      var t = num(marks[raw]); if (!(t > 0)) return;
+      if (num(cancels[raw]) >= t) return;
+      var tg = exTarget(raw); if (!tg) return;
+      var day = exDayOf(t); if (!day) return;
+      if (tg.kind === "rb"){
+        if (num(rbUn[tg.rb]) >= t) return;                    /* 책장에서 '읽었어요'를 나중에 푼 책 */
+        if (!rbAdd[tg.rb] || t > rbAdd[tg.rb]) rbAdd[tg.rb] = t;
+        putLog(day, tg.rb, t);
+      } else if (tg.kind === "shelf" || tg.kind === "tg"){
+        if (tg.kind === "shelf" && EX_SHELVES.indexOf(String(tg.readKey).replace(/^haeyuli\./, "").replace(/\.read\.v1$/, "")) < 0) return;
+        var unKey = String(tg.readKey).replace(/\.read\.v1$/, ".unread.v1");
+        var un = read(unKey, {}) || {};
+        if (num(un[tg.id]) >= t) return;
+        if (!shelfAdd[tg.readKey]) shelfAdd[tg.readKey] = {};
+        if (!shelfAdd[tg.readKey][tg.id] || t > shelfAdd[tg.readKey][tg.id]) shelfAdd[tg.readKey][tg.id] = t;
+        putLog(day, tg.log, t);
+      } else {
+        putLog(day, tg.log, t);
+      }
+    });
+
+    /* ---- 2. 빨간펜 read / un 에 더하기 ---- */
+    var rbDirty = false, unDirty = false;
+    Object.keys(rbAdd).forEach(function(k){
+      if (!num(rbRead[k]) || rbAdd[k] > num(rbRead[k])){ rbRead[k] = rbAdd[k]; rbDirty = true; }
+      if (rbUn[k] && num(rbUn[k]) < rbAdd[k]){ delete rbUn[k]; unDirty = true; }
+    });
+    if (rbDirty){ write(K.rbRead, rbRead); changed = true; }
+    if (unDirty){ write(K.rbUn, rbUn); changed = true; }
+
+    /* ---- 3. 전집 책장 · 삼국지 · 프뢰벨 · ORT · 나우 아임 리딩 read 에 더하기 ---- */
+    Object.keys(shelfAdd).forEach(function(rk){
+      var cur = read(rk, {}) || {}; if (!cur || typeof cur !== "object" || Array.isArray(cur)) cur = {};
+      var urk = rk.replace(/\.read\.v1$/, ".unread.v1");
+      var un = read(urk, {}) || {}; if (!un || typeof un !== "object") un = {};
+      var dirty = false, udirty = false;
+      Object.keys(shelfAdd[rk]).forEach(function(id){
+        var t = shelfAdd[rk][id];
+        if (!num(cur[id]) || t > num(cur[id])){ cur[id] = t; dirty = true; }
+        if (un[id] && num(un[id]) < t){ delete un[id]; udirty = true; }
+      });
+      if (dirty){ write(rk, cur); changed = true; }
+      if (udirty) write(urk, un);
+    });
+
+    /* ---- 4. 독서 장부(날짜별)에 더하기 ---- */
+    var logDirty = false;
+    Object.keys(logAdd).forEach(function(d){
+      if (!logDays[d] || typeof logDays[d] !== "object") logDays[d] = {};
+      Object.keys(logAdd[d]).forEach(function(k){
+        var t = logAdd[d][k];
+        if (!num(logDays[d][k]) || t > num(logDays[d][k])){ logDays[d][k] = t; logDirty = true; }
+      });
+    });
+
+    /* ---- 5. 책 도장(bookStamps + 대시보드 hwplan.read·read2) → 못 채운 날 가상 독서 기록 ---- */
+    var stamps = {};
+    function putStamp(d, n){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ""))) return;
+      n = Math.min(2, Math.max(0, Math.floor(num(n))));
+      if (n > (stamps[d] || 0)) stamps[d] = n;
+    }
+    var bsDoc = doc.bookStamps;
+    if (bsDoc && typeof bsDoc === "object" && !Array.isArray(bsDoc)){
+      var bsSrc = (bsDoc.days && typeof bsDoc.days === "object" && !Array.isArray(bsDoc.days)) ? bsDoc.days
+                : ((bsDoc.stamps && typeof bsDoc.stamps === "object" && !Array.isArray(bsDoc.stamps)) ? bsDoc.stamps : bsDoc);
+      Object.keys(bsSrc).forEach(function(d){ if (/^\d{4}-\d{2}-\d{2}$/.test(d)) putStamp(d, bsSrc[d]); });
+    }
+    var scLocal = exStampCounts(read(K.hwplan, {}), read(K.hwplanUn, {}));
+    Object.keys(scLocal).forEach(function(d){ putStamp(d, scLocal[d]); });
+
+    var seenDays = {};
+    Object.keys(logDays).forEach(function(d){ seenDays[d] = 1; });
+    Object.keys(stamps).forEach(function(d){ seenDays[d] = 1; });
+    Object.keys(seenDays).forEach(function(d){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+      var b = (logDays[d] && typeof logDays[d] === "object") ? logDays[d] : {};
+      var real = 0, synth = [];
+      Object.keys(b).forEach(function(k){ if (!b[k]) return; if (exIsSynth(k)) synth.push(k); else real++; });
+      var want = Math.max(0, (stamps[d] || 0) - real);
+      synth.sort();
+      while (synth.length > want){
+        var dk = synth.pop(); delete b[dk]; logDirty = true;
+        if (!Object.keys(b).length){ delete logDays[d]; break; }
+      }
+      for (var i = 1; i <= want; i++){
+        var sk = EX_SYNTH + d + ":" + i;
+        if (!b[sk]){ if (!logDays[d]) logDays[d] = b; b[sk] = exNoon(d) || Date.now(); logDirty = true; }
+      }
+    });
+    if (logDirty){ write(K.rbLog, { v:1, days: logDays }); changed = true; }
+
+    /* ---- 6. 책 도장 수 — 도장판 머리 칩 ('💮 책 도장 N개') ---- */
+    var stampDays = {}, total = 0;
+    Object.keys(stamps).sort().forEach(function(d){ if (stamps[d] > 0){ stampDays[d] = stamps[d]; total += stamps[d]; } });
+    var prevExt = read(EX_STAMP_KEY, null);
+    if (!prevExt || num(prevExt.total) !== total || !exSameStamp(prevExt.days, stampDays)){
+      write(EX_STAMP_KEY, { v:1, days:stampDays, total:total, at:Date.now() });
+      changed = true;
+    }
+  } catch(e){}
+  return changed;
+}
+
 function buildDoc(local, cloud, base, code){
   var c = cloud || {};
+  var localRb = exNoSynthRb(local.rb);   /* 가상 stamp: 기록은 클라우드에 올리지 않는다 */
   var stM = mergeStars(local.stars, local.sled, c.stars, c.sled);
   var sgM = mergeSg(local.sg, c.sg, local.sgu, c.sgu);
   var frM = mergeSg(local.fg, c.fg, local.fgu, c.fgu);
@@ -23564,7 +23827,7 @@ function buildDoc(local, cloud, base, code){
   if (ortAt && ortAt !== ORT_RESET_AT){ ORT_RESET_AT = ortAt; try { localStorage.setItem(ORT_RESET_KEY, JSON.stringify({ at: ortAt })); } catch(e){} }
   var ortM = mergeSg(ortFresh(local.ort, ortAt), ortFresh(c.ort, ortAt), ortFresh(local.ortu, ortAt), ortFresh(c.ortu, ortAt));
   var hwM = mergeHwplan(local.hwplan, local.hwplanUn, c.hwplan, c.hwplanUn);
-  return {
+  var out = {
     v: 1,
     code: code,
     plan: mergePlan(local.plan, c.plan),
@@ -23573,7 +23836,7 @@ function buildDoc(local, cloud, base, code){
     done: mergeDone(local.done, c.done),
     study: mergeStudy(local.study, c.study),
     coupons: mergeCoupons(local.coupons, c.coupons),
-    rb: mergeRb(local.rb, c.rb),
+    rb: mergeRb(localRb, c.rb),
     mathset: mergeMathset(local.mathset, c.mathset),
     wg: mergeWg(local.wg, c.wg),
     ntfy: mergeNtfy(local.ntfy, c.ntfy),
@@ -23606,6 +23869,10 @@ function buildDoc(local, cloud, base, code){
     hwday: local.hwday || c.hwday || null,
     at: Date.now()
   };
+  /* 🔒 이 앱이 모르는 다른 앱의 키(padbooks·bookMarks·bookStamps·simpleHw·popup·kidrec…)는
+     클라우드에 있던 그대로 다시 올린다 — 덮어쓰거나 지우지 않는다 (2026-12-30) */
+  Object.keys(c).forEach(function(k){ if (!(k in out)) out[k] = c[k]; });
+  return out;
 }
 
 /* ---------------- 적용 ---------------- */
@@ -23675,7 +23942,10 @@ function applyDoc(doc){
     if (JSON.stringify(doc.rb.un || {}) !== JSON.stringify(cur.un || {})) { write(K.rbUn, doc.rb.un || {}); rbChanged = true; }
     if (doc.rb.today && JSON.stringify(doc.rb.today) !== JSON.stringify(cur.today)) { write(K.rbToday, doc.rb.today); rbChanged = true; }
     var dl = (doc.rb.log && doc.rb.log.days) || null;
-    if (dl && JSON.stringify(dl) !== JSON.stringify((cur.log && cur.log.days) || {})) { write(K.rbLog, { v:1, days:dl }); rbChanged = true; }
+    if (dl){
+      var dlKeep = exWithSynth(dl, (cur.log && cur.log.days) || {});   /* 이 기기의 가상 stamp: 기록은 남긴다 */
+      if (JSON.stringify(dlKeep) !== JSON.stringify((cur.log && cur.log.days) || {})) { write(K.rbLog, { v:1, days:dlKeep }); rbChanged = true; }
+    }
     if (rbChanged) changed = true;
   }
   /* ⚔️ 삼국지 읽은 책 — 다른 기기에서 체크한 책을 이 기기에도 (푼 책은 다시 안 읽은 책으로) */
@@ -23829,18 +24099,30 @@ function applyDoc(doc){
       try { if (SB.quest && SB.quest.paint) SB.quest.paint(); } catch(e){}
     }
   }
+  /* 📚 다른 앱(패드학습·대시보드)의 읽음·책 도장 기록 합치기 — 바뀌면 책장·독서 기록을 바로 다시 그린다 */
+  try { if (mergeExternalBooks(doc)){ changed = true; rbChanged = true; } } catch(e){}
   if (changed) rerender(rbChanged);
   if (mathChanged) { try { if (SB.mathSetChanged) SB.mathSetChanged(); } catch(e){} }
   return changed;
 }
 
+/* 화면 복귀·동기화 뒤 독서 화면(연속 독서 배너·도장판 칩·챌린지·총 누적)을 바로 다시 그린다 */
+function refreshBookScreen(){
+  try { if (SB.readlog && SB.readlog.render) SB.readlog.render(); } catch(e){}
+  try { if (SB.bookPick26 && SB.bookPick26.refresh) SB.bookPick26.refresh(); } catch(e){}
+  try { if (window.STK && STK.refresh) STK.refresh(); } catch(e){}
+  try { if (window.BSGOALSTAT) BSGOALSTAT(); } catch(e){}
+}
 function rerender(rbChanged){
   try { if (SB.week && SB.week.render) SB.week.render(); } catch(e){}
   try { if (SB.money && SB.money.render) SB.money.render(); } catch(e){}
   try { if (SB.coupons && SB.coupons.render) SB.coupons.render(); } catch(e){}
   try { if (SB.coupons && SB.coupons.guide) SB.coupons.guide(); } catch(e){}
   /* 빨간펜 책이 바뀌었으면 홈 '오늘 읽을 책'·책장 권수를 바로 다시 그린다 */
-  if (rbChanged) { try { if (window.RB && RB.reload) RB.reload(); } catch(e){} }
+  if (rbChanged) {
+    try { if (window.RB && RB.reload) RB.reload(); } catch(e){}
+    refreshBookScreen();
+  }
 }
 
 /* ---------------- 동기화 ---------------- */
@@ -23854,6 +24136,7 @@ function pullPush(manual){
   }
   if (busy) return Promise.resolve(false);
   busy = true;
+  lastPullAt = Date.now();
   setState(manual ? "동기화하는 중…" : "");
 
   return apiGet(f.code).then(function(cloud){
@@ -23861,7 +24144,7 @@ function pullPush(manual){
     if (!cloud){
       var doc = {
         v:1, code:f.code, plan:local.plan, hw:local.hw, money:local.money,
-        done:local.done, study:local.study, coupons:local.coupons, rb:local.rb, mathset:local.mathset,
+        done:local.done, study:local.study, coupons:local.coupons, rb:exNoSynthRb(local.rb), mathset:local.mathset,
         ntfy:local.ntfy, sg:local.sg, sgu:local.sgu, fg:local.fg, fgu:local.fgu, nir:local.nir, niru:local.niru, ort:local.ort, ortu:local.ortu, wb:local.wb,
         hwplan:local.hwplan, hwplanUn:local.hwplanUn,
         tama:local.tama, room:local.room, rides:local.rides, rp:local.rp,
@@ -23902,7 +24185,11 @@ function pullPush(manual){
     setState("", true);
     if (manual) toast("동기화하지 못했어요 · 인터넷을 확인해 주세요");
     return false;
-  }).then(function(r){ busy = false; return r; });
+  }).then(function(r){
+    busy = false;
+    if (wakePending){ wakePending = false; wakeTimer = setTimeout(function(){ try { pullPush(false); } catch(e){} }, 200); }
+    return r;
+  });
 }
 
 /* ---------------- 설정 화면 ---------------- */
@@ -23938,7 +24225,7 @@ function createCode(){
   saveFam({ code:code, base:num(s.money.piggy), lastSync:0, sig:"", lastError:"", at:Date.now() });
   paint();
   setState("가족 코드를 만들었어요 · 클라우드에 올리는 중…");
-  apiPut(code, { v:1, code:code, plan:s.plan, hw:s.hw, money:s.money, done:s.done, study:s.study, coupons:s.coupons, rb:s.rb, mathset:s.mathset, ntfy:s.ntfy, sg:s.sg, sgu:s.sgu, fg:s.fg, fgu:s.fgu, ort:s.ort, ortu:s.ortu, curri:s.curri, hwplan:s.hwplan, hwplanUn:s.hwplanUn, tama:s.tama, room:s.room, rides:s.rides, rp:s.rp, annual:s.annual, shelves:s.shelves, hwday:s.hwday, momnote:s.momnote, carry:s.carry, attend:(SB.attendDoc ? SB.attendDoc() : null), at:Date.now() })
+  apiPut(code, { v:1, code:code, plan:s.plan, hw:s.hw, money:s.money, done:s.done, study:s.study, coupons:s.coupons, rb:exNoSynthRb(s.rb), mathset:s.mathset, ntfy:s.ntfy, sg:s.sg, sgu:s.sgu, fg:s.fg, fgu:s.fgu, ort:s.ort, ortu:s.ortu, curri:s.curri, hwplan:s.hwplan, hwplanUn:s.hwplanUn, tama:s.tama, room:s.room, rides:s.rides, rp:s.rp, annual:s.annual, shelves:s.shelves, hwday:s.hwday, momnote:s.momnote, carry:s.carry, attend:(SB.attendDoc ? SB.attendDoc() : null), at:Date.now() })
     .then(function(){
       var g = fam();
       g.base = num(s.money.piggy); g.lastSync = Date.now(); g.sig = sigOf(s); g.lastError = "";
@@ -24070,11 +24357,21 @@ function touch(){
   clearTimeout(touchTimer);
   touchTimer = setTimeout(function(){ try { pullPush(false); } catch(e){} }, 400);
 }
-var wakeTimer = 0;
+var wakeTimer = 0, lastPullAt = 0, wakePending = false;
+var WAKE_COOL = 6000;      /* 화면 복귀 자동 동기화 최소 간격 — 같은 복귀에 중복 요청을 보내지 않는다 */
 function wake(){
-  if (!fam().code || busy) return;
+  if (!fam().code) return;
+  if (busy){ wakePending = true; return; }
+  if (Date.now() - lastPullAt < WAKE_COOL) return;
   clearTimeout(wakeTimer);
-  wakeTimer = setTimeout(function(){ try { pullPush(false); } catch(e){} }, 120);
+  wakeTimer = setTimeout(function(){
+    if (busy){ wakePending = true; return; }
+    if (Date.now() - lastPullAt < WAKE_COOL) return;
+    try {
+      var pr = pullPush(false);
+      if (pr && pr.then) pr.then(function(){ try { refreshBookScreen(); } catch(e){} });
+    } catch(e){}
+  }, 120);
 }
 
 function start(){
@@ -24119,6 +24416,9 @@ SB.family = {
   paint: paint,
   today: function(){ return (SB.week && SB.week.todayStatus) ? SB.week.todayStatus() : null; },
   local: snap,
+  wake: wake,
+  lastPull: function(){ return lastPullAt; },
+  ext: { merge: mergeExternalBooks, target: exTarget, stampKey: EX_STAMP_KEY, pad2rb: EX_PAD2RB },
   /* 검증용 — 병합 함수와 문서 만들기/적용을 그대로 열어 둔다 */
   merge: { tama:mergeTama, room:mergeRoom, rides:mergeRides, rp:mergeRp },
   doc: buildDoc,
@@ -26317,6 +26617,7 @@ RB.reload = function(){
     }
     art  = rd(K.art, {}) || {};
     quiz = rd(K.quiz, {}) || {};
+    BUILT = null;   /* 동기화로 바뀐 읽음 ✓ 를 카드에 다시 칠한다 (2026-12-30) */
     paintAll();
     refreshCounters();
     try { sgReload(); } catch(e){}
@@ -34569,6 +34870,7 @@ function html(){
   +     '<span class="stk-chip" id="stkTodayChip">오늘 0권</span>'
   +     '<span class="stk-chip" id="stkWeekChip">이번 주 0권</span>'
   +     '<span class="stk-chip" id="stkMonthChip">이번 달 0권</span>'
+  +     '<span class="stk-chip" id="stkBookStampChip" title="대시보드·패드학습에서 받은 책 도장">💮 책 도장 0개</span>'
   +   '</div>'
   + '</div>'
   + '<div class="stk-body">'
@@ -34636,6 +34938,9 @@ function refresh(){
   try { sp = (SB.book && SB.book.stats) ? SB.book.stats() : null; } catch(e){}
   try { streak = (SB.readlog && SB.readlog.streak) ? Number(SB.readlog.streak()) || 0 : 0; } catch(e){}
   set("stkStreakChip", "🔥 " + streak + "일 연속");
+  var bStamp = 0;
+  try { var bse = JSON.parse(localStorage.getItem("haeyuli.bookstamp.ext.v1") || "null"); if (bse) bStamp = Number(bse.total) || 0; } catch(e){}
+  set("stkBookStampChip", "💮 책 도장 " + bStamp + "개");
   if (sp){
     set("stkTodayChip", "오늘 " + sp.today + "권");
     set("stkWeekChip", "이번 주 " + sp.week + "권");
