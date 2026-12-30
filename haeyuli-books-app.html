@@ -7523,19 +7523,49 @@ body.mob .searchview>#bkPickWrap{overflow:visible;flex:0 0 auto;}
     <!-- ================= 📘 나우 아임 리딩 · 🌳 ORT (영어 읽기 책장) ================= -->
     <!-- ================= 🔍 통합 검색 · 오늘 3권 · 챌린지 · 독서 목표 ================= -->
     <section class="view searchview" id="viewSearch" data-view="bsearch" hidden>
-      <div id="bkPickWrap" class="bkpc"></div>
-      <!-- 💮 2026-12-04 — 📕 전집 안에 있던 50·100권 목표 도장판을 이쪽(빈 공간)으로 옮겼다.
-           도장판 본체는 STK 모듈이 #rbStampWrap 에 그린다.
-           💮 2026-12-24 — 목표 권수 기본값을 50권 → 100권으로 올렸다(패드학습 독서 마라톤과 동일). 50권 도장판은 보조 탭으로 남긴다. -->
-      <div class="bs-goal" id="bsGoalBox">
-        <div class="bs-goal-tabs" role="tablist" aria-label="독서 목표 도장판 — 100권 목표">
-          <span class="bs-goal-h">📕 독서 목표</span>
-          <button class="bs-goal-tab on" type="button" data-stkk="100" role="tab" aria-pressed="true">🏆 100권 목표<b id="stkTabN100"></b></button>
-          <button class="bs-goal-tab" type="button" data-stkk="50" role="tab" aria-pressed="false">🎯 50권 목표<b id="stkTabN50"></b></button>
-          <span class="bs-goal-stat" id="bsGoalStat" aria-live="polite">총 누적 <b id="bsGoalAll">0</b>권 · 이번 달 <b id="bsGoalMonth">0</b>권</span>
+      <!-- 📚 2026-12-30 리디자인 — 오늘의 추천책(패드학습과 같은 책) + 100권 자동 도장판 -->
+      <section class="rbx-card rbx-rec" id="recCard" aria-label="오늘의 추천책">
+        <div class="rbx-rec-head">
+          <span class="rbx-eyebrow">오늘의 추천책</span>
+          <span class="rbx-rec-date" id="recDate"></span>
         </div>
-        <div id="rbStampWrap" class="stk-view" aria-label="책 도장판 — 100권 목표 · 50권 목표"></div>
-      </div>
+        <div class="rbx-rec-body">
+          <div class="rbx-rec-cv"><img id="recCover" alt="오늘의 추천책 표지"></div>
+          <div class="rbx-rec-info">
+            <span class="rbx-rec-series" id="recSeries"></span>
+            <h2 class="rbx-rec-title" id="recTitle"></h2>
+            <p class="rbx-rec-desc" id="recDesc"></p>
+            <span class="rbx-rec-meta" id="recMeta"></span>
+          </div>
+        </div>
+        <div class="rbx-rec-actions">
+          <button class="rbx-btn primary" id="btnRecDone" type="button">✅ 다 읽었어요!</button>
+          <button class="rbx-btn rec" id="btnRecMic" type="button">🎙️ 책 읽기 녹음</button>
+        </div>
+      </section>
+
+      <section class="rbx-card rbx-goal" id="bsGoalBox" aria-label="100권 목표 도장판">
+        <div class="rbx-goal-head">
+          <div class="rbx-goal-h">
+            <span class="rbx-goal-eyebrow">📕 독서 목표</span>
+            <div class="rbx-goal-tabs" role="tablist" aria-label="독서 목표 도장판 — 100권 목표">
+              <button class="rbx-gtab on bs-goal-tab" type="button" data-stkk="100" role="tab" aria-pressed="true">🏆 100권 목표<b id="stkTabN100"></b></button>
+              <button class="rbx-gtab bs-goal-tab" type="button" data-stkk="50" role="tab" aria-pressed="false">🎯 50권 목표<b id="stkTabN50"></b></button>
+            </div>
+          </div>
+          <div class="rbx-goal-num"><b id="stkNum">0</b><span id="stkOf">/ 100권</span></div>
+        </div>
+        <div class="rbx-goal-bar"><i id="stkFill"></i></div>
+        <div class="rbx-stats" aria-label="읽은 책 권수">
+          <div class="rbx-stat"><span>오늘</span><b id="rbxStatToday">0<small>권</small></b></div>
+          <div class="rbx-stat"><span>이번 주</span><b id="rbxStatWeek">0<small>권</small></b></div>
+          <div class="rbx-stat"><span>이번 달</span><b id="rbxStatMonth">0<small>권</small></b></div>
+          <div class="rbx-stat hot"><span>총 누적</span><b id="rbxStatAll">0<small>권</small></b></div>
+          <div class="rbx-stat"><span>책 도장</span><b id="rbxStatStamp">0<small>개</small></b></div>
+        </div>
+        <div id="rbStampWrap" class="stk-view rbx-stampwrap" aria-label="책 도장판 — 100권 목표 · 50권 목표"></div>
+        <div class="rbx-goal-foot">책을 다 읽거나 녹음하면 도장이 자동으로 찍혀요! ✨</div>
+      </section>
     </section>
 
     <!-- ================= 🦉 ORT ================= -->
@@ -30201,7 +30231,7 @@ function mount(){
   bar.className = "bs-wrap"; bar.id = "bsBar";
   bar.innerHTML = '<span class="bs-ic" aria-hidden="true">🔍</span>' +
     '<input class="bs-in" id="bsInput" type="search" autocomplete="off" enterkeyhint="search" ' +
-      'placeholder="책 제목이나 키워드(예: 공룡, 돈, 우주, 이순신, 친구)를 입력하세요" aria-label="우리 집 책 통합 검색">' +
+      'placeholder="책 제목이나 시리즈를 찾아보세요" aria-label="우리 집 책 통합 검색">' +
     '<span class="bs-n" id="bsN"></span>' +
     '<button class="bs-x" id="bsClear" type="button" hidden aria-label="검색 지우기">✕</button>';
   if (tabs && tabs.parentNode === view) view.insertBefore(bar, tabs);
@@ -34259,7 +34289,8 @@ function bindWrap(){
     if (card){ togglePick(parseInt(card.getAttribute("data-bkpc-card"), 10)); return; }
   });
 }
-function mount(){
+function mount(){ return false; }   /* 2026-12-30 리디자인 — 오늘 읽을 책 3권·이번 달 책 챌린지 카드 제거 */
+function mountOld(){
   var view = $("viewBook"); if (!view) return false;
   if (!$("bkPickWrap")){
     var w = document.createElement("div");
@@ -34856,30 +34887,8 @@ function inkHTML(i){
 
 /* ---------- 화면 ---------- */
 function html(){
-  return ''
-  + '<div class="stk-head" id="stkHead">'
-  +   '<div class="stk-goal">'
-  +     '<span class="stk-em" id="stkEm">🎯</span>'
-  +     '<div class="stk-goal-t"><b id="stkGoalT">100권 목표</b>'
-  +       '<span id="stkGoalS">빈 칸을 콕 누르면 도장이 쾅!</span></div>'
-  +   '</div>'
-  +   '<div class="stk-num"><b id="stkNum">0</b><i id="stkOf">/ 100권</i></div>'
-  +   '<div class="stk-bar"><span id="stkFill"></span></div>'
-  +   '<div class="stk-chips">'
-  +     '<span class="stk-chip hot" id="stkStreakChip">🔥 0일 연속</span>'
-  +     '<span class="stk-chip" id="stkTodayChip">오늘 0권</span>'
-  +     '<span class="stk-chip" id="stkWeekChip">이번 주 0권</span>'
-  +     '<span class="stk-chip" id="stkMonthChip">이번 달 0권</span>'
-  +     '<span class="stk-chip" id="stkBookStampChip" title="대시보드·패드학습에서 받은 책 도장">💮 책 도장 0개</span>'
-  +   '</div>'
-  + '</div>'
-  + '<div class="stk-body">'
-  +   '<div class="stk-grid" id="stkGrid" role="group" aria-label="도장판"></div>'
-  + '</div>'
-  + '<div class="stk-foot">'
-  +   '<span>찍힌 도장을 한 번 더 누르면 지울 수 있어요</span>'
-  +   '<button class="stk-reset" id="stkReset" type="button">🔄 새 도장판</button>'
-  + '</div>';
+  /* 2026-12-30 리디자인 — 머리·칩·발바닥 줄은 #bsGoalBox 카드가 그린다. 여기서는 도장판 그리드만 */
+  return '<div class="stk-body"><div class="stk-grid" id="stkGrid" role="group" aria-label="도장판"></div></div>';
 }
 
 function buildGrid(){
@@ -35356,6 +35365,1475 @@ document.addEventListener("visibilitychange", function(){
   if (!document.hidden) setTimeout(function(){ try { sync(); } catch(e){} }, 60);
 });
 })();
+</script>
+
+<style id="rbx1230Css">
+/* =====================================================================
+   📚 2026-12-30 · 해율이 책장 리디자인 — 패드학습 톤 (승인 시안 rbx-* 클래스)
+   · 따뜻한 크림 배경(#fffaf3) · 흰 라운드 패널(24~26px) · 얇은 보더 ·
+     오렌지 포인트(#ff9a3d / #e8590c) · 큰 글씨 · 44px+ 버튼 · 이모지·칩 남발 제거
+   · 기존 앱 클래스와 겹치지 않게 모두 rbx- 접두어 / #viewSearch·#viewBook·#rbx... 범위
+   ===================================================================== */
+:root{
+  --rbx-ink:#2f3a4f; --rbx-muted:#8590a6; --rbx-line:#e9edf5; --rbx-line-warm:#ffe7c4;
+  --rbx-accent:#ff9a3d; --rbx-deep:#e8590c; --rbx-green:#1c7a45; --rbx-cream:#fff7e8;
+}
+html,body{ background:#fffaf3; }
+body{
+  color:var(--rbx-ink);
+  background:
+    radial-gradient(circle at 8% 4%, #fff3d6 0, rgba(255,243,214,0) 34%),
+    radial-gradient(circle at 92% 10%, #e3f1ff 0, rgba(227,241,255,0) 36%),
+    radial-gradient(circle at 50% 100%, #ffe9f0 0, rgba(255,233,240,0) 42%),
+    #fffaf3;
+}
+body::before,body::after{ display:none !important; }
+
+/* ---------- 상단 바 · 탭 ---------- */
+.app{ background:none; }
+.topbar{
+  background:#fff; border-radius:24px; border:2px solid #fff;
+  box-shadow:0 6px 0 rgba(0,0,0,.03),0 10px 22px rgba(80,90,120,.08);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.brand .blogo{
+  width:44px; height:44px; border-radius:14px; background:#fff; border:2px solid #ffe1b0;
+  display:grid; place-items:center; font-size:22px; box-shadow:0 3px 8px rgba(200,140,60,.12);
+  filter:none; line-height:1;
+}
+.brand b{ color:var(--rbx-ink); font-size:20px; font-weight:900; letter-spacing:-.02em; }
+.brand span{ color:var(--rbx-muted); font-size:11.5px; font-weight:700; }
+.pill.dashstars{ display:none !important; }
+
+.tabbar{ height:auto; }
+.tabs-main{
+  background:#fff; border-radius:20px; padding:6px; gap:6px; height:auto; width:100%;
+  box-shadow:0 6px 0 rgba(0,0,0,.03),0 10px 22px rgba(80,90,120,.08);
+  grid-template-columns:none;
+}
+#tabsMain .tab{
+  flex:1 1 auto; min-height:44px; height:auto; padding:8px 12px; border-radius:14px;
+  background:#fff; border:1.5px solid #eee9df; font-size:14.5px; font-weight:900; color:#7a869d;
+  white-space:nowrap; box-shadow:0 2px 5px rgba(120,110,90,.05);
+  display:flex; align-items:center; justify-content:center; gap:0;
+}
+#tabsMain .tab .te{ display:none !important; }
+#tabsMain .tab.on{
+  background:linear-gradient(180deg,#fff4de,#ffe7bf); border-color:#ffcf8a; color:#a95400;
+  box-shadow:0 3px 0 #f0c98d;
+}
+@media (min-width:620px){
+  #tabsMain .tab{ min-height:46px; font-size:15.5px; border-radius:15px; }
+  .brand b{ font-size:23px; }
+  .brand span{ font-size:12.5px; }
+  .brand .blogo{ width:50px; height:50px; border-radius:16px; font-size:25px; }
+}
+
+/* ---------- 공통 카드 ---------- */
+.rbx-card{
+  background:#fff; border-radius:24px; border:2px solid #fff;
+  box-shadow:0 6px 0 rgba(0,0,0,.03),0 10px 22px rgba(80,90,120,.08);
+  padding:14px; min-width:0;
+}
+@media (min-width:620px){ .rbx-card{ padding:18px 20px; border-radius:26px; } }
+
+/* ---------- 🔍 통합 검색 화면 ---------- */
+#viewSearch.searchview{
+  display:flex; flex-direction:column; gap:10px; height:auto; min-height:0;
+  padding:2px 2px 26px; overflow:visible;
+}
+@media (min-width:620px){ #viewSearch.searchview{ gap:14px; } }
+#viewSearch.searchview > #bsBar{
+  order:0; position:static; flex:0 0 auto; margin:0;
+  display:flex; align-items:center; gap:8px; min-height:52px; padding:8px 14px;
+  background:#fff; border-radius:18px; border:2px solid #ffe7c4;
+  box-shadow:0 3px 9px rgba(200,140,60,.08);
+}
+#viewSearch.searchview > #bsBar .bs-ic{ font-size:18px; flex:0 0 auto; }
+#viewSearch.searchview > #bsBar .bs-in{
+  flex:1 1 auto; min-width:0; border:0; outline:0; background:none;
+  font-size:16px; font-weight:800; color:var(--rbx-ink); padding:0;
+}
+#viewSearch.searchview > #bsBar .bs-in::placeholder{ color:#b3bccd; font-weight:700; }
+#viewSearch.searchview > #bsBar .bs-n{ font-size:12.5px; font-weight:900; color:#c07a2c; }
+#viewSearch.searchview > #bsBar .bs-x{
+  flex:0 0 auto; width:36px; height:36px; border-radius:50%; background:#f4f6fa;
+  font-size:14px; font-weight:900; color:#6b7688;
+}
+#viewSearch.searchview.bs-on > #recCard,
+#viewSearch.searchview.bs-on > #bsGoalBox{ display:none !important; }
+#viewSearch.searchview > #bsRes{ order:2; flex:1 1 auto; min-height:0; overflow:visible; padding:0; }
+@media (min-width:620px){ #viewSearch.searchview > #bsBar{ min-height:54px; border-radius:20px; } #viewSearch.searchview > #bsBar .bs-in{ font-size:17px; } }
+
+#recCard{ order:1; display:flex; flex-direction:column; gap:12px; }
+.rbx-rec-head{ display:flex; align-items:baseline; gap:8px; }
+.rbx-eyebrow{ font-size:15px; font-weight:900; color:#c07a2c; letter-spacing:-.01em; }
+.rbx-rec-date{ margin-left:auto; font-size:12.5px; font-weight:800; color:#b7c0d0; }
+.rbx-rec-body{ display:flex; gap:14px; align-items:stretch; }
+.rbx-rec-cv{
+  flex:0 0 auto; width:118px; aspect-ratio:3/4; border-radius:16px; overflow:hidden; background:#f4f1ea;
+  border:2px solid #f1e5cf; box-shadow:0 6px 14px rgba(140,110,60,.16);
+}
+.rbx-rec-cv img{ width:100%; height:100%; object-fit:cover; display:block; }
+.rbx-rec-info{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:5px; justify-content:center; }
+.rbx-rec-series{
+  font-size:13px; font-weight:900; color:#3b6fd4; background:#f3f8ff; border:1.5px solid #dbe8ff;
+  border-radius:12px; padding:5px 9px; align-self:flex-start; max-width:100%;
+}
+.rbx-rec-title{ font-size:clamp(20px,5.4vw,26px); font-weight:900; letter-spacing:-.025em; line-height:1.22; margin:0; }
+.rbx-rec-desc{ font-size:13.5px; font-weight:700; color:var(--rbx-muted); line-height:1.4; margin:0; }
+.rbx-rec-meta{ font-size:12.5px; font-weight:800; color:#a58a5d; }
+.rbx-rec-actions{ display:flex; gap:8px; }
+.rbx-btn{
+  min-height:56px; border-radius:18px; font-weight:900; font-size:clamp(16px,4.4vw,19px);
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:10px 12px;
+  letter-spacing:-.01em; border:0; cursor:pointer; touch-action:manipulation;
+}
+.rbx-btn.primary{ flex:1 1 auto; background:linear-gradient(180deg,#ffb443,#ff8a3d); color:#fff; box-shadow:0 5px 0 #e0702a; }
+.rbx-btn.primary:active{ transform:translateY(3px); box-shadow:0 2px 0 #e0702a; }
+.rbx-btn.rec{ flex:1 1 auto; background:linear-gradient(180deg,#fff9ec,#ffeecb); border:2px solid #ffcf7a; color:#8a4b00; box-shadow:0 4px 0 #eccb92; }
+.rbx-btn.rec:active{ transform:translateY(2px); box-shadow:0 2px 0 #eccb92; }
+.rbx-btn[disabled]{ opacity:.55; }
+@media (min-width:620px){
+  .rbx-rec-cv{ width:150px; border-radius:18px; }
+  .rbx-rec-body{ gap:18px; }
+  .rbx-rec-actions{ max-width:520px; }
+  .rbx-eyebrow{ font-size:16px; }
+  .rbx-rec-title{ font-size:30px; }
+  .rbx-rec-desc{ font-size:14.5px; }
+  .rbx-btn{ min-height:58px; font-size:20px; border-radius:20px; }
+}
+
+/* ---------- 📕 독서 목표 + 도장판 ---------- */
+#bsGoalBox.rbx-goal{
+  order:2; display:flex; flex-direction:column; gap:10px; min-width:0;
+  padding:14px; border-radius:24px; background:#fff; border:2px solid #fff;
+  box-shadow:0 6px 0 rgba(0,0,0,.03),0 10px 22px rgba(80,90,120,.08);
+}
+@media (min-width:620px){ #bsGoalBox.rbx-goal{ padding:18px 20px; border-radius:26px; } }
+.rbx-goal-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.rbx-goal-h{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.rbx-goal-eyebrow{ font-size:12.5px; font-weight:900; color:#c07a2c; }
+.rbx-goal-tabs{ display:flex; gap:5px; align-items:center; }
+.rbx-gtab{
+  min-height:32px; padding:4px 10px; border-radius:999px; font-size:12.5px; font-weight:900; color:#8a95a8;
+  background:#f5f7fb; border:1.5px solid #e8edf5; white-space:nowrap; cursor:pointer;
+  display:inline-flex; align-items:center; gap:.3em; font-family:inherit;
+}
+.rbx-gtab.on{ background:#fff5df; border-color:#ffd28a; color:#a95400; }
+.rbx-gtab b{ display:none !important; }
+.rbx-goal-num{ margin-left:auto; display:flex; align-items:baseline; gap:3px; flex:0 0 auto; }
+.rbx-goal-num b{ font-size:26px; font-weight:900; color:var(--rbx-deep); line-height:1; }
+.rbx-goal-num span{ font-size:13px; font-weight:800; color:#98a2b8; }
+.rbx-goal-bar{ height:12px; border-radius:999px; background:#f2ede3; overflow:hidden; }
+.rbx-goal-bar i{ display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#ffb347,#ff7b8a); transition:width .38s cubic-bezier(.3,1.35,.5,1); }
+.rbx-stats{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.rbx-stat{
+  background:#fff; border-radius:16px; border:1.5px solid #efe9dc; padding:9px 4px 8px; text-align:center;
+  box-shadow:0 2px 6px rgba(120,110,90,.05); min-width:0;
+}
+.rbx-stat span{ display:block; font-size:10.5px; font-weight:800; color:#9aa5b8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rbx-stat b{ display:block; font-size:clamp(15px,4.2vw,20px); font-weight:900; color:var(--rbx-ink); margin-top:2px; line-height:1.15; }
+.rbx-stat b small{ font-size:11px; font-weight:800; color:#98a2b8; margin-left:1px; }
+.rbx-stat.hot b{ color:var(--rbx-deep); }
+@media (min-width:620px){ .rbx-stat{ padding:12px 6px; } .rbx-stat span{ font-size:12px; } }
+
+/* 도장판 — STK 모듈의 .stk-grid / .stk-cell 을 시안 모양으로 다시 칠한다 */
+#rbStampWrap.rbx-stampwrap{ display:block; min-width:0; margin:0; }
+#rbStampWrap .stk-body{ display:block; }
+#rbStampWrap .stk-grid{
+  display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px; margin:0; padding:0;
+}
+#rbStampWrap .stk-cell{
+  position:relative; aspect-ratio:1/1; min-width:0; min-height:0; border-radius:50%; padding:0;
+  background:#faf8f3; border:1px dashed #e4ddcf; box-shadow:none;
+  display:grid; place-items:center; font-size:9px; font-weight:800; color:#c3c9d6;
+  cursor:pointer; overflow:visible; transition:transform .12s ease;
+}
+#rbStampWrap .stk-cell:active{ transform:scale(.93); }
+#rbStampWrap .stk-cell .stk-n{ position:static; left:auto; top:auto; font-size:9px; font-weight:800; color:inherit; line-height:1; pointer-events:none; }
+#rbStampWrap .stk-cell .stk-plus{ display:none !important; }
+#rbStampWrap .stk-cell.next{ border:1.5px dashed #ffc27a; background:#fffaf0; color:#e0a25c; font-size:11px; animation:none; box-shadow:none; }
+#rbStampWrap .stk-cell.on{ background:none; border:0; box-shadow:none; }
+#rbStampWrap .stk-cell.on .stk-n{ display:none; }
+#rbStampWrap .stk-ink{ position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none; }
+#rbStampWrap .stk-ink svg{ width:100%; height:100%; display:block; filter:none; }
+#rbStampWrap .stk-cell.just .stk-ink{ animation:rbxSlam .44s cubic-bezier(.2,1.6,.45,1) both; }
+@keyframes rbxSlam{
+  0%{transform:scale(2.2) rotate(-14deg);opacity:0;}
+  44%{transform:scale(.86) rotate(-3deg);opacity:1;}
+  64%{transform:scale(1.1) rotate(1.5deg);}
+  100%{transform:scale(1) rotate(0deg);}
+}
+@media (min-width:620px){
+  #rbStampWrap .stk-grid{ gap:5px; }
+  #rbStampWrap .stk-cell{ font-size:10.5px; }
+  #rbStampWrap .stk-cell .stk-n{ font-size:10.5px; }
+  .rbx-goal-num b{ font-size:30px; }
+  .rbx-goal-num span{ font-size:14px; }
+  .rbx-gtab{ min-height:34px; font-size:13px; padding:5px 11px; }
+}
+.rbx-goal-foot{
+  font-size:12.5px; font-weight:800; color:#8a6a3a; background:var(--rbx-cream);
+  border:1.5px dashed #ffd98a; border-radius:14px; padding:8px 10px; text-align:center; line-height:1.35;
+}
+@media (min-width:620px){ .rbx-goal-foot{ font-size:13.5px; padding:8px 12px; } }
+
+/* ---------- 📕 전집 탭 (새 책장 화면) ---------- */
+#viewBook.rb-hasbooks{ height:auto !important; }
+#viewBook > .rb-tabs,
+#viewBook > #rbTreeBody,
+#viewBook > #rbShelfWrap,
+#viewBook > #rbActWrap,
+#viewBook > #rbSgWrap,
+#viewBook > #rbSgActWrap,
+#viewBook > #rbFrWrap,
+#viewBook > #rbFrActWrap,
+#viewBook > #rbShActWrap,
+#viewBook > #bkDash,
+#viewBook > [id^="rbShWrap_"],
+#viewBook > #rfoWrap{ display:none !important; }
+
+#rbxShelf{ display:flex; flex-direction:column; gap:10px; min-width:0; padding:2px 2px 26px; }
+@media (min-width:620px){ #rbxShelf{ gap:14px; } }
+
+.rbx-ask{ display:flex; align-items:center; gap:12px; }
+.rbx-ask-th{ flex:0 0 auto; width:52px; aspect-ratio:3/4; border-radius:10px; overflow:hidden; border:1.5px solid #f1e5cf; background:#f4f1ea; }
+.rbx-ask-th img{ width:100%; height:100%; object-fit:cover; display:block; }
+.rbx-ask-tx{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.rbx-ask-k{ font-size:11.5px; font-weight:900; color:#c07a2c; }
+.rbx-ask-tx b{ font-size:clamp(15px,4vw,19px); font-weight:900; letter-spacing:-.02em; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.rbx-ask-s{ font-size:11.5px; font-weight:700; color:var(--rbx-muted); line-height:1.3; }
+.rbx-ask-go{
+  flex:0 0 auto; min-height:44px; padding:0 12px; border-radius:14px; font-size:12.5px; font-weight:900;
+  background:#fff5e2; border:1.5px solid #ffd28a; color:#a95400; white-space:nowrap; cursor:pointer;
+}
+
+.rbx-shelfcard{ display:flex; flex-direction:column; gap:12px; }
+.rbx-shelf-head{ display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; }
+.rbx-shelf-head h2{ font-size:19px; font-weight:900; letter-spacing:-.02em; margin:0; }
+.rbx-shelf-head .rbx-sub{ font-size:12px; font-weight:700; color:var(--rbx-muted); margin-top:2px; }
+.rbx-shelf-prog{ margin-left:auto; text-align:right; min-width:110px; }
+.rbx-shelf-prog b{ font-size:16px; font-weight:900; color:var(--rbx-ink); }
+.rbx-shelf-prog span{ font-size:11.5px; font-weight:800; color:#98a2b8; }
+.rbx-shelf-bar{ height:9px; border-radius:999px; background:#f2ede3; overflow:hidden; margin-top:3px; }
+.rbx-shelf-bar i{ display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#ffb347,#ff8a3d); }
+.rbx-ser-row{ display:flex; align-items:center; gap:8px; }
+.rbx-ser-row label{ font-size:12.5px; font-weight:900; color:#8a6a3a; flex:0 0 auto; }
+.rbx-ser-row select{
+  flex:1 1 auto; min-width:0; min-height:44px; border-radius:14px; border:1.5px solid #eee5d4; background:#fffdf8;
+  padding:6px 12px; font-size:14.5px; font-weight:900; color:var(--rbx-ink); outline:0;
+}
+.rbx-book-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+@media (min-width:620px){ .rbx-book-grid{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; } }
+.rbx-bk{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+.rbx-bk-cv{
+  position:relative; aspect-ratio:3/4; border-radius:12px; overflow:hidden; background:#f4f1ea;
+  border:1.5px solid #eee5d4; box-shadow:0 4px 10px rgba(120,100,60,.12);
+}
+.rbx-bk-cv img{ width:100%; height:100%; object-fit:cover; display:block; }
+.rbx-bk-cv .rbx-bk-noimg{
+  position:absolute; inset:0; display:grid; place-items:center; padding:8px; text-align:center;
+  font-size:12px; font-weight:900; color:#8a6a3a; background:linear-gradient(160deg,#fff8ea,#ffe9c8); line-height:1.3;
+}
+.rbx-bk-n{
+  position:absolute; left:6px; top:6px; min-width:22px; height:22px; border-radius:999px; background:rgba(255,255,255,.94);
+  display:grid; place-items:center; font-size:11px; font-weight:900; color:#4a5670; padding:0 5px;
+}
+.rbx-bk-rd{
+  position:absolute; right:6px; top:6px; width:24px; height:24px; border-radius:50%; background:#2fae6e; color:#fff;
+  display:none; place-items:center; font-size:13px; font-weight:900; box-shadow:0 2px 4px rgba(0,0,0,.2);
+}
+.rbx-bk.read .rbx-bk-rd{ display:grid; }
+.rbx-bk.today .rbx-bk-cv{ border:2.5px solid #ffb347; box-shadow:0 0 0 3px #fff1d6,0 6px 14px rgba(200,140,60,.2); }
+.rbx-bk-flag{
+  display:none; position:absolute; left:0; right:0; bottom:0; background:#ee7618; color:#fff;
+  font-size:11px; font-weight:900; text-align:center; padding:4px 2px; letter-spacing:-.01em; line-height:1.25;
+}
+.rbx-bk.today .rbx-bk-flag{ display:block; }
+.rbx-bk-t{
+  font-size:12.5px; font-weight:900; line-height:1.28; min-height:2.56em; letter-spacing:-.015em; margin:0;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.rbx-bk-b{
+  min-height:38px; border-radius:11px; font-size:12px; font-weight:900; background:#f4f8fd; color:#31566f;
+  border:1.5px solid #d9e9f8; cursor:pointer;
+}
+.rbx-bk.read .rbx-bk-b{ background:#e9f9ef; color:var(--rbx-green); border-color:#bfe6cc; }
+@media (min-width:620px){
+  .rbx-shelf-head h2{ font-size:21px; }
+  .rbx-shelf-head .rbx-sub{ font-size:12.5px; }
+  .rbx-ser-row select{ min-height:46px; font-size:15px; }
+  .rbx-ask-tx b{ font-size:19px; -webkit-line-clamp:1; white-space:nowrap; }
+  .rbx-ask-s{ font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .rbx-ask-go{ min-height:46px; font-size:13.5px; padding:0 14px; }
+  .rbx-bk-t{ font-size:13.5px; }
+  .rbx-bk-b{ min-height:42px; font-size:13px; }
+}
+
+/* ---------- 🎙️ 책 읽기 녹음 모달 ---------- */
+#rbxRecModal{ z-index:70; }
+.rbx-mcard{
+  width:min(560px,100%); max-height:92dvh; overflow:auto; background:#fff; border-radius:26px; padding:16px 16px 18px;
+  box-shadow:0 20px 50px rgba(20,30,50,.3); display:flex; flex-direction:column; gap:10px;
+}
+.rbx-mhead{ display:flex; align-items:center; gap:8px; }
+.rbx-mhead h3{ font-size:19px; font-weight:900; margin:0; }
+.rbx-xbtn{ margin-left:auto; width:44px; height:44px; border-radius:50%; background:#f4f6fa; font-size:17px; font-weight:900; color:#6b7688; }
+.rbx-recbook{ font-size:14px; font-weight:900; color:#3b6fd4; background:#f3f8ff; border:1.5px solid #dbe8ff; border-radius:14px; padding:8px 12px; }
+.rbx-krec-box{ display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:20px; background:#f6f8fc; border:2px solid #e6ebf4; }
+.rbx-krec-top{ display:flex; align-items:center; gap:8px; }
+.rbx-krec-top b{ font-size:16px; font-weight:900; }
+.rbx-krec-time{ margin-left:auto; font-size:13px; font-weight:900; color:#c07a2c; font-variant-numeric:tabular-nums; }
+.rbx-krec-big{
+  min-height:64px; border-radius:18px; background:linear-gradient(180deg,#ffb443,#ff8a3d); color:#fff;
+  font-size:21px; font-weight:900; box-shadow:0 5px 0 #e0702a; border:0; cursor:pointer;
+}
+.rbx-krec-big.stop{ background:linear-gradient(180deg,#ff7b6b,#ef4b3f); box-shadow:0 5px 0 #c53a2f; }
+.rbx-krec-big.send{ background:linear-gradient(180deg,#58c98a,#2fae6e); box-shadow:0 5px 0 #23875a; }
+.rbx-krec-big[disabled]{ opacity:.6; }
+.rbx-krec-mid{
+  min-height:52px; padding:0 14px; border-radius:16px; font-size:15px; font-weight:900; color:#6b7688;
+  background:#fff; border:1.5px solid #e1e7f0; cursor:pointer;
+}
+.rbx-krec-btns{ display:flex; gap:8px; align-items:stretch; }
+.rbx-krec-btns .rbx-krec-big{ flex:1 1 auto; }
+.rbx-krec-hint{ font-size:13px; font-weight:800; color:#6b7280; }
+.rbx-krec-note{ font-size:12.5px; font-weight:800; color:#8a5a12; background:#fff8e6; border:1.5px dashed #ffd98a; border-radius:14px; padding:8px 12px; }
+.rbx-krec-err{ font-size:12.5px; font-weight:800; color:#c0392b; }
+.rbx-krec-audio{ width:100%; height:44px; border-radius:12px; }
+.rbx-krec-wave{ display:flex; align-items:flex-end; gap:3px; height:34px; padding:2px 0; }
+.rbx-krec-wave i{ flex:1 1 auto; height:6px; border-radius:3px; background:#ffb443; animation:rbxWave .9s ease-in-out infinite alternate; }
+@keyframes rbxWave{ from{ height:6px; opacity:.55; } to{ height:32px; opacity:1; } }
+.rbx-krec-list{ display:flex; flex-direction:column; gap:6px; }
+.rbx-krec-item{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:14px; background:#fff; border:1.5px solid #e9eef6; }
+.rbx-krec-play{ flex:0 0 auto; width:44px; height:44px; border-radius:50%; background:#fff5e2; border:1.5px solid #ffd28a; font-size:15px; font-weight:900; color:#a95400; }
+.rbx-krec-meta{ min-width:0; display:flex; flex-direction:column; gap:1px; }
+.rbx-krec-meta b{ font-size:12.5px; font-weight:900; color:#3b4a5e; }
+.rbx-krec-meta span{ font-size:11.5px; font-weight:700; color:#8590a6; }
+.rbx-krec-meta .rbx-krec-cm{ color:#1c7a45; }
+@media (min-width:620px){ .rbx-mcard{ padding:20px 22px 22px; } .rbx-mhead h3{ font-size:21px; } }
+
+/* ---------- 좁은 화면 보정 ---------- */
+@media (max-width:400px){
+  .rbx-rec-cv{ width:104px; }
+  .rbx-stat span{ font-size:10px; }
+}
+@media print{ #rbxRecModal{ display:none !important; } }
+
+</style>
+
+<!-- 🎙️ 책 읽기 녹음 모달 (리디자인 · 패드학습 kidrec 스키마와 연동) -->
+<div class="modal rbx-modal" id="rbxRecModal" hidden>
+  <div class="rbx-mcard" role="dialog" aria-modal="true" aria-labelledby="rbxRecTitle">
+    <div class="rbx-mhead"><h3 id="rbxRecTitle">🎙️ 책 읽기 녹음</h3><button class="rbx-xbtn" id="rbxRecClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="rbx-recbook" id="rbxRecBook"></div>
+    <div id="rbxKrecArea"></div>
+  </div>
+</div>
+<script id="rbx1230">
+/* =====================================================================
+   📚 2026-12-30 · 해율이 책장 리디자인 (승인 시안 rbx-* 그대로)
+   · 통합 검색 탭: 오늘의 추천책(패드학습과 100% 같은 한글책) + 100권 자동 도장판
+   · 전집 탭: 오늘 해율이에게 물어보는 책 배너 + 우리 집 빨간펜 책장(시리즈 선택·표지 그리드)
+   · 🎙️ 책 읽기 녹음: 패드학습·부모앱과 같은 MantleDB kidrec 스키마로 저장 (가족 문서 kidrec + 청크 문서)
+   · 통일 책 카운터: rb.read · study.readlog.v1 · study.books.v1 · 외부 병합(padbooks·bookMarks·bookStamps·hwplan) 기준
+   · 다 읽음 / 녹음 저장 / 외부 동기화로 고유 책 키가 늘면 100권(·50권) 도장판의 다음 빈 칸에 자동으로 도장
+   ===================================================================== */
+(function(){
+"use strict";
+if (window.__RBX1230) return;
+window.__RBX1230 = 1;
+var SB = window.SB = window.SB || {};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){
+  return { "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;" }[c]; }); }
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function dkey(d){ d = d || new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function rj(k, fb){ try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v == null) ? fb : v; } catch(e){ return fb; } }
+function wj(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+function num(x){ x = Number(x); return isFinite(x) ? x : 0; }
+function toast(m){ try { if (SB.toast) SB.toast(m); } catch(e){} }
+
+/* ---------- 패드학습과 100% 같은 오늘의 추천책 로직 (읽기 전용 이식) ---------- */
+var PAD_BOOKS = [["솔루토이 과학","🔬",1,"파릇파릇 봄의 산과 들"],["솔루토이 과학","🔬",2,"울창한 여름의 산과 들"],["솔루토이 과학","🔬",3,"울긋불긋 가을의 산과 들"],["솔루토이 과학","🔬",4,"하얀 겨울의 산과 들"],["솔루토이 과학","🔬",5,"생명의 늪 신비한 동굴"],["솔루토이 과학","🔬",6,"구불구불 강"],["솔루토이 과학","🔬",7,"숨 쉬는 갯벌"],["솔루토이 과학","🔬",8,"깊고 깊은 바닷속"],["솔루토이 과학","🔬",9,"우리 주변의 동물"],["솔루토이 과학","🔬",10,"우리 주변의 식물"],["솔루토이 과학","🔬",11,"작은 생물과 생태계"],["솔루토이 과학","🔬",12,"우리는 환경 지킴이"],["솔루토이 과학","🔬",13,"신기한 우리 몸"],["솔루토이 과학","🔬",14,"알쏭달쏭 몸속 탐험"],["솔루토이 과학","🔬",15,"다섯 가지 감각"],["솔루토이 과학","🔬",16,"쑥쑥 자라는 우리 몸"],["솔루토이 과학","🔬",17,"사막에서 북극까지"],["솔루토이 과학","🔬",18,"빙글빙글 우리 지구"],["솔루토이 과학","🔬",19,"변화무쌍한 날씨"],["솔루토이 과학","🔬",20,"폭발하는 화산 흔들리는 지진"],["솔루토이 과학","🔬",21,"오래전 지구"],["솔루토이 과학","🔬",22,"별을 찾아서"],["솔루토이 과학","🔬",23,"머나먼 우주"],["솔루토이 과학","🔬",24,"정확하게 재어 보기"],["솔루토이 과학","🔬",25,"여러 가지 에너지와 힘"],["솔루토이 과학","🔬",26,"밀고 당기는 자석"],["솔루토이 과학","🔬",27,"찌릿찌릿 전기"],["솔루토이 과학","🔬",28,"밝은 빛 까만 그림자"],["솔루토이 과학","🔬",29,"소리의 비밀"],["솔루토이 과학","🔬",30,"다양한 물체와 물질"],["솔루토이 과학","🔬",31,"섞여 있는 혼합물"],["솔루토이 과학","🔬",32,"녹고 녹이는 물질"],["솔루토이 과학","🔬",33,"물의 놀라운 변신"],["솔루토이 과학","🔬",34,"활활 타오르는 불"],["솔루토이 과학","🔬",35,"나만의 생생 실험실"],["솔루토이 수학","🔢",1,"물고기꼬리의 물고기 세기"],["솔루토이 수학","🔢",2,"한솔이와 두솔이의 용돈 모으기"],["솔루토이 수학","🔢",3,"꼬마 용 마꼬"],["솔루토이 수학","🔢",4,"멋진 공연을 해 볼까?"],["솔루토이 수학","🔢",5,"증조할머니와 홍시"],["솔루토이 수학","🔢",6,"도도의 행복 나누기 여행"],["솔루토이 수학","🔢",7,"내 고구마야"],["솔루토이 수학","🔢",8,"네쌍둥이의 생일 케이크"],["솔루토이 수학","🔢",9,"돌배와 이방"],["솔루토이 수학","🔢",10,"산타 할아버지를 기다리며"],["솔루토이 수학","🔢",11,"현아와 구름"],["솔루토이 수학","🔢",12,"세모 샘을 찾아간 삼 형제"],["솔루토이 수학","🔢",13,"네모난 엽서"],["솔루토이 수학","🔢",14,"뾰족 발 외계인 뭉뚝 발 외계인"],["솔루토이 수학","🔢",15,"달려, 도란아!"],["솔루토이 수학","🔢",16,"집수리 대장 비버"],["솔루토이 수학","🔢",17,"코끼리 치마는 너무 짧아"],["솔루토이 수학","🔢",18,"사막 여행을 떠난 꼬물이"],["솔루토이 수학","🔢",19,"마법 약을 삼킨 리탄"],["솔루토이 수학","🔢",20,"소원을 들어주는 약국"],["솔루토이 수학","🔢",21,"소미의 돌잔치"],["솔루토이 수학","🔢",22,"형제의 농사짓기"],["솔루토이 수학","🔢",23,"어떤 계절이 가장 좋아?"],["솔루토이 수학","🔢",24,"뒤죽박죽 궁전"],["솔루토이 수학","🔢",25,"오색 돌이 사라졌어요"],["솔루토이 수학","🔢",26,"동주의 빠른 길 찾기 대작전"],["솔루토이 수학","🔢",27,"토비네 채소밭에 생긴 일"],["솔루토이 수학","🔢",28,"잘못 놓인 벽돌"],["솔루토이 수학","🔢",29,"아주아주 큰 이불"],["솔루토이 수학","🔢",30,"명탐정 마르코"],["솔루토이 국어","📖",1,"박죽이가 잡혀갔어요!"],["솔루토이 국어","📖",2,"아버지를 구한 소리"],["솔루토이 국어","📖",3,"다람쥐 공주님의 신랑감 찾기"],["솔루토이 국어","📖",4,"호동 왕자의 입맛을 찾아라!"],["솔루토이 국어","📖",5,"그 말이 그 말이었어?"],["솔루토이 국어","📖",6,"해리의 엉망진창 도시 여행"],["솔루토이 국어","📖",7,"마법사가 되고 싶어!"],["솔루토이 국어","📖",8,"일기장 오 형제"],["솔루토이 국어","📖",9,"박 도령이 보낸 편지"],["솔루토이 국어","📖",10,"꾀꼬리의 금메달"],["솔루토이 국어","📖",11,"대장 고양이의 선택"],["솔루토이 국어","📖",12,"우리들의 보금자리"],["솔루토이 국어","📖",13,"쌍둥이 형제와 피노키오"],["솔루토이 국어","📖",14,"햇솜이네 마을 잔치에 오세요"],["솔루토이 국어","📖",15,"설우야, 설명을 부탁해"],["솔루토이 국어","📖",16,"한밤중에 생긴 일"],["솔루토이 국어","📖",17,"펭귄들아, 위험해!"],["솔루토이 국어","📖",18,"나는야 발표왕"],["솔루토이 국어","📖",19,"원숭이는 우기기 대장이에요"],["솔루토이 국어","📖",20,"도깨비방망이를 돌려주세요"],["솔루토이 국어","📖",21,"멍구야, 고맙데이"],["솔루토이 국어","📖",22,"나비 모둠 친구들아, 누리집에서 만나!"],["솔루토이 국어","📖",23,"수목원에서 만난 친구"],["솔루토이 국어","📖",24,"제중원에 간 궁녀 달이"],["솔루토이 국어","📖",25,"아기 돼지 삼 형제, 그 후"],["솔루토이 국어","📖",26,"잃어버린 만년필을 찾아서"],["솔루토이 국어","📖",27,"시간 여행자를 뽑습니다"],["솔루토이 국어","📖",28,"놀이공원의 꼬마 유령"],["솔루토이 국어","📖",29,"비단을 잘 팔려면"],["솔루토이 국어","📖",30,"모아 왕의 왕궁 짓기"],["솔루토이 한국사","🏛️",1,"선사 시대, 초기 국가 시대에는 어떻게 살았을까?"],["솔루토이 한국사","🏛️",2,"삼국 시대에는 어떻게 살았을까?"],["솔루토이 한국사","🏛️",3,"남북국 시대에는 어떻게 살았을까?"],["솔루토이 한국사","🏛️",4,"고려 시대에는 어떻게 살았을까?"],["솔루토이 한국사","🏛️",5,"조선 전기에는 어떻게 살았을까?"],["솔루토이 한국사","🏛️",6,"조선 후기에는 어떻게 살았을까?"],["솔루토이 한국사","🏛️",7,"근대에는 어떻게 살았을까?"],["솔루토이 한국사","🏛️",8,"현대에는 어떻게 살고 있을까?"],["솔루토이 한국사","🏛️",9,"옛날에도 아파트에 살았을까?"],["솔루토이 한국사","🏛️",10,"옛날에도 청바지를 입었을까?"],["솔루토이 한국사","🏛️",11,"옛날에도 과자를 먹었을까?"],["솔루토이 한국사","🏛️",12,"옛날에도 귀를 뚫었을까?"],["솔루토이 한국사","🏛️",13,"옛날에도 책을 읽었을까?"],["솔루토이 한국사","🏛️",14,"옛날에도 동요를 불렀을까?"],["솔루토이 한국사","🏛️",15,"옛날에도 그림을 그렸을까?"],["솔루토이 한국사","🏛️",16,"옛날에도 찰흙 놀이를 했을까?"],["솔루토이 한국사","🏛️",17,"옛날에도 마트에 갔을까?"],["솔루토이 한국사","🏛️",18,"옛날에도 돈을 썼을까?"],["솔루토이 한국사","🏛️",19,"옛날에도 회사에 다녔을까?"],["솔루토이 한국사","🏛️",20,"옛날에도 다른 나라에 갔을까?"],["솔루토이 한국사","🏛️",21,"옛날에도 세뱃돈을 받았을까?"],["솔루토이 한국사","🏛️",22,"옛날에도 학교에 다녔을까?"],["솔루토이 한국사","🏛️",23,"옛날에도 게임을 했을까?"],["솔루토이 한국사","🏛️",24,"옛날에도 결혼식을 했을까?"],["솔루토이 한국사","🏛️",25,"옛날에도 약속을 잘 지켰을까?"],["솔루토이 한국사","🏛️",26,"옛날에도 부자로 살았을까?"],["솔루토이 한국사","🏛️",27,"옛날에도 귀신을 믿었을까?"],["솔루토이 한국사","🏛️",28,"옛날에도 자동차를 탔을까?"],["솔루토이 한국사","🏛️",29,"옛날에도 전화를 했을까?"],["솔루토이 한국사","🏛️",30,"옛날에도 세탁기를 썼을까?"],["솔루토이 한국사","🏛️",31,"옛날에도 총을 쐈을까?"],["솔루토이 한국사","🏛️",32,"개념 쏙쏙쏙 역사 교과서"],["솔루토이 한국사","🏛️",33,"역사 인물 누구일까?"],["솔루토이 지리","🌏",1,"빙글빙글 계절 요리조리 날씨"],["솔루토이 지리","🌏",2,"우리가 사는 마을"],["솔루토이 지리","🌏",3,"토토를 찾아라!"],["솔루토이 지리","🌏",4,"달이 별이의 우리나라 여행"],["솔루토이 지리","🌏",5,"구석구석 우리 땅 여행"],["솔루토이 지리","🌏",6,"둥글둥글 지구 한 바퀴"],["솔루토이 지리","🌏",7,"별별 세계 기후 여행"],["솔루토이 지리","🌏",8,"와우! 생활 모습이 달라요"],["솔루토이 지리","🌏",9,"숨바꼭질 대작전"],["솔루토이 지리","🌏",10,"왜 나만 따라 하니?"],["솔루토이 지리","🌏",11,"우동 맛 지키는 복 고양이"],["솔루토이 지리","🌏",12,"겁쟁이가 아니야"],["솔루토이 지리","🌏",13,"음매! 하고 우는 개"],["솔루토이 지리","🌏",14,"뚜엉의 생일"],["솔루토이 지리","🌏",15,"무타킨과 영혼의 인형"],["솔루토이 지리","🌏",16,"도시의 오마르와 사막의 사카카"],["솔루토이 지리","🌏",17,"천재 영화감독 무스타파"],["솔루토이 지리","🌏",18,"나타샤의 모스크바 여행"],["솔루토이 지리","🌏",19,"돌아온 헤라클레스"],["솔루토이 지리","🌏",20,"비토의 선물"],["솔루토이 지리","🌏",21,"카르멘의 편지"],["솔루토이 지리","🌏",22,"앤드루, 어디 가니?"],["솔루토이 지리","🌏",23,"돌돌 마녀의 향수"],["솔루토이 지리","🌏",24,"할머니는 잔소리 대왕"],["솔루토이 지리","🌏",25,"야나 할머니의 벽화 이야기"],["솔루토이 지리","🌏",26,"노르웨이 삼총사"],["솔루토이 지리","🌏",27,"내가 진짜 여신인 이유"],["솔루토이 지리","🌏",28,"내 생일은 독립 기념일"],["솔루토이 지리","🌏",29,"아마존에서 온 친구"],["솔루토이 지리","🌏",30,"콜케를 찾아서"],["솔루토이 지리","🌏",31,"미안해, 사하르"],["솔루토이 지리","🌏",32,"이다음에 어른이 되면"],["솔루토이 지리","🌏",33,"아기 고릴라 토마"],["솔루토이 지리","🌏",34,"만델라의 편지"],["솔루토이 지리","🌏",35,"캥거루 버스를 탄 제임스"],["솔루토이 지리","🌏",36,"자신만만 지리 대탐험"],["솔루토이 지리","🌏",37,"뚝딱뚝딱 세계 문화 만들기"],["솔루토이 세계사","🗺️",1,"고대 이야기"],["솔루토이 세계사","🗺️",2,"중세 이야기 1"],["솔루토이 세계사","🗺️",3,"중세 이야기 2"],["솔루토이 세계사","🗺️",4,"근대 이야기 1"],["솔루토이 세계사","🗺️",5,"근대 이야기 2"],["솔루토이 세계사","🗺️",6,"현대 이야기"],["솔루토이 세계사","🗺️",7,"치이테 왕자의 4대 문명 모험"],["솔루토이 세계사","🗺️",8,"다리우스 1세와 페르시아고양이"],["솔루토이 세계사","🗺️",9,"그리스인의 진정한 우승"],["솔루토이 세계사","🗺️",10,"알렉산드로스 대왕의 동방 모험"],["솔루토이 세계사","🗺️",11,"로마를 아낀 내 친구, 카이사르"],["솔루토이 세계사","🗺️",12,"아소카왕에게 배우는 평등"],["솔루토이 세계사","🗺️",13,"만리장성의 365번째 돌"],["솔루토이 세계사","🗺️",14,"신의 왕국 비잔티움 제국"],["솔루토이 세계사","🗺️",15,"중세 유럽에 살고 싶어!"],["솔루토이 세계사","🗺️",16,"아라비아에 내린 신의 계시"],["솔루토이 세계사","🗺️",17,"200년의 전쟁, 십자군 이야기"],["솔루토이 세계사","🗺️",18,"세상을 바꾼 중국의 네 가지 발명"],["솔루토이 세계사","🗺️",19,"나는 칭기즈 칸의 후예"],["솔루토이 세계사","🗺️",20,"무사가 되고 싶은 겐지"],["솔루토이 세계사","🗺️",21,"피렌체를 찾아온 마법사들"],["솔루토이 세계사","🗺️",22,"콜럼버스와 꼬마 선원"],["솔루토이 세계사","🗺️",23,"타지마할과 황제의 꿈"],["솔루토이 세계사","🗺️",24,"베르사유 궁전의 재봉사"],["솔루토이 세계사","🗺️",25,"홍차와 미국의 독립"],["솔루토이 세계사","🗺️",26,"마리 앙투아네트의 눈물"],["솔루토이 세계사","🗺️",27,"증기 기관차를 탄 로봇 삼 형제"],["솔루토이 세계사","🗺️",28,"청나라의 마지막 궁녀 이야기"],["솔루토이 세계사","🗺️",29,"세계를 뒤흔든 총알 하나"],["솔루토이 세계사","🗺️",30,"붉은 광장의 일기장"],["솔루토이 세계사","🗺️",31,"누가 히틀러를 말려 주세요!"],["솔루토이 세계사","🗺️",32,"아프리카 국경선의 비밀"],["솔루토이 세계사","🗺️",33,"베를린 장벽을 넘은 우정"],["솔루토이 세계사","🗺️",34,"살기 좋은 세계를 만들어요!"],["솔루토이 위인","🌟",1,"세상을 탐구한 화가 레오나르도 다빈치"],["솔루토이 위인","🌟",2,"어린 왕자를 쓴 작가 생텍쥐페리"],["솔루토이 위인","🌟",3,"곤충의 생활을 연구한 곤충학자 파브르"],["솔루토이 위인","🌟",4,"세상을 바꾼 발명가 에디슨"],["솔루토이 위인","🌟",5,"꺼지지 않는 열정을 그린 화가 고흐"],["솔루토이 위인","🌟",6,"자신만의 그림을 그리는 화가 피카소"],["솔루토이 위인","🌟",7,"마음을 담아 작곡하는 음악가 모차르트"],["솔루토이 위인","🌟",8,"건축물에 자연을 담은 건축가 가우디"],["솔루토이 위인","🌟",9,"생물의 변화를 연구한 생물학자 다윈"],["솔루토이 위인","🌟",10,"대한 독립 만세를 외친 승려 한용운"],["솔루토이 위인","🌟",11,"듣지 못하는 열정의 작곡가 베토벤"],["솔루토이 위인","🌟",12,"소박한 이웃을 그린 화가 박수근"],["솔루토이 위인","🌟",13,"나라를 사랑한 시인 윤동주"],["솔루토이 위인","🌟",14,"자연을 섬세하게 그린 화가 신사임당"],["솔루토이 위인","🌟",15,"비행의 꿈을 이룬 발명가 라이트 형제"],["솔루토이 위인","🌟",16,"소처럼 우직하게 그림을 그린 화가 이중섭"],["솔루토이 위인","🌟",17,"진심으로 백성을 사랑한 왕 세종 대왕"],["솔루토이 위인","🌟",18,"백성을 위해 지도를 만든 지리학자 김정호"],["솔루토이 위인","🌟",19,"수많은 생명을 구한 미생물학자 파스퇴르"],["솔루토이 위인","🌟",20,"사과로 우주의 힘을 밝혀낸 과학자 뉴턴"],["솔루토이 위인","🌟",21,"우주의 진실을 밝힌 천문학자 갈릴레이"],["솔루토이 위인","🌟",22,"독립 만세 운동을 이끈 소녀 유관순"],["솔루토이 위인","🌟",23,"조선의 바다를 지킨 장군 이순신"],["솔루토이 위인","🌟",24,"노예를 해방시킨 대통령 링컨"],["솔루토이 위인","🌟",25,"인도의 독립을 이끈 평화 지도자 간디"],["솔루토이 위인","🌟",26,"평화를 사랑한 화학자 노벨"],["솔루토이 위인","🌟",27,"아프리카 작은 마을의 위대한 의사 슈바이처"],["솔루토이 위인","🌟",28,"가난한 사람들의 어머니 테레사"],["솔루토이 위인","🌟",29,"사람들의 희망이 된 사회 운동가 헬렌 켈러"],["솔루토이 위인","🌟",30,"나눔을 실천한 강철왕 카네기"],["솔루토이 위인","🌟",31,"꿈 쑥쑥 직업 체험관"],["조물조물 자연놀이","🌿",1,"랑랑이의 비밀 친구"],["조물조물 자연놀이","🌿",2,"포포는 용감해!"],["조물조물 자연놀이","🌿",3,"날고 싶은 뚜뚜"],["조물조물 자연놀이","🌿",4,"우리는 꼭 닮은 친구야!"],["조물조물 자연놀이","🌿",5,"깜박깜박 보보는 못 말려!"],["조물조물 자연놀이","🌿",6,"나도 엄마라고!"],["조물조물 자연놀이","🌿",7,"붉은 깃털을 갖고 싶어!"],["조물조물 자연놀이","🌿",8,"올림픽에 간 상어"],["조물조물 자연놀이","🌿",9,"나야 나, 무당벌레 반짝이!"],["조물조물 자연놀이","🌿",10,"내가 누구인지 알고 싶어!"],["조물조물 자연놀이","🌿",11,"힘을 내, 너울아!"],["조물조물 자연놀이","🌿",12,"달이의 나뭇잎 편지"],["조물조물 자연놀이","🌿",13,"나는 왜 이럴까?"],["조물조물 자연놀이","🌿",14,"해바라기 아빠"],["조물조물 자연놀이","🌿",15,"뾰족해도 좋아!"],["조물조물 자연놀이","🌿",16,"세상에서 가장 멋진 토담이"],["조물조물 자연놀이","🌿",17,"초원을 지키는 기린 아저씨"],["조물조물 자연놀이","🌿",18,"어서 올라가, 포비야!"],["조물조물 자연놀이","🌿",19,"꿈꾸는 용감이"],["조물조물 자연놀이","🌿",20,"수상한 냄새가 나!"],["조물조물 자연놀이","🌿",21,"새내기 부부의 새 둥지"],["조물조물 자연놀이","🌿",22,"개굴개굴 약 오르지?"],["조물조물 자연놀이","🌿",23,"꾸꾸의 꼬리를 찾아 줄게!"],["조물조물 자연놀이","🌿",24,"여기가 내 집이야!"],["조물조물 자연놀이","🌿",25,"숲속 노래잔치"],["조물조물 자연놀이","🌿",26,"꽃을 사랑한 꼬미"],["조물조물 자연놀이","🌿",27,"시끌벅적 푸름이네 농장"],["조물조물 자연놀이","🌿",28,"내 씨앗을 날려 줘!"],["조물조물 자연놀이","🌿",29,"그래그래 참나무, 싫어 싫어 소나무"],["조물조물 자연놀이","🌿",30,"우리 아기 못 보았니?"],["조물조물 탐구놀이","🔬",1,"예슬이가 달라졌어"],["조물조물 탐구놀이","🔬",2,"설탕 생쥐를 잡아라"],["조물조물 탐구놀이","🔬",3,"세상에서 가장 예쁜 손"],["조물조물 탐구놀이","🔬",4,"이사는 힘들어"],["조물조물 탐구놀이","🔬",5,"초록 마을 탐정 삼총사"],["조물조물 탐구놀이","🔬",6,"똥은 먹기 싫어!"],["조물조물 탐구놀이","🔬",7,"모리가 위험해"],["조물조물 탐구놀이","🔬",8,"숲으로 간 곰곰이"],["조물조물 탐구놀이","🔬",9,"행복한 호박꽃"],["조물조물 탐구놀이","🔬",10,"코끼리가 사라졌어요!"],["조물조물 탐구놀이","🔬",11,"빛돌을 찾아 떠난 꾸비"],["조물조물 탐구놀이","🔬",12,"햇빛 동네 집배원 달빛 동네 집배원"],["조물조물 탐구놀이","🔬",13,"달을 사랑한 모모"],["조물조물 탐구놀이","🔬",14,"누구야, 누구?"],["조물조물 탐구놀이","🔬",15,"토토가 다녀올게요!"],["조물조물 탐구놀이","🔬",16,"내일 또 놀자!"],["조물조물 탐구놀이","🔬",17,"황금 왕관은 무거워!"],["조물조물 탐구놀이","🔬",18,"소년 탐정 유수프"],["조물조물 탐구놀이","🔬",19,"구름숲 놀이터로 놀러 오세요"],["조물조물 탐구놀이","🔬",20,"할아버지 가방이 궁금해!"],["조물조물 탐구놀이","🔬",21,"청소기 괴물이 나타났다!"],["조물조물 탐구놀이","🔬",22,"누누와 도도의 여름휴가"],["조물조물 탐구놀이","🔬",23,"키글은 우리 마을 영웅"],["조물조물 탐구놀이","🔬",24,"산타 할아버지가 받은 선물"],["조물조물 탐구놀이","🔬",25,"로봇 친구 코코"],["조물조물 탐구놀이","🔬",26,"페럿 마을의 해결사, 키키와 루이"],["조물조물 탐구놀이","🔬",27,"오늘은 무슨 일을 할까"],["조물조물 탐구놀이","🔬",28,"둥실둥실 솔방울호"],["조물조물 탐구놀이","🔬",29,"고마워, 윙"],["조물조물 탐구놀이","🔬",30,"아주 특별한 오렌지"],["조물조물 역사놀이","🏯",1,"그냥 털실이 아니야!"],["조물조물 역사놀이","🏯",2,"내가 조그만 아기였을 때"],["조물조물 역사놀이","🏯",3,"나는 오빠예요!"],["조물조물 역사놀이","🏯",4,"바다거북이 준 선물"],["조물조물 역사놀이","🏯",5,"다온이네 가족 여행"],["조물조물 역사놀이","🏯",6,"저 옷이 입고 싶어!"],["조물조물 역사놀이","🏯",7,"항아리에 담긴 빨간 맛"],["조물조물 역사놀이","🏯",8,"집 지킴이 신들의 이사"],["조물조물 역사놀이","🏯",9,"다 같이 놀자!"],["조물조물 역사놀이","🏯",10,"파란 마을 무지개 유치원"],["조물조물 역사놀이","🏯",11,"느티나무 마을 이야기"],["조물조물 역사놀이","🏯",12,"솜이와 연우의 소꿉놀이"],["조물조물 역사놀이","🏯",13,"잠비는 메밀묵을 좋아해!"],["조물조물 역사놀이","🏯",14,"새싹 아파트에 어떻게 가요?"],["조물조물 역사놀이","🏯",15,"다락방의 낡은 편지"],["조물조물 역사놀이","🏯",16,"혼례 시작이오!"],["조물조물 역사놀이","🏯",17,"까치야, 내년 설날에 또 만나!"],["조물조물 역사놀이","🏯",18,"부럼을 찾아라!"],["조물조물 역사놀이","🏯",19,"추석에는 내가 최고야"],["조물조물 역사놀이","🏯",20,"만세 부르는 날"],["조물조물 역사놀이","🏯",21,"우리나라의 두 번째 생일"],["조물조물 역사놀이","🏯",22,"한글날에 만난 무영이"],["조물조물 역사놀이","🏯",23,"양 시간이 언제예요?"],["조물조물 역사놀이","🏯",24,"숭례문은 내가 지킬게!"],["조물조물 역사놀이","🏯",25,"골동품 가게에서 생긴 일"],["조물조물 역사놀이","🏯",26,"찍고 또 찍고!"],["조물조물 역사놀이","🏯",27,"산속의 부처님 나라"],["조물조물 역사놀이","🏯",28,"호지와 별똥별"],["조물조물 역사놀이","🏯",29,"누가 커다란 돌을 옮겼을까?"],["조물조물 역사놀이","🏯",30,"마니산의 청동 거울"],["조물조물 창의놀이","💡",1,"우리 아빠는 멋진 미용사"],["조물조물 창의놀이","💡",2,"신기한 물건 가게"],["조물조물 창의놀이","💡",3,"두더지 삼 형제의 소원"],["조물조물 창의놀이","💡",4,"슈퍼 영웅보다 꽃이 좋아"],["조물조물 창의놀이","💡",5,"황금을 지킨 세 친구"],["조물조물 창의놀이","💡",6,"요정들의 지붕 고치기 대작전"],["조물조물 창의놀이","💡",7,"커다란 호박"],["조물조물 창의놀이","💡",8,"모아의 소원"],["조물조물 창의놀이","💡",9,"고무 공룡 사용법"],["조물조물 창의놀이","💡",10,"토끼 구하기 대작전"],["조물조물 창의놀이","💡",11,"최고의 김밥이 될 거야!"],["조물조물 창의놀이","💡",12,"동글동글 이 단추는 누구 거지?"],["조물조물 창의놀이","💡",13,"우리끼리 놀까?"],["조물조물 창의놀이","💡",14,"바나나 껍질로 무엇을 만들까?"],["조물조물 창의놀이","💡",15,"반짝반짝 빛나는 초록별"],["조물조물 창의놀이","💡",16,"진짜 보물은 무엇일까?"],["조물조물 창의놀이","💡",17,"방귀 뿡 쿵짝짝 음악대"],["조물조물 창의놀이","💡",18,"저 여기 있어요!"],["조물조물 창의놀이","💡",19,"주주의 생일잔치"],["조물조물 창의놀이","💡",20,"우당탕 발명 유치원"],["조물조물 창의놀이","💡",21,"우리가 만드는 연극"],["조물조물 창의놀이","💡",22,"푸른 마을 초록 시장의 부꾸"],["조물조물 창의놀이","💡",23,"배고픈 늑대 두 마리"],["조물조물 창의놀이","💡",24,"병정개미 티미, 공주님을 지켜라!"],["조물조물 창의놀이","💡",25,"테라노 로봇과 그림"],["조물조물 창의놀이","💡",26,"곰을 어떻게 피하지?"],["조물조물 창의놀이","💡",27,"시끌벅적 고양이 고민 해결소"],["조물조물 창의놀이","💡",28,"다람쥐 형제의 첫 번째 하늘 여행"],["조물조물 창의놀이","💡",29,"편리한 수레바퀴 만들기"],["조물조물 창의놀이","💡",30,"쥐돌이가 만든 뾰족이 신발"],["조물조물 사회놀이","🏘️",1,"무럭이의 공 찾기"],["조물조물 사회놀이","🏘️",2,"내 마음을 받아 주세요!"],["조물조물 사회놀이","🏘️",3,"산들 마을이 최고야!"],["조물조물 사회놀이","🏘️",4,"일하기 싫단 말이야!"],["조물조물 사회놀이","🏘️",5,"구리구리 톡톡 복숭아 저금통"],["조물조물 사회놀이","🏘️",6,"꼬꼬댁 닭 잡아라!"],["조물조물 사회놀이","🏘️",7,"장난감이 갖고 싶어!"],["조물조물 사회놀이","🏘️",8,"어디 어디 숨었니?"],["조물조물 사회놀이","🏘️",9,"나도 무도회에 가고 싶어!"],["조물조물 사회놀이","🏘️",10,"난쟁이 마을의 특별한 날"],["조물조물 사회놀이","🏘️",11,"오늘은 내 생일이야!"],["조물조물 사회놀이","🏘️",12,"불국사의 새 식구"],["조물조물 사회놀이","🏘️",13,"구구 아저씨와 세 비둘기"],["조물조물 사회놀이","🏘️",14,"우리들의 비밀 놀이터"],["조물조물 사회놀이","🏘️",15,"달빛 서당 훈장님"],["조물조물 사회놀이","🏘️",16,"세 귀신의 마을 구경"],["조물조물 사회놀이","🏘️",17,"우리 밤이야!"],["조물조물 사회놀이","🏘️",18,"얘들아, 일어나!"],["조물조물 사회놀이","🏘️",19,"숲속 팥죽 잔치"],["조물조물 사회놀이","🏘️",20,"헌 이 줄게, 새 이 다오!"],["조물조물 사회놀이","🏘️",21,"향이의 나들이"],["조물조물 사회놀이","🏘️",22,"우두둑 괴물과 김치 동자"],["조물조물 사회놀이","🏘️",23,"자, 하늘을 날아 볼까?"],["조물조물 사회놀이","🏘️",24,"황 영감의 문방사우"],["조물조물 사회놀이","🏘️",25,"할머니의 비밀"],["조물조물 사회놀이","🏘️",26,"소원을 들어주는 나무"],["조물조물 사회놀이","🏘️",27,"안녕, 반가워!"],["조물조물 사회놀이","🏘️",28,"인형 마을 대소동"],["조물조물 사회놀이","🏘️",29,"일어나세요, 잠보 여왕님!"],["조물조물 사회놀이","🏘️",30,"울렁이의 집 찾기"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",1,"시골로 간 뚱보 아저씨"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",2,"걱정으로 채워진 욕심 항아리"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",3,"누가 고슴도치나무에 올라갈래?"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",4,"한 걸음 한 걸음"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",5,"심술은 나를 외롭게 해"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",6,"부풀리다 터진 말"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",7,"귀찮아 귀찮아"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",8,"겉모습이 다는 아냐"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",9,"고집쟁이 올리"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",10,"돌 항아리"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",11,"토리의 거짓말"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",12,"세상에서 가장 강한 건?"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",13,"지금의 내가 좋아"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",14,"딱 보면 아는 사나이"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",15,"네모는 말로만 다 해"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",16,"돌에 새긴 우정"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",17,"반달눈썹이 된 뻐꾸기"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",18,"마음으로 세어요"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",19,"내가 먼저, 네가 먼저?"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",20,"그냥나무들의 햇빛 다툼"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",21,"방패연과 가오리연"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",22,"혼자서도 이겼을까?"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",23,"되돌아온 착한 마음"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",24,"머지와 사과나무"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",25,"들꽃 마을 집배원"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",26,"채소 행성 외계인의 모험"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",27,"꽃다발 받은 발"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",28,"초록대왕 빨강대장"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",29,"너를 위한 마음"],["꼬잉꼬잉 이솝극장과 철학동화","🦊",30,"이름 모를 새"],["역사 챌린지 어린이 조선왕조실록","📜",1,"백발백중 이성계 고려를 쏘다"],["역사 챌린지 어린이 조선왕조실록","📜",2,"새로운 나라, 조선을 세운 태조"],["역사 챌린지 어린이 조선왕조실록","📜",3,"왕의 자리를 양보한 정종"],["역사 챌린지 어린이 조선왕조실록","📜",4,"태종, 왕의 힘을 키우다"],["역사 챌린지 어린이 조선왕조실록","📜",5,"인재를 키워 나라를 다스린 세종"],["역사 챌린지 어린이 조선왕조실록","📜",6,"세종, 백성을 위해 공부하다"],["역사 챌린지 어린이 조선왕조실록","📜",7,"불운의 어린 왕, 단종"],["역사 챌린지 어린이 조선왕조실록","📜",8,"조카를 몰아낸 세조"],["역사 챌린지 어린이 조선왕조실록","📜",9,"예종, 못다 펼친 꿈"],["역사 챌린지 어린이 조선왕조실록","📜",10,"성종, 유교로 나라를 완성하다"],["역사 챌린지 어린이 조선왕조실록","📜",11,"폭군의 등장, 연산군"],["역사 챌린지 어린이 조선왕조실록","📜",12,"중종, 개혁을 꿈꾸다"],["역사 챌린지 어린이 조선왕조실록","📜",13,"어머니의 그늘에 가려진 명종"],["역사 챌린지 어린이 조선왕조실록","📜",14,"신하들의 다툼 속 선조"],["역사 챌린지 어린이 조선왕조실록","📜",15,"도망친 선조, 맞서 싸운 조선"],["역사 챌린지 어린이 조선왕조실록","📜",16,"전쟁 후 왕이 된 광해군"],["역사 챌린지 어린이 조선왕조실록","📜",17,"인조, 청나라에 무릎 꿇다"],["역사 챌린지 어린이 조선왕조실록","📜",18,"복수를 꿈꾼 효종, 그의 계획은?"],["역사 챌린지 어린이 조선왕조실록","📜",19,"연이은 시련, 괴로운 현종"],["역사 챌린지 어린이 조선왕조실록","📜",20,"신하들을 떨게 한 숙종"],["역사 챌린지 어린이 조선왕조실록","📜",21,"장 희빈의 아들 경종"],["역사 챌린지 어린이 조선왕조실록","📜",22,"가장 오래 나라를 다스린 영조"],["역사 챌린지 어린이 조선왕조실록","📜",23,"영조, 사도 세자의 비극"],["역사 챌린지 어린이 조선왕조실록","📜",24,"개혁 정치를 펼친 정조"],["역사 챌린지 어린이 조선왕조실록","📜",25,"정조, 수원 화성에 담은 꿈"],["역사 챌린지 어린이 조선왕조실록","📜",26,"어린 왕 순조, 세도 정치의 시작"],["역사 챌린지 어린이 조선왕조실록","📜",27,"농사꾼에서 왕이 된 철종"],["역사 챌린지 어린이 조선왕조실록","📜",28,"조선을 지키려 노력한 고종"],["역사 챌린지 어린이 조선왕조실록","📜",29,"고종, 대한 제국을 선포하다"],["역사 챌린지 어린이 조선왕조실록","📜",30,"조선의 마지막 왕 순종"],["호야·토야의 옛날이야기","🐯",1,"우렁이 색시"],["호야·토야의 옛날이야기","🐯",2,"방귀 며느리"],["호야·토야의 옛날이야기","🐯",3,"의좋은 형제"],["호야·토야의 옛날이야기","🐯",4,"도깨비감투"],["호야·토야의 옛날이야기","🐯",5,"해와 달이 된 오누이"],["호야·토야의 옛날이야기","🐯",6,"금도끼 은도끼"],["호야·토야의 옛날이야기","🐯",7,"소금을 만드는 맷돌"],["호야·토야의 옛날이야기","🐯",8,"주머니 속 이야기 귀신"],["호야·토야의 옛날이야기","🐯",9,"젊어지는 샘물"],["호야·토야의 옛날이야기","🐯",10,"새끼 밴 황소"],["호야·토야의 옛날이야기","🐯",11,"사람이 된 들쥐"],["호야·토야의 옛날이야기","🐯",12,"개를 흉내 낸 돼지"],["호야·토야의 옛날이야기","🐯",13,"호랑이와 곶감"],["호야·토야의 옛날이야기","🐯",14,"바리데기"],["호야·토야의 옛날이야기","🐯",15,"멸치 대왕의 꿈"],["호야·토야의 옛날이야기","🐯",16,"콩쥐 팥쥐"],["호야·토야의 옛날이야기","🐯",17,"반쪽이"],["호야·토야의 옛날이야기","🐯",18,"까막나라 불개"],["호야·토야의 옛날이야기","🐯",19,"재주 많은 여섯쌍둥이"],["호야·토야의 옛날이야기","🐯",20,"촛국 먹고 아그그"],["호야·토야의 옛날이야기","🐯",21,"은혜 갚은 황새"],["호야·토야의 옛날이야기","🐯",22,"혹부리 할아버지"],["호야·토야의 옛날이야기","🐯",23,"견우와 직녀"],["호야·토야의 옛날이야기","🐯",24,"꽁지 닷 발 주둥이 닷 발"],["호야·토야의 옛날이야기","🐯",25,"효자와 눈썹 없는 호랑이"],["호야·토야의 옛날이야기","🐯",26,"황금보다 더 좋은 친구"],["호야·토야의 옛날이야기","🐯",27,"바보와 올랑촐랑 푸드덕"],["호야·토야의 옛날이야기","🐯",28,"중국 임금이 된 머슴"],["호야·토야의 옛날이야기","🐯",29,"보이나? 보이네"],["호야·토야의 옛날이야기","🐯",30,"호박씨를 먹이면"],["호야·토야의 옛날이야기","🐯",31,"냄새값 소리값"],["호야·토야의 옛날이야기","🐯",32,"솜 장수 넷 고양이 다리 넷"],["호야·토야의 옛날이야기","🐯",33,"힘센 며느리의 소 길들이기"],["호야·토야의 옛날이야기","🐯",34,"팥죽 할멈과 호랑이"],["호야·토야의 옛날이야기","🐯",35,"삼 년 고개"],["호야·토야의 옛날이야기","🐯",36,"아껴라 아껴 영감님과 뭐든지 아껴 영감님"],["호야·토야의 옛날이야기","🐯",37,"백일홍"],["호야·토야의 옛날이야기","🐯",38,"가는 새끼줄 굵은 새끼줄"],["호야·토야의 옛날이야기","🐯",39,"방귀 뿡과 오이씨"],["호야·토야의 옛날이야기","🐯",40,"꿀강아지"],["호야·토야의 옛날이야기","🐯",41,"불쌍한 사람을 도운 싱글벙글 정씨"],["호야·토야의 옛날이야기","🐯",42,"소나기의 유래"],["호야·토야의 옛날이야기","🐯",43,"며느릿감 고르기"],["호야·토야의 옛날이야기","🐯",44,"좁쌀 한 톨로 장가든 총각"],["호야·토야의 옛날이야기","🐯",45,"설문대 할망"],["호야·토야의 옛날이야기","🐯",46,"둥글납작 길쭉 네모"],["호야·토야의 옛날이야기","🐯",47,"아홉 살짜리 원님"],["호야·토야의 옛날이야기","🐯",48,"꽃가마를 탄 고양이"],["호야·토야의 옛날이야기","🐯",49,"망주석 재판"],["호야·토야의 옛날이야기","🐯",50,"소금 장수와 기름 장수"],["호야·토야의 옛날이야기","🐯",51,"볍씨 한 톨"],["호야·토야의 옛날이야기","🐯",52,"방귀 시합"],["호야·토야의 옛날이야기","🐯",53,"떡 자루와 돈 자루"],["호야·토야의 옛날이야기","🐯",54,"뛰는 놈 위에 나는 놈"],["호야·토야의 옛날이야기","🐯",55,"백두산 장생초"],["호야·토야의 옛날이야기","🐯",56,"닭값과 모이값"],["호야·토야의 옛날이야기","🐯",57,"떡시루 잡기"],["호야·토야의 옛날이야기","🐯",58,"솥 안에 넣어 둔 돈"],["호야·토야의 옛날이야기","🐯",59,"빨강 부채 파랑 부채"],["호야·토야의 옛날이야기","🐯",60,"대장장이와 목수의 이사"],["호야·토야의 옛날이야기","🐯",61,"선녀와 나무꾼"],["호야·토야의 옛날이야기","🐯",62,"흥부와 놀부"],["호야·토야의 옛날이야기","🐯",63,"저승에 있는 곳간"],["호야·토야의 옛날이야기","🐯",64,"세 신랑의 재주"],["호야·토야의 옛날이야기","🐯",65,"황금이 나오는 집"],["호야·토야의 옛날이야기","🐯",66,"장화 홍련"],["호야·토야의 옛날이야기","🐯",67,"소가 된 게으름뱅이"],["호야·토야의 옛날이야기","🐯",68,"먹여 주고 재워 주고"],["호야·토야의 옛날이야기","🐯",69,"짧아진 바지"],["호야·토야의 옛날이야기","🐯",70,"송아지와 바꾼 무"],["호야·토야의 세계 옛이야기","🌍",1,"금비녀와 씽찬"],["호야·토야의 세계 옛이야기","🌍",2,"복숭아 부부"],["호야·토야의 세계 옛이야기","🌍",3,"수호와 흰말/바위가 된 젊은이"],["호야·토야의 세계 옛이야기","🌍",4,"진짜 신랑을 기다린 공주"],["호야·토야의 세계 옛이야기","🌍",5,"신통한 힘을 가진 루엉"],["호야·토야의 세계 옛이야기","🌍",6,"떰과 깜/두꺼비가 울면"],["호야·토야의 세계 옛이야기","🌍",7,"꾀보 칸칠의 강물 마시기/호랑이를 속인 꾀보 칸칠/나무껍질의 마지막 소원"],["호야·토야의 세계 옛이야기","🌍",8,"속고, 속이고/도둑과 아이의 이야기 겨루기"],["호야·토야의 세계 옛이야기","🌍",9,"노란 옷을 입은 피나"],["호야·토야의 세계 옛이야기","🌍",10,"보리 국수 속의 반지"],["호야·토야의 세계 옛이야기","🌍",11,"손짓 수수께끼/우리 집이 천국"],["호야·토야의 세계 옛이야기","🌍",12,"보물 항아리를 찾은 나무꾼"],["호야·토야의 세계 옛이야기","🌍",13,"훠테메와 인내석"],["호야·토야의 세계 옛이야기","🌍",14,"나스레틴 호카와 외투"],["호야·토야의 세계 옛이야기","🌍",15,"보여요? 안 보여요?/붉은 수염을 이긴 전사"],["호야·토야의 세계 옛이야기","🌍",16,"옥수수 도둑/회오리바람"],["호야·토야의 세계 옛이야기","🌍",17,"여신들의 선물"],["호야·토야의 세계 옛이야기","🌍",18,"달나라 하얀 달꽃"],["호야·토야의 세계 옛이야기","🌍",19,"은혜 갚은 물고기"],["호야·토야의 세계 옛이야기","🌍",20,"바보 마이착"],["호야·토야의 세계 옛이야기","🌍",21,"코끼리 거북과 바다 요정"],["호야·토야의 세계 옛이야기","🌍",22,"베이암과 두 아내"],["호야·토야의 세계 옛이야기","🌍",23,"섬 소년 마우이"],["호야·토야의 세계 옛이야기","🌍",24,"값진 세 마디"],["호야·토야의 세계 옛이야기","🌍",25,"가난한 부부의 세 가지 소원/엉뚱한 농부 의사"],["호야·토야의 세계 옛이야기","🌍",26,"다정한 오누이"],["호야·토야의 세계 옛이야기","🌍",27,"무엇이 가장 아름다울까?"],["호야·토야의 세계 옛이야기","🌍",28,"성모상과 늙은 음악가/솜씨 좋은 도둑"],["호야·토야의 세계 옛이야기","🌍",29,"장사 한스의 모험"],["호야·토야의 세계 옛이야기","🌍",30,"막내딸이 받은 황금 줄"],["호야·토야의 세계 옛이야기","🌍",31,"거짓말 나라/산 귀신이 된 고집불통 남편"],["호야·토야의 세계 옛이야기","🌍",32,"캄프리아노는 정말 똑똑해"],["호야·토야의 세계 옛이야기","🌍",33,"달걀값은 얼마일까?"],["호야·토야의 세계 옛이야기","🌍",34,"흰곰한테 시집갈게요"],["호야·토야의 세계 옛이야기","🌍",35,"욕심을 부린 엄마 트롤"],["호야·토야의 세계 옛이야기","🌍",36,"왕이 된 재봉사"],["호야·토야의 세계 옛이야기","🌍",37,"두 운명"],["호야·토야의 세계 옛이야기","🌍",38,"아름다운 노래를 부른 개구리 딸"],["호야·토야의 세계 옛이야기","🌍",39,"성공은 무엇으로 살 수 있나요?"],["호야·토야의 세계 옛이야기","🌍",40,"무슨 빵을 드시나요?"],["호야·토야의 세계 옛이야기","🌍",41,"아이와 물의 요정"],["호야·토야의 세계 옛이야기","🌍",42,"잘 떠벌리는 마누라"],["호야·토야의 세계 옛이야기","🌍",43,"왕자와 붉은 장미"],["호야·토야의 세계 옛이야기","🌍",44,"풀라니족 남자의 질투"],["호야·토야의 세계 옛이야기","🌍",45,"욕심쟁이 재판관"],["호야·토야의 세계 옛이야기","🌍",46,"하늘에서 뚝 떨어진 영웅"],["호야·토야의 세계 옛이야기","🌍",47,"미치광이 친구의 지혜"],["호야·토야의 세계 옛이야기","🌍",48,"아샤의 거짓말"],["호야·토야의 세계 옛이야기","🌍",49,"욕심 많은 원숭이 비비"],["호야·토야의 세계 옛이야기","🌍",50,"맵케니와 임팔라"]];
+
+function bookThemePools(wd){
+  var T = {
+    0: ['솔루토이 국어', '솔루토이 세계사', '조물조물 사회놀이'],
+    1: ['호야·토야의 옛날이야기', '솔루토이 국어'],
+    2: ['솔루토이 과학', '조물조물 자연놀이', '조물조물 탐구놀이'],
+    3: ['꼬잉꼬잉 이솝극장과 철학동화', '호야·토야의 세계 옛이야기'],
+    4: ['솔루토이 위인', '솔루토이 한국사', '역사 챌린지 어린이 조선왕조실록'],
+    5: ['솔루토이 수학', '조물조물 창의놀이'],
+    6: ['호야·토야의 옛날이야기', '호야·토야의 세계 옛이야기']
+  };
+  return T[wd] || ['솔루토이 국어'];
+}
+var MON_BOOK_SKIP = ['삼 년 고개', '하얀 겨울의 산과 들', '파브르', '산타 할아버지를 기다리며', '한글날에 만난 무영이', '한 걸음 한 걸음',
+  '무당벌레 반짝이', '달이 별이의 우리나라 여행', '신기한 물건 가게', '꾀보 칸칠', '설탕 생쥐', '다람쥐 공주님의 신랑감 찾기',
+  '구리구리 톡톡 복숭아 저금통', '옛날에도 과자를 먹었을까', '세상을 바꾼 중국의 네 가지 발명', '세종, 백성을 위해', '도깨비감투',
+  '물의 놀라운 변신', '에디슨', '다빈치', '물고기꼬리', '우렁이 색시', '박죽이', '방귀 며느리', '파릇파릇', '시골로 간 뚱보', '박수근',
+  '한솔이', '용돈 모으기', '의좋은 형제', '아버지를 구한 소리'];
+var TUE_BOOK_SKIP = ['삼 년 고개', '하얀 겨울의 산과 들', '파브르', '산타 할아버지를 기다리며', '한글날에 만난 무영이', '한 걸음 한 걸음',
+  '무당벌레 반짝이', '달이 별이의 우리나라 여행', '신기한 물건 가게', '꾀보 칸칠', '설탕 생쥐', '다람쥐 공주님의 신랑감 찾기',
+  '구리구리 톡톡 복숭아 저금통', '옛날에도 과자를 먹었을까', '세상을 바꾼 중국의 네 가지 발명', '세종, 백성을 위해', '도깨비감투',
+  '물의 놀라운 변신', '에디슨', '다빈치', '물고기꼬리', '우렁이 색시', '박죽이', '방귀 며느리', '파릇파릇', '시골로 간 뚱보', '박수근',
+  '한솔이', '용돈 모으기', '의좋은 형제', '아버지를 구한 소리', '해와 달이 된 오누이'];
+var WED_BOOK_SKIP = ['삼 년 고개', '하얀 겨울의 산과 들', '파브르', '산타 할아버지를 기다리며', '한글날에 만난 무영이', '한 걸음 한 걸음',
+  '무당벌레 반짝이', '달이 별이의 우리나라 여행', '신기한 물건 가게', '꾀보 칸칠', '설탕 생쥐', '다람쥐 공주님의 신랑감 찾기',
+  '구리구리 톡톡 복숭아 저금통', '옛날에도 과자를 먹었을까', '세상을 바꾼 중국의 네 가지 발명', '세종, 백성을 위해', '도깨비감투',
+  '물의 놀라운 변신', '에디슨', '다빈치', '물고기꼬리', '우렁이 색시', '박죽이', '방귀 며느리', '파릇파릇', '시골로 간 뚱보', '박수근',
+  '한솔이', '용돈 모으기', '의좋은 형제', '아버지를 구한 소리', '해와 달이 된 오누이', '울창한 여름의 산과 들', '까치야'];
+var THU_BOOK_SKIP = ['다빈치', '생텍쥐페리', '파브르', '에디슨', '고흐', '피카소', '모차르트', '가우디', '다윈', '한용운', '베토벤',
+  '삼 년 고개', '하얀 겨울의 산과 들', '산타 할아버지를 기다리며', '한글날에 만난 무영이', '한 걸음 한 걸음',
+  '무당벌레 반짝이', '달이 별이의 우리나라 여행', '신기한 물건 가게', '꾀보 칸칠', '설탕 생쥐', '다람쥐 공주님의 신랑감 찾기',
+  '구리구리 톡톡 복숭아 저금통', '옛날에도 과자를 먹었을까', '세상을 바꾼 중국의 네 가지 발명',
+  '물고기꼬리', '우렁이 색시', '박죽이', '방귀 며느리', '파릇파릇', '시골로 간 뚱보'];
+var FRI_BOOK_SKIP = ['삼 년 고개', '하얀 겨울의 산과 들', '파브르', '산타 할아버지를 기다리며', '한글날에 만난 무영이', '한 걸음 한 걸음',
+  '무당벌레 반짝이', '달이 별이의 우리나라 여행', '신기한 물건 가게', '꾀보 칸칠', '설탕 생쥐', '다람쥐 공주님의 신랑감 찾기',
+  '구리구리 톡톡 복숭아 저금통', '옛날에도 과자를 먹었을까', '세상을 바꾼 중국의 네 가지 발명', '세종, 백성을 위해',
+  '물고기꼬리', '우렁이 색시', '박죽이', '방귀 며느리', '파릇파릇', '시골로 간 뚱보', '박수근'];
+var SAT_BOOK_SKIP = ['삼 년 고개', '하얀 겨울의 산과 들', '파브르', '산타 할아버지를 기다리며', '한글날에 만난 무영이', '한 걸음 한 걸음',
+  '무당벌레 반짝이', '달이 별이의 우리나라 여행', '신기한 물건 가게', '꾀보 칸칠', '설탕 생쥐', '다람쥐 공주님의 신랑감 찾기',
+  '구리구리 톡톡 복숭아 저금통', '옛날에도 과자를 먹었을까', '세상을 바꾼 중국의 네 가지 발명', '세종, 백성을 위해', '도깨비감투',
+  '물고기꼬리', '우렁이 색시', '박죽이', '방귀 며느리', '파릇파릇', '시골로 간 뚱보', '박수근', '한솔이', '용돈 모으기'];
+var SUN_BOOK_SKIP = ['삼 년 고개', '하얀 겨울의 산과 들', '파브르', '산타 할아버지를 기다리며', '한글날에 만난 무영이', '한 걸음 한 걸음',
+  '무당벌레 반짝이', '달이 별이의 우리나라 여행', '신기한 물건 가게', '꾀보 칸칠', '설탕 생쥐', '다람쥐 공주님의 신랑감 찾기',
+  '구리구리 톡톡 복숭아 저금통', '옛날에도 과자를 먹었을까', '세상을 바꾼 중국의 네 가지 발명', '세종, 백성을 위해', '도깨비감투',
+  '물고기꼬리', '우렁이 색시', '박죽이', '방귀 며느리', '파릇파릇', '시골로 간 뚱보', '박수근', '한솔이', '용돈 모으기', '의좋은 형제', '물의 놀라운 변신'];
+function bookPoolForWd(wd){
+  var themes = bookThemePools(wd), list = [], i, j;
+  for (i = 0; i < themes.length; i++){
+    for (j = 0; j < PAD_BOOKS.length; j++) if (PAD_BOOKS[j][0] === themes[i]) list.push(PAD_BOOKS[j]);
+  }
+  return list.length ? list : PAD_BOOKS;
+}
+function skipOf(wd){
+  return (wd === 1) ? MON_BOOK_SKIP : (wd === 2 ? TUE_BOOK_SKIP : (wd === 3 ? WED_BOOK_SKIP : (wd === 4 ? THU_BOOK_SKIP : (wd === 5 ? FRI_BOOK_SKIP : (wd === 6 ? SAT_BOOK_SKIP : SUN_BOOK_SKIP)))));
+}
+function bookForDayR(read, dateStr, wd){
+  var list = bookPoolForWd(wd), skip = skipOf(wd), i, b;
+  for (i = 0; i < list.length; i++){
+    b = list[i];
+    if (read[b[0] + '|' + b[2]]) continue;
+    var sk = false;
+    for (var j = 0; j < skip.length; j++) if (b[3].indexOf(skip[j]) >= 0){ sk = true; break; }
+    if (sk) continue;
+    return b;
+  }
+  for (i = 0; i < list.length; i++){ b = list[i]; if (!read[b[0] + '|' + b[2]]) return b; }
+  return list[0];
+}
+var BOOK_BLURB = {
+  '솔루토이 국어': '낱말과 문장, 이야기를 재미있게 익히는 국어 그림책',
+  '솔루토이 과학': '호기심 쑥쑥! 자연과 과학의 원리를 알려 주는 책',
+  '솔루토이 수학': '수와 도형을 놀이처럼 만나는 수학 그림책',
+  '솔루토이 한국사': '우리 역사의 숨은 이야기를 담은 책',
+  '솔루토이 지리': '세계 곳곳의 지형과 사람들을 만나는 책',
+  '솔루토이 세계사': '세계 역사의 큰 흐름을 배우는 책',
+  '솔루토이 위인': '멋진 위인들의 이야기로 꿈을 키우는 책',
+  '조물조물 자연놀이': '자연과 함께 노는 조물조물 탐구 책',
+  '조물조물 탐구놀이': '손으로 만들고 탐구하는 놀이 그림책',
+  '조물조물 역사놀이': '놀이로 배우는 신나는 역사 책',
+  '조물조물 창의놀이': '생각을 쑥쑥 키워 주는 창의 놀이 책',
+  '조물조물 사회놀이': '우리 이웃과 세상을 배우는 사회 놀이 책',
+  '꼬잉꼬잉 이솝극장과 철학동화': '이솝 우화로 생각을 키우는 철학 동화',
+  '역사 챌린지 어린이 조선왕조실록': '조선 임금님들의 이야기를 담은 역사 책',
+  '호야·토야의 옛날이야기': '옛날옛적 우리 이야기 보물창고',
+  '호야·토야의 세계 옛이야기': '세계 곳곳의 옛이야기를 만나는 책'
+};
+var PAD_SER_PREFIX = {
+  '솔루토이 과학':'sci', '솔루토이 수학':'math', '솔루토이 국어':'kor', '솔루토이 한국사':'hist',
+  '솔루토이 지리':'geo', '솔루토이 세계사':'world', '솔루토이 위인':'hero',
+  '조물조물 자연놀이':'jn', '조물조물 탐구놀이':'jt', '조물조물 역사놀이':'jh', '조물조물 창의놀이':'jc', '조물조물 사회놀이':'js',
+  '꼬잉꼬잉 이솝극장과 철학동화':'aes', '역사 챌린지 어린이 조선왕조실록':'csk',
+  '호야·토야의 옛날이야기':'hoy', '호야·토야의 세계 옛이야기':'how'
+};
+function coverOf(ser, n){ var pre = PAD_SER_PREFIX[ser] || 'sci'; return 'book-img/' + pre + '_' + pad2(n) + '.webp'; }
+function padSeriesList(){
+  var seen = {}, out = [], i;
+  for (i = 0; i < PAD_BOOKS.length; i++){ var s = PAD_BOOKS[i][0]; if (!seen[s]){ seen[s] = 1; out.push(s); } }
+  return out;
+}
+function padSeriesBooks(ser){
+  var out = [], i;
+  for (i = 0; i < PAD_BOOKS.length; i++) if (PAD_BOOKS[i][0] === ser) out.push(PAD_BOOKS[i]);
+  return out;
+}
+
+/* ---------- 읽음·독서 기록 통일 모델 ---------- */
+/* 패드학습 bookForDay 가 보는 '읽은 책'(시리즈|권) 맵 — rb.read + 독서 장부 + 외부 병합분 */
+function readMap(){
+  var out = {}, pref2ser = {}, s;
+  for (s in PAD_SER_PREFIX) pref2ser[PAD_SER_PREFIX[s]] = s;
+  var rbRead = rj('haeyuli.redpen.read.v1', {}) || {};
+  var rbUn = rj('haeyuli.redpen.unread.v1', {}) || {};
+  var log = rj('study.readlog.v1', null) || {};
+  var days = (log && typeof log.days === 'object' && log.days) ? log.days : {};
+  function add(k){
+    var m = /^([a-z0-9]+):(\d+)$/.exec(String(k == null ? '' : k));
+    if (!m) return;
+    var ser = pref2ser[m[1]]; if (!ser) return;
+    if (rbUn[k] && num(rbUn[k]) >= num(rbRead[k])) return;
+    out[ser + '|' + Number(m[2])] = 1;
+  }
+  for (var k in rbRead) if (rbRead[k]) add(k);
+  for (var d in days){ var b = days[d] || {}; for (var k2 in b) if (b[k2]) add(k2); }
+  return out;
+}
+function dayOfTs(ts){
+  var n = num(ts); if (n < 1200000000000) return '';
+  var d = new Date(n); if (!isFinite(d.getTime())) return '';
+  return dkey(d);
+}
+/* 날짜별 고유 책 키 — study.readlog.v1 + rb.read 시각 + study.books.v1(나의 책나무) */
+function model(){
+  var days = {}, all = {};
+  function add(d, k){ if (!d || !k) return; if (!days[d]) days[d] = {}; days[d][k] = 1; all[k] = 1; }
+  var log = rj('study.readlog.v1', null) || {};
+  var ld = (log && log.days && typeof log.days === 'object') ? log.days : {};
+  for (var d in ld){ var b = ld[d] || {}; for (var k in b) if (b[k]) add(d, k); }
+  var rbRead = rj('haeyuli.redpen.read.v1', {}) || {};
+  for (var k2 in rbRead){
+    if (!rbRead[k2]) continue;
+    var dd = dayOfTs(rbRead[k2]);
+    if (dd) add(dd, k2); else all[k2] = 1;      /* 시각이 없는 옛 읽음 표시도 총 누적에는 들어간다 */
+  }
+  var tree = rj('study.books.v1', []), i;
+  if (Object.prototype.toString.call(tree) === '[object Array]'){
+    for (i = 0; i < tree.length; i++){
+      var t = tree[i]; if (!t || !t.date) continue;
+      var kt = 'bk:' + (t.id || t.title || i);
+      if (t.lk && days[t.date] && days[t.date][t.lk]) continue;   /* 책장 자동 쌓기 — 장부와 두 번 세지 않는다 */
+      add(String(t.date), kt);
+    }
+  }
+  var today = dkey();
+  var now = new Date(today + 'T00:00:00'); if (!isFinite(now.getTime())) now = new Date();
+  var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+  var ws = dkey(mon), ym = today.slice(0, 7);
+  var tset = {}, wset = {}, mset = {}, allSet = {};
+  for (var d2 in days){
+    var bucket = days[d2];
+    for (var k3 in bucket){
+      allSet[k3] = 1;
+      if (d2 === today) tset[k3] = 1;
+      if (d2 >= ws && d2 <= today) wset[k3] = 1;
+      if (d2.slice(0, 7) === ym) mset[k3] = 1;
+    }
+  }
+  var keys = [];
+  for (var k4 in allSet) keys.push(k4);
+  return { today: Object.keys(tset).length, week: Object.keys(wset).length, month: Object.keys(mset).length,
+           all: keys.length, keys: keys };
+}
+
+/* ---------- 100권 / 50권 도장판 자동 적립 (고유 책 키 기준 · 중복 없음) ---------- */
+var BOARD_KEY = { 50: "haeyuli.stamp.board50.v1", 100: "haeyuli.stamp.board100.v1" };
+function loadBoard(g){
+  var o = null;
+  try { o = JSON.parse(localStorage.getItem(BOARD_KEY[g]) || "null"); } catch(e){ o = null; }
+  if (!o || typeof o !== "object") return { v:1, on:[], at:{} };
+  var arr = [], src = o.on, i, n;
+  if (Object.prototype.toString.call(src) === '[object Array]'){
+    for (i = 0; i < src.length; i++){
+      n = parseInt(src[i], 10);
+      if (isFinite(n) && n >= 0 && n < g && arr.indexOf(n) < 0) arr.push(n);
+    }
+  }
+  return { v:1, on:arr, at:(o.at && typeof o.at === 'object') ? o.at : {} };
+}
+function saveBoard(g, b){ wj(BOARD_KEY[g], { v:1, on:b.on, at:b.at }); }
+/* 고유 책 키 수(keys.length)만큼 다음 빈 칸에 도장을 채운다 — 같은 키·이미 찍힌 칸은 다시 세지 않는다 */
+function autoStamps(keys){
+  var changed = false, goals = [100, 50];
+  for (var gi = 0; gi < goals.length; gi++){
+    var g = goals[gi], goal = Math.min(keys.length, g);
+    var b = loadBoard(g);
+    if (b.on.length < goal){
+      var have = {}, i;
+      for (i = 0; i < b.on.length; i++) have[b.on[i]] = 1;
+      for (i = 0; i < g && b.on.length < goal; i++){
+        if (have[i]) continue;
+        have[i] = 1; b.on.push(i); b.at[i] = Date.now();
+      }
+      b.on.sort(function(x, y){ return x - y; });
+      saveBoard(g, b); changed = true;
+    }
+  }
+  return changed;
+}
+
+/* ---------- 오늘의 추천책 · 전집 배너 그리기 ---------- */
+var CUR = { b: null, key: "", pre: "" };
+var WD = ["일", "월", "화", "수", "목", "금", "토"];
+function paintRec(){
+  var card = $("recCard"); if (!card) return;
+  var today = dkey();
+  var wd = new Date(today + "T00:00:00").getDay();
+  if (!isFinite(wd)) wd = new Date().getDay();
+  var read = readMap();
+  var b = bookForDayR(read, today, wd);
+  var ser = b[0], n = b[2], title = b[3], pre = PAD_SER_PREFIX[ser] || "sci";
+  CUR = { b: b, key: pre + ":" + n, pre: pre };
+  var cv = $("recCover"); if (cv) { cv.src = coverOf(ser, n); cv.alt = title + " 표지"; }
+  var se = $("recSeries"); if (se) se.textContent = ser + " · " + n + "권";
+  var ti = $("recTitle"); if (ti) ti.textContent = title;
+  var de = $("recDesc"); if (de) de.textContent = BOOK_BLURB[ser] || "";
+  var sb = padSeriesBooks(ser), doneN = 0, i;
+  for (i = 0; i < sb.length; i++) if (read[sb[i][0] + "|" + sb[i][2]]) doneN++;
+  var me = $("recMeta"); if (me) me.textContent = "패드학습과 같은 책 · " + doneN + "/" + sb.length + "권 읽음";
+  card.setAttribute("data-today", ser + "|" + n);
+  var dt = new Date(today + "T00:00:00");
+  var rd = $("recDate");
+  if (rd) rd.textContent = (dt.getMonth() + 1) + "월 " + dt.getDate() + "일 " + WD[dt.getDay()] + "요일";
+  var ab = $("askBanner");
+  if (ab){
+    ab.setAttribute("data-today", ser + "|" + n);
+    var ac = $("askCover"); if (ac) { ac.src = coverOf(ser, n); ac.alt = title + " 표지"; }
+    var at = $("askTitle"); if (at) at.textContent = "《" + title + "》";
+    var as = $("askSub"); if (as) as.textContent = ser + " · " + n + "권 · 오늘의 추천책과 같은 책";
+  }
+  var rb = $("rbxRecBook");
+  if (rb) rb.textContent = "📖 《" + title + "》 · " + ser + " " + n + "권";
+}
+
+/* ---------- 통일 책 카운터 ---------- */
+function paintStats(m){
+  if (!m) m = model();
+  function put(id, v, unit){
+    var el = $(id); if (!el) return;
+    el.innerHTML = String(v) + "<small>" + unit + "</small>";
+  }
+  put("rbxStatToday", m.today, "권");
+  put("rbxStatWeek", m.week, "권");
+  put("rbxStatMonth", m.month, "권");
+  put("rbxStatAll", m.all, "권");
+  var g = 100;
+  try { if (window.STK && STK.state) g = (Number(STK.state().k) === 50) ? 50 : 100; } catch(e){}
+  var b = loadBoard(g);
+  put("rbxStatStamp", b.on.length, "개");
+  return m;
+}
+
+/* ---------- 전집 탭: 오늘 물어보는 책 배너 + 우리 집 빨간펜 책장 ---------- */
+var SHELF = { v: "rp:꼬잉꼬잉 이솝극장과 철학동화", built: false };
+
+function buildSelect(){
+  var sel = $("rbxSeriesSel"); if (!sel) return;
+  var h = '<optgroup label="빨간펜 전집 · 16개 시리즈 560권">';
+  var list = padSeriesList(), i;
+  for (i = 0; i < list.length; i++){
+    var ser = list[i], n = padSeriesBooks(ser).length;
+    h += '<option value="rp:' + esc(ser) + '">' + esc(ser) + ' · ' + n + '권</option>';
+  }
+  h += '</optgroup>';
+  var extra = "";
+  try {
+    var RB = window.RB;
+    if (RB && RB.series){
+      for (i = 0; i < RB.series.length; i++){
+        var s = RB.series[i];
+        if (PAD_SER_PREFIX[s.n]) continue;        /* 빨간펜 16개 시리즈는 위에서 */
+        extra += '<option value="rb:' + esc(s.k) + '">' + esc((s.e || "📚") + " " + s.n) + " · " + s.books.length + '권</option>';
+      }
+    }
+  } catch(e){}
+  try {
+    if (SB.sg && SB.sg.books) extra += '<option value="sg">⚔️ 프뢰벨 삼국지 · ' + SB.sg.books.length + '권</option>';
+    if (SB.fr && SB.fr.books) extra += '<option value="fr">📕 프뢰벨 책장 · ' + SB.fr.books.length + '권</option>';
+  } catch(e){}
+  try {
+    var defs = (SB.shelf && SB.shelf.defs) ? SB.shelf.defs : [];
+    for (i = 0; i < defs.length; i++){
+      var d = defs[i]; if (!d || d.k === "ort" || d.k === "nir" || !d.b) continue;
+      extra += '<option value="sh:' + esc(d.k) + '">' + esc((d.e || "📚") + " " + d.n) + " · " + d.b.length + '권</option>';
+    }
+  } catch(e){}
+  if (extra) h += '<optgroup label="다른 책장">' + extra + '</optgroup>';
+  sel.innerHTML = h;
+  sel.value = SHELF.v;
+  if (sel.value !== SHELF.v){ sel.selectedIndex = 0; SHELF.v = sel.options[0].value; }
+}
+
+function rbIsRead(key){ try { return !!(window.RB && RB.isRead && RB.isRead(key)); } catch(e){ return false; } }
+function shelfItem(type, data){ /* 공통 카드용 {on, no, title, img, sub, act} */ return null; }
+
+function renderShelf(){
+  var grid = $("rbxBookGrid"); if (!grid) return;
+  var v = SHELF.v || "rp:꼬잉꼬잉 이솝극장과 철학동화";
+  var read = readMap();
+  var html = "", i, on = false;
+  var prog = $("rbxShelfProg"), fill = $("rbxShelfFill"), sub = $("rbxShelfSub");
+  var total = 0, done = 0;
+
+  if (v.indexOf("rp:") === 0){
+    var ser = v.slice(3), books = padSeriesBooks(ser), pre = PAD_SER_PREFIX[ser] || "sci";
+    total = books.length;
+    for (i = 0; i < books.length; i++){
+      var b = books[i], key = pre + ":" + b[2];
+      on = rbIsRead(key) || !!read[b[0] + "|" + b[2]];
+      if (on) done++;
+      var isToday = !!(CUR.b && CUR.b[0] === b[0] && CUR.b[2] === b[2]);
+      html += '<div class="rbx-bk' + (on ? " read" : "") + (isToday ? " today" : "") + '" data-rbx-bk="' + esc(key) + '">' +
+        '<div class="rbx-bk-cv"><img loading="lazy" src="' + esc(coverOf(b[0], b[2])) + '" alt="' + esc(b[3]) + ' 표지" onerror="this.style.display=\'none\'">' +
+          '<span class="rbx-bk-n">' + b[2] + '</span><span class="rbx-bk-rd">✓</span>' +
+          (isToday ? '<span class="rbx-bk-flag">오늘의 추천</span>' : '') +
+        '</div>' +
+        '<div class="rbx-bk-t">' + esc(b[3]) + '</div>' +
+        '<button class="rbx-bk-b" type="button" data-rbx-tog="' + esc(key) + '">' + (on ? "✓ 읽었어요" : "읽었어요") + '</button>' +
+      '</div>';
+    }
+    if (sub) sub.textContent = "전체 16개 시리즈 · 560권";
+  } else if (v.indexOf("rb:") === 0){
+    var sk = v.slice(3), se = null;
+    try { se = RB.series.filter(function(x){ return x.k === sk; })[0]; } catch(e){}
+    if (se){
+      total = se.books.length;
+      for (i = 0; i < se.books.length; i++){
+        var bk = se.books[i]; on = rbIsRead(bk.key); if (on) done++;
+        var img = bk.img || "";
+        html += '<div class="rbx-bk' + (on ? " read" : "") + '" data-rbx-bk="' + esc(bk.key) + '">' +
+          '<div class="rbx-bk-cv">' + (img ? '<img loading="lazy" src="' + esc(img) + '" alt="' + esc(bk.t) + ' 표지" onerror="this.style.display=\'none\'">' : '') +
+            '<span class="rbx-bk-n">' + bk.n + '</span><span class="rbx-bk-rd">✓</span></div>' +
+          '<div class="rbx-bk-t">' + esc(bk.t) + '</div>' +
+          '<button class="rbx-bk-b" type="button" data-rbx-tog="' + esc(bk.key) + '">' + (on ? "✓ 읽었어요" : "읽었어요") + '</button>' +
+        '</div>';
+      }
+      if (sub) sub.textContent = (se.e || "📚") + " " + se.n + " · " + total + "권";
+    }
+  } else if (v === "sg"){
+    try {
+      var sgb = SB.sg.books || [], sgr = rj("haeyuli.samgukji.read.v1", {}) || {};
+      total = sgb.length;
+      for (i = 0; i < sgb.length; i++){
+        var g = sgb[i]; on = !!sgr[String(g[0])]; if (on) done++;
+        html += '<div class="rbx-bk' + (on ? " read" : "") + '" data-rbx-bk="sg:' + esc(String(g[0])) + '">' +
+          '<div class="rbx-bk-cv"><div class="rbx-bk-noimg">⚔️<br>' + esc(g[2]) + '</div>' +
+            '<span class="rbx-bk-n">' + g[0] + '</span><span class="rbx-bk-rd">✓</span></div>' +
+          '<div class="rbx-bk-t">' + esc(g[2]) + '</div>' +
+          '<button class="rbx-bk-b" type="button" data-rbx-tog="sg:' + esc(String(g[0])) + '">' + (on ? "✓ 읽었어요" : "읽었어요") + '</button>' +
+        '</div>';
+      }
+      if (sub) sub.textContent = "⚔️ 프뢰벨 삼국지 · " + total + "권";
+    } catch(e){}
+  } else if (v === "fr"){
+    try {
+      var frb = SB.fr.books || [], frr = rj("haeyuli.froebel.read.v1", {}) || {};
+      total = frb.length;
+      for (i = 0; i < frb.length; i++){
+        var f = frb[i]; on = !!frr[String(f[0])]; if (on) done++;
+        html += '<div class="rbx-bk' + (on ? " read" : "") + '" data-rbx-bk="fr:' + esc(String(f[0])) + '">' +
+          '<div class="rbx-bk-cv"><div class="rbx-bk-noimg">📕<br>' + esc(f[2]) + '</div>' +
+            '<span class="rbx-bk-n">' + f[0] + '</span><span class="rbx-bk-rd">✓</span></div>' +
+          '<div class="rbx-bk-t">' + esc(f[2]) + '</div>' +
+          '<button class="rbx-bk-b" type="button" data-rbx-tog="fr:' + esc(String(f[0])) + '">' + (on ? "✓ 읽었어요" : "읽었어요") + '</button>' +
+        '</div>';
+      }
+      if (sub) sub.textContent = "📕 프뢰벨 책장 · " + total + "권";
+    } catch(e){}
+  } else if (v.indexOf("sh:") === 0){
+    try {
+      var dk = v.slice(3), d = SB.shelf.def(dk);
+      if (d && d.b){
+        total = d.b.length;
+        for (i = 0; i < d.b.length; i++){
+          var it = d.b[i], id = String(it[0]);
+          on = !!SB.shelf.isRead(d, id); if (on) done++;
+          html += '<div class="rbx-bk' + (on ? " read" : "") + '" data-rbx-bk="sh:' + esc(dk + ":" + id) + '">' +
+            '<div class="rbx-bk-cv"><div class="rbx-bk-noimg">' + esc(d.e || "📚") + '<br>' + esc(it[3]) + '</div>' +
+              '<span class="rbx-bk-n">' + (it[2] != null ? it[2] : it[0]) + '</span><span class="rbx-bk-rd">✓</span></div>' +
+            '<div class="rbx-bk-t">' + esc(it[3]) + '</div>' +
+            '<button class="rbx-bk-b" type="button" data-rbx-tog="sh:' + esc(dk + ":" + id) + '">' + (on ? "✓ 읽었어요" : "읽었어요") + '</button>' +
+          '</div>';
+        }
+        if (sub) sub.textContent = (d.e || "📚") + " " + d.n + " · " + total + "권";
+      }
+    } catch(e){}
+  }
+  grid.innerHTML = html || '<div class="rbx-sub">책이 없어요</div>';
+  if (prog) prog.textContent = done + " / " + total + "권";
+  if (fill) fill.style.width = (total ? Math.round(done / total * 100) : 0) + "%";
+}
+
+function toggleShelf(key){
+  if (!key) return;
+  try {
+    if (key.indexOf("sg:") === 0){
+      var sid = key.slice(3), r = rj("haeyuli.samgukji.read.v1", {}) || {};
+      if (SB.sg && SB.sg.toggle) SB.sg.toggle(sid);
+    } else if (key.indexOf("fr:") === 0){
+      var fid = key.slice(3);
+      if (SB.fr && SB.fr.toggle) SB.fr.toggle(fid);
+    } else if (key.indexOf("sh:") === 0){
+      var rest = key.slice(3), p = rest.indexOf(":");
+      var dk = rest.slice(0, p), id = rest.slice(p + 1), d = SB.shelf && SB.shelf.def(dk);
+      if (d && SB.shelf.toggle) SB.shelf.toggle(d, id);
+    } else if (window.RB && RB.setRead){
+      var was = rbIsRead(key);
+      RB.setRead(key, !was);
+      var b = null;
+      try { b = RB.books.filter(function(x){ return x.key === key; })[0]; } catch(e){}
+      if (SB.toast) toast((!was ? "📚 " : "↩ ") + (b ? "《" + b.t + "》 " : "") + (!was ? "읽었어요!" : "읽었어요 표시를 풀었어요"));
+    }
+  } catch(e){}
+  refresh();
+}
+
+/* ---------- 전집 화면 DOM 만들기 ---------- */
+function buildShelfUI(){
+  var view = $("viewBook"); if (!view || $("rbxShelf")) return false;
+  var el = document.createElement("div");
+  el.id = "rbxShelf";
+  el.innerHTML =
+    '<div class="rbx-card rbx-ask" id="askBanner">' +
+      '<div class="rbx-ask-th"><img id="askCover" alt="오늘 해율이에게 물어보는 책 표지"></div>' +
+      '<div class="rbx-ask-tx">' +
+        '<span class="rbx-ask-k">오늘 해율이에게 물어보는 책</span>' +
+        '<b id="askTitle"></b>' +
+        '<span class="rbx-ask-s" id="askSub"></span>' +
+      '</div>' +
+      '<button class="rbx-ask-go" type="button" id="askRecBtn">🎙️ 녹음</button>' +
+    '</div>' +
+    '<div class="rbx-card rbx-shelfcard">' +
+      '<div class="rbx-shelf-head">' +
+        '<div><h2>우리 집 빨간펜 책장</h2><div class="rbx-sub" id="rbxShelfSub">전체 16개 시리즈 · 560권</div></div>' +
+        '<div class="rbx-shelf-prog"><b id="rbxShelfProg">0 / 0권</b> <span>읽었어요</span>' +
+          '<div class="rbx-shelf-bar"><i id="rbxShelfFill"></i></div></div>' +
+      '</div>' +
+      '<div class="rbx-ser-row"><label for="rbxSeriesSel">시리즈</label>' +
+        '<select id="rbxSeriesSel" aria-label="시리즈 선택"></select></div>' +
+      '<div class="rbx-book-grid" id="rbxBookGrid"></div>' +
+    '</div>';
+  view.appendChild(el);
+  el.addEventListener("click", function(ev){
+    var t = ev.target; if (!t || !t.closest) return;
+    var tg = t.closest("[data-rbx-tog]");
+    if (tg){ ev.preventDefault(); ev.stopPropagation(); toggleShelf(tg.getAttribute("data-rbx-tog")); return; }
+    if (t.closest("#askRecBtn")){ ev.preventDefault(); openRec(); return; }
+  });
+  var sel = $("rbxSeriesSel");
+  if (sel) sel.addEventListener("change", function(){
+    SHELF.v = sel.value; renderShelf();
+    try { localStorage.setItem("haeyuli.rbx.series.v1", SHELF.v); } catch(e){}
+  });
+  buildSelect();
+  return true;
+}
+
+/* ---------- 옛 화면 정리: 영어책/한글책 읽어주기 노드·탭 버튼 제거 ---------- */
+function cleanupOld(){
+  try {
+    var k = $("rbKorWrap"); if (k && k.parentNode) k.parentNode.removeChild(k);
+    var e = $("rbEngWrap"); if (e && e.parentNode) e.parentNode.removeChild(e);
+    var btns = document.querySelectorAll('#rbTabs .rb-tab');
+    for (var i = 0; i < btns.length; i++){
+      var m = btns[i].getAttribute("data-rbtab");
+      if (m === "engbook" || m === "korbook"){ if (btns[i].parentNode) btns[i].parentNode.removeChild(btns[i]); }
+    }
+    var pk = $("bkPickWrap"); if (pk && pk.parentNode) pk.parentNode.removeChild(pk);
+  } catch(err){}
+}
+
+/* ---------- 전체 refresh ---------- */
+var busy = false;
+function refresh(){
+  if (busy) return;
+  busy = true;
+  try {
+    var m = model();
+    var changed = autoStamps(m.keys);
+    if (changed){
+      try {
+        var k = 100;
+        if (window.STK && STK.state) k = (Number(STK.state().k) === 50) ? 50 : 100;
+        if (window.STK && STK.show) STK.show(k);
+      } catch(e){}
+    }
+    paintRec();
+    paintStats(m);
+    if ($("rbxShelf")) renderShelf();
+  } catch(e){
+    try { (window.__rbxErrs = window.__rbxErrs || []).push(String(e)); } catch(e2){}
+  } finally { busy = false; }
+  try { if (window.BSGOALSTAT && !busy) { /* 통계는 위에서 이미 그림 */ } } catch(e){}
+}
+
+/* =====================================================================
+   🎙️ 책 읽기 녹음 — 패드학습(#bookRecModal)·부모앱 kidrec 스키마 그대로
+   · 가족 문서 haeyuli-<코드>: kidrec = { v:1, list:[{ r, d, at, dur, mime, ln, chunks, cm, cmAt }] }
+   · 청크 문서 haeyuli-<코드>-kidrec-<r>-<i> = { v:1, r, i, n, mime, b64, at }  (조각 60,000자)
+   · 최대 10분 · 16kbps · audio/mp4 → mp4a.40.2 → aac → webm;codecs=opus → webm 순 탐지
+   ===================================================================== */
+var KREC_KEY = "haeyuli.kidrec.v1";
+var KREC_LOCAL_KEY = "haeyuli.kidrec.local.v1";
+var KREC_MAX = 600000;
+var KREC_BPM = 16000;
+var KREC_CHUNK = 60000;
+var KREC_MAX_CHUNKS = 400;
+var API = "https://mantledb.sh/v2/";
+var KREC = { state:"idle", rec:null, started:0, timer:0, url:"", src:"", blob:null, objUrl:"", dur:0, mime:"", err:"", book:null };
+var KREC_MEM = {};
+var KREC_PLAY = "", KREC_AUDIO = null;
+
+function krecCode(){
+  try { if (SB.family && SB.family.code){ var c = SB.family.code(); if (c) return String(c); } } catch(e){}
+  try { var f = rj("haeyuli.family.v1", {}); if (f && f.code) return String(f.code); } catch(e){}
+  return "";
+}
+function krecFmt(ms){ var s = Math.max(0, Math.floor((Number(ms) || 0) / 1000)); return Math.floor(s / 60) + ":" + pad2(s % 60); }
+function krecDurTxt(sec){ sec = Math.max(0, Math.round(Number(sec) || 0)); return sec < 60 ? sec + "초" : krecFmt(sec * 1000); }
+function krecNorm(one){
+  one = (one && typeof one === "object") ? one : {};
+  var r = String(one.r || "").slice(0, 40); if (!r) return null;
+  return { r:r, d:String(one.d || "").slice(0, 10) || dkey(), at:Number(one.at) || 0,
+    dur:Math.round((Number(one.dur) || 0) * 10) / 10, mime:String(one.mime || "audio/mp4").slice(0, 40),
+    ln:Number(one.ln) || 0, chunks:Math.max(1, Math.min(KREC_MAX_CHUNKS, Number(one.chunks) || 1)),
+    cm:String(one.cm == null ? "" : one.cm).slice(0, 120), cmAt:Number(one.cmAt) || 0 };
+}
+function krecRaw(doc){
+  var out = [], list = (doc && Object.prototype.toString.call(doc.list) === "[object Array]") ? doc.list : [], i;
+  for (i = 0; i < list.length; i++){ var y = krecNorm(list[i]); if (y) out.push(y); }
+  return out;
+}
+function krecMerge(a, b){
+  var map = {}, order = [];
+  function put(x){
+    var y = krecNorm(x); if (!y) return;
+    var prev = map[y.r];
+    if (!prev){ map[y.r] = y; order.push(y.r); return; }
+    var pick = (y.at >= prev.at) ? y : prev;
+    var cmSrc = (y.cmAt >= prev.cmAt) ? y : prev;
+    pick.cm = cmSrc.cm || pick.cm; pick.cmAt = Math.max(y.cmAt, prev.cmAt);
+    map[y.r] = pick;
+  }
+  krecRaw(a).forEach(put); krecRaw(b).forEach(put);
+  var list = order.map(function(k){ return map[k]; }).sort(function(x, y){ return y.at - x.at; });
+  return { v:1, list:list.slice(0, 20) };
+}
+function krecStored(){ try { return krecMerge(JSON.parse(localStorage.getItem(KREC_KEY) || "null"), null); } catch(e){ return { v:1, list:[] }; } }
+function krecSaveLocal(d){ try { localStorage.setItem(KREC_KEY, JSON.stringify(d)); } catch(e){} }
+function krecLocalStored(){
+  try { var d = JSON.parse(localStorage.getItem(KREC_LOCAL_KEY) || "null"); return (d && Object.prototype.toString.call(d.list) === "[object Array]") ? d.list : []; }
+  catch(e){ return []; }
+}
+function krecLocalSaveItem(one, b64, mime){
+  var item = { r:one.r, d:one.d, at:one.at, dur:one.dur, mime:mime, b64:(b64 && b64.length <= 2200000) ? b64 : "" };
+  if (b64 && !item.b64) KREC_MEM[one.r] = "data:" + mime + ";base64," + b64;
+  var list = [item].concat(krecLocalStored().filter(function(x){ return x.r !== one.r; })).slice(0, 2);
+  try { localStorage.setItem(KREC_LOCAL_KEY, JSON.stringify({ v:1, list:list })); }
+  catch(e){
+    try { localStorage.setItem(KREC_LOCAL_KEY, JSON.stringify({ v:1, list:[{ r:item.r, d:item.d, at:item.at, dur:item.dur, mime:mime, b64:"" }] })); } catch(e2){}
+    if (b64) KREC_MEM[one.r] = "data:" + mime + ";base64," + b64;
+  }
+  return item;
+}
+function krecNs(suf, code){ var c = code || krecCode(); return "haeyuli-" + String(c).toLowerCase() + (suf ? "-" + suf : ""); }
+function krecPutDoc(ns, doc){
+  try { if (JSON.stringify(doc).length > 63000) return Promise.resolve(false); } catch(e){}
+  try {
+    return fetch(API + encodeURIComponent(ns) + "/data", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(doc) })
+      .then(function(r){ return r.ok; }).catch(function(){ return false; });
+  } catch(e){ return Promise.resolve(false); }
+}
+function krecGetDoc(ns){
+  try {
+    return fetch(API + encodeURIComponent(ns) + "/data?t=" + Date.now(), { cache:"no-store", mode:"cors" })
+      .then(function(r){ return r.status === 404 ? null : (r.ok ? r.json() : null); }).catch(function(){ return null; });
+  } catch(e){ return Promise.resolve(null); }
+}
+function krPad4(s){ var m = s.length % 4; if (m === 1) return s.slice(0, -1); if (m) return s + ["", "", "==", "="][m]; return s; }
+function krParseDataUrl(src){
+  var s = String(src == null ? "" : src).replace(/^\s+|\s+$/g, ""), mime = "", b64 = "";
+  var i = s.toLowerCase().indexOf(";base64,");
+  if (i > 0){ mime = String(s.slice(0, i).replace(/^data:/i, "").split(";")[0] || "").trim(); b64 = s.slice(i + 8); }
+  else if (/^data:/i.test(s)){ var j = s.indexOf(","); if (j > 0){ mime = String(s.slice(5, j).split(";")[0] || "").trim(); try { b64 = btoa(decodeURIComponent(s.slice(j + 1))); } catch(e){ b64 = s.slice(j + 1); } } }
+  else b64 = s;
+  b64 = String(b64).replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/").replace(/[^A-Za-z0-9+/=]/g, "");
+  return { mime: mime || "audio/mp4", b64: krPad4(b64) };
+}
+var KR_STEP = 3 * 16384;
+function krB64FromBlob(blob, cb, onProg){
+  var done = false;
+  function fin(v){ if (done) return; done = true; if (cb) cb(String(v || "")); }
+  function fromBuf(buf){
+    try {
+      var u8 = new Uint8Array(buf), out = "", carry = "", p, q;
+      for (p = 0; p < u8.length; p += KR_STEP){
+        var sub = u8.subarray(p, Math.min(p + KR_STEP, u8.length)), bin = "";
+        for (q = 0; q < sub.length; q += 4096) bin += String.fromCharCode.apply(null, sub.subarray(q, Math.min(q + 4096, sub.length)));
+        bin = carry + bin;
+        var cut = bin.length - (bin.length % 3);
+        out += btoa(bin.slice(0, cut)); carry = bin.slice(cut);
+        if (onProg){ try { onProg(p + sub.length, u8.length); } catch(e){} }
+      }
+      if (carry) out += btoa(carry);
+      fin(out);
+    } catch(e){ fin(""); }
+  }
+  try { if (blob && blob.arrayBuffer){ blob.arrayBuffer().then(fromBuf, function(){ fin(""); }); return; } } catch(e){}
+  try { var fr = new FileReader(); fr.onload = function(){ fin(krParseDataUrl(fr.result).b64); }; fr.onerror = function(){ fin(""); }; fr.readAsDataURL(blob); } catch(e){ fin(""); }
+}
+function krSrcFromB64(b64, mime){
+  try {
+    if (b64.length > 400000 && window.Blob && window.URL && window.URL.createObjectURL){
+      var bin = atob(b64), u8 = new Uint8Array(bin.length), i;
+      for (i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([u8], { type: mime || "audio/mp4" }));
+    }
+  } catch(e){}
+  return "data:" + (mime || "audio/mp4") + ";base64," + b64;
+}
+function krecPickMime(){
+  var C = window.MediaRecorder;
+  if (!C || !C.isTypeSupported) return "";
+  var list = ["audio/mp4", "audio/mp4;codecs=mp4a.40.2", "audio/aac", "audio/webm;codecs=opus", "audio/webm"], i;
+  for (i = 0; i < list.length; i++) if (C.isTypeSupported(list[i])) return list[i];
+  return "";
+}
+function krecAudioUnlock(){
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    var ac = new AC(), b = ac.createBuffer(1, 1, 22050), s0 = ac.createBufferSource();
+    s0.buffer = b; s0.connect(ac.destination); s0.start(0);
+    setTimeout(function(){ try { ac.close(); } catch(e){} }, 120);
+  } catch(e){}
+}
+function krecRecorder(cb){
+  var R = { state:"idle", mime:"", chunks:[], rec:null, started:0, stream:null };
+  function release(){ try { if (R.stream) R.stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){} R.stream = null; }
+  R.supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  R.start = function(onErr){
+    if (!R.supported){
+      if (onErr) onErr(navigator.mediaDevices ? "지원하지 않는 브라우저예요" : "녹음은 https 주소에서만 돼요 · 주소가 https 인지 확인해 주세요");
+      return;
+    }
+    if (R.state !== "idle") return;
+    krecAudioUnlock();
+    R.state = "asking"; if (R.onState) R.onState("asking");
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      if (R.state !== "asking"){ try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){} return; }
+      R.stream = stream; R.mime = krecPickMime();
+      try {
+        R.rec = R.mime ? new MediaRecorder(stream, { mimeType:R.mime, audioBitsPerSecond:KREC_BPM }) : new MediaRecorder(stream);
+      } catch(e){
+        try { R.rec = new MediaRecorder(stream); R.mime = ""; } catch(e2){ release(); R.state = "idle"; if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
+      }
+      R.chunks = []; R.started = (window.performance && performance.now) ? performance.now() : Date.now();
+      R.rec.ondataavailable = function(ev){ if (ev.data && ev.data.size) R.chunks.push(ev.data); };
+      R.rec.onerror = function(){ if (R.state === "idle") return; R.state = "idle"; release(); if (onErr) onErr("녹음 중에 문제가 생겼어요 · 다시 해 주세요"); if (R.onState) R.onState("idle"); };
+      R.rec.onstop = function(){
+        if (R.state === "idle") return;
+        release();
+        var type = (R.rec && R.rec.mimeType) || R.mime || "audio/mp4";
+        var blob = null; try { blob = new Blob(R.chunks, { type:type }); } catch(e){ blob = null; }
+        var nowP = (window.performance && performance.now) ? performance.now() : Date.now();
+        var secs = (nowP - R.started) / 1000;
+        R.state = "idle"; if (R.onState) R.onState("idle");
+        if (cb) cb(blob, secs, type);
+      };
+      R.state = "recording";
+      try { R.rec.start(); } catch(e){ release(); R.state = "idle"; if (onErr) onErr("녹음을 시작하지 못했어요"); return; }
+      if (R.onState) R.onState("recording");
+    }).catch(function(){
+      if (R.state === "asking") R.state = "idle";
+      if (onErr) onErr("마이크를 쓸 수 없어요 · 설정에서 허용해 주세요");
+    });
+  };
+  R.stop = function(){
+    if (R.state === "asking"){ R.state = "idle"; if (R.onState) R.onState("idle"); return; }
+    try { if (R.rec && R.state === "recording" && R.rec.state !== "inactive") R.rec.stop(); } catch(e){}
+  };
+  R.cancel = function(){
+    R.state = "idle";
+    try { if (R.rec){ R.rec.onstop = null; if (R.rec.state !== "inactive") R.rec.stop(); } } catch(e){}
+    release();
+  };
+  return R;
+}
+function krecFreeSrc(){ if (KREC.objUrl){ try { URL.revokeObjectURL(KREC.objUrl); } catch(e){} } KREC.objUrl = ""; }
+function krecAreaHTML(){
+  var st = KREC.state, code = krecCode();
+  var box = "", i;
+  if (st === "recording" || st === "asking"){
+    var wv = "";
+    for (i = 0; i < 18; i++) wv += '<i style="animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>';
+    box = '<div class="rbx-krec-box">' +
+      '<div class="rbx-krec-top"><b>' + (st === "asking" ? "🎙️ 마이크 준비 중…" : "🎙️ 녹음 중…") + '</b>' +
+        '<span class="rbx-krec-time" id="krecT">' + krecFmt(KREC.started ? Date.now() - KREC.started : 0) + ' / ' + krecFmt(KREC_MAX) + '</span></div>' +
+      '<div class="rbx-krec-wave" aria-hidden="true">' + wv + '</div>' +
+      '<div class="rbx-krec-btns"><button class="rbx-krec-big stop" type="button" data-krec="stop">⏹ 다 읽었어!</button>' +
+        '<button class="rbx-krec-mid" type="button" data-krec="cancel">취소</button></div>' +
+      '<div class="rbx-krec-hint">최대 ' + krecFmt(KREC_MAX) + ' · 책을 또박또박 읽고 <b>다 읽었어!</b>를 눌러</div></div>';
+  } else if (st === "preview" || st === "sending"){
+    var sending = st === "sending";
+    box = '<div class="rbx-krec-box">' +
+      '<div class="rbx-krec-top"><b>🎙️ 다 읽었어! 이제 ' + (code ? "보낼까?" : "저장할까?") + '</b><span class="rbx-krec-time">' + krecDurTxt(KREC.dur) + '</span></div>' +
+      (KREC.src ? '<audio class="rbx-krec-audio" controls playsinline preload="metadata" src="' + esc(KREC.src) + '"></audio>' : '') +
+      '<div class="rbx-krec-btns">' +
+        '<button class="rbx-krec-big send" type="button" data-krec="send"' + (sending ? " disabled" : "") + '>' + (sending ? "📤 보내는 중…" : (code ? "📤 엄마한테 보내기" : "💾 이 기기에 저장하기")) + '</button>' +
+        '<button class="rbx-krec-mid" type="button" data-krec="start"' + (sending ? " disabled" : "") + '>🔄 다시 녹음</button>' +
+      '</div>' +
+      (sending ? '<div class="rbx-krec-hint" id="krecProg">녹음을 올리는 중…</div>' : '') +
+      (!code ? '<div class="rbx-krec-note">지금은 가족 코드가 연결되지 않아 이 기기에 저장돼요. 가족 코드를 연결하면 엄마한테 바로 보낼 수 있어요.</div>' : '') +
+      (KREC.err ? '<div class="rbx-krec-err">' + esc(KREC.err) + '</div>' : '') +
+    '</div>';
+  } else {
+    box = '<div class="rbx-krec-box">' +
+      '<button class="rbx-krec-big" type="button" data-krec="start">🎙️ 녹음 시작</button>' +
+      '<div class="rbx-krec-hint">' + (KREC.err ? '<span class="rbx-krec-err">' + esc(KREC.err) + '</span>'
+        : (code ? "책을 소리 내어 읽고 녹음해서 엄마한테 보내요 · 최대 " + krecFmt(KREC_MAX)
+                : "책을 소리 내어 읽고 이 기기에 저장해요 · 가족 코드를 연결하면 엄마한테 보낼 수 있어요 · 최대 " + krecFmt(KREC_MAX))) + '</div>' +
+    '</div>';
+  }
+  var recent = code ? krecStored().list.slice(0, 3) : krecLocalStored().slice(0, 3);
+  var list = "";
+  if (recent.length){
+    list = '<div class="rbx-krec-list">' + recent.map(function(r){
+      var playing = KREC_PLAY === r.r;
+      var t = new Date(Number(r.at) || 0);
+      var when = (t.getMonth() + 1) + "/" + t.getDate() + " " + pad2(t.getHours()) + ":" + pad2(t.getMinutes());
+      return '<div class="rbx-krec-item">' +
+        '<button type="button" class="rbx-krec-play" data-krecplay="' + esc(r.r) + '"' + (!code ? ' data-kreclocal="1"' : '') + ' aria-label="녹음 듣기">' + (playing ? "⏹" : "▶") + '</button>' +
+        '<div class="rbx-krec-meta"><b>' + esc(when) + ' · ' + krecDurTxt(r.dur) + (!code ? ' · 이 기기' : '') + '</b>' +
+          (r.cm ? '<span class="rbx-krec-cm">👍 엄마: ' + esc(r.cm) + '</span>' : '<span>' + (!code ? "이 기기에 저장된 녹음" : "엄마가 들어보고 도장을 줄 거예요") + '</span>') +
+        '</div></div>';
+    }).join("") + '</div>';
+  }
+  return box + list;
+}
+function renderKrec(){
+  var area = $("rbxKrecArea"); if (!area) return;
+  area.innerHTML = krecAreaHTML();
+}
+function krecRefreshCloudList(){
+  var code = krecCode(); if (!code) return;
+  krecGetDoc(krecNs("", code)).then(function(doc){
+    if (doc && doc.kidrec){
+      krecSaveLocal(krecMerge(krecStored(), doc.kidrec));
+      if (KREC.state === "idle") renderKrec();
+    }
+  });
+}
+function openRec(){
+  if (KREC.state === "recording" || KREC.state === "asking") return;
+  KREC.book = CUR.b ? { b: CUR.b, key: CUR.key } : null;
+  var rb = $("rbxRecBook");
+  if (rb && CUR.b) rb.textContent = "📖 《" + CUR.b[3] + "》 · " + CUR.b[0] + " " + CUR.b[2] + "권";
+  var m = $("rbxRecModal"); if (m) m.hidden = false;
+  renderKrec();
+  krecRefreshCloudList();
+}
+function closeRec(){
+  if (KREC.state === "recording" || KREC.state === "asking") krecCancel();
+  var m = $("rbxRecModal"); if (m) m.hidden = true;
+}
+function krecStopAudio(){ try { if (KREC_AUDIO) KREC_AUDIO.pause(); } catch(e){} }
+function krecPlayLocal(r, cb){
+  var it = krecLocalStored().filter(function(x){ return x.r === r; })[0];
+  if (KREC_MEM[r]){ cb(KREC_MEM[r]); return; }
+  if (it && it.b64){ cb(krSrcFromB64(it.b64, it.mime || "audio/mp4")); return; }
+  cb("");
+}
+function krecFetchPlay(r, cb){
+  var code = krecCode(); if (!code){ cb(""); return; }
+  var list = krecStored().list, meta = null, i;
+  for (i = 0; i < list.length; i++) if (list[i].r === r) meta = list[i];
+  var n = meta ? Math.max(1, Math.min(KREC_MAX_CHUNKS, Number(meta.chunks) || 1)) : 1;
+  var parts = new Array(n), mime = (meta && meta.mime) || "audio/mp4", idx = 0, left = n, doneFlag = false;
+  function fin(){
+    if (doneFlag) return; doneFlag = true;
+    var all = parts.join(""); if (!all){ cb(""); return; }
+    cb(krSrcFromB64(all, mime));
+  }
+  function next(){
+    if (idx >= n) return;
+    var k = idx++;
+    krecGetDoc(krecNs("kidrec-" + r + "-" + k, code)).then(function(d){
+      if (d && d.b64) parts[k] = String(d.b64);
+      if (d && d.mime) mime = String(d.mime);
+      left--; if (left === 0) fin(); else next();
+    });
+  }
+  for (var s = 0; s < Math.min(3, n); s++) next();
+}
+function krecPlayToggle(r, isLocal){
+  if (KREC_PLAY === r){ krecStopAudio(); KREC_PLAY = ""; renderKrec(); return; }
+  krecStopAudio();
+  try { krecAudioUnlock(); } catch(e){}
+  KREC_PLAY = r; renderKrec();
+  var go = function(src){
+    if (!src){ KREC_PLAY = ""; renderKrec(); toast("녹음 소리를 불러오지 못했어요"); return; }
+    if (KREC_PLAY !== r) return;
+    try {
+      var a = new Audio(src); KREC_AUDIO = a;
+      a.onended = function(){ if (KREC_PLAY === r) KREC_PLAY = ""; renderKrec(); };
+      a.onerror = function(){ if (KREC_PLAY === r) KREC_PLAY = ""; renderKrec(); toast("녹음을 재생하지 못했어요"); };
+      var p = a.play(); if (p && p.catch) p.catch(function(){ KREC_PLAY = ""; renderKrec(); });
+    } catch(e){ KREC_PLAY = ""; renderKrec(); toast("녹음을 재생하지 못했어요"); }
+  };
+  if (isLocal) krecPlayLocal(r, go); else krecFetchPlay(r, go);
+}
+function krecStart(){
+  if (KREC.state === "sending") return;
+  if (KREC.rec){ try { KREC.rec.cancel(); } catch(e){} KREC.rec = null; }
+  clearInterval(KREC.timer); KREC.timer = 0;
+  krecFreeSrc();
+  KREC.err = ""; KREC.url = ""; KREC.src = ""; KREC.blob = null; KREC.dur = 0; KREC.started = Date.now();
+  KREC.t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  var R = krecRecorder(function(blob, secs, mime){
+    KREC.rec = null; clearInterval(KREC.timer); KREC.timer = 0;
+    if (!blob || !blob.size){ KREC.state = "idle"; KREC.err = "소리를 담지 못했어요 · 다시 해 볼까요"; renderKrec(); return; }
+    if (secs < 0.8){ KREC.state = "idle"; KREC.err = "너무 짧아요 · 1초 이상 읽어 주세요"; renderKrec(); return; }
+    KREC.dur = secs; KREC.mime = String(mime || "audio/mp4").split(";")[0].trim() || "audio/mp4";
+    KREC.blob = blob;
+    try { KREC.objUrl = URL.createObjectURL(blob); KREC.src = KREC.objUrl; } catch(e){ KREC.src = ""; }
+    KREC.state = "preview"; renderKrec();
+  });
+  KREC.rec = R; KREC.state = "asking"; renderKrec();
+  R.onState = function(st2){
+    if (!KREC.rec || KREC.rec !== R) return;
+    if (st2 === "recording" && KREC.state !== "recording"){
+      KREC.state = "recording"; KREC.started = Date.now();
+      KREC.t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+      renderKrec();
+      KREC.timer = setInterval(function(){
+        var el = document.getElementById("krecT");
+        var nowP = (window.performance && performance.now) ? performance.now() : Date.now();
+        var ms = nowP - KREC.t0;
+        if (el) el.textContent = krecFmt(Math.min(ms, KREC_MAX)) + " / " + krecFmt(KREC_MAX);
+        if (ms >= KREC_MAX) krecStop();
+      }, 200);
+    }
+  };
+  R.start(function(msg){
+    if (!KREC.rec || KREC.rec !== R) return;
+    KREC.rec = null; clearInterval(KREC.timer); KREC.timer = 0;
+    KREC.state = "idle"; KREC.err = msg || "녹음을 시작하지 못했어요"; renderKrec();
+  });
+}
+function krecStop(){ if (KREC.rec) try { KREC.rec.stop(); } catch(e){} }
+function krecCancel(){
+  if (KREC.rec){ try { KREC.rec.cancel(); } catch(e){} KREC.rec = null; }
+  clearInterval(KREC.timer); KREC.timer = 0;
+  krecFreeSrc();
+  KREC.state = "idle"; KREC.url = ""; KREC.src = ""; KREC.blob = null; KREC.err = ""; KREC.dur = 0;
+  renderKrec();
+}
+function krecProgressTxt(txt){
+  var b = document.querySelector('#rbxKrecArea [data-krec="send"]'); if (b && txt) b.textContent = txt;
+  var p = document.getElementById("krecProg"); if (p && txt) p.textContent = txt.replace("📤 ", "");
+}
+function krecUploadChunks(code, rid, docs, onProg, cb){
+  var n = docs.length, i = 0, left = n, ok = true, finished = false;
+  function fin(){ if (finished) return; finished = true; if (cb) cb(ok); }
+  if (!n){ cb(true); return; }
+  function next(){
+    if (i >= n) return;
+    var c = docs[i++];
+    (function attempt(tries){
+      krecPutDoc(krecNs("kidrec-" + rid + "-" + c.i, code), c.doc).then(function(good){
+        if (!good && tries < 3){ setTimeout(function(){ attempt(tries + 1); }, 260 * tries); return; }
+        if (!good) ok = false;
+        left--; if (onProg){ try { onProg(n - left, n); } catch(e){} }
+        if (left === 0) fin(); else next();
+      });
+    })(1);
+  }
+  for (var s = 0; s < Math.min(3, n); s++) next();
+}
+function krecFamMerge(one, code){
+  return krecGetDoc(krecNs("", code)).then(function(doc){
+    var d = (doc && typeof doc === "object") ? doc : { v:1, code:code };
+    d.kidrec = krecMerge(d.kidrec, { v:1, list:[one] });
+    d.v = 1; d.code = d.code || code; d.at = Date.now();
+    return krecPutDoc(krecNs("", code), d);
+  }).catch(function(){ return false; });
+}
+/* 녹음 저장 완료 → 그 책 다 읽음 + 100권 자동 도장 */
+function krecMarkBookRead(book){
+  if (!book || !book.key) return false;
+  try {
+    if (window.RB && RB.setRead && !RB.isRead(book.key)){
+      RB.setRead(book.key, true);
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+function krecFinishDone(book, msg){
+  KREC.state = "idle"; KREC.url = ""; KREC.src = ""; KREC.blob = null; KREC.err = ""; KREC.dur = 0;
+  krecFreeSrc();
+  var added = false;
+  try { added = krecMarkBookRead(book); } catch(e){}
+  var suffix = added ? " · 📚 《" + book.b[3] + "》 읽은 책에 챙겼어요!" : (book && book.b ? " · 📚 《" + book.b[3] + "》 이미 읽은 책이에요" : "");
+  toast(msg + suffix);
+  refresh();
+  renderKrec();
+}
+function krecSend(){
+  if (KREC.state === "sending") return;
+  if (!KREC.blob && !KREC.url) return;
+  var book = KREC.book, code = krecCode();
+  KREC.state = "sending"; KREC.err = ""; renderKrec();
+  var go = function(b64, mimeHint){
+    b64 = String(b64 || "");
+    if (!b64){ KREC.state = "preview"; KREC.err = "녹음 파일을 읽지 못했어요 · 한 번 더 눌러 주세요"; renderKrec(); return; }
+    var mime = String(mimeHint || KREC.mime || "audio/mp4").split(";")[0].trim() || "audio/mp4";
+    if (!code){
+      var rid0 = "lc" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+      var one0 = { r:rid0, d:dkey(), at:Date.now(), dur:Math.round((Number(KREC.dur) || 0) * 10) / 10, mime:mime };
+      krecLocalSaveItem(one0, b64, mime);
+      krecFinishDone(book, "🎙️ 이 기기에 녹음을 저장했어요 · 가족 코드를 연결하면 엄마한테 보낼 수 있어요");
+      return;
+    }
+    var nch = Math.max(1, Math.ceil(b64.length / KREC_CHUNK));
+    if (nch > KREC_MAX_CHUNKS){ KREC.state = "preview"; KREC.err = "녹음이 너무 길어요 · 조금 짧게 다시 녹음해 주세요"; renderKrec(); return; }
+    var rid = "kr" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+    var one = { r:rid, d:dkey(), at:Date.now(), dur:Math.round((Number(KREC.dur) || 0) * 10) / 10, mime:mime, ln:b64.length, chunks:nch };
+    var docs = [], i;
+    for (i = 0; i < nch; i++) docs.push({ i:i, doc:{ v:1, r:rid, i:i, n:nch, mime:mime, b64:b64.slice(i * KREC_CHUNK, (i + 1) * KREC_CHUNK), at:one.at } });
+    krecUploadChunks(code, rid, docs, function(k, n){ krecProgressTxt("📤 보내는 중 " + k + "/" + n); }, function(ok){
+      if (!ok){ KREC.state = "preview"; KREC.err = "저장하지 못했어요 · 인터넷 연결을 확인하고 한 번 더 눌러 주세요"; renderKrec(); return; }
+      krecFamMerge(one, code).then(function(ok2){
+        if (!ok2){ KREC.state = "preview"; KREC.err = "목록을 맞추지 못했어요 · 인터넷 연결을 확인하고 한 번 더 눌러 주세요"; renderKrec(); return; }
+        krecSaveLocal(krecMerge(krecStored(), { v:1, list:[one] }));
+        try { if (SB.family && SB.family.touch) SB.family.touch(); } catch(e){}
+        krecFinishDone(book, "📤 엄마한테 보냈어요! 엄마가 들어보고 도장을 줄 거예요");
+      });
+    });
+  };
+  if (KREC.blob) krB64FromBlob(KREC.blob, function(b64){ go(b64, KREC.blob.type || KREC.mime); }, function(k, n){ krecProgressTxt("📤 정리하는 중 " + Math.round(k / n * 100) + "%"); });
+  else { var p = krParseDataUrl(KREC.url); go(p.b64, p.mime); }
+}
+
+/* ---------- 이벤트 연결 ---------- */
+function bind(){
+  var done = $("btnRecDone");
+  if (done && !done.__rbx){
+    done.__rbx = 1;
+    done.addEventListener("click", function(ev){
+      ev.preventDefault();
+      if (!CUR.b) return;
+      var key = CUR.key;
+      var on = rbIsRead(key);
+      if (on){ toast("이미 다 읽은 책이에요 · 다음 책은 내일이에요"); refresh(); return; }
+      try { RB.setRead(key, true); } catch(e){}
+      toast("📚 《" + CUR.b[3] + "》 다 읽었어요!");
+      refresh();
+    });
+  }
+  var mic = $("btnRecMic");
+  if (mic && !mic.__rbx){ mic.__rbx = 1; mic.addEventListener("click", function(ev){ ev.preventDefault(); openRec(); }); }
+  var modal = $("rbxRecModal");
+  if (modal && !modal.__rbx){
+    modal.__rbx = 1;
+    modal.addEventListener("click", function(ev){
+      if (ev.target === modal){ closeRec(); return; }
+      var t = ev.target; if (!t || !t.closest) return;
+      if (t.closest("#rbxRecClose")){ closeRec(); return; }
+      var kb = t.closest("[data-krec]");
+      if (kb){
+        var a = kb.getAttribute("data-krec");
+        if (a === "start") krecStart();
+        else if (a === "stop") krecStop();
+        else if (a === "cancel") krecCancel();
+        else if (a === "send") krecSend();
+        return;
+      }
+      var pl = t.closest("[data-krecplay]");
+      if (pl){
+        krecPlayToggle(pl.getAttribute("data-krecplay"), !!pl.getAttribute("data-kreclocal"));
+        return;
+      }
+    });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && modal && !modal.hidden) closeRec(); });
+  }
+  var bsIn = $("bsInput");
+  if (bsIn && !bsIn.__rbx){
+    bsIn.__rbx = 1;
+    bsIn.addEventListener("input", function(){ if (!bsIn.value.trim()) setTimeout(refresh, 30); });
+  }
+  var bsRes = $("bsRes");
+  if (bsRes && !bsRes.__rbx){ bsRes.__rbx = 1; bsRes.addEventListener("click", function(){ setTimeout(refresh, 60); }); }
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) setTimeout(refresh, 350); });
+}
+
+/* ---------- 초기화 ---------- */
+function hookGlobals(){
+  try {
+    if (window.BSGOALSTAT && !window.BSGOALSTAT.__rbx){
+      var oldStat = window.BSGOALSTAT;
+      var w = function(){ try { oldStat(); } catch(e){} try { refresh(); } catch(e){} };
+      w.__rbx = 1;
+      window.BSGOALSTAT = w;
+    }
+  } catch(e){}
+  try {
+    if (SB.bookPick26 && SB.bookPick26.refresh && !SB.bookPick26.refresh.__rbx){
+      var oldRef = SB.bookPick26.refresh;
+      var r2 = function(){ try { oldRef.apply(this, arguments); } catch(e){} try { refresh(); } catch(e){} };
+      r2.__rbx = 1;
+      SB.bookPick26.refresh = r2;
+    }
+  } catch(e){}
+  try {
+    SB.onShow = SB.onShow || {};
+    if (!SB.onShow.bsearch || !SB.onShow.bsearch.__rbx) SB.onShow.bsearch = function(){ refresh(); };
+    var oldBook = SB.onShow.book;
+    if (!oldBook || !oldBook.__rbx){
+      var nb = function(){ if (oldBook){ try { oldBook.apply(this, arguments); } catch(e){} } try { cleanupOld(); refresh(); } catch(e){} };
+      nb.__rbx = 1;
+      SB.onShow.book = nb;
+    }
+  } catch(e){}
+}
+function init(){
+  try { cleanupOld(); } catch(e){}
+  try {
+    var saved = null; try { saved = localStorage.getItem("haeyuli.rbx.series.v1"); } catch(e){}
+    if (saved) SHELF.v = saved;
+    else {
+      try {
+        var tp = dkey(), twd = new Date(tp + "T00:00:00").getDay();
+        var tb = bookForDayR(readMap(), tp, twd);
+        if (tb && tb[0]) SHELF.v = "rp:" + tb[0];      /* 기본 시리즈 = 오늘의 추천책 시리즈 (시안과 같게) */
+      } catch(e){}
+    }
+    if (buildShelfUI()) { /* first build */ }
+    else {
+      var sel = $("rbxSeriesSel");
+      if (sel && sel.options.length && sel.value !== SHELF.v){ sel.value = SHELF.v; }
+    }
+    hookGlobals();
+    bind();
+    refresh();
+    if (SB.onShow && SB.onShow.bsearch && SB.current === "bsearch") { try { SB.onShow.bsearch(); } catch(e){} }
+  } catch(e){ try { (window.__rbxErrs = window.__rbxErrs || []).push(String(e)); } catch(e2){} }
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else setTimeout(init, 0);
+[300, 900, 1800, 2800].forEach(function(ms){ setTimeout(function(){ try { init(); } catch(e){} }, ms); });
+
+/* 검증·다른 스크립트용 공개 API */
+window.RBX = {
+  bookForDay: function(dateStr, wd){ return bookForDayR(readMap(), dateStr, wd); },
+  bookPoolForWd: bookPoolForWd,
+  readMap: readMap,
+  model: model,
+  refresh: refresh,
+  openRec: openRec,
+  closeRec: closeRec,
+  board: function(g){ return loadBoard(g || 100); },
+  cur: function(){ return CUR; },
+  krec: { state: function(){ return KREC.state; } }
+};
+})();
+
 </script>
 </body>
 </html>
