@@ -615,17 +615,35 @@ button, input, select{ font-family:inherit; }
 .toast.show{ opacity:1; transform:translate(-50%, 0); }
 
 /* ================= 📚 책 이야기 (책장 연동) ================= */
-.bookrow{ flex:0 0 auto; width:100%; max-width:440px; display:flex; justify-content:center; align-items:center; margin:0 0 4px; min-height:30px; box-sizing:border-box; }
+.bookrow{ flex:0 0 auto; width:100%; max-width:440px; display:flex; justify-content:center; align-items:center; gap:8px; margin:0 0 4px; min-height:46px; box-sizing:border-box; }
 #app[data-mode="emma"] #bookRow, #app[data-mode="emma"] .bookrow{ display:none; }   /* 엠마쌤 모드에서는 📚 책 질문 버튼을 숨긴다 (책 이야기는 뀽뀽이 모드 전용) */
 .bookopen{
   display:inline-flex; align-items:center; justify-content:center; gap:5px;
   border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.08);
   color:#f6efff; font-weight:800; font-size:clamp(11px,3vw,12.5px);
-  height:30px; padding:0 14px; border-radius:999px; cursor:pointer;
+  min-height:44px; height:44px; padding:0 15px; border-radius:999px; cursor:pointer;
   box-shadow:0 3px 10px -6px rgba(0,0,0,.7); white-space:nowrap;
+  font-size:clamp(12px,3.2vw,13.5px);
 }
 .bookopen[hidden]{ display:none; }
 .bookopen:active{ transform:scale(.96); background:var(--accent); color:#1c1016; }
+/* 📖 단어 사전 — 7살이 누르기 좋은 44px 큰 칩 (뀽뀽이 모드 전용, 엠마쌤 모드에서는 bookrow 째 숨김) */
+.dictopen{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:44px; height:44px; padding:0 16px; border-radius:999px; cursor:pointer;
+  border:1px solid rgba(255,212,122,.55);
+  background:linear-gradient(160deg, rgba(255,212,122,.30) 0%, rgba(255,160,182,.18) 100%);
+  color:#fff6e2; font-weight:900; font-size:clamp(12.5px,3.4vw,14px); white-space:nowrap;
+  box-shadow:0 4px 14px -7px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .08s, background .2s, color .2s, box-shadow .2s;
+}
+.dictopen[hidden]{ display:none; }
+.dictopen:active{ transform:scale(.96); background:var(--accent); color:#1c1016; }
+.dictopen.on{
+  background:linear-gradient(160deg, var(--accent) 0%, var(--accentDeep) 100%);
+  color:#1c1016; border-color:transparent;
+  box-shadow:0 4px 16px -5px var(--glow), inset 0 1px 0 rgba(255,255,255,.55);
+}
 .bookbadge{
   display:flex; align-items:center; gap:5px; max-width:100%; min-width:0;
   background:linear-gradient(160deg, rgba(255,212,122,.20), rgba(255,160,182,.14));
@@ -884,6 +902,7 @@ button, input, select{ font-family:inherit; }
   <!-- ================= DOCK ================= -->
   <div class="dock">
     <div class="bookrow" id="bookRow">
+      <button id="dictBtn" class="dictopen" type="button" aria-label="단어 사전 — 궁금한 국어 단어 뜻 물어보기" aria-pressed="false">📖 단어 사전</button>
       <button id="bookBtn" class="bookopen" type="button" aria-label="책 고르고 뀽뀽이와 책 이야기 하기">📚 책 질문</button>
       <div id="bookBadge" class="bookbadge" hidden>
         <span class="bb-ico" aria-hidden="true">📖</span>
@@ -1067,7 +1086,7 @@ button, input, select{ font-family:inherit; }
     var hint = $('#talkHint');
     if (hint){
       var H = {
-        idle: (BOOK.sel ? '눌러서 대답하기 · 원형 화면도 탭!' : '눌러서 말하기 · 원형 화면도 탭!'),
+        idle: (BOOK.sel ? '눌러서 대답하기 · 원형 화면도 탭!' : (DICT.on ? '궁금한 단어를 말해 보세요 · 원형 화면도 탭!' : '눌러서 말하기 · 원형 화면도 탭!')),
         listening: '듣고 있어요… 다시 누르면 멈춰요',
         thinking: '생각하는 중…',
         speaking: '말하는 중… 화면을 누르면 끊고 말할 수 있어요'
@@ -1887,12 +1906,12 @@ button, input, select{ font-family:inherit; }
   function aiOn(){ return !!(S.ai && S.ai.provider && S.ai.provider !== 'none' && S.ai.key); }
 
   /* ---------------- AI 대화 문맥(히스토리) — 8턴 저장, 요청에는 최근 6턴(12메시지)만 전송 ---------------- */
-  var AIH = { chamoe:[], emma:[], book:[] };
+  var AIH = { chamoe:[], emma:[], book:[], dict:[] };
   (function loadAIH(){
     try{
       var o = lsJson(LS.hist, null);
       if (!o || typeof o !== 'object') return;
-      ['chamoe', 'emma'].forEach(function(k){
+      ['chamoe', 'emma', 'dict'].forEach(function(k){
         var a = (o && Array.isArray(o[k])) ? o[k] : [];
         for (var i = 0; i < a.length; i++){
           var m = a[i];
@@ -1915,7 +1934,7 @@ button, input, select{ font-family:inherit; }
   }
   function aihClear(mode){
     if (mode && AIH[mode]){ AIH[mode].length = 0; }
-    else { AIH.chamoe.length = 0; AIH.emma.length = 0; AIH.book.length = 0; }
+    else { AIH.chamoe.length = 0; AIH.emma.length = 0; AIH.book.length = 0; AIH.dict.length = 0; }
     aihSave();
   }
   function aihFor(mode, sendMax){
@@ -2519,6 +2538,324 @@ button, input, select{ font-family:inherit; }
     });
   }
 
+  /* ================= 📖 단어 사전 (7살 눈높이 · v3.3.2) =================
+     · 뀽뀽이(한국어) 모드 전용 — 엠마쌤(영어) 모드·책 이야기 모드에서는 열리지도, 동작하지도 않는다
+     · "📖 단어 사전" 버튼을 누르거나 "~가 무슨 뜻이야?", "~ 뜻 알려줘", "~가 뭐야?"처럼 물으면
+       ① 아주 쉬운 뜻 ② 짧은 예문 ③ (한자어면) 쉬운 글자 풀이 ④ 가벼운 질문 순서로 2~4문장으로 답한다
+     · AI(OpenAI/Gemini)가 연결돼 있으면 AI가 답하고, 없거나 실패하면 내장 7살 단어 사전에서 찾는다
+     ================================================================= */
+  var DICT = { on:false, lastWord:'', asked:0 };
+  var DICT_CHIPS = [
+    { label:'🐾 용기', send:'용기' },
+    { label:'🌈 무지개', send:'무지개' },
+    { label:'🌌 은하수', send:'은하수' },
+    { label:'🎲 아무 단어', send:'@@dict_random' },
+    { label:'✋ 그만하기', send:'@@dict_stop' }
+  ];
+  var DICT_OPEN_LINE = '좋아! 궁금한 국어 단어를 말해 줘! 내가 쉽게 알려 줄게!';
+  var DICT_AGAIN_LINE = '또 궁금한 국어 단어가 있어? 말해 줘! 내가 쉽게 알려 줄게!';
+  var DICT_STOP_LINE = '좋아, 단어 사전은 여기까지! 궁금한 단어가 또 있으면 📖 단어 사전을 눌러 줘! 멍멍!';
+  var DICT_SYS = "너는 해율이(7살 남자아이, 예비 초1)의 귀여운 강아지 친구 '뀽뀽이'야. 지금은 해율이가 국어 단어의 뜻을 물어보는 '단어 사전' 시간이야.\n" +
+    "[말투] 7살이 바로 이해하는 아주 쉬운 한국어 해요체로 말해. 말로 듣기 좋게 2~4문장, 최대 120자로 짧고 경쾌하게 말해. 어려운 한자말·사전 말투·전문 용어는 쓰지 마. 이모지는 쓰지 마.\n" +
+    "[순서] ① 아주 쉬운 뜻 한 줄 ② 해율이의 일상(학교·동물·우주·놀이·가족)에서 나올 법한 짧은 예문 한 문장 ③ 한자어이고 쉽게 풀 수 있을 때만 아주 쉬운 글자 풀이 한마디 ④ 마지막에 '해율이도 이 말을 넣어서 문장을 하나 만들어 볼까?' 같은 가벼운 질문 한마디.\n" +
+    "[주의] 물어본 단어를 첫머리에 자연스럽게 넣어 시작해. 모르는 단어거나 뜻이 확실하지 않으면 지어내지 말고 '뀽뀽이 사전에 아직 없는 말이야'라고 솔직하게 말해. 해율이가 앞에서 물어본 단어를 기억해.\n";
+  var DICT_WORD_STOP_RE = /^(?:안녕|안녕하세요|반가워|반가워요|하이|헬로|고마워|고마워요|고맙|고맙다|감사해|감사해요|땡큐|사랑해|좋아해|미안|미안해|괜찮아|알겠어|모르겠어|몰라|싫어|좋아|맞아|틀려|응|웅|어|네|예|아니|뭐|뭐야|뭐지|뭔데|왜|어디|언제|누구|어떻게|그만|그만하기|다시|심심해|배고파|졸려|잘가|잘자|놀자|뭐해|오늘|내일|어제|지금|여기|거기|저기|이거|그거|저거|이것|그것|저것|이게|그게|저게|나|너|우리|나는|너는|내가|네가|해봤어|해볼래|좋아요|싫어요)$/;
+  var DICT_Q_STOP = /^(?:나|난|너|니|네|내|이거|그거|저거|이것|그것|저것|이게|그게|저게|여기|거기|저기|무슨|뭐|오늘|내일|어제|지금|몇|시간|시계|날짜|요일|숙제|과제|용돈|저금|날씨|기분|엄마|아빠|해율|해율이|뀽뀽|뀽뀽이|참외|책|이야기|영어|농담|문제집|학습지|밥|간식|점심|저녁|아침|놀이|게임|노래|포인트|이름|나이|정체|누구|어디|언제|왜|어떻게|거|것|수|때|건|게)$/;
+  var DICT_CHAT_RE = /안녕|반가워|하이|헬로|좋은아침|하잉|뭐할수|무엇을할수|도움말|사용법|어떻게써|뭐할줄|뭘할수|누구야|누구니|정체|이름이뭐|너이름|뭐야너|너뭐야|참외야|강아지야|뀽뀽|멍멍|몇시|지금시간|시간이야|무슨시|시계|몇시야|날짜|며칠|무슨요일|요일이|날씨|추워|더워|비와|비가와|눈와|눈이와|미세먼지|우산|영어한문장|영어로|숙제|과제|해야할|해야돼|남았|남은거|다했|다끝|끝냈|문제집|학습지|공부|용돈|저금|저금통|잔액|돈얼마|별몇|포인트|얼마있|얼마야|농담|웃긴|개그|웃겨|힘들|힘내|응원|잘할수|잘하고|사랑해|좋아해|고마워|고맙|땡큐|심심|놀자|놀아|지루|뭐하고놀|뭐할까|배고|밥먹|간식|먹고싶|뭐먹|졸려|잘자|자야|잠와|굿나잇|잘가|바이|안녕히|빠이|또봐|기분|어때|잘지내|뭐해|뭐하고있|오늘|무슨일|어땠|그만|다시|몰라|모르겠/;
+
+  /* 7살 눈높이 내장 단어 사전 — AI 키가 없거나 AI가 실패해도 바로 대답할 수 있는 기초 낱말 */
+  var DICT_WORDS = {
+    '용기': { m:'무서워도 해 내려고 마음먹는 씩씩한 힘이야', x:'어두운 방에 들어갈 때 용기를 내서 불을 켜는 거야', h:'용기는 용할 용(勇) 자에 기운 기(氣) 자를 써서, 씩씩한 기운이라는 뜻이야' },
+    '배려': { m:'다른 사람이 편하도록 먼저 마음을 써 주는 거야', x:'친구가 무거운 가방을 들 때 같이 들어 주는 게 배려야', h:'배려는 짝 지을 배(配) 자에 생각할 려(慮) 자를 써서, 마음을 써 준다는 뜻이야' },
+    '협동': { m:'여럿이 힘을 모아 같이 하는 거야', x:'친구들과 협동해서 큰 블록 탑을 쌓았어', h:'협동은 힘 합할 협(協) 자에 같을 동(同) 자를 써서, 다 같이 힘을 모은다는 뜻이야' },
+    '정직': { m:'거짓말 없이 바르고 곧은 마음이야', x:'정직하게 잘못을 솔직히 말했어', h:'정직은 바를 정(正) 자에 곧을 직(直) 자를 써서, 마음이 바르고 곧다는 뜻이야' },
+    '약속': { m:'서로 꼭 지키기로 정한 거야', x:'친구와 운동장에서 만나기로 약속했어', h:'약속은 맺을 약(約) 자에 묶을 속(束) 자를 써서, 서로 꼭 지키기로 묶어 둔다는 뜻이야' },
+    '책임': { m:'맡은 일을 끝까지 해 내야 하는 거야', x:'내 방을 치우는 건 내 책임이야' },
+    '우정': { m:'친구 사이의 착하고 따뜻한 마음이야', x:'함께 놀고 도와주면서 우정을 쌓았어', h:'우정은 벗 우(友) 자에 정 다울 정(情) 자를 써서, 친구와의 정이라는 뜻이야' },
+    '존중': { m:'다른 사람을 소중하게 생각하고 예의를 지키는 거야', x:'친구의 생각도 존중해 주면 사이가 더 좋아져', h:'존중은 높일 존(尊) 자에 무거울 중(重) 자를 써서, 소중하게 높여 준다는 뜻이야' },
+    '인내': { m:'힘들어도 참고 꾸준히 버티는 거야', x:'퍼즐을 다 맞출 때까지 인내하며 기다렸어', h:'인내는 참을 인(忍) 자에 견딜 내(耐) 자를 써서, 참고 견딘다는 뜻이야' },
+    '노력': { m:'무엇이든 잘하려고 힘써서 하는 거야', x:'매일 연습하고 노력해서 자전거를 탈 수 있게 됐어', h:'노력은 일할 노(努) 자에 힘 력(力) 자를 써서, 힘써 일한다는 뜻이야' },
+    '희망': { m:'앞으로 잘될 거라고 바라는 밝은 마음이야', x:'새싹이 쑥쑥 자라기를 희망해', h:'희망은 바랄 희(希) 자에 바랄 망(望) 자를 써서, 간절히 바란다는 뜻이야' },
+    '친절': { m:'다른 사람에게 다정하고 착하게 대하는 거야', x:'길을 잃은 할머니께 친절하게 길을 알려 드렸어', h:'친절은 가까울 친(親) 자에 맑을 절(切) 자를 써서, 가깝고 다정하게 대한다는 뜻이야' },
+    '양보': { m:'내가 좋아하는 것을 다른 사람에게 먼저 주는 거야', x:'버스 자리를 어르신께 양보했어', h:'양보는 사양할 양(讓) 자에 걸음 보(步) 자를 써서, 한 걸음 물러서서 준다는 뜻이야' },
+    '칭찬': { m:'잘한 일을 보고 참 잘했다고 말해 주는 거야', x:'숙제를 끝낸 해율이를 선생님이 칭찬했어', h:'칭찬은 일컬을 칭(稱) 자에 기릴 찬(讚) 자를 써서, 잘했다고 말해 준다는 뜻이야' },
+    '겸손': { m:'잘했어도 뽐내지 않고 조용히 낮추는 마음이야', x:'상을 받고도 겸손하게 웃었어', h:'겸손은 겸할 겸(謙) 자에 낮출 손(遜) 자를 써서, 스스로를 낮춘다는 뜻이야' },
+    '자유': { m:'하고 싶은 대로 마음껏 할 수 있는 거야', x:'운동장에서 자유롭게 뛰어놀았어', h:'자유는 스스로 자(自) 자에 말미암을 유(由) 자를 써서, 스스로 하고 싶은 대로 한다는 뜻이야' },
+    '평화': { m:'다투지 않고 사이좋게 지내는 거야', x:'장난감을 나눠 가지고 평화롭게 놀았어', h:'평화는 평평할 평(平) 자에 화할 화(和) 자를 써서, 고르고 사이좋다는 뜻이야' },
+    '행복': { m:'마음이 아주 기쁘고 따뜻한 느낌이야', x:'가족이랑 같이 먹는 저녁이 행복해', h:'행복은 다행일 행(幸) 자에 복 복(福) 자를 써서, 복이 찾아와 기쁜 것이라는 뜻이야' },
+    '감사': { m:'고마운 마음을 느끼는 거야', x:'맛있는 밥을 해 주신 엄마께 감사해', h:'감사는 느낄 감(感) 자에 고마울 사(謝) 자를 써서, 고맙다고 느낀다는 뜻이야' },
+    '호기심': { m:'궁금해서 알고 싶고 해 보고 싶은 마음이야', x:'개미는 어디로 가는지 호기심이 생겼어', h:'호기심은 좋을 호(好) 자에 궁금할 기(奇) 자에 마음 심(心) 자를 써서, 신기한 걸 좋아하는 마음이야' },
+    '상상': { m:'머릿속으로 없는 것을 그려 보는 거야', x:'구름 위에 올라앉는다고 상상해 봤어', h:'상상은 생각할 상(想) 자에 모양 상(像) 자를 써서, 머릿속에 모양을 그린다는 뜻이야' },
+    '기억': { m:'본 것이나 배운 것을 잊지 않고 떠올리는 거야', x:'어제 읽은 책 내용이 기억나', h:'기억은 기록할 기(記) 자에 생각할 억(憶) 자를 써서, 마음에 적어 둔다는 뜻이야' },
+    '이유': { m:'왜 그런지에 대한 까닭이야', x:'해율이가 웃는 이유가 뭐야?', h:'이유는 다스릴 리(理) 자에 말미암을 유(由) 자를 써서, 일이 생긴 까닭이라는 뜻이야' },
+    '규칙': { m:'다 같이 지키기로 정한 약속이야', x:'수업 시간에는 조용히 하는 게 규칙이야', h:'규칙은 법 규(規) 자에 법 칙(則) 자를 써서, 지켜야 할 법이라는 뜻이야' },
+    '질서': { m:'여럿이 차례차례 차분하게 지키는 순서야', x:'줄을 잘 서면 질서를 지키는 거야', h:'질서는 차례 질(秩) 자에 순서 서(序) 자를 써서, 차례대로 하는 순서라는 뜻이야' },
+    '예절': { m:'다른 사람을 만날 때 지켜야 할 바른 말과 행동이야', x:'어른께 인사를 하는 건 예절이야', h:'예절은 예도 예(禮) 자에 마디 절(節) 자를 써서, 지켜야 할 바른 법도라는 뜻이야' },
+    '안전': { m:'다치거나 위험하지 않게 조심하는 거야', x:'안전벨트를 꼭 매고 타야 안전해', h:'안전은 편안할 안(安) 자에 온전할 전(全) 자를 써서, 온전하고 편안하다는 뜻이야' },
+    '지혜': { m:'슬기롭게 생각해서 답을 찾는 힘이야', x:'어려운 문제도 지혜를 모으면 풀 수 있어', h:'지혜는 슬기 지(智) 자에 슬기 혜(慧) 자를 써서, 슬기롭게 생각하는 힘이라는 뜻이야' },
+    '학교': { m:'선생님과 친구들이 같이 공부하는 곳이야', x:'내년에 초등학교에 가요!', h:'학교는 배울 학(學) 자에 학교 교(校) 자를 써서, 배우는 곳이라는 뜻이야' },
+    '교실': { m:'선생님과 학생들이 수업하는 방이야', x:'교실에 들어가면 책상에 바르게 앉아', h:'교실은 가르칠 교(敎) 자에 방 실(室) 자를 써서, 가르치는 방이라는 뜻이야' },
+    '선생님': { m:'우리를 가르쳐 주시고 도와주시는 분이야', x:'선생님이 칠판에 글자를 써 주셨어', h:'선생은 먼저 선(先) 자에 날 생(生) 자를 써서, 먼저 태어나 가르쳐 주는 분이라는 뜻이야' },
+    '도서관': { m:'책을 빌려 읽고 조용히 공부하는 곳이야', x:'도서관에서 제일 좋아하는 책을 빌렸어', h:'도서관은 그림 도(圖) 자에 글 서(書) 자에 집 관(館) 자를 써서, 책을 모아 둔 집이라는 뜻이야' },
+    '급식': { m:'학교에서 다 같이 먹는 점심밥이야', x:'오늘 급식은 맛있는 카레였어', h:'급식은 줄 급(給) 자에 먹을 식(食) 자를 써서, 밥을 나누어 준다는 뜻이야' },
+    '운동장': { m:'학교에서 뛰어노는 넓은 곳이야', x:'운동장에서 친구랑 공놀이를 했어' },
+    '숙제': { m:'집에서 해 오라고 선생님이 내주신 공부야', x:'숙제를 다 끝내고 놀았어', h:'숙제는 잘 숙(宿) 자에 제목 제(題) 자를 써서, 집에서 해야 할 문제라는 뜻이야' },
+    '알림장': { m:'내일 할 일을 선생님이 적어 주는 공책이야', x:'알림장에 준비물을 써 두었어' },
+    '방학': { m:'학교에 가지 않고 쉬는 긴 기간이야', x:'겨울 방학에는 할머니 댁에 갈 거야', h:'방학은 놓을 방(放) 자에 배울 학(學) 자를 써서, 배우는 걸 잠시 쉰다는 뜻이야' },
+    '우주': { m:'지구와 별과 행성이 있는 끝없이 넓은 곳이야', x:'우주에는 신기한 별이 아주 많아', h:'우주는 집 우(宇) 자에 집 주(宙) 자를 써서, 모든 것이 들어 있는 큰 집이라는 뜻이야' },
+    '은하수': { m:'밤하늘에 하얗게 비치는 별들의 긴 강이야', x:'맑은 밤에 은하수를 볼 수 있었어', h:'은하수는 은 은(銀) 자에 강 하(河) 자에 물 수(水) 자를 써서, 은이 빛나는 강이라는 뜻이야' },
+    '행성': { m:'별처럼 둥글고 큰 별 주위를 도는 천체야', x:'지구는 태양 주위를 도는 행성이야', h:'행성은 갈 행(行) 자에 별 성(星) 자를 써서, 움직이는 별이라는 뜻이야' },
+    '지구': { m:'우리가 살고 있는 둥글고 큰 별이야', x:'지구는 태양 주위를 한 바퀴 도는 데 1년이 걸려', h:'지구는 땅 지(地) 자에 공 구(球) 자를 써서, 땅으로 된 공이라는 뜻이야' },
+    '태양': { m:'지구를 밝히고 따뜻하게 해 주는 큰 별이야', x:'아침이 되면 태양이 동쪽에서 떠올라', h:'태양은 클 태(太) 자에 볕 양(陽) 자를 써서, 아주 큰 볕이라는 뜻이야' },
+    '달': { m:'밤하늘에 둥글게 뜨는 지구의 이웃 천체야', x:'보름달이 밤하늘을 환하게 비춰' },
+    '블랙홀': { m:'빛조차 빠져나올 수 없을 만큼 힘이 센 우주의 구멍이야', x:'블랙홀은 무엇이든 잡아당긴대' },
+    '중력': { m:'지구가 물건을 아래로 잡아당기는 힘이야', x:'중력 때문에 공을 놓으면 땅으로 떨어져', h:'중력은 무거울 중(重) 자에 힘 력(力) 자를 써서, 무겁게 끌어당기는 힘이야' },
+    '무지개': { m:'비 온 뒤 하늘에 일곱 가지 색으로 나타나는 둥근 띠야', x:'소나기가 그친 뒤 하늘에 무지개가 떴어' },
+    '구름': { m:'하늘에 떠다니는 물방울이 모인 것이야', x:'구름이 해를 가려서 그늘이 생겼어' },
+    '하늘': { m:'우리가 올려다보면 보이는 넓고 파란 곳이야', x:'하늘에 뭉게구름이 떠 있어' },
+    '그림자': { m:'해나 불빛이 물건에 가려서 생기는 어두운 모양이야', x:'해가 질 때 내 그림자가 길게 늘어났어' },
+    '자석': { m:'쇠로 된 물건을 끌어당기는 물건이야', x:'자석으로 종이 클립을 붙여 봤어', h:'자석은 자석 자(磁) 자에 돌 석(石) 자를 써서, 쇠를 끌어당기는 돌이라는 뜻이야' },
+    '공기': { m:'우리 둘레에 늘 있어서 숨 쉴 수 있게 해 주는 보이지 않는 것이야', x:'풍선에 공기를 불어 넣었어', h:'공기는 빌 공(空) 자에 기운 기(氣) 자를 써서, 비어 있는 곳을 채우는 기운이라는 뜻이야' },
+    '계절': { m:'봄, 여름, 가을, 겨울처럼 날씨가 바뀌는 때야', x:'지금은 눈이 오는 겨울 계절이야', h:'계절은 철 계(季) 자에 마디 절(節) 자를 써서, 한 해가 나뉘는 철이라는 뜻이야' },
+    '강아지': { m:'어린 개를 귀엽게 부르는 말이야', x:'우리 강아지 뀽뀽이는 꼬리를 신나게 흔들어' },
+    '고양이': { m:'얼굴이 동글고 수염이 긴, 조용한 집 동물이야', x:'고양이는 햇볕이 드는 곳에서 낮잠을 자' },
+    '공룡': { m:'아주 오래전에 살았던 몸집이 큰 파충류야', x:'공룡은 지금은 없고 뼈만 남아 있어' },
+    '펭귄': { m:'날지는 못하지만 헤엄을 잘 치는 동물이야', x:'펭귄은 남극의 추운 곳에서 살아' },
+    '고래': { m:'바다에서 사는 아주 큰 동물이야', x:'고래는 물 위로 숨을 쉬러 올라와' },
+    '호랑이': { m:'노란 털에 검은 줄무늬가 있고 힘이 센 동물이야', x:'호랑이는 숲에서 제일 무서운 동물 중 하나야' },
+    '토끼': { m:'귀가 길고 깡충깡충 잘 뛰는 동물이야', x:'토끼는 당근을 아삭아삭 먹어' },
+    '로봇': { m:'사람이 하기 힘든 일을 대신 하도록 만든 기계야', x:'로봇이 공장에서 자동차를 조립해' },
+    '자동차': { m:'엔진이나 배터리 힘으로 길을 달리는 탈것이야', x:'자동차를 타고 할머니 댁에 갔어', h:'자동차는 스스로 자(自) 자에 움직일 동(動) 자에 수레 차(車) 자를 써서, 스스로 움직이는 수레라는 뜻이야' },
+    '기차': { m:'쇠길 위를 길게 이어져 달리는 탈것이야', x:'기차가 칙칙폭폭 소리를 내며 달렸어', h:'기차는 증기 기(汽) 자에 수레 차(車) 자를 써서, 김으로 움직이는 수레라는 뜻이야' },
+    '비행기': { m:'하늘을 날아서 먼 곳까지 빨리 가는 탈것이야', x:'비행기를 타고 제주도에 가 봤어', h:'비행기는 날 비(飛) 자에 다닐 행(行) 자에 기계 기(機) 자를 써서, 하늘을 날아다니는 기계라는 뜻이야' },
+    '자전거': { m:'두 바퀴를 사람이 발로 굴려 타는 탈것이야', x:'공원에서 자전거를 신나게 탔어', h:'자전거는 스스로 자(自) 자에 굴릴 전(轉) 자에 수레 거(車) 자를 써서, 스스로 굴러가는 수레라는 뜻이야' },
+    '소원': { m:'간절히 이루어지길 바라는 마음이야', x:'생일에 소원을 빌고 촛불을 껐어', h:'소원은 원할 원(願) 자를 쓰는데, 간절히 바란다는 뜻이야' },
+    '비밀': { m:'다른 사람에게 알리지 않기로 숨긴 일이야', x:'생일 선물이 뭔지는 비밀이야', h:'비밀은 숨길 비(祕) 자에 숨길 밀(密) 자를 써서, 남몰래 숨긴다는 뜻이야' },
+    '질문': { m:'궁금한 것을 물어보는 거야', x:'선생님께 궁금한 것을 질문했어', h:'질문은 물을 질(質) 자에 물을 문(問) 자를 써서, 궁금한 것을 묻는다는 뜻이야' },
+    '대답': { m:'물어본 것에 맞게 말해 주는 거야', x:'선생님 질문에 바르게 대답했어', h:'대답은 대할 대(對) 자에 대답할 답(答) 자를 써서, 맞서서 답한다는 뜻이야' },
+    '마음': { m:'기쁘거나 슬프거나 생각하는 우리 안의 느낌이야', x:'친구한테 나쁜 말을 해서 마음이 아팠어' },
+    '생각': { m:'머리로 이것저것 헤아려 보는 거야', x:'해율이 생각은 어때?' },
+    '꿈': { m:'자면서 보는 환상이나 이루고 싶은 미래야', x:'나중에 경찰관이 되는 게 내 꿈이야' },
+    '별': { m:'밤하늘에서 스스로 빛나는 아주 큰 불덩이야', x:'밤하늘에 별이 반짝반짝 빛나' },
+    '바다': { m:'짠물이 가득한 아주 넓은 물이야', x:'여름에 바다에서 수영하고 싶어' },
+    '숲': { m:'나무와 풀이 많이 모여 있는 곳이야', x:'숲에는 다람쥐와 새가 살아' },
+    '나무': { m:'줄기와 가지와 잎이 있는 큰 식물이야', x:'공원에서 큰 나무 밑에 앉아 쉬었어' },
+    '전기': { m:'불을 켜거나 기계를 움직이게 하는 보이지 않는 힘이야', x:'스위치를 누르면 전기가 흘러 불이 켜져', h:'전기는 번개 전(電) 자에 기운 기(氣) 자를 써서, 번개 같은 기운이라는 뜻이야' },
+    '소리': { m:'귀에 들리는 모든 것이야', x:'뀽뀽이의 멍멍 소리가 들렸어' },
+    '사랑': { m:'누군가를 아주 아끼고 소중히 여기는 마음이야', x:'엄마 아빠는 해율이를 사랑해' },
+    '미래': { m:'아직 오지 않은 앞으로의 때야', x:'미래에는 우주에 갈 수 있을 거야', h:'미래는 아직 오지 않을 미(未) 자에 올 래(來) 자를 써서, 아직 오지 않은 때라는 뜻이야' },
+    '용서': { m:'잘못한 사람을 미워하지 않고 괜찮다고 해 주는 거야', x:'친구가 사과하자 용서해 줬어', h:'용서는 너그러울 용(容) 자에 용서할 서(恕) 자를 써서, 너그럽게 괜찮다고 해 주는 거야' },
+    '인사': { m:'만나거나 헤어질 때 예의를 갖춰 말하고 행동하는 거야', x:'아침에 선생님께 인사했어' },
+    '생일': { m:'태어난 날을 해마다 축하하는 날이야', x:'생일에 케이크를 먹고 선물을 받았어' }
+  };
+
+  function dictHasBatchim(w){
+    var t = String(w || '');
+    if (!t) return false;
+    var c = t.charCodeAt(t.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return ((c - 0xAC00) % 28) !== 0;
+  }
+  function dictEun(w){ return String(w || '') + (dictHasBatchim(w) ? '은' : '는'); }
+  function dictEnd(t){ t = String(t || '').trim(); return !t ? '' : (/[.!?~…]$/.test(t) ? t : t + '.'); }
+  function dictClosing(){
+    return pick([
+      '해율이도 이 말을 넣어서 문장을 하나 만들어 볼까?',
+      '해율이도 이 말을 써서 짧은 문장을 만들어 볼까?',
+      '해율이도 이 말이 들어간 문장을 하나 만들어 볼까?',
+      '해율이도 이 말 좋아해? 한번 써서 말해 볼까?'
+    ]);
+  }
+  function dictKey(w){
+    return String(w || '').replace(/[\u2018\u2019\u201c\u201d"'.,!?~]+/g, '').replace(/\s+/g, '').toLowerCase();
+  }
+  function dictCleanWord(t, allowShort){
+    var w = String(t || '').replace(/[\u2018\u2019\u201c\u201d"'`]/g, '').replace(/\s+/g, ' ').trim();
+    w = w.replace(/^(?:그|이|저)\s+(?=\S)/, '').trim();
+    w = w.replace(/(?:이라는|라는|이란|란|을|를|은|는|이|가|의|에|도|만)$/, '').trim();
+    w = w.replace(/\s+/g, '');
+    if (!/^[가-힣]+$/.test(w)) return '';
+    if (w.length < (allowShort ? 1 : 2) || w.length > 10) return '';
+    return w;
+  }
+  /* "~가 무슨 뜻이야?", "~ 뜻 알려줘", "~가 뭐야?" 에서 물어본 낱말을 뽑는다. strong = 뜻을 콕 집어 물은 질문 */
+  function dictAskOf(text){
+    var s = String(text || '').replace(/[\u2018\u2019\u201c\u201d"'`]/g, '').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    s = s.replace(/^(?:뀽뀽아|뀽뀽이야|뀽뀽이|뀽뀽|해율아)[\s,!]*/, '').trim();
+    s = s.replace(/[?!.~…\s]+$/, '').trim();
+    if (!s) return null;
+    var m = null, strong = false, P = '(?:은|는|이|가|의|을|를|도|만)?';
+    function rx(body){ return new RegExp('^(.+?)\\s*' + P + '\\s*' + body + '$'); }
+    m = rx('(?:무슨|어떤)\\s*(?:뜻|의미)\\s*(?:이(?:야|에요|예요|니|지|라고)?|은\\s*뭐(?:야|지|예요|에요)?|이\\s*뭐(?:야|지|예요|에요)?|을\\s*알려\\s*줘|를\\s*알려\\s*줘)?').exec(s);
+    if (m) strong = true;
+    if (!m){ m = rx('(?:뜻|의미)\\s*(?:이\\s*|은\\s*|가\\s*)?(?:뭐(?:야|지|예요|에요|인가|인지|니|냔)?|뭔데|뭔지|알려\\s*줘|알려줘|가르쳐\\s*줘|가르쳐줘|설명해\\s*줘|설명해줘|궁금해(?:요)?)').exec(s); if (m) strong = true; }
+    if (!m){ m = rx('(?:뜻|의미)\\s*(?:을|를)?\\s*(?:알려\\s*줘|알려줘|가르쳐\\s*줘|가르쳐줘|설명해\\s*줘|설명해줘|말해\\s*줘|말해줘)').exec(s); if (m) strong = true; }
+    if (!m){ m = /^(.+?)\s*(?:이란|란|이라는\s*말은|라는\s*말은|이라는\s*건|라는\s*건|이라는\s*것은|라는\s*것은)\s*(?:뭐(?:야|지|예요|에요)?|(?:무슨|어떤)\s*(?:뜻|의미)(?:이야|이에요)?)?$/.exec(s); if (m) strong = true; }
+    if (!m){ m = rx('(?:뜻|의미)').exec(s); if (m) strong = true; }
+    if (!m){ m = rx('(?:뭐(?:야|지|예요|에요|니|냐|인가|인지)|뭔데|뭔지)').exec(s); strong = false; }
+    if (!m) return null;
+    var raw = String(m[1] || '').trim();
+    if (/\s/.test(raw)) return null;          /* 낱말 하나만 사전으로 찾는다 */
+    var w = raw.replace(/[\u2018\u2019\u201c\u201d"'`]/g, '').replace(/^(?:그|이|저)\s+(?=\S)/, '').replace(/\s+/g, '');
+    if (!/^[가-힣]+$/.test(w)) return null;
+    var minLen = (strong || Object.prototype.hasOwnProperty.call(DICT_WORDS, w)) ? 1 : 2;   /* '별'·'달'·'꿈' 같은 한 글자 낱말은 사전에 있을 때만 */
+    if (w.length < minLen || w.length > 10) return null;
+    if (!strong && DICT_Q_STOP.test(w)) return null;
+    if (!strong && DICT_CHAT_RE.test(s)) return null;
+    if (strong && /^(?:나|너|이거|그거|저거|이것|그것|저것|이게|그게|저게|무슨|뭐)$/.test(w)) return null;
+    return { word:w, strong:strong };
+  }
+  /* 단어 사전 모드에서 낱말 하나만 말했을 때("용기", "호기심" …) */
+  function dictBareWord(text){
+    var s = String(text || '').replace(/[\u2018\u2019\u201c\u201d"'`]/g, '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    s = s.replace(/^(?:뀽뀽아|뀽뀽이|뀽뀽|해율아)[\s,]+/, '').trim();
+    s = s.replace(/[?!.~…\s]+$/, '').trim();
+    if (!s || /\s/.test(s)) return '';
+    if (DICT_WORD_STOP_RE.test(s) || DICT_Q_STOP.test(s)) return '';
+    if (Object.prototype.hasOwnProperty.call(DICT_WORDS, s)) return s;
+    if (/(?:해|해요|했어|할래|할게|가자|보자|놀자|먹자|자자|줘|봐|어요|아요|네요|을게|을래|었어|았어|이야|예요|에요|인데|는데|잖아)$/.test(s)) return '';
+    var w = dictCleanWord(s, false);
+    if (!w || w.length < 2) return '';
+    if (DICT_WORD_STOP_RE.test(w) || DICT_Q_STOP.test(w)) return '';
+    return w;
+  }
+  function dictCmdOf(text){
+    var t = String(text || '').trim();
+    if (t === '@@dict_open') return 'open';
+    if (t === '@@dict_random') return 'random';
+    if (t === '@@dict_stop') return 'stop';
+    if (DICT.on){
+      if (/^(?:그만하기|그만|그만해|그만할래|그만하자|그만둬|됐어|이제\s*그만|사전\s*그만(?:하기)?|단어\s*사전\s*그만(?:하기)?|단어\s*그만(?:하기)?)[\s!?~.,]*$/.test(t)) return 'stop';
+    } else if (!BOOK.sel && !BOOK.modal){
+      if (/^(?:단어\s*사전|국어\s*사전|단어\s*사전\s*열어|단어\s*사전\s*켜줘|단어\s*찾기)[\s!?~.,]*$/.test(t)) return 'open';
+    }
+    return '';
+  }
+  function paintDictBar(){
+    var db = $('#dictBtn');
+    if (!db) return;
+    db.hidden = (S.mode === 'emma') || !!BOOK.sel;
+    if (DICT.on) db.classList.add('on'); else db.classList.remove('on');
+    db.setAttribute('aria-pressed', DICT.on ? 'true' : 'false');
+  }
+  function dictBuiltin(word, key){
+    var k = key || dictKey(word);
+    var e = DICT_WORDS[k] || DICT_WORDS[word] || null;
+    var main;
+    if (e){
+      main = dictEun(word) + ' ' + dictEnd(e.m) + ' ' + dictEnd(e.x) + (e.h ? ' ' + dictEnd(e.h) : '') + ' ' + dictClosing();
+    } else {
+      main = dictEun(word) + ' 뀽뀽이 사전에서 아직 못 찾았어! 어려운 낱말이거나 처음 보는 말이야. 이 말을 어디서 봤는지 알려 주면 같이 뜻을 생각해 볼 수 있어! ' + dictClosing();
+    }
+    return { main: main, sub: '📖 단어 사전 · ‘' + word + '’', expr: 'happy', parts: [{ text: stripEmoji(main), lang: 'ko-KR' }] };
+  }
+  function dictRoute(word){
+    var key = dictKey(word);
+    function fb(r){
+      var out = dictBuiltin(word, key);
+      aihAdd('dict', word, out.main);
+      var note = aiErrLine(r);
+      if (note) out.sub = [out.sub, note].filter(Boolean).join(' ');
+      return out;
+    }
+    if (!aiOn()) return Promise.resolve(fb(null));
+    var ask = word + ' — 이 말이 무슨 뜻이야? 해율이에게 쉽게 알려 줘.';
+    return callAI(DICT_SYS, ask, 'dict').then(function(r){
+      var out = String((r && r.text) || '').trim().replace(/^["']+|["']+$/g, '');
+      if (out){
+        aihAdd('dict', word, out);
+        return { main: out, sub: '📖 단어 사전 · ‘' + word + '’', expr: 'happy', parts: [{ text: stripEmoji(out), lang: 'ko-KR' }], minThink: 500 };
+      }
+      return fb(r);
+    }).catch(function(){ return fb(null); });
+  }
+  function startDictAsk(text, word){
+    word = String(word || '').trim();
+    if (!word || S.mode === 'emma') return;
+    if (BOOK.sel) stopBookTalk(false);
+    if (S.state === 'speaking') stopSpeak();
+    if (S.state === 'listening') stopListen();
+    vibrate(6);
+    DICT.on = true;
+    DICT.lastWord = word;
+    DICT.asked++;
+    paintDictBar(); renderChips();
+    THINKING = true;
+    var myReq = ++REQ;
+    showCaption(text || word, '📖 ‘' + word + '’ 뜻을 찾는 중…', { type:false });
+    setState('thinking'); setExpr('curious');
+    var t0 = Date.now();
+    var p;
+    try{ p = dictRoute(word); }catch(e){ p = null; }
+    Promise.resolve(p).then(function(res){
+      res = res || {};
+      var minThink = res.minThink || 480;
+      var wait = Math.max(0, minThink - (Date.now() - t0));
+      setTimeout(function(){
+        if (myReq !== REQ) return;
+        THINKING = false;
+        if (!res.main){
+          showCaption('앗, 뜻을 알려 주지 못했어. 다시 한 번 말해 줄래?', '', { type:false });
+          setState('idle'); setExpr('sad', 2000);
+          return;
+        }
+        deliver(res);
+      }, wait);
+    }).catch(function(){
+      if (myReq !== REQ) return;
+      THINKING = false;
+      setTimeout(function(){
+        if (myReq !== REQ) return;
+        showCaption('앗, 잠깐 문제가 생겼어. 다시 말해 줄래?', '', { type:false });
+        setState('idle');
+      }, 200);
+    });
+  }
+  function enterDict(opts){
+    opts = opts || {};
+    if (S.mode === 'emma') return;                 /* 엠마쌤 영어 모드에서는 단어 사전을 열지 않는다 */
+    if (BOOK.sel) stopBookTalk(false);             /* 책 이야기 중이면 접고 단어 사전으로 */
+    DICT.on = true;
+    paintDictBar();
+    renderChips();
+    if (opts.prompt){
+      var line = DICT.asked > 0 ? DICT_AGAIN_LINE : DICT_OPEN_LINE;
+      REQ++; THINKING = false;
+      if (S.state === 'speaking') stopSpeak();
+      if (S.state === 'listening') stopListen();
+      deliver({ main: line, sub: '📖 단어 사전', expr: 'happy', parts: [{ text: line, lang: 'ko-KR' }] });
+    }
+  }
+  function exitDict(speak){
+    if (!DICT.on) return;
+    DICT.on = false;
+    paintDictBar();
+    renderChips();
+    REQ++; THINKING = false;
+    if (S.state === 'speaking') stopSpeak();
+    if (S.state === 'listening') stopListen();
+    if (speak){
+      deliver({ main: DICT_STOP_LINE, sub: '📖 단어 사전 그만하기', expr: 'happy', parts: [{ text: stripEmoji(DICT_STOP_LINE), lang: 'ko-KR' }] });
+    } else {
+      setState('idle');
+    }
+    toast('📖 단어 사전 그만했어요');
+  }
+  function runDictCmd(cmd){
+    if (cmd === 'open'){ primeSpeech(true); enterDict({ prompt:true }); return; }
+    if (cmd === 'random'){
+      primeSpeech(true);
+      var keys = Object.keys(DICT_WORDS);
+      if (!keys.length) return;
+      var w = keys[Math.floor(Math.random() * keys.length)];
+      startDictAsk(w, w);
+      return;
+    }
+    if (cmd === 'stop'){ exitDict(true); return; }
+  }
+
   /* ================= handleUser → reply ================= */
   var THINKING = false, REQ = 0;
   function handleUser(text, source, retried){
@@ -2531,6 +2868,18 @@ button, input, select{ font-family:inherit; }
     /* 👩‍🏫 엠마쌤 모드에서는 말로 책을 절대 자동 매칭하지 않는다 — 영어·한국어 모두 오직 emmaRoute(선생님 대화)만.
        책 이야기는 뀽뀽이 모드에서 📚 책 질문 버튼으로 책을 고르거나, 말로 책 제목+의도를 말할 때만 시작한다. */
     var isEmma = (S.mode === 'emma');
+
+    /* 📖 단어 사전 — 뀽뀽이 모드 전용. 엠마쌤·책 이야기 모드와 겹치지 않게 가장 먼저 가른다 */
+    if (!isEmma && !BOOK.sel){
+      var dcmd = dictCmdOf(text);
+      if (dcmd){ runDictCmd(dcmd); return; }
+      var dq = dictAskOf(text);
+      if (dq){ startDictAsk(text, dq.word); return; }
+      if (DICT.on){
+        var bw = dictBareWord(text);
+        if (bw){ startDictAsk(text, bw); return; }
+      }
+    }
 
     /* 📚 책 명령 (그만하기·다른 책·랜덤) — 뀽뀽이 모드에서만 */
     if (!isEmma){
@@ -2588,6 +2937,7 @@ button, input, select{ font-family:inherit; }
     if (bm && bm.status === 'one'){
       /* 한 권으로 확실히 잡힘 → 바로 그 책을 선택하고 뀽뀽이가 첫 질문 */
       if (S.mode !== 'chamoe') setMode('chamoe', { silent:true });
+      if (DICT.on){ DICT.on = false; }
       BOOK.sel = bm.book; aihClear('book');
       app.setAttribute('data-book', '1');
       paintBookBar(); renderChips();
@@ -2669,7 +3019,7 @@ button, input, select{ font-family:inherit; }
   function renderChips(){
     var box = $('#chips'); if (!box) return;
     box.innerHTML = '';
-    var list = (S.mode === 'emma') ? (EMMA.chips || []) : (BOOK.sel ? BOOK_CHIPS : CHAMOE_CHIPS);
+    var list = (S.mode === 'emma') ? (EMMA.chips || []) : (BOOK.sel ? BOOK_CHIPS : (DICT.on ? DICT_CHIPS : CHAMOE_CHIPS));
     for (var i = 0; i < list.length; i++) box.appendChild(chipEl(list[i]));
     try{ box.scrollLeft = 0; }catch(e){}
   }
@@ -2682,7 +3032,8 @@ button, input, select{ font-family:inherit; }
     lsSet(LS.mode, mode);
     app.setAttribute('data-mode', mode);
     if (mode === 'emma' && BOOK.sel) stopBookTalk(false);   /* 엠마쌤 모드로 바꾸면 책 이야기는 접는다 */
-    paintBookBar();                                         /* 엠마쌤 모드에서는 📚 책 질문 버튼을 숨긴다 */
+    if (mode === 'emma' && DICT.on) DICT.on = false;        /* 엠마쌤 영어 모드에서는 단어 사전을 닫는다 */
+    paintBookBar();                                         /* 엠마쌤 모드에서는 📚 책 질문·📖 단어 사전 버튼을 숨긴다 */
     var btns = $$('.mbtn');
     for (var i = 0; i < btns.length; i++){
       var on = btns[i].getAttribute('data-mode') === mode;
@@ -2823,7 +3174,11 @@ button, input, select{ font-family:inherit; }
     var send = el.getAttribute('data-send');
     if (send != null){
       primeSpeech(true);
-      if (send.indexOf('@@') === 0){ runBookCmd(bookCmdOf(send)); return; }
+      if (send.indexOf('@@') === 0){
+        var dc = dictCmdOf(send);
+        if (dc){ runDictCmd(dc); return; }
+        runBookCmd(bookCmdOf(send)); return;
+      }
       handleUser(send, 'chip');
     }
   }
@@ -2855,6 +3210,7 @@ button, input, select{ font-family:inherit; }
     }
     var chips = $('#chips'); if (chips) chips.addEventListener('click', onChipClick);
     var bbk = $('#bookBtn'); if (bbk) bbk.addEventListener('click', function(){ if (S.mode === 'emma') return; primeSpeech(true); openBookModal('', { via:'button' }); });
+    var dbt = $('#dictBtn'); if (dbt) dbt.addEventListener('click', function(){ if (S.mode === 'emma') return; primeSpeech(true); enterDict({ prompt:true }); });
     var bch = $('#bbChange'); if (bch) bch.addEventListener('click', function(){ openBookModal('', { via:'change' }); });
     var bst = $('#bbStop'); if (bst) bst.addEventListener('click', function(){ stopBookTalk(true); });
     var bcx = $('#bookClose'); if (bcx) bcx.addEventListener('click', closeBookModal);
@@ -3320,6 +3676,7 @@ button, input, select{ font-family:inherit; }
       if (ob) ob.hidden = true;
       if (bd) bd.hidden = true;
       if (tt) tt.textContent = '';
+      paintDictBar();
       return;
     }
     if (BOOK.sel){
@@ -3331,6 +3688,7 @@ button, input, select{ font-family:inherit; }
       if (bd) bd.hidden = true;
       if (tt) tt.textContent = '';
     }
+    paintDictBar();
   }
   function bookIsEn(b){
     return /^영어/.test(b.cat || '') || /ORT|나우 아임 리딩|영어책/.test(b.series || '');
@@ -3425,6 +3783,7 @@ button, input, select{ font-family:inherit; }
     if (!b) return;
     closeBookModal();
     if (S.mode !== 'chamoe') setMode('chamoe', { silent:true });
+    if (DICT.on){ DICT.on = false; }
     BOOK.sel = b;
     aihClear('book');
     app.setAttribute('data-book', '1');
@@ -3546,7 +3905,7 @@ button, input, select{ font-family:inherit; }
     setTimeout(function(){ loadBookIndex(); }, 300);
   }
 
-  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, retryBookIndex:retryBookIndex, replaySpeak:replaySpeak, SPEAK:SPEAK, version:'3.3.1' };
+  window.CHARM = { S:S, FAM:FAM, WTH:WTH, EMMA:EMMA, EXPR:EXPR, AIH:AIH, AIH_MAX:AIH_MAX, AIH_SEND_MAX:AIH_SEND_MAX, AI_TIMEOUT:AI_TIMEOUT, AI_LIST_TIMEOUT:AI_LIST_TIMEOUT, GEMINI_DEFAULT:GEMINI_DEFAULT, GEMINI_FALLBACKS:GEMINI_FALLBACKS, GEMINI_FAST_ORDER:GEMINI_FAST_ORDER, GEMINI_FOUND_LS:GEMINI_FOUND_LS, GEMINI_TRY_MAX:GEMINI_TRY_MAX, GEMINI_TIMEOUT_TRY_MAX:GEMINI_TIMEOUT_TRY_MAX, geminiFastRank:geminiFastRank, geminiDemote:geminiDemote, pickGeminiModels:pickGeminiModels, geminiDiscover:geminiDiscover, geminiListModels:geminiListModels, geminiCachedModel:geminiCachedModel, geminiCachedModels:geminiCachedModels, geminiIsBusy:geminiIsBusy, geminiKeyFp:geminiKeyFp, computeToday:computeToday, moneyInfo:moneyInfo, hwSummary:hwSummary, handleUser:handleUser, setMode:setMode, setState:setState, setExpr:setExpr, petReact:petReact, syncPuppy:syncPuppy, puppyImgFor:puppyImgFor, emmaImgFor:emmaImgFor, aihFor:aihFor, aihAdd:aihAdd, aihClear:aihClear, callAI:callAI, buildAIBody:buildAIBody, testAIConnect:testAIConnect, aiErrText:aiErrText, primeSpeech:primeSpeech, resumeSpeech:resumeSpeech, fetchFamily:fetchFamily, fetchWeather:fetchWeather, say:say, showCaption:showCaption, BOOK:BOOK, BKI:BKI, BOOK_CHIPS:BOOK_CHIPS, BOOK_AI_TIMEOUT:BOOK_AI_TIMEOUT, loadBookIndex:loadBookIndex, openBookModal:openBookModal, closeBookModal:closeBookModal, selectBook:selectBook, stopBookTalk:stopBookTalk, bookRandomPick:bookRandomPick, matchBookText:matchBookText, bookRoute:bookRoute, bookSys:bookSys, bookFirstPrompt:bookFirstPrompt, bookFallback:bookFallback, bookIsRead:bookIsRead, bookReadCount:bookReadCount, bookFiltered:bookFiltered, bookIsEn:bookIsEn, renderBookFilters:renderBookFilters, renderBookList:renderBookList, retryBookIndex:retryBookIndex, replaySpeak:replaySpeak, SPEAK:SPEAK, version:'3.3.2', DICT:DICT, DICT_CHIPS:DICT_CHIPS, DICT_WORDS:DICT_WORDS, DICT_SYS:DICT_SYS, DICT_OPEN_LINE:DICT_OPEN_LINE, dictAskOf:dictAskOf, dictBareWord:dictBareWord, dictCmdOf:dictCmdOf, dictRoute:dictRoute, dictBuiltin:dictBuiltin, startDictAsk:startDictAsk, enterDict:enterDict, exitDict:exitDict, runDictCmd:runDictCmd, paintDictBar:paintDictBar, dictHasBatchim:dictHasBatchim, dictCleanWord:dictCleanWord };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
